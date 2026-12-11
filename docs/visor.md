@@ -1,0 +1,14 @@
+# Visor técnico de MetroEdu
+
+## Estado actual
+
+- El visor incluye cuatro esquemas laterales interactivos, con un coche motor de cabeza y un coche intermedio de cada serie (500 y 600).
+- La cabina de la serie 500 está reconstruida en 2D a partir de cuatro fotografías aportadas por el usuario. Se abre desde el coche motor de la serie 500 mediante «Entrar en la cabina».
+- Los esquemas exteriores son orientativos y queda por contrastar su geometría y sus detalles con referencias verificadas.
+- El cuadro eléctrico ferroviario forma parte del catálogo y es el modelo predeterminado.
+
+## Visor 3D y paneles 2D
+
+- El exterior será un modelo 3D que permita girar alrededor del coche o la unidad, acercarse y seleccionar zonas del chasis, incluidos los bajos. Vincula cada zona seleccionable a la ubicación y al panel técnico correspondientes.
+- Desde un fallo, acerca la cámara con una animación breve a la ubicación del panel. A continuación, representa la apertura y muestra el panel completo en 2D. Resalta los térmicos u otros componentes asociados y acerca la vista a su zona. Permite volver al panel completo y al punto de partida en el exterior.
+- Usa el 3D para localizar equipos y el 2D para consultar paneles y componentes. Vincula ambas vistas con los mismos identificadores del catálogo, de forma que el panel 2D pueda prepararse y cargarse por separado. Ofrece acceso directo a la misma ficha desde el buscador y evita depender de la animación para consultar los datos. Respeta la preferencia del usuario de reducir el movimiento.
