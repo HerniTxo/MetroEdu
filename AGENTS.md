@@ -1,13 +1,19 @@
 # MetroEdu · Aula Técnica
 
-MetroEdu es un visor educativo para explorar los trenes CAF de Metro Bilbao. El objetivo es avanzar hacia modelos visitables que permitan recorrer el exterior y el interior de los coches y consultar la función de sus componentes.
+MetroEdu es un visor educativo para explorar los trenes CAF de Metro Bilbao. El objetivo inicial es localizar y explorar los armarios y cuadros técnicos de cada coche y consultar la función de sus componentes. Las vistas del tren sirven para orientarse. Los salones y la experiencia de viaje quedan fuera de la prioridad inicial.
 
 ## Estado actual
 
 - El visor incluye cuatro esquemas laterales interactivos, con un coche motor de cabeza y un coche intermedio de cada serie (500 y 600).
 - La cabina de la serie 500 está reconstruida en 2D a partir de cuatro fotografías aportadas por el usuario. Se abre desde el coche motor de la serie 500 mediante «Entrar en la cabina».
-- La cabina de la serie 600 y los salones de viajeros están pendientes. Los esquemas exteriores son orientativos y queda por contrastar su geometría y sus detalles con referencias verificadas.
+- Los esquemas exteriores son orientativos y queda por contrastar su geometría y sus detalles con referencias verificadas.
 - El cuadro eléctrico ferroviario forma parte del catálogo y es el modelo predeterminado.
+
+## Catálogo técnico
+
+- Organiza el catálogo por serie del tren, coche, armario, cuadro o panel y componente. Como referencia inicial, suele haber cuatro armarios por coche. Confirma la cantidad y distribución de cada coche con la documentación disponible.
+- El catálogo debe admitir varios cuadros y paneles por coche, con térmicos, contactores y otros elementos. Registra el armario y el panel concretos en los que va montado cada componente.
+- En la ficha usa el nombre habitual del componente, su número de serie cuando esté disponible y una descripción de su función o del circuito al que pertenece. Distingue el número de serie del componente, la referencia visible en el cuadro y la serie del tren. Deja como pendientes los datos que aún no estén confirmados.
 
 ## Estructura y desarrollo
 
