@@ -23,6 +23,12 @@ MetroEdu es un visor educativo para explorar los trenes CAF de Metro Bilbao. El 
 - Para un fallo, muestra los equipos y protecciones asociados, con su ubicación y la fuente de la relación. Cualquier indicación de rearme o maniobra debe remitir al procedimiento oficial aplicable a esa serie y ese coche. Indica cuándo la relación está por verificar.
 - Mantén una interfaz sencilla y una carga inicial ligera. Carga los dibujos y fichas detalladas al abrirlos y conserva enlaces directos a las vistas y a los componentes.
 
+## Visor 3D y paneles 2D
+
+- El exterior será un modelo 3D que permita girar alrededor del coche o la unidad, acercarse y seleccionar zonas del chasis, incluidos los bajos. Vincula cada zona seleccionable a la ubicación y al panel técnico correspondientes.
+- Desde un fallo, acerca la cámara con una animación breve a la ubicación del panel. A continuación, representa la apertura y muestra el panel completo en 2D. Resalta los térmicos u otros componentes asociados y acerca la vista a su zona. Permite volver al panel completo y al punto de partida en el exterior.
+- Usa el 3D para localizar equipos y el 2D para consultar paneles y componentes. Vincula ambas vistas con los mismos identificadores del catálogo, de forma que el panel 2D pueda prepararse y cargarse por separado. Ofrece acceso directo a la misma ficha desde el buscador y evita depender de la animación para consultar los datos. Respeta la preferencia del usuario de reducir el movimiento.
+
 ## Estructura y desarrollo
 
 - `index.html`, `app.js` y `styles.css` son el punto de entrada, el catálogo y los estilos. El parámetro `modelo` permite enlazar directamente a una vista.
