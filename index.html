@@ -14,18 +14,19 @@
       <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6z"/></svg></span>
       <span>Aula Técnica <small>Laboratorio interactivo</small></span>
     </div>
-    <div class="header-label"><span></span> Visor de modelos</div>
+    <label class="model-picker" for="model-select">Modelo <select id="model-select"></select></label>
   </header>
   <main>
     <div class="intro">
       <p class="eyebrow"><span aria-hidden="true">▦</span> SISTEMAS ELÉCTRICOS</p>
       <h1 id="model-title">Cuadro eléctrico</h1>
       <p id="model-summary">Explora el cuadro y selecciona sus componentes para conocer su función.</p>
+      <a id="related-view" hidden></a>
     </div>
     <div class="workspace">
       <section class="viewer card" aria-labelledby="viewer-title">
         <header class="card-header">
-          <h2 id="viewer-title"><span class="line-icon" aria-hidden="true">⌖</span> Vista frontal</h2>
+          <h2 id="viewer-title"><span class="line-icon" aria-hidden="true">⌖</span> <span id="view-label">Vista frontal</span></h2>
           <span id="model-code" class="model-code"></span>
         </header>
         <div class="viewport" id="viewport" tabindex="0" role="group" aria-label="Modelo interactivo" aria-describedby="viewer-help">
