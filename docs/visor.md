@@ -17,3 +17,5 @@ El acceso «Explorar coche intermedio en 3D» de las dos series abre el mismo pr
 - Usa el 3D para localizar equipos y el 2D para consultar paneles y componentes. Vincula ambas vistas con los mismos identificadores del catálogo, de forma que el panel 2D pueda prepararse y cargarse por separado. Ofrece acceso directo a la misma ficha desde el buscador y evita depender de la animación para consultar los datos. Respeta la preferencia del usuario de reducir el movimiento.
 
 El [catálogo de elementos](../catalogo.html) lee `models/elementos.json`. Cada módulo exporta `svg(ficha)` y `modelo(THREE, ficha)`. El piloto común de los pupitres de las UT 500, 550 y 600 usa ACOPLAM. como rótulo de muestra. Las dimensiones son aproximadas.
+
+[El piloto pulsador](../catalogo.html#pulsador-cabina) comparte geometría entre MANUAL y CON-FIRMAR. La protección opcional de metacrilato gira sobre la bisagra superior y se pliega hacia el marco por abajo. La tapa cerrada impide pulsar. La luz y la posición de la tecla se controlan por separado. La geometría está estimada a partir de las fotos y la asignación por serie queda pendiente.

@@ -35,6 +35,21 @@ const assert = require('node:assert/strict');
     await page.waitForSelector('#luz[aria-pressed=false]');
     assert.equal(await page.inputValue('#c'), '');
     assert.equal(await rotulo.count(), 1);
+    await page.selectOption('#lista', 'pulsador-cabina');
+    await page.waitForSelector('#tecla:visible');
+    assert(await page.isDisabled('#pulsar'));
+    await page.selectOption('#tapa','abierta');
+    await page.click('#pulsar');
+    await page.click('#luz');
+    assert.equal(await page.getAttribute('#pulsar','aria-pressed'),'true');
+    await page.click('#abajo');
+    await page.waitForSelector('canvas');
+    await page.selectOption('#tapa','cerrada');
+    assert(await page.isDisabled('#pulsar'));
+    await page.selectOption('#ejemplo','1');
+    await page.click('#frente');
+    assert.equal(await page.inputValue('#tapa'),'sin');
+    assert.deepEqual(await rotulo.allTextContents(), ['CON-', 'FIRMAR']);
   } finally {
     await browser.close();
   }

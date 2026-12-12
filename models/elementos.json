@@ -9,5 +9,22 @@
     "color": "#ff9d00",
     "texto": ["ACOPLAM."],
     "encendido": false
+  },
+  {
+    "id": "pulsador-cabina",
+    "nombre": "Piloto pulsador de cabina",
+    "modulo": "pulsador.js",
+    "ubicacion": "Cabina · Pupitre de control del maquinista",
+    "series": [],
+    "escala": "Proporciones estimadas",
+    "color": "#ff590e",
+    "texto": ["MANUAL"],
+    "encendido": false,
+    "pulsado": false,
+    "tapa": "cerrada",
+    "ejemplos": [
+      {"texto":["MANUAL"], "color":"#ff590e", "tapa":"cerrada"},
+      {"texto":["CON-", "FIRMAR"], "color":"#ff1422", "tapa":"sin"}
+    ]
   }
 ]

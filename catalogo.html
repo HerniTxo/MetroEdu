@@ -18,6 +18,8 @@ button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
 canvas{width:100%;touch-action:none;cursor:grab}
 label{display:grid;gap:4px}p,label{color:var(--muted)}
 [hidden]{display:none!important}
+button:disabled{opacity:.5}
+#tecla:not([hidden]) + #vista svg{width:73%}
 </style>
 <main>
 <a href="./index.html">← Aula Técnica</a>
@@ -31,6 +33,17 @@ label{display:grid;gap:4px}p,label{color:var(--muted)}
 <button id="luz" aria-pressed="false">Encender</button>
 <button id="inicio">Restablecer</button>
 </nav>
+<nav id="tecla" hidden aria-label="Pulsador" style="margin-top:12px">
+<select id="ejemplo" aria-label="Ejemplo de pulsador"></select>
+<select id="tapa" aria-label="Protección">
+<option value="cerrada">Tapa cerrada</option>
+<option value="abierta">Tapa levantada</option>
+<option value="sin">Sin tapa</option>
+</select>
+<button id="pulsar" aria-pressed="false">Pulsar</button>
+<button id="mantener" style="touch-action:none">Mantén pulsado</button>
+<button id="abajo">Desde abajo</button>
+</nav>
 <div id="vista" role="img"></div>
 <p id="aviso" role="status">Cargando modelo…</p>
 <small>Prueba de aspecto · Los cambios no se guardan</small>
@@ -43,5 +56,5 @@ label{display:grid;gap:4px}p,label{color:var(--muted)}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=2"></script>
+<script type="module" src="./catalogo.js?v=3"></script>
 </html>

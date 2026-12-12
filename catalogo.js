@@ -47,6 +47,12 @@ function preparar() {
 
 async function mostrar(error = '') {
   const turno = ++revision;
+  if (ficha.tapa) {
+    el('tapa').value = ficha.tapa;
+    el('mantener').disabled = el('pulsar').disabled = ficha.tapa === 'cerrada';
+    el('pulsar').ariaPressed = String(ficha.pulsado);
+    el('pulsar').textContent = ficha.pulsado ? 'Soltar' : 'Pulsar';
+  }
   el('frente').ariaPressed = String(!activo3D);
   el('giro').ariaPressed = String(activo3D);
   el('luz').ariaPressed = String(ficha.encendido);
@@ -63,11 +69,25 @@ async function mostrar(error = '') {
     if (!renderer) preparar();
     const nueva = await modulo.modelo(T, ficha);
     if (revision !== turno) return liberar(nueva);
+    const anterior = pieza?.getObjectByName('metacrilato');
+    const tapa = nueva.getObjectByName('metacrilato');
+    if (anterior?.parent.visible && tapa?.parent.visible && vista.contains(renderer.domElement)) {
+      const fin = tapa.rotation.x;
+      tapa.rotation.x = anterior.rotation.x;
+      function animar() {
+        if (turno !== revision) return;
+        tapa.rotation.x += Math.max(-.12, Math.min(.12, fin - tapa.rotation.x));
+        dibujar();
+        if (Math.abs(fin - tapa.rotation.x) > .001) requestAnimationFrame(animar);
+      }
+      requestAnimationFrame(animar);
+    }
     if (pieza) escena.remove(pieza);
     liberar(pieza);
     pieza = nueva;
     escena.add(pieza);
     if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
+    camara.position.z = ficha.tapa ? 17 : 12;
     dibujar();
     el('aviso').textContent = 'Arrastra o usa las flechas para girar · ' + ficha.escala;
   } catch {
@@ -84,10 +104,16 @@ async function cargar() {
   if (turno !== revision) return;
   modulo = nuevo;
   ficha = {...base};
-  x = .27;
-  y = .48;
+  el('tecla').hidden = !base.tapa;
+  el('ejemplo').replaceChildren(...(base.ejemplos || []).map((e,i) => new Option(e.texto.join(''),i)));
+  x = base.tapa ? -.09 : .27;
+  y = base.tapa ? -.54 : .48;
   el('lugar').textContent = ficha.ubicacion;
   el('series').textContent = ficha.series.map(n => 'UT ' + n).join(' · ');
+  campos();
+}
+
+function campos() {
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -96,9 +122,38 @@ async function cargar() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json')).json();
+  datos = await (await fetch('./models/elementos.json?v=3')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
+  if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
+  el('ejemplo').onchange = () => {
+    Object.assign(ficha, ficha.ejemplos[el('ejemplo').selectedIndex], {pulsado:false, encendido:false});
+    campos();
+  };
+  el('tapa').onchange = () => {
+    ficha.tapa = el('tapa').value;
+    ficha.pulsado = false;
+    mostrar();
+  };
+  el('pulsar').onclick = () => {
+    if (ficha.tapa !== 'cerrada') ficha.pulsado = !ficha.pulsado;
+    mostrar();
+  };
+  const mantener = el('mantener');
+  function presionar(valor) {
+    if (!ficha.tapa || ficha.tapa === 'cerrada' || ficha.pulsado === valor) return;
+    ficha.pulsado = valor;
+    mostrar();
+  }
+  mantener.onpointerdown = e => {
+    mantener.setPointerCapture(e.pointerId);
+    presionar(true);
+  };
+  mantener.onkeydown = e => {
+    if (e.key === ' ' || e.key === 'Enter') presionar(true);
+  };
+  mantener.onlostpointercapture = mantener.onkeyup = mantener.onblur = () => presionar(false);
+  el('abajo').onclick = () => { activo3D = true; x = -.73; y = -.42; mostrar(); };
   lista.onchange = cargar;
   el('inicio').onclick = cargar;
   el('frente').onclick = () => { activo3D = false; mostrar(); };
