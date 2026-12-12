@@ -57,9 +57,9 @@ async function mostrar(error = '') {
   el('giro').ariaPressed = String(activo3D);
   el('luz').ariaPressed = String(ficha.encendido);
   el('luz').textContent = ficha.encendido ? 'Apagar' : 'Encender';
-  vista.setAttribute('aria-label', [ficha.nombre,...ficha.texto,ficha.encendido?'Encendido':'Apagado'].join(' '));
+  vista.setAttribute('aria-label', [ficha.nombre,...(ficha.texto || []),ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
   if (!activo3D) {
-    vista.innerHTML = modulo.svg(ficha);
+    vista.innerHTML = (modulo.vistaFrontal || modulo.svg)(ficha);
     el('aviso').textContent = error || 'Vista frontal · ' + ficha.escala;
     return;
   }
@@ -104,6 +104,11 @@ async function cargar() {
   if (turno !== revision) return;
   modulo = nuevo;
   ficha = {...base};
+  const zumbador = typeof base.ondas === 'boolean';
+  for (const id of ['luz','rotulo','ejemplo','pulsar','mantener']) el(id).hidden = zumbador;
+  el('ondas-control').hidden = !zumbador;
+  el('ondas').checked = Boolean(base.ondas);
+  el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
   el('ejemplo').replaceChildren(...(base.ejemplos || []).map((e,i) => new Option(e.texto.join(''),i)));
   x = base.tapa ? -.09 : .27;
@@ -114,6 +119,7 @@ async function cargar() {
 }
 
 function campos() {
+  if (typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -122,13 +128,17 @@ function campos() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=3')).json();
+  datos = await (await fetch('./models/elementos.json?v=4')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
   el('ejemplo').onchange = () => {
     Object.assign(ficha, ficha.ejemplos[el('ejemplo').selectedIndex], {pulsado:false, encendido:false});
     campos();
+  };
+  el('ondas').onchange = () => {
+    ficha.ondas = el('ondas').checked;
+    mostrar();
   };
   el('tapa').onchange = () => {
     ficha.tapa = el('tapa').value;

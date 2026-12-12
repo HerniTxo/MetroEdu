@@ -26,5 +26,15 @@
       {"texto":["MANUAL"], "color":"#ff590e", "tapa":"cerrada"},
       {"texto":["CON-", "FIRMAR"], "color":"#ff1422", "tapa":"sin"}
     ]
+  },
+  {
+    "id": "zumbador-cabina",
+    "nombre": "Zumbador de cabina",
+    "modulo": "zumbador.js",
+    "ubicacion": "Cabina · Pupitre de control del maquinista",
+    "series": [],
+    "escala": "Proporciones estimadas",
+    "tapa": "abierta",
+    "ondas": true
   }
 ]
