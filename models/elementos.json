@@ -36,5 +36,19 @@
     "escala": "Proporciones estimadas",
     "tapa": "abierta",
     "ondas": true
+  },
+  {
+    "id": "termico-modular",
+    "nombre": "Térmico modular",
+    "modulo": "termico.js",
+    "ubicacion": "Armario eléctrico",
+    "series": [],
+    "escala": "Proporciones y serigrafía aproximadas",
+    "polos": 3,
+    "subido": true,
+    "piloto": "rojo",
+    "encendido": true,
+    "superior": "1-Q107",
+    "inferior": "POTENCIA VENTILACIÓN"
   }
 ]

@@ -45,6 +45,13 @@ button:disabled{opacity:.5}
 <button id="mantener" style="touch-action:none">Mantén pulsado</button>
 <button id="abajo">Desde abajo</button>
 </nav>
+<nav id="termico" hidden aria-label="Controles del térmico">
+<label>Polos<select id="polos"><option>1</option><option>2</option><option>3</option></select></label>
+<button id="palanca" type="button">Bajar palanca</button>
+<label>Color del piloto<select id="piloto"><option value="rojo">Rojo</option><option value="verde">Verde</option></select></label>
+<label>Rótulo superior<input id="superior" maxlength="40"></label>
+<label>Rótulo inferior<input id="inferior" maxlength="40"></label>
+</nav>
 <div id="vista" role="img"></div>
 <p id="aviso" role="status">Cargando modelo…</p>
 <small>Prueba de aspecto · Los cambios no se guardan</small>
@@ -57,5 +64,5 @@ button:disabled{opacity:.5}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=4"></script>
+<script type="module" src="./catalogo.js?v=5"></script>
 </html>

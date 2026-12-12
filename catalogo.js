@@ -53,10 +53,11 @@ async function mostrar(error = '') {
     el('pulsar').ariaPressed = String(ficha.pulsado);
     el('pulsar').textContent = ficha.pulsado ? 'Soltar' : 'Pulsar';
   }
+  el('palanca').textContent = ficha.subido ? 'Bajar palanca' : 'Subir palanca';
   el('frente').ariaPressed = String(!activo3D);
   el('giro').ariaPressed = String(activo3D);
   el('luz').ariaPressed = String(ficha.encendido);
-  el('luz').textContent = ficha.encendido ? 'Apagar' : 'Encender';
+  el('luz').textContent = ficha.encendido ? 'Apagar piloto' : 'Encender piloto';
   vista.setAttribute('aria-label', [ficha.nombre,...(ficha.texto || []),ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
   if (!activo3D) {
     vista.innerHTML = (modulo.vistaFrontal || modulo.svg)(ficha);
@@ -106,6 +107,11 @@ async function cargar() {
   ficha = {...base};
   const zumbador = typeof base.ondas === 'boolean';
   for (const id of ['luz','rotulo','ejemplo','pulsar','mantener']) el(id).hidden = zumbador;
+  el('termico').hidden = !base.polos;
+  el('rotulo').hidden = zumbador || Boolean(base.polos);
+  if (base.polos) {
+    for (const id of ['polos','piloto','superior','inferior']) el(id).value = base[id];
+  }
   el('ondas-control').hidden = !zumbador;
   el('ondas').checked = Boolean(base.ondas);
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
@@ -119,7 +125,7 @@ async function cargar() {
 }
 
 function campos() {
-  if (typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -128,13 +134,21 @@ function campos() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=4')).json();
+  datos = await (await fetch('./models/elementos.json?v=5')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
   el('ejemplo').onchange = () => {
     Object.assign(ficha, ficha.ejemplos[el('ejemplo').selectedIndex], {pulsado:false, encendido:false});
     campos();
+  };
+  el('palanca').onclick = () => {
+    ficha.subido = !ficha.subido;
+    mostrar();
+  };
+  for (const id of ['polos','piloto','superior','inferior']) el(id).oninput = () => {
+    ficha[id] = id === 'polos' ? Number(el(id).value) : el(id).value;
+    mostrar();
   };
   el('ondas').onchange = () => {
     ficha.ondas = el('ondas').checked;
