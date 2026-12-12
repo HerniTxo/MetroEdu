@@ -80,11 +80,19 @@ async function mostrar(error = '') {
     el('placa').disabled = cilindroSolo;
     el('texto-placa').disabled = cilindroSolo || ficha.placa === 'sin';
   }
+  if (ficha.seta) {
+    const enclavada = ficha.seta === 'enclavada';
+    el('activar-seta').disabled = enclavada && ficha.pulsado;
+    el('activar-seta').ariaPressed = String(ficha.pulsado);
+    el('restablecer-seta').disabled = !ficha.pulsado;
+    const estado = ficha.pulsado ? (enclavada ? 'Pulsada · Base iluminada' : 'Pulsada') : 'En reposo';
+    if (el('estado-seta').value !== estado) el('estado-seta').value = estado;
+  }
   el('frente').ariaPressed = String(!activo3D);
   el('giro').ariaPressed = String(activo3D);
   el('luz').ariaPressed = String(ficha.encendido);
   el('luz').textContent = ficha.encendido ? 'Apagar piloto' : 'Encender piloto';
-  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
+  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.seta || ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
   if (!activo3D) {
     vista.innerHTML = (modulo.vistaFrontal || modulo.svg)(ficha);
     el('aviso').textContent = error || 'Vista frontal · ' + ficha.escala;
@@ -114,7 +122,7 @@ async function mostrar(error = '') {
     pieza = nueva;
     escena.add(pieza);
     if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
-    camara.position.z = ficha.tapa ? 17 : ficha.placa ? 9 : 12;
+    camara.position.z = ficha.tapa ? 17 : ficha.placa || ficha.seta ? 9 : 12;
     dibujar();
     el('aviso').textContent = 'Arrastra o usa las flechas para girar · ' + ficha.escala;
   } catch {
@@ -151,6 +159,10 @@ async function cargar() {
     el('luz').hidden = true;
   }
   const redondo = Boolean(base.placa);
+  el('controles-seta').hidden = !base.seta;
+  el('restablecer-seta').hidden = base.seta !== 'enclavada';
+  el('activar-seta').textContent = base.seta === 'momentanea' ? 'Mantén pulsado' : 'Pulsar seta';
+  if (base.seta) el('luz').hidden = true;
   el('controles-redondo').hidden = !redondo;
   el('proteccion-control').hidden = !base.proteccion;
   if (redondo) {
@@ -159,7 +171,7 @@ async function cargar() {
     el('texto-placa').value = base.texto;
   }
   el('termico').hidden = !base.polos;
-  el('rotulo').hidden = zumbador || instrumento || redondo || Boolean(base.polos);
+  el('rotulo').hidden = zumbador || instrumento || redondo || Boolean(base.seta) || Boolean(base.polos);
   if (base.polos) {
     for (const id of ['polos','piloto','superior','inferior']) el(id).value = base[id];
   }
@@ -168,15 +180,15 @@ async function cargar() {
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
   el('ejemplo').replaceChildren(...(base.ejemplos || []).map((e,i) => new Option(e.texto.join(''),i)));
-  x = redondo ? .65 : base.tapa ? -.09 : .27;
-  y = redondo ? -.55 : base.tapa ? -.54 : .48;
+  x = base.seta ? -.83 : redondo ? .65 : base.tapa ? -.09 : .27;
+  y = base.seta ? -.44 : redondo ? -.55 : base.tapa ? -.54 : .48;
   el('lugar').textContent = ficha.ubicacion;
   el('series').textContent = ficha.series.map(n => 'UT ' + n).join(' · ');
   campos();
 }
 
 function campos() {
-  if (ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -185,7 +197,7 @@ function campos() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=8')).json();
+  datos = await (await fetch('./models/elementos.json?v=9')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
@@ -193,6 +205,35 @@ try {
     Object.assign(ficha, ficha.ejemplos[el('ejemplo').selectedIndex], {pulsado:false, encendido:false});
     campos();
   };
+  const activarSeta = el('activar-seta');
+  function moverSeta(pulsado) {
+    if (!ficha.seta || ficha.pulsado === pulsado) return;
+    ficha.pulsado = pulsado;
+    mostrar();
+  }
+  function soltarSeta() {
+    if (ficha.seta === 'momentanea') moverSeta(false);
+  }
+  activarSeta.onclick = () => {
+    if (ficha.seta === 'enclavada') moverSeta(true);
+  };
+  activarSeta.onpointerdown = e => {
+    if (ficha.seta !== 'momentanea' || e.button !== 0) return;
+    activarSeta.setPointerCapture(e.pointerId);
+    moverSeta(true);
+  };
+  activarSeta.onpointerup = activarSeta.onpointercancel = activarSeta.onlostpointercapture = activarSeta.onblur = soltarSeta;
+  activarSeta.onkeydown = e => {
+    if (ficha.seta === 'momentanea' && [' ', 'Enter'].includes(e.key)) {
+      e.preventDefault();
+      moverSeta(true);
+    }
+  };
+  activarSeta.onkeyup = e => {
+    if (ficha.seta === 'momentanea' && [' ', 'Enter'].includes(e.key)) soltarSeta();
+  };
+  window.addEventListener('blur', soltarSeta);
+  el('restablecer-seta').onclick = () => moverSeta(false);
   el('presion-redondo').onclick = () => {
     if (ficha.proteccion === 'cerrada') return;
     ficha.pulsado = !ficha.pulsado;

@@ -71,6 +71,11 @@ button:disabled{opacity:.5}
 <label>Placa<select id="placa"><option value="negra">Negra</option><option value="roja">Roja</option><option value="sin">Sin placa</option></select></label>
 <label>Rótulo<input id="texto-placa" maxlength="35"></label>
 </nav>
+<nav id="controles-seta" hidden aria-label="Seta">
+<button id="activar-seta" type="button" aria-pressed="false" style="touch-action:none">Pulsar</button>
+<button id="restablecer-seta" type="button">Restablecer simulación</button>
+<output id="estado-seta" aria-live="polite"></output>
+</nav>
 <div id="vista" role="img"></div>
 <p id="aviso" role="status">Cargando modelo…</p>
 <small>Prueba de aspecto · Los cambios no se guardan</small>
@@ -83,5 +88,5 @@ button:disabled{opacity:.5}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=8"></script>
+<script type="module" src="./catalogo.js?v=9"></script>
 </html>

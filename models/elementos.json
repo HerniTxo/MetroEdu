@@ -117,5 +117,25 @@
     "series": [],
     "escala": "Proporciones y recorrido aproximados",
     "pulsado": false
+  },
+  {
+    "id": "seta-emergencia",
+    "nombre": "Seta de emergencia",
+    "seta": "enclavada",
+    "modulo": "seta-emergencia.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "Proporciones y recorrido aproximados",
+    "pulsado": false
+  },
+  {
+    "id": "pantografo",
+    "nombre": "Seta del pantógrafo",
+    "seta": "momentanea",
+    "modulo": "pantografo.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "Proporciones y recorrido aproximados",
+    "pulsado": false
   }
 ]
