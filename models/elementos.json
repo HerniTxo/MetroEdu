@@ -50,5 +50,15 @@
     "encendido": true,
     "superior": "1-Q107",
     "inferior": "POTENCIA VENTILACIÓN"
+  },
+  {
+    "id": "velocimetro",
+    "nombre": "Velocímetro 2D",
+    "modulo": "velocimetro.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "0–100 km/h",
+    "actual": 61,
+    "objetivo": 70
   }
 ]

@@ -47,6 +47,14 @@ function preparar() {
 
 async function mostrar(error = '') {
   const turno = ++revision;
+  if (typeof ficha.actual === 'number') {
+    for (const id of ['actual','objetivo']) el(id+'-valor').value = ficha[id] + ' km/h';
+    vista.setAttribute('aria-label', 'Velocidad actual ' + ficha.actual + ' km/h. Objetivo ' + ficha.objetivo + ' km/h.');
+    vista.innerHTML = modulo.svg(ficha.actual, ficha.objetivo);
+    const aviso = ficha.actual > ficha.objetivo ? 'Sobrevelocidad' : 'Escala de 0 a 100 km/h';
+    if (el('aviso').textContent !== aviso) el('aviso').textContent = aviso;
+    return;
+  }
   if (ficha.tapa) {
     el('tapa').value = ficha.tapa;
     el('mantener').disabled = el('pulsar').disabled = ficha.tapa === 'cerrada';
@@ -107,8 +115,16 @@ async function cargar() {
   ficha = {...base};
   const zumbador = typeof base.ondas === 'boolean';
   for (const id of ['luz','rotulo','ejemplo','pulsar','mantener']) el(id).hidden = zumbador;
+  const velocimetro = typeof base.actual === 'number';
+  el('controles-velocidad').hidden = !velocimetro;
+  vista.classList.toggle('velocimetro', velocimetro);
+  for (const id of ['frente','giro']) el(id).hidden = velocimetro;
+  if (velocimetro) {
+    for (const id of ['actual','objetivo']) el(id).value = base[id];
+    el('luz').hidden = true;
+  }
   el('termico').hidden = !base.polos;
-  el('rotulo').hidden = zumbador || Boolean(base.polos);
+  el('rotulo').hidden = zumbador || velocimetro || Boolean(base.polos);
   if (base.polos) {
     for (const id of ['polos','piloto','superior','inferior']) el(id).value = base[id];
   }
@@ -125,7 +141,7 @@ async function cargar() {
 }
 
 function campos() {
-  if (ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -134,13 +150,17 @@ function campos() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=5')).json();
+  datos = await (await fetch('./models/elementos.json?v=6')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
   el('ejemplo').onchange = () => {
     Object.assign(ficha, ficha.ejemplos[el('ejemplo').selectedIndex], {pulsado:false, encendido:false});
     campos();
+  };
+  for (const id of ['actual','objetivo']) el(id).oninput = () => {
+    ficha[id] = Number(el(id).value);
+    mostrar();
   };
   el('palanca').onclick = () => {
     ficha.subido = !ficha.subido;
