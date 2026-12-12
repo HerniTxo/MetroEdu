@@ -1,0 +1,13 @@
+[
+  {
+    "id": "piloto-rectangular",
+    "nombre": "Piloto luminoso rectangular",
+    "modulo": "piloto.js",
+    "ubicacion": "Cabina · Pupitre de control del maquinista",
+    "series": [500, 550, 600],
+    "escala": "Proporciones estimadas",
+    "color": "#ff9d00",
+    "texto": ["ACOPLAM."],
+    "encendido": false
+  }
+]

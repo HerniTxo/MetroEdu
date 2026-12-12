@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./theme.js"></script>
+<title>Catálogo de elementos · Aula Técnica</title>
+<link rel="stylesheet" href="./styles.css">
+<style>
+main{max-width:850px;margin:auto;padding:24px 16px}
+a,small{color:var(--accent)}
+h1{margin:18px 0}
+section{padding:18px}
+nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+button,input,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font:inherit;min-height:44px;max-width:100%}
+button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
+#vista{background:radial-gradient(#fff,#bdcbd9);border-radius:10px;margin:16px 0;display:grid;place-items:center;aspect-ratio:1.6}
+#vista svg{width:63%;height:auto}
+canvas{width:100%;touch-action:none;cursor:grab}
+label{display:grid;gap:4px}p,label{color:var(--muted)}
+[hidden]{display:none!important}
+</style>
+<main>
+<a href="./index.html">← Aula Técnica</a>
+<h1>Catálogo de elementos</h1>
+<section class="card">
+<label>Modelo base<select id="lista"></select></label>
+<p id="lugar"></p><p id="series"></p>
+<nav aria-label="Vista del modelo">
+<button id="frente" aria-pressed="true">2D</button>
+<button id="giro" aria-pressed="false">3D</button>
+<button id="luz" aria-pressed="false">Encender</button>
+<button id="inicio">Restablecer</button>
+</nav>
+<div id="vista" role="img"></div>
+<p id="aviso" role="status">Cargando modelo…</p>
+<small>Prueba de aspecto · Los cambios no se guardan</small>
+<footer>
+<label>Color<input type="color" id="color"></label>
+<label>Rótulo<input id="a" maxlength="20" size="14"></label>
+<label>Segunda línea<input id="b" maxlength="20" size="14"></label>
+</footer>
+</section>
+<label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
+</main>
+<script type="module" src="./catalogo.js"></script>
+</html>

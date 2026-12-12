@@ -1,0 +1,113 @@
+const el = id => document.getElementById(id);
+const lista = el('lista'), vista = el('vista');
+let datos, ficha, modulo, activo3D = false, revision = 0;
+let T, renderer, escena, camara, pieza, x, y;
+
+function dibujar() {
+  if (!pieza) return;
+  pieza.rotation.set(x, y, 0, 'YXZ');
+  renderer.render(escena, camara);
+}
+
+function liberar(obj) {
+  obj?.traverse(m => {
+    m.geometry?.dispose();
+    m.material?.map?.dispose();
+    m.material?.dispose();
+  });
+}
+
+function preparar() {
+  renderer = new T.WebGLRenderer({alpha:true, antialias:true});
+  renderer.setSize(1440, 900, false);
+  escena = new T.Scene();
+  camara = new T.PerspectiveCamera(29, 1.6, .1, 100);
+  camara.position.z = 12;
+  const sol = new T.DirectionalLight(0xffffff, 2.4);
+  sol.position.set(-4, 7, 3);
+  escena.add(sol, new T.HemisphereLight(0xffffff, 0x818499, 1.3));
+  const canvas = renderer.domElement;
+  canvas.tabIndex = 0;
+  canvas.setAttribute('aria-label', 'Girar con las flechas');
+  canvas.onpointerdown = e => canvas.setPointerCapture(e.pointerId);
+  canvas.onpointermove = e => {
+    if (!canvas.hasPointerCapture(e.pointerId)) return;
+    x += e.movementY * .01;
+    y += e.movementX * .01;
+    dibujar();
+  };
+  canvas.onkeydown = e => {
+    if (!e.key.startsWith('Arrow')) return;
+    e.preventDefault();
+    x += (Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')) * .12;
+    y += (Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')) * .12;
+    dibujar();
+  };
+}
+
+async function mostrar(error = '') {
+  const turno = ++revision;
+  el('frente').ariaPressed = String(!activo3D);
+  el('giro').ariaPressed = String(activo3D);
+  el('luz').ariaPressed = String(ficha.encendido);
+  el('luz').textContent = ficha.encendido ? 'Apagar' : 'Encender';
+  vista.setAttribute('aria-label', [ficha.nombre,...ficha.texto,ficha.encendido?'Encendido':'Apagado'].join(' '));
+  if (!activo3D) {
+    vista.innerHTML = modulo.svg(ficha);
+    el('aviso').textContent = error || 'Vista frontal · ' + ficha.escala;
+    return;
+  }
+  try {
+    T = await import('./vendor/three/three.module.min.js');
+    if (revision !== turno) return;
+    if (!renderer) preparar();
+    const nueva = await modulo.modelo(T, ficha);
+    if (revision !== turno) return liberar(nueva);
+    if (pieza) escena.remove(pieza);
+    liberar(pieza);
+    pieza = nueva;
+    escena.add(pieza);
+    if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
+    dibujar();
+    el('aviso').textContent = 'Arrastra o usa las flechas para girar · ' + ficha.escala;
+  } catch {
+    if (revision !== turno) return;
+    activo3D = false;
+    mostrar('No se pudo cargar el 3D. La vista 2D sigue disponible.');
+  }
+}
+
+async function cargar() {
+  const turno = ++revision;
+  const base = datos[lista.selectedIndex];
+  const nuevo = await import('./models/' + base.modulo);
+  if (turno !== revision) return;
+  modulo = nuevo;
+  ficha = {...base};
+  x = .27;
+  y = .48;
+  el('lugar').textContent = ficha.ubicacion;
+  el('series').textContent = ficha.series.map(n => 'UT ' + n).join(' · ');
+  el('color').value = ficha.color;
+  el('a').value = ficha.texto[0] || '';
+  el('b').value = ficha.texto[1] || '';
+  mostrar();
+}
+
+try {
+  datos = await (await fetch('./models/elementos.json')).json();
+  for (const item of datos) lista.add(new Option(item.nombre, item.id));
+  await cargar();
+  lista.onchange = cargar;
+  el('inicio').onclick = cargar;
+  el('frente').onclick = () => { activo3D = false; mostrar(); };
+  el('giro').onclick = () => { activo3D = true; mostrar(); };
+  el('luz').onclick = () => { ficha.encendido = !ficha.encendido; mostrar(); };
+  for (const id of ['color','a','b']) el(id).oninput = () => {
+    ficha.color = el('color').value;
+    ficha.texto = [el('a').value, el('b').value].filter(Boolean);
+    mostrar();
+  };
+} catch {
+  el('aviso').textContent = 'No se pudo abrir el catálogo. Vuelve a cargar la página.';
+}
