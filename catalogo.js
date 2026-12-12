@@ -47,6 +47,17 @@ function preparar() {
 
 async function mostrar(error = '', reutilizarLlave = false) {
   const turno = ++revision;
+  if (ficha.visor) {
+    const marco = document.createElement('iframe');
+    marco.src = './models/' + ficha.visor + new URL(import.meta.url).search;
+    marco.title = ficha.nombre;
+    marco.style.cssText = 'display:block;width:100%;height:clamp(470px,76vw,750px);border:0';
+    vista.removeAttribute('role');
+    vista.removeAttribute('aria-label');
+    vista.replaceChildren(marco);
+    el('aviso').textContent = ficha.escala;
+    return;
+  }
   if (ficha.teclasActivas) {
     const desplazamiento = vista.scrollLeft;
     vista.removeAttribute('role');
@@ -193,9 +204,10 @@ async function cargar() {
   pararAudio();
   const turno = ++revision;
   const base = datos[lista.selectedIndex];
-  const nuevo = await import('./models/' + base.modulo + new URL(import.meta.url).search);
+  const nuevo = base.visor ? null : await import('./models/' + base.modulo + new URL(import.meta.url).search);
   if (turno !== revision) return;
   modulo = nuevo;
+  const fichaAnterior = ficha;
   ficha = {...base};
   el('controles-llave').hidden = !base.llave;
   const zumbador = typeof base.ondas === 'boolean';
@@ -267,6 +279,10 @@ async function cargar() {
   if (base.polos) {
     for (const id of ['polos','piloto','superior','inferior']) el(id).value = base[id];
   }
+  if (!base.visor && fichaAnterior?.visor) el('abajo').hidden = false;
+  if (base.visor) {
+    for (const id of ['luz','rotulo','ejemplo','pulsar','mantener','frente','giro','abajo']) el(id).hidden = true;
+  }
   if (base.llave) {
     for (const id of ['luz','rotulo','ejemplo','pulsar','mantener']) el(id).hidden = true;
   }
@@ -283,7 +299,7 @@ async function cargar() {
 }
 
 function campos() {
-  if (ficha.llave || ficha.mando || ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.visor || ficha.llave || ficha.mando || ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -314,7 +330,7 @@ async function sonar(v,n){
 function pararAudio() { turno++; silencio(); }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=14')).json();
+  datos = await (await fetch('./models/elementos.json?v=15')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();

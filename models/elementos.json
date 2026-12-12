@@ -244,5 +244,7 @@
     "ubicacion": "Cabina · Pupitre de control",
     "series": [],
     "escala": "Proporciones aproximadas"
-  }
+  },
+  {"id": "inversor-individual", "nombre": "Inversor de marcha", "visor": "inversor-individual.html", "ubicacion": "Cabina · Pupitre de control", "series": [], "escala": "Proporciones y recorrido aproximados"},
+  {"id": "alojamiento-inversor", "nombre": "Alojamiento del inversor", "visor": "alojamiento-inversor.html", "ubicacion": "Cabina · Pupitre de control", "series": [], "escala": "Proporciones y recorrido aproximados"}
 ]

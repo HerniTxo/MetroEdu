@@ -1,0 +1,143 @@
+<!doctype html><html lang="es"><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1"><title>Inversor de marcha</title>
+<style>
+body{background:#101820;color:#eef4fc;font:16px system-ui;margin:auto;max-width:740px;padding:3vw}h1{font-size:24px}canvas{width:100%;display:block;touch-action:none;background:radial-gradient(at 35% 20%,#427eaf,#144575 65%,#0a294c);border-radius:16px;cursor:grab}button{padding:10px 13px;border:1px solid #51687c;background:#203347;color:white;border-radius:8px;font:inherit;cursor:pointer;margin:4px 2px}button[aria-pressed=true]{background:#e2efff;color:#142a40}button:disabled{opacity:.42}p{color:#bfd0de}section{margin:12px 0}
+</style><h1>Inversor de marcha</h1>
+<section><button id="solo">Vista oblicua</button><button hidden id="base">Inversor montado</button><button id="frente">Vista frontal</button></section>
+<div id="visor"></div>
+<section id="mandos" hidden><button id="poner">Insertar inversor</button><button data-p="-1">Marcha atrás</button><button data-p="0">Neutro</button><button data-p="1">Marcha adelante</button></section>
+<p>Arrastra para girar el modelo.</p>
+<script type=module>
+import * as T from '../vendor/three/three.module.min.js'
+const el=id=>document.getElementById(id)
+const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+renderer.setSize(1380,960,false)
+const canvas=renderer.domElement
+el('visor').append(canvas)
+const scene=new T.Scene(),camera=new T.OrthographicCamera(-3.45,3.45,2.4,-2.4,.1,60)
+camera.position.z=15
+scene.add(new T.HemisphereLight(0xfffaff,0x829cc4,1.35))
+for(const [x,y,z,power] of [[-4,6,3,3],[2,4,-5,4],[5,1,4,1.1]]){
+ const light=new T.DirectionalLight(0xfff2db,power)
+ light.position.set(x,y,z)
+ scene.add(light)
+}
+function group(parent){
+ const g=new T.Group()
+ parent.add(g)
+ return g
+}
+const world=group(scene),pivot=group(world),key=group(pivot),base=group(world)
+const surface=(color,roughness=.5,metalness=.05)=>new T.MeshStandardMaterial({color,roughness,metalness})
+const rubber=surface(0x242322,.46),metal=surface(0xbcb4a6,.34,.47),black=surface(0x090909),blue=surface(0x154e86,.32)
+const noise=new Uint8Array(256*256)
+crypto.getRandomValues(noise)
+const texture=new T.DataTexture(noise,256,256,T.RedFormat)
+texture.magFilter=T.LinearFilter
+texture.wrapS=texture.wrapT=T.RepeatWrapping
+texture.needsUpdate=true
+rubber.bumpMap=texture
+rubber.bumpScale=.008
+function mesh(parent,geometry,material,x=0,y=0,z=0){
+ const obj=new T.Mesh(geometry,material)
+ obj.position.set(x,y,z)
+ parent.add(obj)
+ return obj
+}
+function solid(parent,shape,depth,r,material){
+ const geo=new T.ExtrudeGeometry(shape,{depth,bevelSize:r,bevelThickness:r,bevelSegments:10,curveSegments:44})
+ geo.translate(0,0,-depth/2)
+ return mesh(parent,geo,material)
+}
+const fork=new T.Shape()
+fork.moveTo(-.25,-.54)
+fork.lineTo(-.25,.04)
+fork.lineTo(.25,.04)
+fork.lineTo(.25,-.54)
+fork.bezierCurveTo(.59,-.54,.8,.42,.16,.57)
+fork.lineTo(.16,1.25)
+fork.lineTo(-.16,1.25)
+fork.lineTo(-.16,.57)
+fork.bezierCurveTo(-.8,.42,-.59,-.54,-.25,-.54)
+const blade=solid(key,fork,.16,.022,metal)
+function pin(radius,length,y,z,material){
+ const o=mesh(key,new T.CylinderGeometry(radius,radius,length,64),material,0,y,z)
+ o.rotation.x=Math.PI/2
+}
+pin(.095,.174,.31,.181,metal)
+pin(.084,.014,.31,.273,metal)
+const coupling=group(key)
+coupling.add(blade,key.children[1],key.children[2])
+coupling.rotation.y=-Math.PI/2
+coupling.scale.z=.75
+mesh(key,new T.CylinderGeometry(.187,.187,.12,48),metal,0,1.08,0)
+const profile=new T.Shape()
+profile.moveTo(-.36,1.24)
+profile.lineTo(.29,1.24)
+profile.quadraticCurveTo(.38,1.24,.39,1.38)
+profile.lineTo(.41,2.22)
+profile.quadraticCurveTo(.41,2.51,.76,2.57)
+profile.lineTo(1.05,2.62)
+profile.bezierCurveTo(1.58,2.72,1.47,3.38,1.03,3.4)
+profile.lineTo(.11,3.4)
+profile.bezierCurveTo(-.49,3.39,-.54,2.8,-.52,2.27)
+profile.lineTo(-.49,1.38)
+profile.quadraticCurveTo(-.49,1.24,-.36,1.24)
+solid(key,profile,1.12,.15,rubber).rotation.y=-Math.PI/2
+for (let i=0;i<11;i++){
+ const bar=mesh(key,new T.CapsuleGeometry(.032,1.08,6,12),rubber,0,3.55,.06+i*.098)
+ bar.rotation.z=Math.PI/2
+}
+for(let i=0;i<6;i++){
+ const t=(i-2.5)*.24
+ mesh(key,new T.CapsuleGeometry(.023,.53,5,12),rubber,.568,1.91,.24+i*.047)
+}
+pin(.13,.05,1.86,.567,metal)
+pin(.082,.055,1.86,.57,black)
+mesh(key,new T.BoxGeometry(.14,.02,.012),metal,0,1.86,.602).rotation.z=.6
+base.position.y=-1.52
+pivot.position.y=-1.52
+let mounted=false,inserted=false,position=0,angle=0,pitch=.24,yaw=-.38
+function draw(){
+ world.rotation.set(pitch,yaw,0,'XYZ')
+ renderer.render(scene,camera)
+}
+function update(){
+ base.visible=mounted
+ key.rotation.y=Math.PI
+ key.scale.set(1.38,.85,.86)
+ key.visible=!mounted||inserted
+ pivot.position.y=mounted?-1.52:0
+ key.position.y=mounted?.55:-1.28
+ world.position.y=mounted&&!inserted?.79:mounted?.11:0
+ camera.zoom=mounted?.8:1.12
+ camera.updateProjectionMatrix()
+ el('mandos').hidden=!mounted
+ el('poner').textContent=inserted?'Retirar inversor':'Insertar inversor'
+ 
+ el('base').ariaPressed=String(mounted)
+ document.querySelectorAll('[data-p]').forEach(b=>{
+ b.disabled=!inserted
+ b.ariaPressed=String(inserted&&Number(b.dataset.p)===position)
+ })
+ draw()
+}
+function view(mode){
+ mounted=mode
+ pitch=mounted?.69:.09
+ yaw=mounted?-.47:-1.02
+ pivot.rotation.x=mounted?-position*.61:0
+ update()
+}
+el('solo').onclick=()=>view(false)
+el('base').onclick=()=>view(true)
+el('frente').onclick=()=>{pitch=yaw=0;draw()}
+canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+canvas.onpointermove=e=>{
+ if(canvas.hasPointerCapture(e.pointerId)){
+ pitch+=e.movementY*.01
+ yaw+=e.movementX*.01
+ draw()
+ }
+}
+view(false)
+</script></html>
