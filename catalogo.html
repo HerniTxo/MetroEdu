@@ -92,6 +92,11 @@ button:disabled{opacity:.5}
 <button id="agua-selector" type="button" aria-pressed="false" style="touch-action:none">Mantén para echar agua</button>
 <output id="estado-selector"></output>
 </nav>
+<div id="controles-llave" hidden>
+<button id="accion-llave" type="button"></button>
+<button id="retirar-llave" type="button">Retirar llave</button>
+<output id="estado-llave" aria-live="polite"></output>
+</div>
 <nav id="controles-mando" hidden aria-label="Mando de cabina">
 <label id="posicion-mando-control">Posición<select id="posicion-mando"></select></label>
 <button id="abrir-retrovisor" type="button" aria-pressed="false" style="touch-action:none">Mantén para abrir (+45°)</button>
@@ -117,5 +122,5 @@ button:disabled{opacity:.5}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=13"></script>
+<script type="module" src="./catalogo.js?v=14"></script>
 </html>

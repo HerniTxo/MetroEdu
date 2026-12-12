@@ -45,7 +45,7 @@ function preparar() {
   };
 }
 
-async function mostrar(error = '') {
+async function mostrar(error = '', reutilizarLlave = false) {
   const turno = ++revision;
   if (ficha.teclasActivas) {
     const desplazamiento = vista.scrollLeft;
@@ -127,6 +127,19 @@ async function mostrar(error = '') {
       : ficha.mando === 'acusticas' ? ['Silbato','Reposo','Bocina'][ficha.posicion+1] : '';
     if (el('estado-mando').value !== estado) el('estado-mando').value = estado;
   }
+  if (ficha.llave) {
+    const solo = ficha.llave === 'individual';
+    const estado = ficha.estadoLlave || 0;
+    el('accion-llave').textContent = solo
+      ? (ficha.reverso ? 'Ver anverso' : 'Ver reverso')
+      : ['Insertar llave', 'Girar 90° y activar', 'Desactivar'][estado];
+    el('retirar-llave').hidden = solo;
+    el('retirar-llave').disabled = estado !== 1 || ficha.moviendoLlave;
+    el('accion-llave').disabled = Boolean(ficha.moviendoLlave);
+    el('estado-llave').value = solo
+      ? (ficha.reverso ? 'Reverso' : 'Anverso')
+      : ['Sin llave', 'Llave insertada · Cabina deshabilitada', 'Cabina habilitada'][estado];
+  }
   el('frente').ariaPressed = String(!activo3D);
   el('giro').ariaPressed = String(activo3D);
   el('luz').ariaPressed = String(ficha.encendido);
@@ -135,6 +148,11 @@ async function mostrar(error = '') {
   if (!activo3D) {
     vista.innerHTML = (modulo.vistaFrontal || modulo.svg)(ficha);
     el('aviso').textContent = error || 'Vista frontal · ' + ficha.escala;
+    return;
+  }
+  if (reutilizarLlave && pieza?.userData.moverLlave && vista.contains(renderer.domElement)) {
+    pieza.userData.moverLlave(ficha.angulo, ficha.insercion);
+    dibujar();
     return;
   }
   try {
@@ -179,6 +197,7 @@ async function cargar() {
   if (turno !== revision) return;
   modulo = nuevo;
   ficha = {...base};
+  el('controles-llave').hidden = !base.llave;
   const zumbador = typeof base.ondas === 'boolean';
   for (const id of ['luz','rotulo','ejemplo','pulsar','mantener']) el(id).hidden = zumbador;
   const velocimetro = typeof base.actual === 'number';
@@ -248,6 +267,9 @@ async function cargar() {
   if (base.polos) {
     for (const id of ['polos','piloto','superior','inferior']) el(id).value = base[id];
   }
+  if (base.llave) {
+    for (const id of ['luz','rotulo','ejemplo','pulsar','mantener']) el(id).hidden = true;
+  }
   el('ondas-control').hidden = !zumbador;
   el('ondas').checked = Boolean(base.ondas);
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
@@ -261,7 +283,7 @@ async function cargar() {
 }
 
 function campos() {
-  if (ficha.mando || ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.llave || ficha.mando || ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -292,7 +314,7 @@ async function sonar(v,n){
 function pararAudio() { turno++; silencio(); }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=13')).json();
+  datos = await (await fetch('./models/elementos.json?v=14')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
@@ -481,6 +503,37 @@ try {
   mantener.onlostpointercapture = mantener.onkeyup = mantener.onblur = () => presionar(false);
   el('abajo').onclick = () => { activo3D = true; x = -.73; y = -.42; mostrar(); };
   lista.onchange = cargar;
+  function moverLlave(destino) {
+    const actual = ficha;
+    if (actual.moviendoLlave) return;
+    actual.moviendoLlave = true;
+    const inicio = performance.now();
+    const angulo = actual.angulo || 0;
+    const insercion = actual.insercion || 0;
+    function animar(t) {
+      if (ficha !== actual) return;
+      const progreso = Math.min(1, (t - inicio) / 400);
+      const suave = progreso * progreso * (3 - 2 * progreso);
+      actual.angulo = angulo + ((destino === 2 ? 90 : 0) - angulo) * suave;
+      actual.insercion = insercion + ((destino ? 1 : 0) - insercion) * suave;
+      if (progreso < 1) requestAnimationFrame(animar);
+      else {
+        actual.estadoLlave = destino;
+        actual.moviendoLlave = false;
+      }
+      mostrar(undefined, true);
+    }
+    requestAnimationFrame(animar);
+  }
+  el('accion-llave').onclick = () => {
+    if (ficha.llave === 'individual') {
+      ficha.reverso = !ficha.reverso;
+      mostrar();
+    } else moverLlave(ficha.estadoLlave === 2 ? 1 : (ficha.estadoLlave || 0) + 1);
+  };
+  el('retirar-llave').onclick = () => {
+    if (ficha.estadoLlave === 1) moverLlave(0);
+  };
   el('inicio').onclick = cargar;
   el('frente').onclick = () => { activo3D = false; mostrar(); };
   el('giro').onclick = () => { activo3D = true; mostrar(); };

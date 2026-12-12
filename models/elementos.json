@@ -226,5 +226,23 @@
     "modulo": "palanca-acustica.js",
     "ubicacion": "Cabina · Pupitre de control",
     "escala": "Proporciones y recorrido aproximados"
+  },
+  {
+    "id": "llave-cabina",
+    "nombre": "Llave de cabina",
+    "llave": "individual",
+    "modulo": "llave-cabina.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "Proporciones aproximadas"
+  },
+  {
+    "id": "habilitacion-cabina",
+    "nombre": "Alojamiento y habilitación de cabina",
+    "llave": "alojamiento",
+    "modulo": "llave-cabina.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "Proporciones aproximadas"
   }
 ]
