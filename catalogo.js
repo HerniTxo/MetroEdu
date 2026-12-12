@@ -109,11 +109,18 @@ async function mostrar(error = '') {
     const estado = ficha.pulsado ? (enclavada ? 'Pulsada · Base iluminada' : 'Pulsada') : 'En reposo';
     if (el('estado-seta').value !== estado) el('estado-seta').value = estado;
   }
+  if (ficha.selector) {
+    el('agua-selector').ariaPressed = String(ficha.agua);
+    const estados = ficha.selector === 'limpia'
+      ? ['Parado','Velocidad 1','Velocidad 2','Velocidad 3']
+      : ['Normal','Maniobra','Acoplamiento'];
+    el('estado-selector').value = estados[ficha.posicion] + (ficha.agua ? ' · Agua' : '');
+  }
   el('frente').ariaPressed = String(!activo3D);
   el('giro').ariaPressed = String(activo3D);
   el('luz').ariaPressed = String(ficha.encendido);
   el('luz').textContent = ficha.encendido ? 'Apagar piloto' : 'Encender piloto';
-  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.seta || ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
+  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.selector || ficha.seta || ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
   if (!activo3D) {
     vista.innerHTML = (modulo.vistaFrontal || modulo.svg)(ficha);
     el('aviso').textContent = error || 'Vista frontal · ' + ficha.escala;
@@ -143,7 +150,7 @@ async function mostrar(error = '') {
     pieza = nueva;
     escena.add(pieza);
     if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
-    camara.position.z = ficha.tapa ? 17 : ficha.placa || ficha.seta ? 9 : 12;
+    camara.position.z = ficha.tapa ? 17 : ficha.placa || ficha.seta || ficha.selector ? 9 : 12;
     dibujar();
     el('aviso').textContent = 'Arrastra o usa las flechas para girar · ' + ficha.escala;
   } catch {
@@ -188,6 +195,13 @@ async function cargar() {
     el('luz').hidden = true;
   }
   const redondo = Boolean(base.placa);
+  el('controles-selector').hidden = !base.selector;
+  el('agua-selector').hidden = base.selector !== 'limpia';
+  if (base.selector) {
+    el('luz').hidden = true;
+    el('posicion-selector').replaceChildren(...modulo.rotulos[base.selector].map((r,i) => new Option(r,i)));
+    el('posicion-selector').value = base.posicion;
+  }
   el('controles-seta').hidden = !base.seta;
   el('restablecer-seta').hidden = base.seta !== 'enclavada';
   el('activar-seta').textContent = base.seta === 'momentanea' ? 'Mantén pulsado' : 'Pulsar seta';
@@ -200,7 +214,7 @@ async function cargar() {
     el('texto-placa').value = base.texto;
   }
   el('termico').hidden = !base.polos;
-  el('rotulo').hidden = zumbador || instrumento || redondo || Boolean(base.seta) || Boolean(base.polos);
+  el('rotulo').hidden = zumbador || instrumento || redondo || Boolean(base.selector) || Boolean(base.seta) || Boolean(base.polos);
   if (base.polos) {
     for (const id of ['polos','piloto','superior','inferior']) el(id).value = base[id];
   }
@@ -209,15 +223,15 @@ async function cargar() {
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
   el('ejemplo').replaceChildren(...(base.ejemplos || []).map((e,i) => new Option(e.texto.join(''),i)));
-  x = base.seta ? -.83 : redondo ? .65 : base.tapa ? -.09 : .27;
-  y = base.seta ? -.44 : redondo ? -.55 : base.tapa ? -.54 : .48;
+  x = base.selector ? -.68 : base.seta ? -.83 : redondo ? .65 : base.tapa ? -.09 : .27;
+  y = base.selector ? -.44 : base.seta ? -.44 : redondo ? -.55 : base.tapa ? -.54 : .48;
   el('lugar').textContent = ficha.ubicacion;
   el('series').textContent = ficha.series.map(n => 'UT ' + n).join(' · ');
   campos();
 }
 
 function campos() {
-  if (ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -226,7 +240,7 @@ function campos() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=11')).json();
+  datos = await (await fetch('./models/elementos.json?v=12')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
@@ -306,6 +320,33 @@ try {
     ficha.teclasActivas = [];
     mostrar();
   };
+  el('posicion-selector').onchange = () => {
+    ficha.posicion = Number(el('posicion-selector').value);
+    mostrar();
+  };
+  const agua = el('agua-selector');
+  function cambiarAgua(valor) {
+    if (ficha.selector !== 'limpia' || ficha.agua === valor) return;
+    ficha.agua = valor;
+    mostrar();
+  }
+  const soltarAgua = () => cambiarAgua(false);
+  agua.onpointerdown = e => {
+    if (e.button !== 0) return;
+    agua.setPointerCapture(e.pointerId);
+    cambiarAgua(true);
+  };
+  agua.onpointerup = agua.onpointercancel = agua.onlostpointercapture = agua.onblur = soltarAgua;
+  agua.onkeydown = e => {
+    if ([' ', 'Enter'].includes(e.key)) {
+      e.preventDefault();
+      cambiarAgua(true);
+    }
+  };
+  agua.onkeyup = e => {
+    if ([' ', 'Enter'].includes(e.key)) soltarAgua();
+  };
+  window.addEventListener('blur', soltarAgua);
   el('medida').oninput = () => {
     ficha.medida.valor = Number(el('medida').value);
     mostrar();

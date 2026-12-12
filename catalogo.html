@@ -85,6 +85,11 @@ button:disabled{opacity:.5}
 <label>Derecha <input type="range" id="freno" min="0" max="7" step=".1"><output id="freno-valor" for="freno"></output></label>
 </nav>
 <button id="apagar-botonera" type="button" hidden>Apagar todas</button>
+<nav id="controles-selector" hidden aria-label="Selector">
+<label>Posición<select id="posicion-selector"></select></label>
+<button id="agua-selector" type="button" aria-pressed="false" style="touch-action:none">Mantén para echar agua</button>
+<output id="estado-selector"></output>
+</nav>
 <div id="vista" role="img"></div>
 <p id="aviso" role="status">Cargando modelo…</p>
 <small>Prueba de aspecto · Los cambios no se guardan</small>
@@ -97,5 +102,5 @@ button:disabled{opacity:.5}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=11"></script>
+<script type="module" src="./catalogo.js?v=12"></script>
 </html>

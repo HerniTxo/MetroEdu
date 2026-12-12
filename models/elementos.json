@@ -164,5 +164,27 @@
       "bateria",
       "exterior"
     ]
+  },
+  {
+    "id": "selector-limpia",
+    "nombre": "Selector del limpiaparabrisas",
+    "modulo": "selectores.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "Proporciones y recorrido aproximados",
+    "selector": "limpia",
+    "posicion": 0,
+    "agua": false
+  },
+  {
+    "id": "selector-conduccion",
+    "nombre": "Selector de conducción",
+    "modulo": "selectores.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "Proporciones y recorrido aproximados",
+    "selector": "modo",
+    "posicion": 0,
+    "agua": false
   }
 ]
