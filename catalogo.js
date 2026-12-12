@@ -47,6 +47,15 @@ function preparar() {
 
 async function mostrar(error = '') {
   const turno = ++revision;
+  if (ficha.teclasActivas) {
+    const desplazamiento = vista.scrollLeft;
+    vista.removeAttribute('role');
+    vista.removeAttribute('aria-label');
+    vista.innerHTML = modulo.svg(ficha.teclasActivas);
+    vista.scrollLeft = desplazamiento;
+    el('aviso').textContent = 'Toca una tecla para probar su iluminación';
+    return;
+  }
   if (ficha.presiones) {
     const {tdp, freno} = ficha.presiones;
     for (const id of ['tdp','freno']) {
@@ -155,7 +164,10 @@ async function cargar() {
   for (const id of ['luz','rotulo','ejemplo','pulsar','mantener']) el(id).hidden = zumbador;
   const velocimetro = typeof base.actual === 'number';
   el('controles-velocidad').hidden = !velocimetro;
-  const instrumento = velocimetro || Boolean(base.medida || base.presiones);
+  const instrumento = velocimetro || Boolean(base.medida || base.presiones || base.teclasActivas);
+  vista.classList.toggle('botonera', Boolean(base.teclasActivas));
+  el('apagar-botonera').hidden = !base.teclasActivas;
+  if (base.teclasActivas) ficha.teclasActivas = [...base.teclasActivas];
   el('controles-presion').hidden = !base.presiones;
   if (base.presiones) {
     ficha.presiones = {...base.presiones};
@@ -205,7 +217,7 @@ async function cargar() {
 }
 
 function campos() {
-  if (ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -214,7 +226,7 @@ function campos() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=10')).json();
+  datos = await (await fetch('./models/elementos.json?v=11')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
@@ -271,6 +283,27 @@ try {
   };
   for (const id of ['tdp','freno']) el(id).oninput = () => {
     ficha.presiones[id] = Number(el(id).value);
+    mostrar();
+  };
+  function alternarTecla(tecla, recuperarFoco) {
+    if (!ficha.teclasActivas || !tecla) return;
+    const id = tecla.dataset.id;
+    const activas = new Set(ficha.teclasActivas);
+    if (activas.has(id)) activas.delete(id);
+    else activas.add(id);
+    ficha.teclasActivas = [...activas];
+    mostrar();
+    if (recuperarFoco) vista.querySelector('[data-id="' + id + '"]').focus({preventScroll:true});
+  }
+  vista.addEventListener('click', e => alternarTecla(e.target.closest('.tecla[data-id]'), false));
+  vista.addEventListener('keydown', e => {
+    const tecla = e.target.closest('.tecla[data-id]');
+    if (!tecla || e.repeat || !['Enter',' '].includes(e.key)) return;
+    e.preventDefault();
+    alternarTecla(tecla, true);
+  });
+  el('apagar-botonera').onclick = () => {
+    ficha.teclasActivas = [];
     mostrar();
   };
   el('medida').oninput = () => {

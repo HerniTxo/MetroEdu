@@ -149,5 +149,20 @@
       "tdp": 9.4,
       "freno": 4
     }
+  },
+  {
+    "id": "botonera-ut500",
+    "nombre": "Botonera plana de cabina",
+    "modulo": "botonera-ut500.js",
+    "ubicacion": "Cabina · Panel de control",
+    "series": [
+      500
+    ],
+    "escala": "Vista frontal",
+    "teclasActivas": [
+      "manual",
+      "bateria",
+      "exterior"
+    ]
   }
 ]
