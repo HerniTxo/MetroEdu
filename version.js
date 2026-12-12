@@ -1,6 +1,6 @@
 const button = document.querySelector('#refresh');
 const badge = document.querySelector('#version');
-const published = location.hostname.endsWith('.github.io');
+
 const page = new URL(location.href);
 const loaded = page.searchParams.get('rev');
 const formatter = new Intl.DateTimeFormat('es-ES', {
@@ -26,11 +26,6 @@ async function latest() {
 }
 
 async function check(manual = false) {
-  if (!published) {
-    badge.textContent = 'Versión local';
-    if (manual) reload();
-    return !manual;
-  }
   button.disabled = true;
   try {
     const { revision, built } = await latest();
@@ -49,7 +44,12 @@ async function check(manual = false) {
   return true;
 }
 
-export function initializeVersion() {
+export function initializeVersion(published) {
+  if (!published) {
+    badge.textContent = 'Versión local';
+    button.addEventListener('click', () => reload());
+    return;
+  }
   button.addEventListener('click', () => check(true));
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden && !button.disabled) check();

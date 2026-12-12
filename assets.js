@@ -26,8 +26,15 @@
   }
   stylesheet('./styles.css');
   if (entry === 'coche-3d') stylesheet('./coche-3d.css');
+  const published = location.hostname.endsWith('.github.io');
+  if (!published) {
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.src = versioned('./' + entry + '.js');
+    document.head.append(script);
+  }
   document.addEventListener('DOMContentLoaded', async () => {
     const { initializeVersion } = await import(versioned('./version.js'));
-    if (await initializeVersion()) await import(versioned('./' + entry + '.js'));
+    if (await initializeVersion(published) && published) await import(versioned('./' + entry + '.js'));
   });
 })();
