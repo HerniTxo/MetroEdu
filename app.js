@@ -28,6 +28,11 @@ if (model.id === 'UT-500-M' || model === bilbaoCab) {
   link.href = '?modelo=' + (inside ? 'UT-500-M' : bilbaoCab.id);
   link.textContent = inside ? 'Ver exterior del coche motor' : 'Entrar en la cabina';
   link.hidden = false;
+} else if (model.id === 'UT-500-I' || model.id === 'UT-600-I') {
+  const link = document.querySelector('#related-view');
+  link.href = './coche-3d.html';
+  link.textContent = 'Explorar coche intermedio en 3D';
+  link.hidden = false;
 }
 
 document.querySelector('#view-label').textContent = model.view ?? 'Vista frontal';
