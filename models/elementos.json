@@ -92,5 +92,30 @@
     "modulo": "esfuercimetro.js",
     "ubicacion": "Cabina · Pupitre de control",
     "series": []
+  },
+  {
+    "id": "pulsador-redondo",
+    "nombre": "Pulsador rojo redondo",
+    "placa": "negra",
+    "texto": "ARENEROS",
+    "encendido": false,
+    "modulo": "pulsador-redondo.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "Proporciones y recorrido aproximados",
+    "pulsado": false
+  },
+  {
+    "id": "pulsador-torre",
+    "nombre": "Pulsador rojo cilíndrico con tapa opcional",
+    "placa": "roja",
+    "texto": "BYPASS TRACCIÓN",
+    "encendido": true,
+    "proteccion": "cerrada",
+    "modulo": "pulsador-torre.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "Proporciones y recorrido aproximados",
+    "pulsado": false
   }
 ]

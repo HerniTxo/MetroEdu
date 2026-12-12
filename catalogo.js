@@ -72,11 +72,19 @@ async function mostrar(error = '') {
     el('pulsar').textContent = ficha.pulsado ? 'Soltar' : 'Pulsar';
   }
   el('palanca').textContent = ficha.subido ? 'Bajar palanca' : 'Subir palanca';
+  if (ficha.placa) {
+    const cilindroSolo = ficha.proteccion === 'sin';
+    el('presion-redondo').disabled = ficha.proteccion === 'cerrada';
+    el('presion-redondo').ariaPressed = String(ficha.pulsado);
+    el('presion-redondo').textContent = ficha.pulsado ? 'Soltar' : 'Pulsar';
+    el('placa').disabled = cilindroSolo;
+    el('texto-placa').disabled = cilindroSolo || ficha.placa === 'sin';
+  }
   el('frente').ariaPressed = String(!activo3D);
   el('giro').ariaPressed = String(activo3D);
   el('luz').ariaPressed = String(ficha.encendido);
   el('luz').textContent = ficha.encendido ? 'Apagar piloto' : 'Encender piloto';
-  vista.setAttribute('aria-label', [ficha.nombre,...(ficha.texto || []),ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
+  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
   if (!activo3D) {
     vista.innerHTML = (modulo.vistaFrontal || modulo.svg)(ficha);
     el('aviso').textContent = error || 'Vista frontal · ' + ficha.escala;
@@ -106,7 +114,7 @@ async function mostrar(error = '') {
     pieza = nueva;
     escena.add(pieza);
     if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
-    camara.position.z = ficha.tapa ? 17 : 12;
+    camara.position.z = ficha.tapa ? 17 : ficha.placa ? 9 : 12;
     dibujar();
     el('aviso').textContent = 'Arrastra o usa las flechas para girar · ' + ficha.escala;
   } catch {
@@ -142,8 +150,16 @@ async function cargar() {
     for (const id of ['actual','objetivo']) el(id).value = base[id];
     el('luz').hidden = true;
   }
+  const redondo = Boolean(base.placa);
+  el('controles-redondo').hidden = !redondo;
+  el('proteccion-control').hidden = !base.proteccion;
+  if (redondo) {
+    el('placa').value = base.placa;
+    el('proteccion').value = base.proteccion || 'sin';
+    el('texto-placa').value = base.texto;
+  }
   el('termico').hidden = !base.polos;
-  el('rotulo').hidden = zumbador || instrumento || Boolean(base.polos);
+  el('rotulo').hidden = zumbador || instrumento || redondo || Boolean(base.polos);
   if (base.polos) {
     for (const id of ['polos','piloto','superior','inferior']) el(id).value = base[id];
   }
@@ -152,15 +168,15 @@ async function cargar() {
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
   el('ejemplo').replaceChildren(...(base.ejemplos || []).map((e,i) => new Option(e.texto.join(''),i)));
-  x = base.tapa ? -.09 : .27;
-  y = base.tapa ? -.54 : .48;
+  x = redondo ? .65 : base.tapa ? -.09 : .27;
+  y = redondo ? -.55 : base.tapa ? -.54 : .48;
   el('lugar').textContent = ficha.ubicacion;
   el('series').textContent = ficha.series.map(n => 'UT ' + n).join(' · ');
   campos();
 }
 
 function campos() {
-  if (ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -169,13 +185,31 @@ function campos() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=7')).json();
+  datos = await (await fetch('./models/elementos.json?v=8')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
   el('ejemplo').onchange = () => {
     Object.assign(ficha, ficha.ejemplos[el('ejemplo').selectedIndex], {pulsado:false, encendido:false});
     campos();
+  };
+  el('presion-redondo').onclick = () => {
+    if (ficha.proteccion === 'cerrada') return;
+    ficha.pulsado = !ficha.pulsado;
+    mostrar();
+  };
+  el('proteccion').onchange = () => {
+    ficha.proteccion = el('proteccion').value;
+    if (ficha.proteccion === 'cerrada') ficha.pulsado = false;
+    mostrar();
+  };
+  el('placa').onchange = () => {
+    ficha.placa = el('placa').value;
+    mostrar();
+  };
+  el('texto-placa').oninput = () => {
+    ficha.texto = el('texto-placa').value;
+    mostrar();
   };
   el('medida').oninput = () => {
     ficha.medida.valor = Number(el('medida').value);

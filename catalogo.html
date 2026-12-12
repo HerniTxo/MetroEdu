@@ -65,6 +65,12 @@ button:disabled{opacity:.5}
 <nav id="control-medida" hidden>
 <label><span id="etiqueta-medida"></span><input type="range" id="medida"><output id="lectura-medida" for="medida"></output></label>
 </nav>
+<nav id="controles-redondo" hidden aria-label="Pulsador rojo">
+<button id="presion-redondo" aria-pressed="false">Pulsar</button>
+<label id="proteccion-control">Tapa<select id="proteccion"><option value="cerrada">Bajada</option><option value="abierta">Levantada</option><option value="sin">Sin tapa · solo cilindro</option></select></label>
+<label>Placa<select id="placa"><option value="negra">Negra</option><option value="roja">Roja</option><option value="sin">Sin placa</option></select></label>
+<label>Rótulo<input id="texto-placa" maxlength="35"></label>
+</nav>
 <div id="vista" role="img"></div>
 <p id="aviso" role="status">Cargando modelo…</p>
 <small>Prueba de aspecto · Los cambios no se guardan</small>
@@ -77,5 +83,5 @@ button:disabled{opacity:.5}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=7"></script>
+<script type="module" src="./catalogo.js?v=8"></script>
 </html>
