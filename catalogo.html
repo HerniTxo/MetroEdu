@@ -30,6 +30,8 @@ button:disabled{opacity:.5}
 #vista.botonera svg{width:100%;min-width:685px;max-width:none;display:block}
 #vista.botonera .tecla{cursor:pointer;touch-action:manipulation}
 #vista.botonera .tecla:focus-visible rect{stroke:#bcecff;stroke-width:4}
+#vista.mando-cabina{aspect-ratio:auto}
+#vista.mando-cabina svg{max-height:420px}
 </style>
 <main>
 <a href="./index.html">← Aula Técnica</a>
@@ -90,6 +92,19 @@ button:disabled{opacity:.5}
 <button id="agua-selector" type="button" aria-pressed="false" style="touch-action:none">Mantén para echar agua</button>
 <output id="estado-selector"></output>
 </nav>
+<nav id="controles-mando" hidden aria-label="Mando de cabina">
+<label id="posicion-mando-control">Posición<select id="posicion-mando"></select></label>
+<button id="abrir-retrovisor" type="button" aria-pressed="false" style="touch-action:none">Mantén para abrir (+45°)</button>
+<button id="silbato" type="button" aria-pressed="false" style="touch-action:none">↑ Mantén para silbato</button>
+<button id="bocina" type="button" aria-pressed="false" style="touch-action:none">↓ Mantén para bocina</button>
+<fieldset id="pilotos-puertas"><legend>Pilotos</legend>
+<label><input type="checkbox" id="piloto-puerta-0"> Ámbar izquierdo</label>
+<label><input type="checkbox" id="piloto-puerta-1"> Verde izquierdo</label>
+<label><input type="checkbox" id="piloto-puerta-2"> Ámbar derecho</label>
+<label><input type="checkbox" id="piloto-puerta-3"> Verde derecho</label>
+</fieldset>
+<output id="estado-mando" aria-live="polite"></output>
+</nav>
 <div id="vista" role="img"></div>
 <p id="aviso" role="status">Cargando modelo…</p>
 <small>Prueba de aspecto · Los cambios no se guardan</small>
@@ -102,5 +117,5 @@ button:disabled{opacity:.5}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=12"></script>
+<script type="module" src="./catalogo.js?v=13"></script>
 </html>

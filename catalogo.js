@@ -116,11 +116,22 @@ async function mostrar(error = '') {
       : ['Normal','Maniobra','Acoplamiento'];
     el('estado-selector').value = estados[ficha.posicion] + (ficha.agua ? ' · Agua' : '');
   }
+  if (ficha.mando) {
+    const abrir = el('abrir-retrovisor');
+    abrir.disabled = ficha.posicion === 'abajo';
+    abrir.ariaPressed = String(Boolean(ficha.mantener));
+    el('silbato').ariaPressed = String(ficha.mando === 'acusticas' && ficha.posicion === -1);
+    el('bocina').ariaPressed = String(ficha.mando === 'acusticas' && ficha.posicion === 1);
+    const estado = ficha.mando === 'retrovisor'
+      ? (ficha.mantener ? 'Retrovisor ' + ficha.posicion + ' abierto · 45°' : 'Ambos retrovisores cerrados')
+      : ficha.mando === 'acusticas' ? ['Silbato','Reposo','Bocina'][ficha.posicion+1] : '';
+    if (el('estado-mando').value !== estado) el('estado-mando').value = estado;
+  }
   el('frente').ariaPressed = String(!activo3D);
   el('giro').ariaPressed = String(activo3D);
   el('luz').ariaPressed = String(ficha.encendido);
   el('luz').textContent = ficha.encendido ? 'Apagar piloto' : 'Encender piloto';
-  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.selector || ficha.seta || ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
+  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.mando || ficha.selector || ficha.seta || ficha.ondas !== undefined ? "" : ficha.encendido?'Encendido':'Apagado'].join(' '));
   if (!activo3D) {
     vista.innerHTML = (modulo.vistaFrontal || modulo.svg)(ficha);
     el('aviso').textContent = error || 'Vista frontal · ' + ficha.escala;
@@ -150,7 +161,7 @@ async function mostrar(error = '') {
     pieza = nueva;
     escena.add(pieza);
     if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
-    camara.position.z = ficha.tapa ? 17 : ficha.placa || ficha.seta || ficha.selector ? 9 : 12;
+    camara.position.z = ficha.tapa ? 17 : ficha.mando ? 12 : ficha.placa || ficha.seta || ficha.selector ? 9 : 12;
     dibujar();
     el('aviso').textContent = 'Arrastra o usa las flechas para girar · ' + ficha.escala;
   } catch {
@@ -161,6 +172,7 @@ async function mostrar(error = '') {
 }
 
 async function cargar() {
+  pararAudio();
   const turno = ++revision;
   const base = datos[lista.selectedIndex];
   const nuevo = await import('./models/' + base.modulo + new URL(import.meta.url).search);
@@ -195,6 +207,24 @@ async function cargar() {
     el('luz').hidden = true;
   }
   const redondo = Boolean(base.placa);
+  vista.classList.toggle('mando-cabina', Boolean(base.mando));
+  el('controles-mando').hidden = !base.mando;
+  el('posicion-mando-control').hidden = base.mando === 'acusticas';
+  el('abrir-retrovisor').hidden = base.mando !== 'retrovisor';
+  el('silbato').hidden = el('bocina').hidden = base.mando !== 'acusticas';
+  el('pilotos-puertas').hidden = base.mando !== 'puertas';
+  if (base.mando) {
+    el('luz').hidden = true;
+    const posiciones = base.mando === 'puertas'
+      ? [['↑ AMBAS','AMBAS'],['← PI','PI'],['PD →','PD'],['↓ NEUTRO','NEUTRO']]
+      : [['← Izquierdo','izquierdo'],['↓ Abajo','abajo'],['Derecho →','derecho']];
+    el('posicion-mando').replaceChildren(...posiciones.map(([texto,valor]) => new Option(texto,valor)));
+    el('posicion-mando').value = base.posicion;
+    if (base.pilotos) {
+      ficha.pilotos = [...base.pilotos];
+      ficha.pilotos.forEach((v,i) => el('piloto-puerta-'+i).checked = v);
+    }
+  }
   el('controles-selector').hidden = !base.selector;
   el('agua-selector').hidden = base.selector !== 'limpia';
   if (base.selector) {
@@ -214,7 +244,7 @@ async function cargar() {
     el('texto-placa').value = base.texto;
   }
   el('termico').hidden = !base.polos;
-  el('rotulo').hidden = zumbador || instrumento || redondo || Boolean(base.selector) || Boolean(base.seta) || Boolean(base.polos);
+  el('rotulo').hidden = zumbador || instrumento || redondo || Boolean(base.mando) || Boolean(base.selector) || Boolean(base.seta) || Boolean(base.polos);
   if (base.polos) {
     for (const id of ['polos','piloto','superior','inferior']) el(id).value = base[id];
   }
@@ -223,15 +253,15 @@ async function cargar() {
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
   el('ejemplo').replaceChildren(...(base.ejemplos || []).map((e,i) => new Option(e.texto.join(''),i)));
-  x = base.selector ? -.68 : base.seta ? -.83 : redondo ? .65 : base.tapa ? -.09 : .27;
-  y = base.selector ? -.44 : base.seta ? -.44 : redondo ? -.55 : base.tapa ? -.54 : .48;
+  x = base.mando ? -.67 : base.selector ? -.68 : base.seta ? -.83 : redondo ? .65 : base.tapa ? -.09 : .27;
+  y = base.mando ? -.38 : base.selector ? -.44 : base.seta ? -.44 : redondo ? -.55 : base.tapa ? -.54 : .48;
   el('lugar').textContent = ficha.ubicacion;
   el('series').textContent = ficha.series.map(n => 'UT ' + n).join(' · ');
   campos();
 }
 
 function campos() {
-  if (ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.mando || ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -239,8 +269,30 @@ function campos() {
   mostrar();
 }
 
+let ctx, sonido, turno = 0;
+function silencio(){
+ if(!sonido)return;
+ const {osciladores,volumen}=sonido,t=ctx.currentTime;
+ volumen.gain.cancelScheduledValues(t);volumen.gain.setTargetAtTime(0,t,.008);
+ for(const o of osciladores)o.stop(t+.045);
+ sonido=null;
+}
+async function sonar(v,n){
+ try{
+ ctx ||= new (window.AudioContext||window.webkitAudioContext)();
+ await ctx.resume();
+ if(n!==turno||ficha?.mando !== 'acusticas' || ficha.posicion !== v)return;
+ const volumen=ctx.createGain(),t=ctx.currentTime;
+ volumen.gain.setValueAtTime(0,t);volumen.gain.setTargetAtTime(v<0?.075:.11,t,.024);volumen.connect(ctx.destination);
+ const osciladores=(v<0?[[1040,'sine',1],[1091,'sine',.26],[2080,'sine',.13]]:[[190,'triangle',1],[242,'triangle',.65],[380,'sine',.20]]).map(([f,tipo,nivel])=>{
+ const o=ctx.createOscillator(),ag=ctx.createGain();o.frequency.value=f;o.type=tipo;ag.gain.value=nivel;o.connect(ag);ag.connect(volumen);o.start();return o;
+ });sonido={osciladores,volumen};
+ }catch{el('aviso').textContent='El navegador no ha podido activar el sonido.'}
+}
+function pararAudio() { turno++; silencio(); }
+
 try {
-  datos = await (await fetch('./models/elementos.json?v=12')).json();
+  datos = await (await fetch('./models/elementos.json?v=13')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
@@ -347,6 +399,43 @@ try {
     if ([' ', 'Enter'].includes(e.key)) soltarAgua();
   };
   window.addEventListener('blur', soltarAgua);
+  el('posicion-mando').onchange = () => {
+    ficha.posicion = el('posicion-mando').value;
+    ficha.mantener = false;
+    mostrar();
+  };
+  for (let i=0;i<4;i++) el('piloto-puerta-'+i).onchange = e => {
+    ficha.pilotos[i] = e.target.checked;
+    mostrar();
+  };
+  function mantenerBoton(id, cambiar) {
+    const boton = el(id);
+    const soltar = () => cambiar(false);
+    boton.onpointerdown = e => {
+      if (e.button !== 0) return;
+      boton.setPointerCapture(e.pointerId);
+      cambiar(true);
+    };
+    boton.onpointerup = boton.onpointercancel = boton.onlostpointercapture = boton.onblur = soltar;
+    boton.onkeydown = e => {
+      if ([' ', 'Enter'].includes(e.key)) { e.preventDefault(); cambiar(true); }
+    };
+    boton.onkeyup = e => { if ([' ', 'Enter'].includes(e.key)) soltar(); };
+    window.addEventListener('blur', soltar);
+    document.addEventListener('visibilitychange', () => { if (document.hidden) soltar(); });
+  }
+  mantenerBoton('abrir-retrovisor', valor => {
+    if (ficha.mando !== 'retrovisor' || ficha.posicion === 'abajo' || ficha.mantener === valor) return;
+    ficha.mantener = valor;
+    mostrar();
+  });
+  for (const [id, direccion] of [['silbato',-1],['bocina',1]]) mantenerBoton(id, valor => {
+    if (ficha.mando !== 'acusticas' || (valor ? ficha.posicion === direccion : ficha.posicion !== direccion)) return;
+    ficha.posicion = valor ? direccion : 0;
+    pararAudio();
+    mostrar();
+    if (valor) sonar(direccion, turno);
+  });
   el('medida').oninput = () => {
     ficha.medida.valor = Number(el('medida').value);
     mostrar();

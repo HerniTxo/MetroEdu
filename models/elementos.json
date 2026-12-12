@@ -186,5 +186,45 @@
     "selector": "modo",
     "posicion": 0,
     "agua": false
+  },
+  {
+    "id": "maneta-puertas",
+    "nombre": "Maneta de puertas",
+    "mando": "puertas",
+    "posicion": "NEUTRO",
+    "pilotos": [
+      false,
+      false,
+      false,
+      false
+    ],
+    "series": [
+      500,
+      550
+    ],
+    "modulo": "maneta-puertas.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "escala": "Proporciones y recorrido aproximados"
+  },
+  {
+    "id": "selector-retrovisor",
+    "nombre": "Selector del retrovisor",
+    "mando": "retrovisor",
+    "posicion": "abajo",
+    "mantener": false,
+    "series": [],
+    "modulo": "selector-retrovisor.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "escala": "Proporciones y recorrido aproximados"
+  },
+  {
+    "id": "palanca-acustica",
+    "nombre": "Palanca de señales acústicas",
+    "mando": "acusticas",
+    "posicion": 0,
+    "series": [],
+    "modulo": "palanca-acustica.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "escala": "Proporciones y recorrido aproximados"
   }
 ]
