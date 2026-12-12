@@ -1,0 +1,29 @@
+# Enlaces entre documentación y visor · Diseño previsto
+
+## Identidad y enlaces
+
+Cada montaje tendrá un identificador estable y único. Conservarlo al cambiar la representación, la referencia visible o el nombre del archivo. Distinguir la definición reutilizable de una pieza de cada instalación concreta. El identificador de una zona SVG o la posición en una lista solo tiene sentido dentro de su vista.
+
+| Destino | Convención |
+| --- | --- |
+| Vista existente | Conservar `?modelo=<id>` y la entrada `coche-3d.html`. |
+| Montaje o componente | Usar `?elemento=<id-estable>` como enlace permanente. |
+| Representación concreta | Añadir `&vista=2d` o `&vista=3d` para entrar directamente. |
+| Texto de origen | Conservar el documento, el ancla del apartado y la posición de lectura en el historial. |
+
+Los enlaces de elemento son una especificación futura. Usar enlaces Markdown ordinarios relativos a la raíz de la aplicación y resolverlos también al recargar o abrir una pestaña nueva. El enlace compartido debe funcionar por sí solo.
+
+## Flujo previsto
+
+1. Resolver el identificador desde una guía, una ficha, la búsqueda o el propio dibujo. Consultar las relaciones de ubicación para localizar el coche, el armario o zona exterior y el panel.
+2. Si se solicita una vista, cargarla directamente. En el recorrido guiado, mostrar el coche, enfocar el equipo, representar su apertura si procede, mostrar el panel completo y resaltar la pieza. Permitir saltar el recorrido.
+3. Mantener sincronizadas la selección del dibujo, la lista y la ficha. Ofrecer enlaces a los apartados documentales de origen. Al volver, restaurar la lectura y el foco. Evitar entradas de historial por cada fotograma o paso interno.
+4. Si falta WebGL, ofrecer el esquema 2D disponible. Si falta la representación, mostrar la ficha y las vistas disponibles. Ante un identificador desconocido, indicar el problema y ofrecer la búsqueda. Evitar redirigir a otro equipo por similitud.
+
+## Contrato de integración
+
+El catálogo resolverá identidades y relaciones. Cada visor se encargará de cargar, seleccionar, enfocar y liberar sus recursos. La navegación decidirá qué visor abrir y qué pasos ejecutar. Una selección o un enlace nunca accionará un mando.
+
+Registrar las fuentes y el estado de verificación de cada relación técnica. Esperar al contenido aportado o validado antes de redactar guías o asociar fallos con elementos.
+
+Al incorporar contenidos, comprobar identificadores duplicados, destinos y anclas inexistentes, enlaces en ambos sentidos, acceso directo tras recargar, retorno al texto y funcionamiento con movimiento reducido y sin WebGL.

@@ -2,12 +2,15 @@
 
 ## Estado actual
 
+- El [coche intermedio 3D](../coche-3d.html) permite girar el exterior y acercarse al panel neumático situado entre los bogies. Las cinco válvulas tienen un estado abierto o cerrado simulado.
 - El visor incluye cuatro esquemas laterales interactivos, con un coche motor de cabeza y un coche intermedio de cada serie (500 y 600).
 - La cabina de la serie 500 está reconstruida en 2D a partir de cuatro fotografías aportadas por el usuario. Se abre desde el coche motor de la serie 500 mediante «Entrar en la cabina».
 - Los esquemas exteriores son orientativos y queda por contrastar su geometría y sus detalles con referencias verificadas.
 - El cuadro eléctrico ferroviario forma parte del catálogo y es el modelo predeterminado.
 
-## Visor 3D y paneles 2D
+El acceso «Explorar coche intermedio en 3D» de las dos series abre el mismo prototipo sin cabina. Tiene seis ventanas y tres puertas por lado, dos bogies, cuatro ejes y ocho ruedas. La vista completa y el acercamiento al panel funcionan dentro de la escena 3D. La distribución es orientativa.
+
+## Evolución prevista del visor
 
 - El exterior será un modelo 3D que permita girar alrededor del coche o la unidad, acercarse y seleccionar zonas del chasis, incluidos los bajos. Vincula cada zona seleccionable a la ubicación y al panel técnico correspondientes.
 - Desde un fallo, acerca la cámara con una animación breve a la ubicación del panel. A continuación, representa la apertura y muestra el panel completo en 2D. Resalta los térmicos u otros componentes asociados y acerca la vista a su zona. Permite volver al panel completo y al punto de partida en el exterior.

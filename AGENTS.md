@@ -2,6 +2,8 @@
 
 MetroEdu es un visor educativo para explorar los trenes CAF de Metro Bilbao. El objetivo inicial es localizar y explorar los armarios y cuadros técnicos de cada coche y consultar la función de sus componentes. Las vistas del tren sirven para orientarse. Los salones y la experiencia de viaje quedan fuera de la prioridad inicial.
 
+Antes de ampliar el visor, consulta la guía de diseño. Distingue las funciones disponibles de las previstas. Documenta las decisiones de diseño sin crear manuales, referencias técnicas ni relaciones de diagnóstico de ejemplo. Incorpora contenido técnico cuando se disponga de fuentes y se solicite su integración.
+
 ## Plan de trabajo
 
 1. Organizar el catálogo por serie, coche, armario y panel. Registrar los componentes, sus funciones y los fallos asociados.
@@ -9,6 +11,9 @@ MetroEdu es un visor educativo para explorar los trenes CAF de Metro Bilbao. El 
 3. Ampliar el catálogo con referencias verificadas y comprobar que la búsqueda y el visor sigan siendo ligeros y accesibles.
 
 ## Documentación
+
+- [Guía de diseño visual](docs/diseno-visual.md) fija los formatos, la reutilización de módulos, la animación y los criterios de rendimiento.
+- [Enlaces y navegación](docs/navegacion.md) define cómo conectar en el futuro los textos, las fichas y los modelos.
 
 - [Catálogo técnico y diagnóstico](docs/catalogo-tecnico.md) recoge la estructura de datos, la búsqueda y las relaciones entre equipos y fallos.
 - [Visor técnico](docs/visor.md) describe el estado actual y el recorrido del exterior 3D al panel 2D.
