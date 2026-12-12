@@ -14,7 +14,7 @@
 }
 .view-button:hover:not(:disabled) { border-color: var(--accent); }
 .view-button:disabled, .zoom button:disabled { cursor: default; opacity: .5; }
-.primary { width: 100%; background: var(--accent); color: #10232b; font-weight: 700; }
+.primary { width: 100%; background: var(--accent); color: var(--on-accent); font-weight: 700; }
 #valves { margin: 14px 0; padding: 0; list-style: none; display: grid; gap: 6px; }
 .valve-button { width: 100%; display: flex; justify-content: space-between; gap: 8px; text-align: left; }
 .valve-button[aria-pressed="true"] span:last-child { color: var(--accent); }

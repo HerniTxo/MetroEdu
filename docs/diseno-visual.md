@@ -26,7 +26,7 @@ Mantener la aplicación web estática con módulos ES y recursos locales. Regist
 
 ## Presentación y movimiento
 
-Usar fondos oscuros, metal de color uniforme e iluminación sencilla. Reservar las texturas para detalles que ayuden a identificar el equipo. Mantener las marcas y colores documentados. Destacar la selección en turquesa y acompañar los estados con texto o símbolos. Distinguir las simulaciones de las indicaciones reales.
+Usar el tema claro por defecto y ofrecer el modo oscuro al pie de página. Recordar la elección en el navegador. Usar metal de color uniforme e iluminación sencilla. Reservar las texturas para detalles que ayuden a identificar el equipo. Mantener las marcas y colores documentados. Destacar la selección en turquesa y acompañar los estados con texto o símbolos. Distinguir las simulaciones de las indicaciones reales.
 
 Priorizar el dibujo. En escritorio, colocar la ficha junto al visor. En móvil, situarla debajo o en un panel plegable. Admitir ratón, teclado y gestos táctiles.
 

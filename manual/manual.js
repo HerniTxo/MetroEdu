@@ -142,7 +142,10 @@ function show(chapter) {
     if (kind === 'image') addPhoto(value, chapter.title+' · Imagen '+(++count));
     else if (kind === 'table') addTable(value);
     else {
-      const line = node(kind === 'heading' ? 'h3' : 'p');
+      const number = value.match(/^\d+(?:\.\d+)+/)?.[0];
+      const level = number ? Math.min(5, number.split('.').length + 1) : 3;
+      const line = node(kind === 'heading' ? 'h' + level : 'p');
+      if (value.trimEnd().endsWith(':')) line.dataset.label = '';
       line.className = kind;
       highlight(line,value);
       reader.append(line);
