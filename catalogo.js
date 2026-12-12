@@ -47,6 +47,16 @@ function preparar() {
 
 async function mostrar(error = '') {
   const turno = ++revision;
+  if (ficha.medida) {
+    const {valor, unidad, etiqueta} = ficha.medida;
+    const sentido = unidad === 'kN' && valor !== 0 ? (valor < 0 ? ' · Frenado' : ' · Tracción') : '';
+    const lectura = Math.abs(valor).toLocaleString('es-ES') + ' ' + unidad + sentido;
+    el('lectura-medida').value = lectura;
+    vista.setAttribute('aria-label', etiqueta + ' · ' + lectura);
+    vista.innerHTML = modulo.svg(valor);
+    el('aviso').textContent = ficha.escala;
+    return;
+  }
   if (typeof ficha.actual === 'number') {
     for (const id of ['actual','objetivo']) el(id+'-valor').value = ficha[id] + ' km/h';
     vista.setAttribute('aria-label', 'Velocidad actual ' + ficha.actual + ' km/h. Objetivo ' + ficha.objetivo + ' km/h.');
@@ -117,14 +127,23 @@ async function cargar() {
   for (const id of ['luz','rotulo','ejemplo','pulsar','mantener']) el(id).hidden = zumbador;
   const velocimetro = typeof base.actual === 'number';
   el('controles-velocidad').hidden = !velocimetro;
-  vista.classList.toggle('velocimetro', velocimetro);
-  for (const id of ['frente','giro']) el(id).hidden = velocimetro;
+  const instrumento = velocimetro || Boolean(base.medida);
+  vista.classList.toggle('instrumento', instrumento);
+  el('control-medida').hidden = !base.medida;
+  if (base.medida) {
+    ficha.medida = {...base.medida};
+    const {min,max,paso,valor,etiqueta} = ficha.medida;
+    Object.assign(el('medida'), {min,max,step:paso,value:valor});
+    el('etiqueta-medida').textContent = etiqueta;
+  }
+  if (instrumento) el('luz').hidden = true;
+  for (const id of ['frente','giro']) el(id).hidden = instrumento;
   if (velocimetro) {
     for (const id of ['actual','objetivo']) el(id).value = base[id];
     el('luz').hidden = true;
   }
   el('termico').hidden = !base.polos;
-  el('rotulo').hidden = zumbador || velocimetro || Boolean(base.polos);
+  el('rotulo').hidden = zumbador || instrumento || Boolean(base.polos);
   if (base.polos) {
     for (const id of ['polos','piloto','superior','inferior']) el(id).value = base[id];
   }
@@ -141,7 +160,7 @@ async function cargar() {
 }
 
 function campos() {
-  if (typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -150,13 +169,17 @@ function campos() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=6')).json();
+  datos = await (await fetch('./models/elementos.json?v=7')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
   el('ejemplo').onchange = () => {
     Object.assign(ficha, ficha.ejemplos[el('ejemplo').selectedIndex], {pulsado:false, encendido:false});
     campos();
+  };
+  el('medida').oninput = () => {
+    ficha.medida.valor = Number(el('medida').value);
+    mostrar();
   };
   for (const id of ['actual','objetivo']) el(id).oninput = () => {
     ficha[id] = Number(el(id).value);

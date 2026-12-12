@@ -20,8 +20,8 @@ label{display:grid;gap:4px}p,label{color:var(--muted)}
 [hidden]{display:none!important}
 button:disabled{opacity:.5}
 #tecla:not([hidden]) + #vista svg{width:73%}
-#vista.velocimetro{aspect-ratio:auto;padding:12px}
-#vista.velocimetro svg{width:100%;max-width:470px}
+#vista.instrumento{aspect-ratio:auto;padding:12px}
+#vista.instrumento svg{width:100%;max-width:470px}
 #controles-velocidad{margin-bottom:12px}
 @keyframes sobrevelocidad{50%{opacity:0}}
 .parpadeo{animation:sobrevelocidad 1s steps(1,end) infinite}
@@ -62,6 +62,9 @@ button:disabled{opacity:.5}
 <label>Velocidad actual <output id="actual-valor"></output><input type="range" id="actual" min="0" max="100"></label>
 <label>Velocidad objetivo <output id="objetivo-valor"></output><input type="range" id="objetivo" min="0" max="100"></label>
 </nav>
+<nav id="control-medida" hidden>
+<label><span id="etiqueta-medida"></span><input type="range" id="medida"><output id="lectura-medida" for="medida"></output></label>
+</nav>
 <div id="vista" role="img"></div>
 <p id="aviso" role="status">Cargando modelo…</p>
 <small>Prueba de aspecto · Los cambios no se guardan</small>
@@ -74,5 +77,5 @@ button:disabled{opacity:.5}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=6"></script>
+<script type="module" src="./catalogo.js?v=7"></script>
 </html>

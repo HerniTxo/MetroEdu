@@ -60,5 +60,37 @@
     "escala": "0–100 km/h",
     "actual": 61,
     "objetivo": 70
+  },
+  {
+    "id": "voltimetro",
+    "nombre": "Voltímetro de línea",
+    "escala": "0–2 kV",
+    "medida": {
+      "valor": 1.7,
+      "min": 0,
+      "max": 2,
+      "paso": 0.01,
+      "unidad": "kV",
+      "etiqueta": "Tensión de línea"
+    },
+    "modulo": "voltimetro.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": []
+  },
+  {
+    "id": "esfuercimetro",
+    "nombre": "Esfuercímetro",
+    "escala": "Hasta 140 kN por sentido",
+    "medida": {
+      "valor": 0,
+      "min": -140,
+      "max": 140,
+      "paso": 1,
+      "unidad": "kN",
+      "etiqueta": "Esfuerzo"
+    },
+    "modulo": "esfuercimetro.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": []
   }
 ]
