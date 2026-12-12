@@ -47,6 +47,18 @@ function preparar() {
 
 async function mostrar(error = '') {
   const turno = ++revision;
+  if (ficha.presiones) {
+    const {tdp, freno} = ficha.presiones;
+    for (const id of ['tdp','freno']) {
+      el(id+'-valor').value = ficha.presiones[id].toLocaleString('es-ES') + ' kg/cm²';
+    }
+    vista.removeAttribute('aria-label');
+    vista.removeAttribute('role');
+    vista.innerHTML = modulo.svg(tdp, freno);
+    el('aviso').textContent = 'Vista frontal';
+    return;
+  }
+  vista.setAttribute('role', 'img');
   if (ficha.medida) {
     const {valor, unidad, etiqueta} = ficha.medida;
     const sentido = unidad === 'kN' && valor !== 0 ? (valor < 0 ? ' · Frenado' : ' · Tracción') : '';
@@ -143,7 +155,12 @@ async function cargar() {
   for (const id of ['luz','rotulo','ejemplo','pulsar','mantener']) el(id).hidden = zumbador;
   const velocimetro = typeof base.actual === 'number';
   el('controles-velocidad').hidden = !velocimetro;
-  const instrumento = velocimetro || Boolean(base.medida);
+  const instrumento = velocimetro || Boolean(base.medida || base.presiones);
+  el('controles-presion').hidden = !base.presiones;
+  if (base.presiones) {
+    ficha.presiones = {...base.presiones};
+    for (const id of ['tdp','freno']) el(id).value = base.presiones[id];
+  }
   vista.classList.toggle('instrumento', instrumento);
   el('control-medida').hidden = !base.medida;
   if (base.medida) {
@@ -188,7 +205,7 @@ async function cargar() {
 }
 
 function campos() {
-  if (ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
+  if (ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
@@ -197,7 +214,7 @@ function campos() {
 }
 
 try {
-  datos = await (await fetch('./models/elementos.json?v=9')).json();
+  datos = await (await fetch('./models/elementos.json?v=10')).json();
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();
@@ -250,6 +267,10 @@ try {
   };
   el('texto-placa').oninput = () => {
     ficha.texto = el('texto-placa').value;
+    mostrar();
+  };
+  for (const id of ['tdp','freno']) el(id).oninput = () => {
+    ficha.presiones[id] = Number(el(id).value);
     mostrar();
   };
   el('medida').oninput = () => {

@@ -76,6 +76,10 @@ button:disabled{opacity:.5}
 <button id="restablecer-seta" type="button">Restablecer simulación</button>
 <output id="estado-seta" aria-live="polite"></output>
 </nav>
+<nav id="controles-presion" hidden aria-label="Presiones">
+<label>Izquierda <input type="range" id="tdp" min="0" max="12" step=".1"><output id="tdp-valor" for="tdp"></output></label>
+<label>Derecha <input type="range" id="freno" min="0" max="7" step=".1"><output id="freno-valor" for="freno"></output></label>
+</nav>
 <div id="vista" role="img"></div>
 <p id="aviso" role="status">Cargando modelo…</p>
 <small>Prueba de aspecto · Los cambios no se guardan</small>
@@ -88,5 +92,5 @@ button:disabled{opacity:.5}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=9"></script>
+<script type="module" src="./catalogo.js?v=10"></script>
 </html>

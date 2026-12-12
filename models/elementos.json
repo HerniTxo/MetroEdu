@@ -137,5 +137,17 @@
     "series": [],
     "escala": "Proporciones y recorrido aproximados",
     "pulsado": false
+  },
+  {
+    "id": "presiones",
+    "nombre": "Indicador de presión de freno",
+    "modulo": "presiones.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [],
+    "escala": "kg/cm²",
+    "presiones": {
+      "tdp": 9.4,
+      "freno": 4
+    }
   }
 ]
