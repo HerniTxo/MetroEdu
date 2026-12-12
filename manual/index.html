@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guía de averías · MetroEdu</title>
+<link rel="stylesheet" href="../styles.css">
+<link rel="stylesheet" href="manual.css">
+<header class="masthead">
+  <a href="../">‹ Aula Técnica</a>
+  <small>Metro Bilbao · Versión 3 / 2016</small>
+  <a href="original.pdf" target="_blank">Original ↗</a>
+</header>
+<main>
+  <div class="intro">
+    <h1>Manual de actuación ante averías</h1>
+    <div id="filters">
+      <input id="query" type="search" aria-label="Buscar en la guía" placeholder="Buscar avería, equipo o referencia…">
+      <select id="series" aria-label="Serie">
+        <option value="">Todas las series</option>
+        <option value="500-550">UT 500-550</option>
+        <option value="600">UT 600</option>
+        <option>Anexos</option>
+      </select>
+    </div>
+  </div>
+  <div class="layout">
+    <aside class="card">
+      <button id="toggle" aria-expanded="true" aria-controls="results">Índice</button>
+      <nav id="results" aria-label="Apartados"></nav>
+    </aside>
+    <article id="reader" class="card"></article>
+  </div>
+</main>
+<dialog>
+  <div class="tools">
+    <button id="zoom">Ampliar</button>
+    <label>Cambiar foto<input type="file" accept="image/*" id="file"></label>
+    <button id="undo">Restaurar</button>
+    <button id="close" aria-label="Cerrar">×</button>
+  </div>
+  <p>Los cambios de imagen se guardan en este navegador.</p>
+  <img id="large" alt="">
+</dialog>
+<script type="module" src="manual.js"></script>
+</html>
