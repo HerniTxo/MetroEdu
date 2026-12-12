@@ -80,7 +80,7 @@ async function mostrar(error = '') {
 async function cargar() {
   const turno = ++revision;
   const base = datos[lista.selectedIndex];
-  const nuevo = await import('./models/' + base.modulo);
+  const nuevo = await import('./models/' + base.modulo + new URL(import.meta.url).search);
   if (turno !== revision) return;
   modulo = nuevo;
   ficha = {...base};
@@ -91,6 +91,7 @@ async function cargar() {
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
+  el('c').value = ficha.texto[2] || '';
   mostrar();
 }
 
@@ -103,9 +104,9 @@ try {
   el('frente').onclick = () => { activo3D = false; mostrar(); };
   el('giro').onclick = () => { activo3D = true; mostrar(); };
   el('luz').onclick = () => { ficha.encendido = !ficha.encendido; mostrar(); };
-  for (const id of ['color','a','b']) el(id).oninput = () => {
+  for (const id of ['color','a','b','c']) el(id).oninput = () => {
     ficha.color = el('color').value;
-    ficha.texto = [el('a').value, el('b').value].filter(Boolean);
+    ficha.texto = [el('a').value, el('b').value, el('c').value].filter(Boolean);
     mostrar();
   };
 } catch {
