@@ -96,27 +96,51 @@ function stopAnimation() {
   animation = 0;
 }
 
-function moveTo(destination) {
+function moveTo(destination, duration = 850, onFinish) {
   stopAnimation();
-  if (reducedMotion.matches) {
+  if (duration === 0) {
     view = destination;
     draw();
+    onFinish?.();
     return;
   }
   const start = { ...view };
-  const time = performance.now();
+  let time;
   const turn = Math.atan2(Math.sin(destination.yaw - start.yaw), Math.cos(destination.yaw - start.yaw));
   function step(now) {
-    const progress = Math.min((now - time) / 850, 1);
+    time ??= now;
+    const progress = Math.min((now - time) / duration, 1);
     const mix = progress * progress * (3 - 2 * progress);
     for (const field of ['pitch', 'distance', 'y', 'z']) {
       view[field] = THREE.MathUtils.lerp(start[field], destination[field], mix);
     }
     view.yaw = start.yaw + turn * mix;
+    if (progress === 1) view = destination;
     draw();
-    animation = progress < 1 ? requestAnimationFrame(step) : 0;
+    if (progress < 1) {
+      animation = requestAnimationFrame(step);
+    } else {
+      animation = 0;
+      onFinish?.();
+    }
   }
   animation = requestAnimationFrame(step);
+}
+
+function focusPanel() {
+  viewport.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+  const panel = panelView();
+  const facingAway = Math.cos(view.yaw) < .5;
+  const alreadyClose = view.distance < panel.distance * 1.65;
+  const approach = () => moveTo(panelView(), reducedMotion.matches ? 300 : 850);
+
+  // Leave room for the approach and clear the ends of the car when rotating.
+  if (alreadyClose || facingAway) {
+    const wide = overview();
+    moveTo({ ...wide, yaw: 0 }, reducedMotion.matches ? 0 : 550, approach);
+  } else {
+    approach();
+  }
 }
 
 function orbit(yaw, pitch) {
@@ -157,8 +181,8 @@ if (renderer) {
   }
   resize();
   new ResizeObserver(resize).observe(viewport);
-  focusButton.addEventListener('click', () => moveTo(panelView()));
-  resetButton.addEventListener('click', () => moveTo(overview()));
+  focusButton.addEventListener('click', focusPanel);
+  resetButton.addEventListener('click', () => moveTo(overview(), reducedMotion.matches ? 0 : 850));
   inButton.addEventListener('click', () => zoom(.83));
   outButton.addEventListener('click', () => zoom(1.2));
   canvas.addEventListener('wheel', (event) => {
