@@ -1,3 +1,5 @@
+import { construirSalon } from './salon.mjs';
+import { construirCabina } from './cabina.mjs';
 // Geometría local en milímetros. Los detalles sin cota son aproximados.
 const metal=0xc6ced4, claro=0xe9ecef, acero=0x667380, oscuro=0x303b46;
 const negro=0x171f28, vidrio=0x2c4050, naranja=0xea580c;
@@ -112,9 +114,9 @@ function bajos({caja,cilindro,a,m,simple}) {
   if (m.objeto.startsWith('tren-bloque-')) {
     caja(oscuro,0,h*.36,0,l,h*.28,w);
     for (const s of lados) caja(acero,s*(l/2-40),0,0,80,h,w);
-    for (const z of [-w*.12,-w*.31]) cilindro(metal,0,0,z,h*.42,l*.79,'x');
-    caja(acero,0,-h*.1,w*.26,l*.86,h*.8,w*.46);
-    caja(oscuro,0,-h*.1,w*.49,l*.78,h*.69,20);
+    for (const z of [w*.12,w*.31]) cilindro(metal,0,0,z,h*.42,l*.79,'x');
+    caja(acero,0,-h*.1,-w*.26,l*.86,h*.8,w*.46);
+    caja(oscuro,0,-h*.1,-w*.49,l*.78,h*.69,20);
     return;
   }
   caja(acero,0,0,0,l,h,w);
@@ -152,6 +154,8 @@ function union({caja,cilindro,a,m,simple,g}) {
 }
 
 export function construirPieza(ctx) {
+  if(ctx.m.zona==='armarios' || ctx.m.zona==='cabina') return construirCabina(ctx);
+  if(ctx.m.modelo3d) return construirSalon(ctx);
   const {zona,padre}=ctx.m;
   const construir={caja:puerta,cubierta:techo,bajos,bogies:padre?eje:bogie,uniones:union}[zona];
   construir(ctx);

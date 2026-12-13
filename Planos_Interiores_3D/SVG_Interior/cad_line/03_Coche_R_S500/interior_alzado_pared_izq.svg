@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18900" height="5000" viewBox="-800 -4700 18900 5000">
+<rect x="-800" y="-4700" width="18900" height="5000" fill="#ffffff"/>
+<g id="guides_axes">
+<line x1="-800" y1="0" x2="-550" y2="0" stroke="#94a3b8" stroke-width="4"/>
+<line x1="17850" y1="0" x2="18100" y2="0" stroke="#94a3b8" stroke-width="4"/>
+<line x1="0" y1="120" x2="0" y2="280" stroke="#94a3b8" stroke-width="4"/>
+<line x1="17300" y1="120" x2="17300" y2="280" stroke="#94a3b8" stroke-width="4"/>
+<line x1="-450" y1="0" x2="17750" y2="0" stroke="#cbd5e1" stroke-width="2.0" stroke-dasharray="60,30"/>
+</g>
+<g id="shell_walls_windows">
+<rect x="0" y="-3550" width="17300" height="2500" fill="#ffffff" stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="0" y="-1050" width="17300" height="100" fill="none" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1050" y="-3040" width="1100" height="1080" rx="18" fill="none" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="4000" y="-3040" width="1750" height="1080" rx="18" fill="none" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5950" y="-3040" width="1750" height="1080" rx="18" fill="none" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="9600" y="-3040" width="1750" height="1080" rx="18" fill="none" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="11550" y="-3040" width="1750" height="1080" rx="18" fill="none" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="15150" y="-3040" width="1100" height="1080" rx="18" fill="none" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="2450" y="-2950" width="1200" height="1900" fill="none" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="3050" y1="-2950" x2="3050" y2="-1050" fill="none" stroke="#334155" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="2535" y="-2900" width="425" height="940" rx="15" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="3140" y="-2900" width="425" height="940" rx="15" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="8050" y="-2950" width="1200" height="1900" fill="none" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="8650" y1="-2950" x2="8650" y2="-1050" fill="none" stroke="#334155" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="8135" y="-2900" width="425" height="940" rx="15" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="8740" y="-2900" width="425" height="940" rx="15" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="13650" y="-2950" width="1200" height="1900" fill="none" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="14250" y1="-2950" x2="14250" y2="-1050" fill="none" stroke="#334155" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="13735" y="-2900" width="425" height="940" rx="15" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="14340" y="-2900" width="425" height="940" rx="15" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="cabinets_cab">
+<rect x="0" y="-3300" width="880" height="2250" fill="#f8fafc" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="55" y="-3210" width="770" height="2070" rx="10" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="16420" y="-3300" width="880" height="2250" fill="#f8fafc" stroke="#334155" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="16475" y="-3210" width="770" height="2070" rx="10" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="seats_pmr">
+<rect x="4000" y="-1550" width="480" height="90" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="4000" y="-1930" width="110" height="380" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="4080" y1="-1050" x2="4080" y2="-1460" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5270" y="-1550" width="480" height="90" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5640" y="-1930" width="110" height="380" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="5350" y1="-1050" x2="5350" y2="-1460" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5950" y="-1550" width="480" height="90" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="5950" y="-1930" width="110" height="380" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="6030" y1="-1050" x2="6030" y2="-1460" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="7220" y="-1550" width="480" height="90" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="7590" y="-1930" width="110" height="380" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="7300" y1="-1050" x2="7300" y2="-1460" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="9600" y="-1550" width="480" height="90" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="9600" y="-1930" width="110" height="380" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="9680" y1="-1050" x2="9680" y2="-1460" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="10870" y="-1550" width="480" height="90" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="11240" y="-1930" width="110" height="380" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="10950" y1="-1050" x2="10950" y2="-1460" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="11550" y="-1550" width="480" height="90" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="11550" y="-1930" width="110" height="380" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="11630" y1="-1050" x2="11630" y2="-1460" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="12820" y="-1550" width="480" height="90" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="13190" y="-1930" width="110" height="380" rx="12" fill="#f8fafc" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="12900" y1="-1050" x2="12900" y2="-1460" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="wall_door_equipment">
+<circle cx="3050" cy="-2050" r="30" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="8650" cy="-2050" r="30" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="14250" cy="-2050" r="30" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="3705" y="-2500" width="150" height="260" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="3780.0" cy="-2370.0" r="22" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="9305" y="-2500" width="150" height="260" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="9380.0" cy="-2370.0" r="22" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="14905" y="-2500" width="150" height="260" rx="10" fill="#e2e8f0" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="14980.0" cy="-2370.0" r="22" fill="#e2e8f0" stroke="#64748b" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="2245" y="-2280" width="150" height="300" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="2270" y="-2255" width="100" height="75" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="2320.0" y1="-2155" x2="2320.0" y2="-2010" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="13445" y="-2280" width="150" height="300" rx="12" fill="#e2e8f0" stroke="#334155" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="13470" y="-2255" width="100" height="75" rx="6" fill="#ffffff" stroke="#64748b" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="13520.0" y1="-2155" x2="13520.0" y2="-2010" fill="none" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

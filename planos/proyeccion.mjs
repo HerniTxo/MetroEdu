@@ -1,6 +1,8 @@
 // Rectángulos de selección en el sistema de coordenadas del SVG original.
 // Las áreas de pulsación esquemáticas no proporcionan cotas al modelo 3D.
 export const capas = {
+  shell_walls_windows:'Paredes y ventanas', cabinets_cab:'Armarios y cabina',
+  seats_pmr:'Asientos y PMR', wall_door_equipment:'Equipos de puerta',
   guides_axes:'Ejes', bogies_couplers:'Bogies y enganches', underframe:'Bajos',
   carbody:'Carrocería', windows_doors:'Ventanas y puertas',
   roof_equipment:'Cubierta', details:'Detalles'
@@ -26,7 +28,14 @@ export function proyectar(svg, vista, coche, catalogo) {
     node.append(title);
     zonas.push({item,capa,node});
   }
-  for (const id of Object.values(coche.zonas).flat()) {
+  if(vista.startsWith('interior_')){
+    proyectarInterior(svg,vista,coche,catalogo,area);
+    // Los bancos y pulsadores deben recibir el clic antes que sus conjuntos.
+    zonas.sort((a,b)=>tamano(b.node)-tamano(a.node));
+    svg.append(...zonas.map(z=>z.node));
+    return zonas;
+  }
+  for (const id of coche.exteriores) {
     const m = catalogo.montajes.get(id);
     const {x,y,z} = m.posicion;
     const ancho = Array.isArray(x) ? x[1]-x[0] : 0;
@@ -71,6 +80,57 @@ export function proyectar(svg, vista, coche, catalogo) {
       } else if (testero && m.lado==='E2') area(m,'bogies_couplers',[-120,-900,240,240]);
     }
   }
+  if(lateral) for(const id of coche.zonas.paredes){
+    const m=catalogo.montajes.get(id);
+    if(!m.hoja || !vista.endsWith(m.lado)) continue;
+    const x=derecho?coche.longitud-m.posicion.x:m.posicion.x;
+    area(m,'details',[x-80,-m.exterior.z-80,160,160]);
+  }
   svg.append(...zonas.map(z=>z.node));
   return zonas;
+}
+
+function tamano(n){
+  return Number(n.getAttribute('width'))*Number(n.getAttribute('height'));
+}
+
+function proyectarInterior(svg,vista,coche,catalogo,area){
+  const planta=vista==='interior_planta_suelo';
+  const seccion=vista==='interior_secciones_transversales';
+  const derecha=vista.endsWith('_der');
+  const horizontal=x=>derecha?coche.longitud-x:x;
+  const intervalo=(a,r)=>Array.isArray(a)?a:[a-r,a+r];
+  for(const id of Object.values(coche.zonas).flat()){
+    const m=catalogo.montajes.get(id);
+    if(!m.interior) continue;
+    dibujar(m);
+    for(const hijo of m.hijos) dibujar(catalogo.montajes.get(hijo));
+  }
+  function dibujar(m){
+    const {x,y,z}=m.posicion;
+    const capa=m.zona==='salon'?'seats_pmr':m.zona==='paredes'?'wall_door_equipment':'cabinets_cab';
+    const [a,b]=intervalo(x,80),[c,d]=intervalo(y,70);
+    if(seccion){
+      // Corte del extremo E1. La sección de asientos es genérica, sin fila identificable.
+      if(m.extremo==='E1') area(m,capa,[1900+c,-z[1],d-c,z[1]-z[0]]);
+      if(m.codigo==='pupitre') area(m,capa,[600,-1980,2600,930]);
+      if(m.codigo==='paso') area(m,'shell_walls_windows',[1900+c,-2950,d-c,1900]);
+      return;
+    }
+    if(planta){
+      if(!m.hoja) area(m,capa,[a,c,b-a,d-c]);
+      return;
+    }
+    if(m.lado && m.lado!==(derecha?'derecho':'izquierdo')) return;
+    if(m.hoja){
+      const centro=horizontal(m.simboloAlzado.x);
+      const simbolo=svg.querySelector('#wall_door_equipment circle[cx="'+centro+'"][cy="-2050"]');
+      if(!simbolo) throw Error('Falta el pulsador '+m.id);
+      simbolo.setAttribute('cx',horizontal(x));
+      simbolo.setAttribute('cy',-z);
+    }
+    if(!z || m.codigo==='tabique' || m.codigo==='paso') return;
+    const [e,f]=intervalo(z,80);
+    area(m,capa,[horizontal(derecha?b:a),-f,b-a,f-e]);
+  }
 }

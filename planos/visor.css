@@ -7,10 +7,18 @@
 .rotulo:not(:empty){padding:12px 16px;background:var(--selected);color:var(--accent);font-weight:650;border-left:4px solid var(--accent)}
 .consulta{margin-top:16px;padding:18px;overflow-wrap:anywhere}
 .consulta p{max-width:85ch}
+.funcion{margin:0;padding:10px 16px;line-height:1.5;overflow-wrap:anywhere}
 .consulta button{margin:4px 6px 4px 0;font-size:14px}
 .filtros{display:flex;flex-wrap:wrap;gap:14px;margin-bottom:14px}
 .filtros label{display:grid;gap:4px;max-width:100%;min-width:0}
 .filtros select{font-size:15px;min-width:0}
+#guia-interior .filtros>div{max-width:100%;min-width:0}
+#guia-interior .filtros label{margin-bottom:4px}
+#guia-interior details{scroll-margin-top:16px}
+#guia-interior details>a{display:inline-block;padding:10px 0}
+@media(max-width:580px){
+  #guia-interior .filtros>div,#guia-interior select{width:100%}
+}
 .consulta summary{color:var(--accent);font-size:16px;padding-left:0}
 .consulta table{border-collapse:collapse;font-size:14px}
 .consulta th,.consulta td{padding:8px;border:1px solid var(--border);text-align:left}
@@ -52,6 +60,11 @@ button:disabled{opacity:.45}
 .semi button{min-width:62px}
 .espacio{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:16px;align-items:start}
 .barra{padding:12px 16px}
+#envolvente label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
+@media(max-width:580px){
+  #envolvente:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
+  #envolvente button:last-child{grid-column:1/-1}
+}
 #marco{height:clamp(300px,42vh,540px);overflow:auto;background:white;border-block:1px solid var(--border);cursor:grab;overscroll-behavior:contain}
 body.a3 #marco{height:65vh}
 #papel,#papel>svg,#papel>img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}

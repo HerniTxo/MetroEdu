@@ -34,11 +34,34 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
             assert.deepEqual(ids.filter(id=>/-p[1-6]$/.test(id)).map(id=>Number(id.at(-1))),lado);
           }
           if (v.view==='planta_bajo_bastidor') assert.ok(ids.some(id=>id.endsWith('-panel')),ruta);
-          // El dibujo fuente se mantiene intacto bajo las zonas interactivas.
+          // Comparar las ventanas con la revisión y el resto con el plano de origen.
           const coincide=await svg.evaluate(async (node,ruta)=>{
             const xml=await (await fetch('./Planos_3D_coches/SVG/'+ruta+'.svg')).text();
             const original=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
             const copia=node.cloneNode(true);
+            if(ruta.includes('/alzado_')){
+              const rev=await (await fetch('./Planos_Interiores_3D/SVG/'+ruta+'.svg')).text();
+              const corregido=new DOMParser().parseFromString(rev,'image/svg+xml');
+              const selector='#windows_doors rect[height="1080"]';
+              const ventanas=[...copia.querySelectorAll(selector)];
+              const esperadas=[...corregido.querySelectorAll(selector)];
+              const extremos=ruta.includes('_M_')?1:2;
+              const selectorBoton='#details circle[cy="-1750"]';
+              const botones=[...copia.querySelectorAll(selectorBoton)];
+              const centros=[...original.querySelectorAll(selectorBoton)];
+              if(botones.length!==3) return false;
+              for(const [i,b] of botones.entries()){
+                const delta=Number(b.getAttribute('cx'))-Number(centros[i].getAttribute('cx'));
+                if(delta!==(ruta.includes('S600')?100:-100)) return false;
+                if(ruta.startsWith('livery_color') && b.getAttribute('fill')!=='#16c963') return false;
+                b.remove();
+                centros[i].remove();
+              }
+              for(const ancho of ['1100','850'])
+                if(ventanas.filter(v=>v.getAttribute('width')===ancho).length!==extremos) return false;
+              if(ventanas.length!==esperadas.length || ventanas.some((v,i)=>!v.isEqualNode(esperadas[i]))) return false;
+              for(const dibujo of [original,copia]) dibujo.querySelectorAll(selector).forEach(n=>n.remove());
+            }
             copia.querySelectorAll('[data-component]').forEach(n=>n.remove());
             copia.removeAttribute('aria-label');
             copia.querySelectorAll('[style=""]').forEach(n=>n.removeAttribute('style'));
@@ -50,6 +73,28 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       }
     }
     assert.equal(total,64);
+    const interiores=require('../Planos_Interiores_3D/cotas_interiores_maestras.json');
+    for(const modelo of Object.values(datos.cars)){
+      await p.selectOption('#unidad',modelo.is_600?'ut600-5':'ut500-5');
+      await p.locator('#semis button').getByText({M:'M1',N:'N2',R:'R5'}[modelo.car_type]).click();
+      const car=interiores.cars[modelo.code];
+      for(const {view} of interiores.png_calibration_interior[modelo.code]){
+        await p.selectOption('#vista',view);
+        for(const estilo of ['color','linea']){
+          await p.click('#'+estilo);
+          await svg.locator('[data-component]').first().waitFor();
+          assert.ok((await p.getAttribute('#original','href')).endsWith(view+'.png'));
+          if(view.includes('alzado')){
+            const xs=await svg.locator('#wall_door_equipment circle[cy="-1750"]').evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('cx'))));
+            assert.deepEqual(xs,car.doors_x.map(x=>(view.endsWith('der')?car.length-x:x)+(modelo.is_600?100:-100)));
+            await svg.locator('[data-component*="-apertura-"]').first().click();
+            assert.match(await p.innerText('#funcion2d'),/Solicita la apertura/);
+          }
+          total++;
+        }
+      }
+    }
+    assert.equal(total,112);
     await p.check('#cotas');
     for (const vista of ['vista_testero_seccion','alzado_derecho','planta_cubierta','planta_bajo_bastidor']){
       await p.selectOption('#vista',vista);
@@ -77,13 +122,14 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     assert.ok(await bf.isHidden());
     await p.getByLabel('Bajos',{exact:true}).check();
     await p.click('#dossier');
-    for(let i=1;i<=17;i++){
+    for(let i=1;i<=33;i++){
       await p.selectOption('#lamina',String(i));
       await p.locator('#papel img').evaluate(img=>img.decode());
-      assert.ok((await p.getAttribute('#original','href')).endsWith('#page='+i));
+      assert.ok((await p.getAttribute('#original','href')).endsWith('#page='+(i>17?i-17:i)));
     }
-    await p.selectOption('#lamina','7');
-    await p.click('#ficha button');
+    await p.selectOption('#lamina',{value:'7'});
+    await p.locator('#papel img').evaluate(img=>img.decode());
+    await p.locator('#ficha').getByRole('button',{name:'Abrir plano interactivo'}).click();
     await svg.waitFor();
     assert.match(await p.innerText('#ficha'),/UT 500 · R5 · Semiunidad 1/);
     assert.equal(await p.inputValue('#vista'),'planta_cubierta');
@@ -104,6 +150,6 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       assert.match(await movil.innerText('#ficha'),/Bloque de freno R/);
     }
     assert.deepEqual(errores,[]);
-    console.log('64 SVG y 17 láminas comprobados sin WebGL.');
+    console.log('112 SVG y 33 láminas comprobados sin WebGL.');
   } finally { await browser.close(); }
 })();

@@ -46,7 +46,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
           const cuerpo=motor.perfil(g.cross_section_half_profile_yz,c.longitud);
           const tam=new T.Box3().setFromObject(cuerpo).getSize(new T.Vector3());
           comprobar(Math.abs(tam.x-c.longitud/1000)<1e-5 && Math.abs(tam.z-2.8)<1e-5,c.id);
-          for(const id of Object.values(c.zonas).flat()) {
+          for(const id of c.exteriores) {
             const grupo=motor.conjunto(id);
             if (!grupo) {
               comprobar(id.includes('pna-z'),id);
@@ -70,8 +70,8 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const motor=crearGenerador(T,datos,cat,{variantes});
       const a=motor.pieza('ut500-m1-p1');
       const b=motor.pieza('ut500-m1-p2');
-      comprobar(a.position.distanceTo(new T.Vector3(3.55,2.075,-1.4))<1e-6,'Ejes incorrectos');
-      comprobar(b.position.z===1.4 && b.rotation.y===0 && a.rotation.y===Math.PI,'Costados');
+      comprobar(a.position.distanceTo(new T.Vector3(3.55,2.075,1.4))<1e-6,'Ejes incorrectos');
+      comprobar(b.position.z===-1.4 && b.rotation.y===Math.PI && a.rotation.y===0,'Costados');
       const mesh=a.children[0].children[0];
       comprobar(mesh.geometry===b.children[0].children[0].geometry,'Sin reutilización');
       const construir=({caja})=>caja(0xffffff,0,0,0,50,50,50);

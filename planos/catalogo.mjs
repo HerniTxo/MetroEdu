@@ -1,9 +1,12 @@
+import {funciones} from './funciones.mjs';
+
 // Coordenadas locales en mm. X parte de E1. Y positivo a la izquierda. Z desde el carril.
 const guia = 'Planos_3D_coches/README_Guia_Tecnica_y_Modelado_3D.md';
 const cotas = 'Planos_3D_coches/cotas_maestras.json';
 const clave = texto => texto.toLowerCase().replaceAll('/', '-').replaceAll('_', '-');
 
 export const zonas = {
+  ...zonasInteriores,
   caja: 'Carrocería y puertas', cubierta: 'Cubierta', bajos: 'Bajo bastidor',
   bogies: 'Bogies y rodadura', uniones: 'Enganches y uniones'
 };
@@ -55,19 +58,20 @@ export function crearCatalogo(datos, biblioteca) {
     const { id, serie, letra } = coche;
     const base = cotas + '#/cars/' + modelo.code;
     function instalar(codigo, tipo, nombre, zona, opciones = {}) {
+      const interior=Object.hasOwn(zonasInteriores,zona);
       const { padre, posicion = null, lado = null, fuente = guia, detalle = '',
         apartado = 3, estado = 'Ubicación parcial' } = opciones;
       const objeto = 'tren-' + tipo;
       const categoria = zona === 'bajos' ?
         (apartado === 5 ? 'Neumática y freno' : 'Tracción y equipos eléctricos') : zonas[zona];
       if (!objetos.has(objeto)) registrar(objetos, {
-        id: objeto, nombre, categoria, series: [], instalaciones: [], fuente: guia, apartado
+        id: objeto, nombre, funcion:funciones[tipo] ?? '', categoria, series: [], instalaciones: [], interior, fuente: interior?guiaInterior:guia, apartado
       });
       const def = objetos.get(objeto);
       if (!def.series.includes(serie)) def.series.push(serie);
       const montaje = registrar(montajes, {
         id: (padre?.id ?? id) + '-' + clave(codigo), codigo, objeto, coche: id, serie,
-        zona, lado, posicion, fuente, estado, detalle, padre: padre?.id ?? null, hijos: []
+        zona, interior, lado, posicion, fuente, estado, detalle, padre: padre?.id ?? null, hijos: []
       });
       def.instalaciones.push(montaje.id);
       if (padre) padre.hijos.push(montaje.id);
@@ -160,6 +164,8 @@ export function crearCatalogo(datos, biblioteca) {
           y:[-g.gangway_outer_width/2,g.gangway_outer_width/2], z:[g.gangway_z_min,g.gangway_z_max]}
       });
     }
+    coche.exteriores=Object.values(coche.zonas).flat();
+    equiparInterior(coche,instalar);
   }
 
   for (const serie of [500,550,600]) {
@@ -183,9 +189,12 @@ export function crearCatalogo(datos, biblioteca) {
         const { sentido } = semi;
         const inicio = unidad.longitud + (unidad.coches.length ? g.inter_car_gap : 0);
         unidad.longitud = inicio + modelo.length;
-        unidad.coches.push({id, semiunidad:semi.numero, sentido, origenX:sentido === 1 ? inicio : unidad.longitud});
+        unidad.coches.push({id, semiunidad:semi.numero, sentido, origenX:sentido === 1 ? inicio : unidad.longitud,
+          dotacion:{armario:id+'-arm-esc',nombre:dotacion(numero,cantidad),fuente:guiaInterior+' §5'}});
       }
+      unidad.plazas=unidad.coches.reduce((suma,p)=>suma+coches.get(p.id).interior.plazas,0);
     }
   }
   return { objetos, coches, montajes, unidades };
 }
+import {equiparInterior, zonasInteriores, guiaInterior, dotacion} from './interiores.mjs';

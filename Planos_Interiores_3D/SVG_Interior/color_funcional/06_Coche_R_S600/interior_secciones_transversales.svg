@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="7600" height="5000" viewBox="-3800 -4700 7600 5000">
+<rect x="-3800" y="-4700" width="7600" height="5000" fill="#ffffff"/>
+<g id="guides_axes">
+<line x1="-1900" y1="-4700" x2="-1900" y2="-4450" stroke="#94a3b8" stroke-width="4"/>
+<line x1="-1900" y1="50" x2="-1900" y2="300" stroke="#94a3b8" stroke-width="4"/>
+<line x1="-3300" y1="0" x2="-500" y2="0" stroke="#cbd5e1" stroke-width="2.5"/>
+<line x1="1900" y1="-4700" x2="1900" y2="-4450" stroke="#94a3b8" stroke-width="4"/>
+<line x1="1900" y1="50" x2="1900" y2="300" stroke="#94a3b8" stroke-width="4"/>
+<line x1="500" y1="0" x2="3300" y2="0" stroke="#cbd5e1" stroke-width="2.5"/>
+</g>
+<g id="shell_walls_windows">
+<polygon points="-1900.0,-1050.0 -3300.0,-1050.0 -3300.0,-3100.0 -3275.0,-3350.0 -3160.0,-3490.0 -2980.0,-3550.0 -1900.0,-3550.0 -1900.0,-3550.0 -820.0,-3550.0 -640.0,-3490.0 -525.0,-3350.0 -500.0,-3100.0 -500.0,-1050.0 -1900.0,-1050.0" fill="#e5e7eb" stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="-1900.0,-1050.0 -3200.0,-1050.0 -3200.0,-3100.0 -3160.0,-3330.0 -2960.0,-3470.0 -1900.0,-3470.0 -1900.0,-3470.0 -840.0,-3470.0 -640.0,-3330.0 -600.0,-3100.0 -600.0,-1050.0 -1900.0,-1050.0" fill="#f1f5f9" stroke="#334155" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="-3290" y="-3040" width="80" height="1080" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="-590" y="-3040" width="80" height="1080" fill="#cbd5e1" stroke="#0f172a" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1900.0,-1050.0 500.0,-1050.0 500.0,-3100.0 525.0,-3350.0 640.0,-3490.0 820.0,-3550.0 1900.0,-3550.0 1900.0,-3550.0 2980.0,-3550.0 3160.0,-3490.0 3275.0,-3350.0 3300.0,-3100.0 3300.0,-1050.0 1900.0,-1050.0" fill="#e5e7eb" stroke="#0f172a" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polygon points="1900.0,-1050.0 600.0,-1050.0 600.0,-3100.0 640.0,-3330.0 840.0,-3470.0 1900.0,-3470.0 1900.0,-3470.0 2960.0,-3470.0 3160.0,-3330.0 3200.0,-3100.0 3200.0,-1050.0 1900.0,-1050.0" fill="#f1f5f9" stroke="#334155" stroke-width="2.8" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="1100" y="-3050" width="1600" height="2000" fill="#e2e8f0" stroke="#334155" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="cabinets_cab">
+<rect x="600" y="-3300" width="500" height="2250" fill="#1e3a5f" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="2700" y="-3300" width="500" height="2250" fill="#2563eb" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="seats_pmr">
+<rect x="-3180" y="-1550" width="860" height="90" rx="14" fill="#3b82f6" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="-3180" y="-1930" width="860" height="380" rx="18" fill="#1d4ed8" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="-2750.0" y1="-1930" x2="-2750.0" y2="-1460" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="-1480" y="-1550" width="860" height="90" rx="14" fill="#3b82f6" stroke="#0f172a" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="-1480" y="-1930" width="860" height="380" rx="18" fill="#1d4ed8" stroke="#0f172a" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="-1050.0" y1="-1930" x2="-1050.0" y2="-1460" fill="none" stroke="#334155" stroke-width="2.0" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

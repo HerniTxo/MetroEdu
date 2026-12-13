@@ -1,8 +1,8 @@
 import { construirPieza } from './piezas.mjs';
 import { variantes3D } from './variantes.mjs';
 
-// El catálogo conserva X, Y, Z en mm. En la escena Y es vertical y +Z mira a la derecha.
-export const metros = ([x,y,z]) => [x/1000,z/1000,-y/1000];
+// Mirando hacia E1 (−X), la izquierda del maquinista corresponde a +Z.
+export const metros = ([x,y,z]) => [x/1000,z/1000,y/1000];
 const centro = valor => Array.isArray(valor) ? (valor[0]+valor[1])/2 : valor;
 const medida = valor => Array.isArray(valor) ? valor[1]-valor[0] : null;
 
@@ -13,7 +13,7 @@ export function anclaje(m, g) {
     m.zona==='bogies' && !m.padre ? 0 : centro(p.z);
   const origen = [centro(p.x),centro(p.y),altura];
   if (!origen.every(Number.isFinite)) return null;
-  const giro = {izquierdo:Math.PI,E1:-Math.PI/2,E2:Math.PI/2}[m.lado] ?? 0;
+  const giro = {derecho:Math.PI,E1:-Math.PI/2,E2:Math.PI/2}[m.lado] ?? 0;
   return {origen,giro,largo:medida(p.x),alto:medida(p.z),ancho:medida(p.y)};
 }
 
@@ -56,7 +56,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       const pieza=caja(color,...medio.toArray(),grosor,delta.length(),grosor);
       pieza.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());
     }
-    return {caja,cilindro,barra,raiz,material,simple,T,g};
+    return {caja,cilindro,barra,raiz,material,forma,simple,T,g};
   }
   function pieza(id) {
     const m=catalogo.montajes.get(id);

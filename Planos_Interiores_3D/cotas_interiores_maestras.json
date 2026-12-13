@@ -1,0 +1,1986 @@
+{
+  "units": "millimeters",
+  "png_scale_px_per_mm": 0.5,
+  "interior_envelope": {
+    "floor_z": 1050,
+    "structural_arch_top_z": 3470,
+    "outer_roof_shell_z": 3550,
+    "cabinet_top_z": 3300,
+    "interior_wall_half_width_y": 1300,
+    "interior_clear_width": 2600,
+    "gangway_clear_width": 1600,
+    "cab_desk_width_y": 2600,
+    "cab_bulkhead_outer_x": 2520,
+    "cab_corridor_width": 700,
+    "aisle_between_seats": 840,
+    "seat_bench_depth": 480,
+    "seat_bench_width": 860,
+    "seat_cushion_z": 1550,
+    "seat_back_top_z": 1930,
+    "end_window_clear_width": 1100,
+    "end_opaque_frit_width": 850,
+    "center_window_clear_width": 1750
+  },
+  "cars": {
+    "Coche_M_S500-550": {
+      "series": "500-550",
+      "car_type": "M",
+      "code": "Coche_M_S500-550",
+      "folder": "01_Coche_M_S500-550",
+      "length": 17800,
+      "is_m": true,
+      "is_r": false,
+      "is_600": false,
+      "doors_x": [
+        3550,
+        9150,
+        14750
+      ],
+      "ext_window_bays": [
+        {
+          "x1": 4150,
+          "x2": 8550,
+          "type": "double",
+          "panes": [
+            [
+              4500,
+              6250
+            ],
+            [
+              6450,
+              8200
+            ]
+          ]
+        },
+        {
+          "x1": 9750,
+          "x2": 14150,
+          "type": "double",
+          "panes": [
+            [
+              10100,
+              11850
+            ],
+            [
+              12050,
+              13800
+            ]
+          ]
+        },
+        {
+          "x1": 15350,
+          "x2": 17800,
+          "type": "end_e2",
+          "panes": [
+            [
+              15650,
+              16750
+            ]
+          ],
+          "opaque": [
+            16850,
+            17700
+          ]
+        }
+      ],
+      "cabinets": [
+        [
+          1920,
+          2520,
+          350,
+          1300,
+          "cab_bt",
+          "ARM-BT-M",
+          "Armario BT Cabina (magnetotérmicos y CCU/SICAS)",
+          false
+        ],
+        [
+          1920,
+          2520,
+          -1300,
+          -350,
+          "cab_aux",
+          "ARM-AUX-M",
+          "Armario AUX Cabina (Evap. A/A, ATP/ATO, engrase)",
+          false
+        ],
+        [
+          17000,
+          17800,
+          800,
+          1300,
+          "cab_aa",
+          "ARM-AA",
+          "Armario A.A. Viajeros (y conv. emergencia 2 kVA)",
+          false
+        ],
+        [
+          17000,
+          17800,
+          -1300,
+          -800,
+          "cab_esc",
+          "ARM-ESC",
+          "Armario Escalera / Extintor / Dotación",
+          false
+        ]
+      ],
+      "tertulias": [
+        [
+          6450,
+          8200,
+          "both"
+        ],
+        [
+          10100,
+          11850,
+          "both"
+        ],
+        [
+          12050,
+          13800,
+          "both"
+        ]
+      ],
+      "pmr_zone": [
+        4300,
+        6200,
+        420,
+        1280
+      ],
+      "seat_count_fixed": 24,
+      "unlock_panels": [
+        [
+          4280,
+          "left",
+          "DESB-P1",
+          "Desbloqueo interior P1 (izq. desde interior)"
+        ],
+        [
+          2820,
+          "right",
+          "DESB-P2",
+          "Desbloqueo interior P2 (izq. desde interior)"
+        ],
+        [
+          9880,
+          "left",
+          "DESB-P3",
+          "Desbloqueo interior P3 (izq. desde interior)"
+        ],
+        [
+          8420,
+          "right",
+          "DESB-P4",
+          "Desbloqueo interior P4 (izq. desde interior)"
+        ],
+        [
+          15480,
+          "left",
+          "DESB-P5",
+          "Desbloqueo interior P5 (izq. desde interior)"
+        ],
+        [
+          14020,
+          "right",
+          "DESB-P6",
+          "Desbloqueo interior P6 (izq. desde interior)"
+        ]
+      ],
+      "alarms": [
+        [
+          4280,
+          "right",
+          "T1",
+          "Tirador alarma / interfono T1 (pared derecha junto P2)"
+        ],
+        [
+          8420,
+          "left",
+          "T2",
+          "Tirador alarma / interfono T2 (pared izquierda junto P3)"
+        ],
+        [
+          15480,
+          "right",
+          "T3",
+          "Tirador alarma / interfono T3 (pared derecha junto P6)"
+        ]
+      ]
+    },
+    "Coche_N_S500-550": {
+      "series": "500-550",
+      "car_type": "N",
+      "code": "Coche_N_S500-550",
+      "folder": "02_Coche_N_S500-550",
+      "length": 17300,
+      "is_m": false,
+      "is_r": false,
+      "is_600": false,
+      "doors_x": [
+        3050,
+        8650,
+        14250
+      ],
+      "ext_window_bays": [
+        {
+          "x1": 0,
+          "x2": 2450,
+          "type": "end_e1",
+          "panes": [
+            [
+              1050,
+              2150
+            ]
+          ],
+          "opaque": [
+            100,
+            950
+          ]
+        },
+        {
+          "x1": 3650,
+          "x2": 8050,
+          "type": "double",
+          "panes": [
+            [
+              4000,
+              5750
+            ],
+            [
+              5950,
+              7700
+            ]
+          ]
+        },
+        {
+          "x1": 9250,
+          "x2": 13650,
+          "type": "double",
+          "panes": [
+            [
+              9600,
+              11350
+            ],
+            [
+              11550,
+              13300
+            ]
+          ]
+        },
+        {
+          "x1": 14850,
+          "x2": 17300,
+          "type": "end_e2",
+          "panes": [
+            [
+              15150,
+              16250
+            ]
+          ],
+          "opaque": [
+            16350,
+            17200
+          ]
+        }
+      ],
+      "cabinets": [
+        [
+          0,
+          780,
+          800,
+          1300,
+          "cab_bt",
+          "ARM-BT-N",
+          "Armario BT Coche N",
+          false
+        ],
+        [
+          0,
+          780,
+          -1300,
+          -800,
+          "cab_aux",
+          "ARM-AUX-N",
+          "Armario BT Auxiliar / Comunicaciones Coche N",
+          false
+        ],
+        [
+          16520,
+          17300,
+          800,
+          1300,
+          "cab_aa",
+          "ARM-AA",
+          "Armario A.A. Viajeros Coche N",
+          false
+        ],
+        [
+          16520,
+          17300,
+          -1300,
+          -800,
+          "cab_esc",
+          "ARM-ESC",
+          "Armario Escalera / Extintor / Dotación",
+          false
+        ]
+      ],
+      "tertulias": [
+        [
+          4000,
+          5750,
+          "both"
+        ],
+        [
+          5950,
+          7700,
+          "both"
+        ],
+        [
+          9600,
+          11350,
+          "both"
+        ],
+        [
+          11550,
+          13300,
+          "both"
+        ]
+      ],
+      "pmr_zone": null,
+      "seat_count_fixed": 32,
+      "unlock_panels": [
+        [
+          3780,
+          "left",
+          "DESB-P1",
+          "Desbloqueo interior P1 (izq. desde interior)"
+        ],
+        [
+          2320,
+          "right",
+          "DESB-P2",
+          "Desbloqueo interior P2 (izq. desde interior)"
+        ],
+        [
+          9380,
+          "left",
+          "DESB-P3",
+          "Desbloqueo interior P3 (izq. desde interior)"
+        ],
+        [
+          7920,
+          "right",
+          "DESB-P4",
+          "Desbloqueo interior P4 (izq. desde interior)"
+        ],
+        [
+          14980,
+          "left",
+          "DESB-P5",
+          "Desbloqueo interior P5 (izq. desde interior)"
+        ],
+        [
+          13520,
+          "right",
+          "DESB-P6",
+          "Desbloqueo interior P6 (izq. desde interior)"
+        ]
+      ],
+      "alarms": [
+        [
+          2320,
+          "left",
+          "T1",
+          "Tirador alarma / interfono T1 (pared izquierda junto P1)"
+        ],
+        [
+          9380,
+          "right",
+          "T2",
+          "Tirador alarma / interfono T2 (pared derecha junto P4)"
+        ],
+        [
+          13520,
+          "left",
+          "T3",
+          "Tirador alarma / interfono T3 (pared izquierda junto P5)"
+        ]
+      ]
+    },
+    "Coche_R_S500": {
+      "series": "500",
+      "car_type": "R",
+      "code": "Coche_R_S500",
+      "folder": "03_Coche_R_S500",
+      "length": 17300,
+      "is_m": false,
+      "is_r": true,
+      "is_600": false,
+      "doors_x": [
+        3050,
+        8650,
+        14250
+      ],
+      "ext_window_bays": [
+        {
+          "x1": 0,
+          "x2": 2450,
+          "type": "end_e1",
+          "panes": [
+            [
+              1050,
+              2150
+            ]
+          ],
+          "opaque": [
+            100,
+            950
+          ]
+        },
+        {
+          "x1": 3650,
+          "x2": 8050,
+          "type": "double",
+          "panes": [
+            [
+              4000,
+              5750
+            ],
+            [
+              5950,
+              7700
+            ]
+          ]
+        },
+        {
+          "x1": 9250,
+          "x2": 13650,
+          "type": "double",
+          "panes": [
+            [
+              9600,
+              11350
+            ],
+            [
+              11550,
+              13300
+            ]
+          ]
+        },
+        {
+          "x1": 14850,
+          "x2": 17300,
+          "type": "end_e2",
+          "panes": [
+            [
+              15150,
+              16250
+            ]
+          ],
+          "opaque": [
+            16350,
+            17200
+          ]
+        }
+      ],
+      "cabinets": [
+        [
+          0,
+          880,
+          800,
+          1300,
+          "cab_bt",
+          "ARM-BT-R",
+          "Armario BT Coche R",
+          false
+        ],
+        [
+          0,
+          880,
+          -1300,
+          -800,
+          "cab_aux",
+          "ARM-AUX-R",
+          "Armario BT Auxiliar Coche R",
+          false
+        ],
+        [
+          16420,
+          17300,
+          800,
+          1300,
+          "cab_aa",
+          "ARM-AA",
+          "Armario A.A. Viajeros Coche R (chaflán STONE)",
+          true
+        ],
+        [
+          16420,
+          17300,
+          -1300,
+          -800,
+          "cab_esc",
+          "ARM-ESC",
+          "Armario Escalera / Extintor / Dotación (Plataforma en 5c)",
+          false
+        ]
+      ],
+      "tertulias": [
+        [
+          4000,
+          5750,
+          "both"
+        ],
+        [
+          5950,
+          7700,
+          "both"
+        ],
+        [
+          9600,
+          11350,
+          "both"
+        ],
+        [
+          11550,
+          13300,
+          "both"
+        ]
+      ],
+      "pmr_zone": null,
+      "seat_count_fixed": 32,
+      "unlock_panels": [
+        [
+          3780,
+          "left",
+          "DESB-P1",
+          "Desbloqueo interior P1 (izq. desde interior)"
+        ],
+        [
+          2320,
+          "right",
+          "DESB-P2",
+          "Desbloqueo interior P2 (izq. desde interior)"
+        ],
+        [
+          9380,
+          "left",
+          "DESB-P3",
+          "Desbloqueo interior P3 (izq. desde interior)"
+        ],
+        [
+          7920,
+          "right",
+          "DESB-P4",
+          "Desbloqueo interior P4 (izq. desde interior)"
+        ],
+        [
+          14980,
+          "left",
+          "DESB-P5",
+          "Desbloqueo interior P5 (izq. desde interior)"
+        ],
+        [
+          13520,
+          "right",
+          "DESB-P6",
+          "Desbloqueo interior P6 (izq. desde interior)"
+        ]
+      ],
+      "alarms": [
+        [
+          2320,
+          "left",
+          "T1",
+          "Tirador alarma / interfono T1 (pared izquierda junto P1)"
+        ],
+        [
+          9380,
+          "right",
+          "T2",
+          "Tirador alarma / interfono T2 (pared derecha junto P4)"
+        ],
+        [
+          13520,
+          "left",
+          "T3",
+          "Tirador alarma / interfono T3 (pared izquierda junto P5)"
+        ]
+      ]
+    },
+    "Coche_M_S600": {
+      "series": "600",
+      "car_type": "M",
+      "code": "Coche_M_S600",
+      "folder": "04_Coche_M_S600",
+      "length": 17800,
+      "is_m": true,
+      "is_r": false,
+      "is_600": true,
+      "doors_x": [
+        3550,
+        9150,
+        14750
+      ],
+      "ext_window_bays": [
+        {
+          "x1": 4150,
+          "x2": 8550,
+          "type": "double",
+          "panes": [
+            [
+              4500,
+              6250
+            ],
+            [
+              6450,
+              8200
+            ]
+          ]
+        },
+        {
+          "x1": 9750,
+          "x2": 14150,
+          "type": "double",
+          "panes": [
+            [
+              10100,
+              11850
+            ],
+            [
+              12050,
+              13800
+            ]
+          ]
+        },
+        {
+          "x1": 15350,
+          "x2": 17800,
+          "type": "end_e2",
+          "panes": [
+            [
+              15650,
+              16750
+            ]
+          ],
+          "opaque": [
+            16850,
+            17700
+          ]
+        }
+      ],
+      "cabinets": [
+        [
+          1920,
+          2520,
+          350,
+          1300,
+          "cab_bt",
+          "ARM-BT-M",
+          "Armario BT Cabina (magnetotérmicos y CCU/SICAS)",
+          false
+        ],
+        [
+          1920,
+          2520,
+          -1300,
+          -350,
+          "cab_aux",
+          "ARM-AUX-M",
+          "Armario AUX Cabina (Evap. A/A, ATP/ATO, engrase)",
+          false
+        ],
+        [
+          17000,
+          17800,
+          800,
+          1300,
+          "cab_aa",
+          "ARM-AA",
+          "Armario A.A. Viajeros (y conv. emergencia 2 kVA)",
+          false
+        ],
+        [
+          17000,
+          17800,
+          -1300,
+          -800,
+          "cab_esc",
+          "ARM-ESC",
+          "Armario Escalera / Extintor / Dotación",
+          false
+        ]
+      ],
+      "tertulias": [
+        [
+          6450,
+          8200,
+          "both"
+        ],
+        [
+          10100,
+          11850,
+          "both"
+        ],
+        [
+          12050,
+          13800,
+          "both"
+        ]
+      ],
+      "pmr_zone": [
+        4300,
+        6200,
+        420,
+        1280
+      ],
+      "seat_count_fixed": 24,
+      "unlock_panels": [
+        [
+          4280,
+          "left",
+          "DESB-P1",
+          "Desbloqueo interior P1 (izq. desde interior)"
+        ],
+        [
+          2820,
+          "right",
+          "DESB-P2",
+          "Desbloqueo interior P2 (izq. desde interior)"
+        ],
+        [
+          9880,
+          "left",
+          "DESB-P3",
+          "Desbloqueo interior P3 (izq. desde interior)"
+        ],
+        [
+          8420,
+          "right",
+          "DESB-P4",
+          "Desbloqueo interior P4 (izq. desde interior)"
+        ],
+        [
+          15480,
+          "left",
+          "DESB-P5",
+          "Desbloqueo interior P5 (izq. desde interior)"
+        ],
+        [
+          14020,
+          "right",
+          "DESB-P6",
+          "Desbloqueo interior P6 (izq. desde interior)"
+        ]
+      ],
+      "alarms": [
+        [
+          4280,
+          "right",
+          "T1",
+          "Tirador alarma / interfono T1 (pared derecha junto P2)"
+        ],
+        [
+          8420,
+          "left",
+          "T2",
+          "Tirador alarma / interfono T2 (pared izquierda junto P3)"
+        ],
+        [
+          15480,
+          "right",
+          "T3",
+          "Tirador alarma / interfono T3 (pared derecha junto P6)"
+        ]
+      ]
+    },
+    "Coche_N_S600": {
+      "series": "600",
+      "car_type": "N",
+      "code": "Coche_N_S600",
+      "folder": "05_Coche_N_S600",
+      "length": 17300,
+      "is_m": false,
+      "is_r": false,
+      "is_600": true,
+      "doors_x": [
+        3050,
+        8650,
+        14250
+      ],
+      "ext_window_bays": [
+        {
+          "x1": 0,
+          "x2": 2450,
+          "type": "end_e1",
+          "panes": [
+            [
+              1050,
+              2150
+            ]
+          ],
+          "opaque": [
+            100,
+            950
+          ]
+        },
+        {
+          "x1": 3650,
+          "x2": 8050,
+          "type": "double",
+          "panes": [
+            [
+              4000,
+              5750
+            ],
+            [
+              5950,
+              7700
+            ]
+          ]
+        },
+        {
+          "x1": 9250,
+          "x2": 13650,
+          "type": "double",
+          "panes": [
+            [
+              9600,
+              11350
+            ],
+            [
+              11550,
+              13300
+            ]
+          ]
+        },
+        {
+          "x1": 14850,
+          "x2": 17300,
+          "type": "end_e2",
+          "panes": [
+            [
+              15150,
+              16250
+            ]
+          ],
+          "opaque": [
+            16350,
+            17200
+          ]
+        }
+      ],
+      "cabinets": [
+        [
+          0,
+          780,
+          800,
+          1300,
+          "cab_bt",
+          "ARM-BT-N",
+          "Armario BT Coche N",
+          false
+        ],
+        [
+          0,
+          780,
+          -1300,
+          -800,
+          "cab_aux",
+          "ARM-AUX-N",
+          "Armario BT Auxiliar / Comunicaciones Coche N",
+          false
+        ],
+        [
+          16520,
+          17300,
+          800,
+          1300,
+          "cab_aa",
+          "ARM-AA",
+          "Armario A.A. Viajeros Coche N",
+          false
+        ],
+        [
+          16520,
+          17300,
+          -1300,
+          -800,
+          "cab_esc",
+          "ARM-ESC",
+          "Armario Escalera / Extintor / Dotación",
+          false
+        ]
+      ],
+      "tertulias": [
+        [
+          4000,
+          5750,
+          "both"
+        ],
+        [
+          5950,
+          7700,
+          "both"
+        ],
+        [
+          9600,
+          11350,
+          "both"
+        ],
+        [
+          11550,
+          13300,
+          "both"
+        ]
+      ],
+      "pmr_zone": null,
+      "seat_count_fixed": 32,
+      "unlock_panels": [
+        [
+          3780,
+          "left",
+          "DESB-P1",
+          "Desbloqueo interior P1 (izq. desde interior)"
+        ],
+        [
+          2320,
+          "right",
+          "DESB-P2",
+          "Desbloqueo interior P2 (izq. desde interior)"
+        ],
+        [
+          9380,
+          "left",
+          "DESB-P3",
+          "Desbloqueo interior P3 (izq. desde interior)"
+        ],
+        [
+          7920,
+          "right",
+          "DESB-P4",
+          "Desbloqueo interior P4 (izq. desde interior)"
+        ],
+        [
+          14980,
+          "left",
+          "DESB-P5",
+          "Desbloqueo interior P5 (izq. desde interior)"
+        ],
+        [
+          13520,
+          "right",
+          "DESB-P6",
+          "Desbloqueo interior P6 (izq. desde interior)"
+        ]
+      ],
+      "alarms": [
+        [
+          2320,
+          "left",
+          "T1",
+          "Tirador alarma / interfono T1 (pared izquierda junto P1)"
+        ],
+        [
+          9380,
+          "right",
+          "T2",
+          "Tirador alarma / interfono T2 (pared derecha junto P4)"
+        ],
+        [
+          13520,
+          "left",
+          "T3",
+          "Tirador alarma / interfono T3 (pared izquierda junto P5)"
+        ]
+      ]
+    },
+    "Coche_R_S600": {
+      "series": "600",
+      "car_type": "R",
+      "code": "Coche_R_S600",
+      "folder": "06_Coche_R_S600",
+      "length": 17300,
+      "is_m": false,
+      "is_r": true,
+      "is_600": true,
+      "doors_x": [
+        3050,
+        8650,
+        14250
+      ],
+      "ext_window_bays": [
+        {
+          "x1": 0,
+          "x2": 2450,
+          "type": "end_e1",
+          "panes": [
+            [
+              1050,
+              2150
+            ]
+          ],
+          "opaque": [
+            100,
+            950
+          ]
+        },
+        {
+          "x1": 3650,
+          "x2": 8050,
+          "type": "double",
+          "panes": [
+            [
+              4000,
+              5750
+            ],
+            [
+              5950,
+              7700
+            ]
+          ]
+        },
+        {
+          "x1": 9250,
+          "x2": 13650,
+          "type": "double",
+          "panes": [
+            [
+              9600,
+              11350
+            ],
+            [
+              11550,
+              13300
+            ]
+          ]
+        },
+        {
+          "x1": 14850,
+          "x2": 17300,
+          "type": "end_e2",
+          "panes": [
+            [
+              15150,
+              16250
+            ]
+          ],
+          "opaque": [
+            16350,
+            17200
+          ]
+        }
+      ],
+      "cabinets": [
+        [
+          0,
+          880,
+          800,
+          1300,
+          "cab_bt",
+          "ARM-BT-R",
+          "Armario BT Coche R",
+          false
+        ],
+        [
+          0,
+          880,
+          -1300,
+          -800,
+          "cab_aux",
+          "ARM-AUX-R",
+          "Armario BT Auxiliar Coche R",
+          false
+        ],
+        [
+          16420,
+          17300,
+          800,
+          1300,
+          "cab_aa",
+          "ARM-AA",
+          "Armario A.A. Viajeros Coche R (chaflán STONE)",
+          true
+        ],
+        [
+          16420,
+          17300,
+          -1300,
+          -800,
+          "cab_esc",
+          "ARM-ESC",
+          "Armario Escalera / Extintor / Dotación (Plataforma en 5c)",
+          false
+        ]
+      ],
+      "tertulias": [
+        [
+          4000,
+          5750,
+          "both"
+        ],
+        [
+          5950,
+          7700,
+          "both"
+        ],
+        [
+          9600,
+          11350,
+          "both"
+        ],
+        [
+          11550,
+          13300,
+          "both"
+        ]
+      ],
+      "pmr_zone": null,
+      "seat_count_fixed": 32,
+      "unlock_panels": [
+        [
+          3780,
+          "left",
+          "DESB-P1",
+          "Desbloqueo interior P1 (izq. desde interior)"
+        ],
+        [
+          2320,
+          "right",
+          "DESB-P2",
+          "Desbloqueo interior P2 (izq. desde interior)"
+        ],
+        [
+          9380,
+          "left",
+          "DESB-P3",
+          "Desbloqueo interior P3 (izq. desde interior)"
+        ],
+        [
+          7920,
+          "right",
+          "DESB-P4",
+          "Desbloqueo interior P4 (izq. desde interior)"
+        ],
+        [
+          14980,
+          "left",
+          "DESB-P5",
+          "Desbloqueo interior P5 (izq. desde interior)"
+        ],
+        [
+          13520,
+          "right",
+          "DESB-P6",
+          "Desbloqueo interior P6 (izq. desde interior)"
+        ]
+      ],
+      "alarms": [
+        [
+          2320,
+          "left",
+          "T1",
+          "Tirador alarma / interfono T1 (pared izquierda junto P1)"
+        ],
+        [
+          9380,
+          "right",
+          "T2",
+          "Tirador alarma / interfono T2 (pared derecha junto P4)"
+        ],
+        [
+          13520,
+          "left",
+          "T3",
+          "Tirador alarma / interfono T3 (pared izquierda junto P5)"
+        ]
+      ]
+    }
+  },
+  "png_calibration_interior": {
+    "Coche_M_S500-550": [
+      {
+        "view": "interior_planta_suelo",
+        "viewbox": [
+          -1000,
+          -1900,
+          19600,
+          3800
+        ],
+        "px_size": [
+          9800,
+          1900
+        ],
+        "origin_px": [
+          500.0,
+          950.0
+        ],
+        "actual_px": [
+          9800,
+          1900
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_izq",
+        "viewbox": [
+          -1000,
+          -4700,
+          19600,
+          5000
+        ],
+        "px_size": [
+          9800,
+          2500
+        ],
+        "origin_px": [
+          500.0,
+          2350.0
+        ],
+        "actual_px": [
+          9800,
+          2500
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_der",
+        "viewbox": [
+          -1000,
+          -4700,
+          19600,
+          5000
+        ],
+        "px_size": [
+          9800,
+          2500
+        ],
+        "origin_px": [
+          500.0,
+          2350.0
+        ],
+        "actual_px": [
+          9800,
+          2500
+        ]
+      },
+      {
+        "view": "interior_secciones_transversales",
+        "viewbox": [
+          -3800,
+          -4700,
+          7600,
+          5000
+        ],
+        "px_size": [
+          3800,
+          2500
+        ],
+        "origin_px": [
+          1900.0,
+          2350.0
+        ],
+        "actual_px": [
+          3800,
+          2500
+        ]
+      }
+    ],
+    "Coche_N_S500-550": [
+      {
+        "view": "interior_planta_suelo",
+        "viewbox": [
+          -800,
+          -1900,
+          18900,
+          3800
+        ],
+        "px_size": [
+          9450,
+          1900
+        ],
+        "origin_px": [
+          400.0,
+          950.0
+        ],
+        "actual_px": [
+          9450,
+          1900
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_izq",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_der",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "interior_secciones_transversales",
+        "viewbox": [
+          -3800,
+          -4700,
+          7600,
+          5000
+        ],
+        "px_size": [
+          3800,
+          2500
+        ],
+        "origin_px": [
+          1900.0,
+          2350.0
+        ],
+        "actual_px": [
+          3800,
+          2500
+        ]
+      }
+    ],
+    "Coche_R_S500": [
+      {
+        "view": "interior_planta_suelo",
+        "viewbox": [
+          -800,
+          -1900,
+          18900,
+          3800
+        ],
+        "px_size": [
+          9450,
+          1900
+        ],
+        "origin_px": [
+          400.0,
+          950.0
+        ],
+        "actual_px": [
+          9450,
+          1900
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_izq",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_der",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "interior_secciones_transversales",
+        "viewbox": [
+          -3800,
+          -4700,
+          7600,
+          5000
+        ],
+        "px_size": [
+          3800,
+          2500
+        ],
+        "origin_px": [
+          1900.0,
+          2350.0
+        ],
+        "actual_px": [
+          3800,
+          2500
+        ]
+      }
+    ],
+    "Coche_M_S600": [
+      {
+        "view": "interior_planta_suelo",
+        "viewbox": [
+          -1000,
+          -1900,
+          19600,
+          3800
+        ],
+        "px_size": [
+          9800,
+          1900
+        ],
+        "origin_px": [
+          500.0,
+          950.0
+        ],
+        "actual_px": [
+          9800,
+          1900
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_izq",
+        "viewbox": [
+          -1000,
+          -4700,
+          19600,
+          5000
+        ],
+        "px_size": [
+          9800,
+          2500
+        ],
+        "origin_px": [
+          500.0,
+          2350.0
+        ],
+        "actual_px": [
+          9800,
+          2500
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_der",
+        "viewbox": [
+          -1000,
+          -4700,
+          19600,
+          5000
+        ],
+        "px_size": [
+          9800,
+          2500
+        ],
+        "origin_px": [
+          500.0,
+          2350.0
+        ],
+        "actual_px": [
+          9800,
+          2500
+        ]
+      },
+      {
+        "view": "interior_secciones_transversales",
+        "viewbox": [
+          -3800,
+          -4700,
+          7600,
+          5000
+        ],
+        "px_size": [
+          3800,
+          2500
+        ],
+        "origin_px": [
+          1900.0,
+          2350.0
+        ],
+        "actual_px": [
+          3800,
+          2500
+        ]
+      }
+    ],
+    "Coche_N_S600": [
+      {
+        "view": "interior_planta_suelo",
+        "viewbox": [
+          -800,
+          -1900,
+          18900,
+          3800
+        ],
+        "px_size": [
+          9450,
+          1900
+        ],
+        "origin_px": [
+          400.0,
+          950.0
+        ],
+        "actual_px": [
+          9450,
+          1900
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_izq",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_der",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "interior_secciones_transversales",
+        "viewbox": [
+          -3800,
+          -4700,
+          7600,
+          5000
+        ],
+        "px_size": [
+          3800,
+          2500
+        ],
+        "origin_px": [
+          1900.0,
+          2350.0
+        ],
+        "actual_px": [
+          3800,
+          2500
+        ]
+      }
+    ],
+    "Coche_R_S600": [
+      {
+        "view": "interior_planta_suelo",
+        "viewbox": [
+          -800,
+          -1900,
+          18900,
+          3800
+        ],
+        "px_size": [
+          9450,
+          1900
+        ],
+        "origin_px": [
+          400.0,
+          950.0
+        ],
+        "actual_px": [
+          9450,
+          1900
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_izq",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "interior_alzado_pared_der",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "interior_secciones_transversales",
+        "viewbox": [
+          -3800,
+          -4700,
+          7600,
+          5000
+        ],
+        "px_size": [
+          3800,
+          2500
+        ],
+        "origin_px": [
+          1900.0,
+          2350.0
+        ],
+        "actual_px": [
+          3800,
+          2500
+        ]
+      }
+    ]
+  },
+  "png_calibration_modified_exterior": {
+    "Coche_M_S500-550": [
+      {
+        "view": "alzado_izquierdo",
+        "viewbox": [
+          -1000,
+          -4700,
+          19600,
+          5000
+        ],
+        "px_size": [
+          9800,
+          2500
+        ],
+        "origin_px": [
+          500.0,
+          2350.0
+        ],
+        "actual_px": [
+          9800,
+          2500
+        ]
+      },
+      {
+        "view": "alzado_derecho",
+        "viewbox": [
+          -1000,
+          -4700,
+          19600,
+          5000
+        ],
+        "px_size": [
+          9800,
+          2500
+        ],
+        "origin_px": [
+          500.0,
+          2350.0
+        ],
+        "actual_px": [
+          9800,
+          2500
+        ]
+      }
+    ],
+    "Coche_N_S500-550": [
+      {
+        "view": "alzado_izquierdo",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "alzado_derecho",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      }
+    ],
+    "Coche_R_S500": [
+      {
+        "view": "alzado_izquierdo",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "alzado_derecho",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      }
+    ],
+    "Coche_M_S600": [
+      {
+        "view": "alzado_izquierdo",
+        "viewbox": [
+          -1000,
+          -4700,
+          19600,
+          5000
+        ],
+        "px_size": [
+          9800,
+          2500
+        ],
+        "origin_px": [
+          500.0,
+          2350.0
+        ],
+        "actual_px": [
+          9800,
+          2500
+        ]
+      },
+      {
+        "view": "alzado_derecho",
+        "viewbox": [
+          -1000,
+          -4700,
+          19600,
+          5000
+        ],
+        "px_size": [
+          9800,
+          2500
+        ],
+        "origin_px": [
+          500.0,
+          2350.0
+        ],
+        "actual_px": [
+          9800,
+          2500
+        ]
+      }
+    ],
+    "Coche_N_S600": [
+      {
+        "view": "alzado_izquierdo",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "alzado_derecho",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      }
+    ],
+    "Coche_R_S600": [
+      {
+        "view": "alzado_izquierdo",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      },
+      {
+        "view": "alzado_derecho",
+        "viewbox": [
+          -800,
+          -4700,
+          18900,
+          5000
+        ],
+        "px_size": [
+          9450,
+          2500
+        ],
+        "origin_px": [
+          400.0,
+          2350.0
+        ],
+        "actual_px": [
+          9450,
+          2500
+        ]
+      }
+    ]
+  }
+}

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { crearCatalogo, enUnidad } from '../planos/catalogo.mjs';
 
@@ -10,6 +11,34 @@ const { objetos, montajes, coches, unidades } = crearCatalogo(datos, fichas);
 assert.deepEqual(datos.shared_geometry, ref.geometria);
 assert.equal(coches.size, 14);
 assert.equal(unidades.size, 4);
+for(const [ruta,hash] of Object.entries(leer('planos/huellas-interiores.json'))){
+  const archivo=readFileSync(new URL('../Planos_Interiores_3D/'+ruta,import.meta.url));
+  assert.equal(createHash('sha256').update(archivo).digest('hex'),hash,ruta);
+}
+for(const c of coches.values()){
+  const dentro=[...montajes.values()].filter(m=>m.coche===c.id && m.interior);
+  const piezas=tipo=>dentro.filter(m=>m.objeto==='tren-interior-'+tipo);
+  assert.equal(dentro.filter(m=>m.zona==='armarios').length,4);
+  assert.equal(piezas('cab_aa')[0].chaflan,c.letra==='R'?160:0);
+  assert.equal(piezas('desbloqueo').length,6);
+  assert.equal(piezas('apertura').length,6);
+  for(const b of piezas('apertura')){
+    const delta=b.posicion.x-b.simboloAlzado.x;
+    assert.equal(delta,(c.serie===600?100:-100)*(b.lado==='izquierdo'?1:-1));
+  }
+  for(const m of dentro.filter(m=>m.puerta)) assert.equal(montajes.get(m.puerta).lado,m.lado,m.id);
+  assert.deepEqual(piezas('interfono').map(m=>montajes.get(m.puerta).codigo),
+    c.letra==='M'?['P2','P3','P6']:['P1','P4','P5']);
+  assert.equal(c.interior.plazas,c.letra==='M'?24:32);
+  assert.equal(piezas('banco').reduce((n,b)=>n+b.plazas,0),c.interior.plazas);
+}
+for(const u of unidades.values()){
+  const cuatro=u.coches.length===4;
+  assert.equal(u.plazas,cuatro?112:144);
+  assert.match(u.coches[1].dotacion.nombre,cuatro?/Plataforma/:/negra/);
+  if(!cuatro) assert.match(u.coches[2].dotacion.nombre,/Plataforma/);
+  for(const p of u.coches) assert.equal(montajes.get(p.dotacion.armario).coche,p.id);
+}
 assert.equal(new Set([...coches.values()].map(c=>c.modelo)).size, 6);
 assert.equal(new Set([...objetos.keys(),...montajes.keys(),...coches.keys(),...unidades.keys()]).size,
   objetos.size + montajes.size + coches.size + unidades.size);

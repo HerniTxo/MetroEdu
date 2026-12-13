@@ -29,11 +29,20 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir}) {
   escena.add(resalte);
   const centro=new T.Vector3(), desplazamiento=new T.Vector2();
   const angulos={
-    libre:[aislado?-.63:-.27,aislado?.32:.22],izquierdo:[Math.PI,0],derecho:[0,0],
+    libre:[aislado?-.63:-.27,aislado?.32:.22],izquierdo:[0,0],derecho:[Math.PI,0],
     arriba:[0,Math.PI/2],abajo:[0,-Math.PI/2],frente:[-Math.PI/2,0],final:[Math.PI/2,0]
   };
-  let objetivo=total, zoom=1, azimut, altura, escala, frame=0;
+  let objetivo=total, zoom=1, azimut, altura, escalaBase, escala, frame=0;
   let viaje=null;
+  function escalaDeEncuadre(limites,angulo,elevacion){
+    const w=marco.clientWidth,h=marco.clientHeight;
+    if(!w || !h) return escalaBase;
+    const orientacion=new T.Matrix4().lookAt(
+      new T.Vector3().setFromSphericalCoords(1,Math.PI/2-elevacion,angulo),
+      new T.Vector3(),cam.up);
+    const tam=limites.clone().applyMatrix4(orientacion.invert()).getSize(new T.Vector3());
+    return Math.max(tam.x/w,tam.y/h,.12/w)*1.12;
+  }
   function dibujar(t){
     frame=0;
     if (viaje) {
@@ -44,6 +53,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir}) {
       azimut=v.azimut+k*v.giro;
       altura=T.MathUtils.lerp(v.altura,v.elevacion,k);
       zoom=T.MathUtils.lerp(v.zoom,v.final,k);
+      escalaBase=T.MathUtils.lerp(v.escalaInicial,v.escalaFinal,k);
       desplazamiento.copy(v.offset).lerp(v.pan,k);
       if(f<1) pedir(); else viaje=null;
     }
@@ -55,8 +65,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir}) {
     cam.position.setFromSphericalCoords(180,Math.PI/2-altura,azimut).add(centro);
     cam.lookAt(centro);
     cam.updateMatrixWorld();
-    const tam=objetivo.clone().applyMatrix4(cam.matrixWorldInverse).getSize(new T.Vector3());
-    escala=Math.max(tam.x/w,tam.y/h,.12/w)*1.12/zoom;
+    escalaBase??=escalaDeEncuadre(objetivo,azimut,altura);
+    escala=escalaBase/zoom;
     const x=desplazamiento.x,y=desplazamiento.y;
     Object.assign(cam,{left:x-w*escala/2,right:x+w*escala/2,top:y+h*escala/2,bottom:y-h*escala/2});
     cam.updateProjectionMatrix();
@@ -66,7 +76,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir}) {
   function pedir(){if(!frame) frame=requestAnimationFrame(dibujar);}
   function vista(tipo,limites=total) {
     menu.value=tipo;
-    if(azimut!==undefined) return transicion(limites,...angulos[tipo],650);
+    if(azimut!==undefined)
+      return transicion(limites,...angulos[tipo],650,1,new T.Vector2(),false,escalaDeEncuadre(limites,...angulos[tipo]));
     [azimut,altura]=angulos[tipo];
     objetivo=limites;
     zoom=1;
@@ -81,21 +92,31 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir}) {
     if(box) resalte.box.copy(box).expandByScalar(.035);
     pedir();
   }
-  function enfocar(id) {
+  function enfocar(id,interior=false) {
     const box=tren.limites.get(id);
     if(!box) return vista('libre');
     const m=catalogo.montajes.get(id);
+    if(interior){
+      const hasta=box.clone().expandByScalar(.35);
+      const az=m.lado==='izquierdo'?Math.PI:0;
+      const angulo=m.zona==='salon'?[az-.38,1.08]:
+        m.zona==='armarios'?[az,1.03]:
+        m.zona==='cabina'?[Math.PI/2,m.codigo==='paso'||m.codigo==='tabique'?.32:1.15]:[az,.08];
+      menu.value='libre';
+      return transicion(hasta,...angulo,850,1,new T.Vector2(),false,escalaDeEncuadre(hasta,...angulo));
+    }
     const tipo=({cubierta:'arriba',bajos:'abajo'})[m?.zona] ??
       (m?.lado==='izquierdo' ? 'izquierdo' : m?.lado==='derecho' ? 'derecho':'libre');
     const hasta=box.clone().expandByScalar(.35);
     menu.value=tipo;
-    transicion(hasta,...angulos[tipo],850);
+    transicion(hasta,...angulos[tipo],850,1,new T.Vector2(),false,escalaDeEncuadre(hasta,...angulos[tipo]));
   }
-  function transicion(hasta,angulo,elevacion,duracion,final=1,pan=new T.Vector2(),manual=false) {
+  function transicion(hasta,angulo,elevacion,duracion,final=1,pan=new T.Vector2(),manual=false,escalaFinal=escalaBase) {
+    escalaBase??=escalaDeEncuadre(objetivo,azimut,altura);
     const delta=angulo-azimut;
     viaje={inicio:performance.now(),desde:objetivo,hasta,azimut,altura,zoom,angulo,
       offset:desplazamiento.clone(),giro:Math.atan2(Math.sin(delta),Math.cos(delta)),
-      elevacion,duracion,final,pan,manual};
+      elevacion,duracion,final,pan,manual,escalaInicial:escalaBase,escalaFinal:escalaFinal??escalaBase};
     pedir();
   }
   function ampliar(factor,x=0,y=0) {
@@ -121,7 +142,10 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir}) {
   function pulsar(e) {
     const r=canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam);
-    const hit=ray.intersectObject(tren.raiz,true)[0];
+    const hit=ray.intersectObject(tren.raiz,true).find(({object})=>{
+      for(let n=object;n;n=n.parent) if(!n.visible) return false;
+      return true;
+    });
     if(!hit) return;
     let n=hit.object;
     let id=n.userData.ids?.[hit.instanceId];
@@ -171,7 +195,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir}) {
   };
   const observador=new ResizeObserver(pedir);
   observador.observe(marco);
-  menu.onchange=()=>vista(menu.value,objetivo);
+  menu.onchange=()=>transicion(objetivo,...angulos[menu.value],650,zoom,desplazamiento.clone());
   document.getElementById('acercar').onclick=()=>ampliar(1.35);
   document.getElementById('alejar').onclick=()=>ampliar(1/1.35);
   vista('libre');
@@ -187,5 +211,23 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir}) {
     renderer.forceContextLoss();
     canvas.remove();
   }
-  return {cerrar,marcar,enfocar,limites:tren.limites};
+  function mostrar(parte,estado){
+    tren.capas[parte].visible=estado;
+    pedir();
+  }
+  function interior(){
+    const c=catalogo.coches.get(aislado);
+    const zona=new T.Box3(new T.Vector3(0,1.05,-1.3),new T.Vector3(c.longitud/1000,3.35,1.3));
+    const angulo=[-.12,1.45];
+    menu.value='libre';
+    transicion(zona,...angulo,850,1,new T.Vector2(),false,escalaDeEncuadre(zona,...angulo));
+  }
+  function cabina(){
+    const zona=tren.limites.get(aislado+'-pupitre').clone();
+    zona.union(tren.limites.get(aislado+'-tabique')).expandByScalar(.15);
+    const angulo=[1.05,1.27];
+    menu.value='libre';
+    transicion(zona,...angulo,850,1,new T.Vector2(),false,escalaDeEncuadre(zona,...angulo));
+  }
+  return {cerrar,marcar,enfocar,orientar:vista,limites:tren.limites,mostrar,interior,cabina,visible:tren.visible};
 }

@@ -1,3 +1,4 @@
 manual/original.pdf binary
 # Conservar los bytes utilizados por las huellas SHA-256 de los originales.
 Planos_3D_coches/** -text
+Planos_Interiores_3D/** -text

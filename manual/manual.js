@@ -187,9 +187,6 @@ function toggle(open) {
 find('toggle').onclick = () => toggle(results.hidden);
 
 function search(preferred) {
-  const planos=find('buscar-planos');
-  planos.href='../planos.html'+(query.value.trim()?'?buscar='+encodeURIComponent(query.value.trim()):'');
-  planos.textContent=query.value.trim()?'Buscar también en planos':'Planos y trenes';
   words = normalize(query.value).trim().split(/\s+/).filter(Boolean);
   results.replaceChildren();
   const matches = chapters.filter(chapter => {

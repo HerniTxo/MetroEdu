@@ -16,6 +16,60 @@ El inicio abre el [catálogo de elementos](../catalogo.html). Se mantienen las 2
 | 6 | Integración de fichas y documentos | Completada en local |
 | 7 | Navegación, búsqueda y enlaces | Completada en local |
 | 8 | Validación visual, técnica y de rendimiento | Completada en entorno local |
+| 9 | Ventanas extremas y orientación exterior | Completada en local |
+| 10 | Catálogo de interiores | Completada en local |
+| 11 | Vistas interiores 2D y láminas | Completada en local |
+| 12 | Envolvente interior y ocultación | Completada en local |
+| 13 | Asientos, vestíbulos, PMR y equipos de puerta | Completada en local |
+| 14 | Cabinas y armarios | Completada en local |
+| 15 | Navegación interior y simplificación del visor | Completada en local |
+| 16 | Validación integral | Completada en local |
+
+## Catálogo de interiores de la fase 10
+
+Equipos permite filtrar 17 definiciones interiores con 602 registros de montaje, incluidos los grupos de asientos y sus bancos. La dotación de ARM-ESC se resuelve por composición. En N2 hay plataforma de traspaso con cuatro coches y escalera negra con cinco. En este último caso la plataforma va en R5.
+
+La planta interior dibuja Y positiva hacia abajo, al contrario que la exterior.
+
+## Interiores 2D de la fase 11
+
+En Planos 2D, con un coche individual, el selector incluye planta, ambas paredes y secciones transversales. Las 24 vistas tienen dos acabados y capas independientes. La sección de asientos es genérica. Para elegir una fila concreta se usa la planta o la pared. Las 16 páginas del segundo dossier se añaden después de las 17 exteriores, con la numeración del PDF de origen en la ficha.
+
+Desde el salón, la apertura corresponde a la hoja derecha en UT 500 y 550 y a la izquierda en UT 600. El PNG y el PDF conservan el dibujo de origen. El catálogo incluye 84 montajes de apertura en los 14 coches.
+
+## Envolvente 3D de la fase 12
+
+En un coche individual, Abrir coche retira techo y paredes sin cambiar la cámara. Las tres casillas actúan por separado. Cerrar coche restaura el exterior. Vista interior retira el techo, conserva el estado de las paredes y anima el encuadre hacia el salón. Al cambiar de coche se recupera la envolvente cerrada.
+
+La agrupación de geometrías se realiza por capa. Los equipos ocultos quedan fuera de la selección y se conserva la selección visible. Las unidades completas mantienen la geometría simplificada. El suelo y las caras interiores siguen las cotas maestras. Los revestimientos, marcos, espesores y cristales opacos son aproximados. El mobiliario y los equipos interiores detallados corresponden a las fases 13 y 14.
+
+## Salón y puertas de viajeros de la fase 13
+
+Cada coche individual incorpora bancos enfrentados, vestíbulos diáfanos, desbloqueos y tiradores con interfono. Los M incluyen el espacio PMR y 90S09. El modelo de cada banco usa el sentido del montaje. Las tertulias se enfocan a partir de los límites conjuntos de sus dos bancos. Los soportes, colores y detalles de los equipos son aproximados.
+
+Cada puerta de viajeros comparte un identificador de apertura entre las caras interior y exterior de la misma hoja. El usuario confirmó que ambos pulsadores quedan enfrentados junto a la junta central. Se adopta la altura exterior de 1 750 mm sobre el carril para ambas caras y se estima una separación de 100 mm al eje de la junta. El símbolo interior original a 2 050 mm se conserva como referencia. Las unidades completas solo dibujan la cara exterior. La puerta de cabina queda fuera de esta regla.
+
+La selección interior se conserva entre 2D y 3D. Acercarse descubre el salón o la pared correspondiente y anima la cámara. Con el techo cerrado, el pulsador de viajeros se enfoca desde el exterior.
+
+## Cabinas y armarios de la fase 14
+
+Ver cabina abre el techo de un M individual y encuadra la cabina con una transición. El contorno de la consola y las tres superficies superiores se toman de la planta del grupo cabinets_cab. Se distinguen IRIS/TMS y COSMOS. Las fichas compatibles se filtran por ubicación y serie desde el catálogo. La posición individual de los mandos queda pendiente de referencias.
+
+La butaca, el tabique, la puerta de comunicación y los cuatro armarios por coche tienen montajes seleccionables. La sección de cabina aporta la altura de paso de 1 900 mm. El armario de climatización de los R conserva el chaflán de 160 mm. Los herrajes, soportes, espesores y acabados son aproximados. La dotación se consulta en la ficha del armario, sin representar su contenido interno.
+
+## Simplificación del visor tras la fase 15
+
+Planos y trenes permite seleccionar elementos en 2D y 3D y consultar su nombre y su función documentada. La función se guarda en la definición del catálogo. Los montajes conservan las notas de posición y los archivos originales siguen en sus carpetas. El acceso desde el manual abre el visor general. Las láminas y los enlaces directos siguen disponibles.
+
+## Validación integral de la fase 16
+
+La suite local de Chromium comprobó 112 SVG, 33 láminas, seis modelos y cuatro composiciones. La función aparece bajo el nombre y desaparece al seleccionar un elemento sin función documentada. Los componentes que utilizan la proyección de su conjunto conservan su propio nombre y código.
+
+Se comprobó la ficha del pupitre en modo oscuro a 320, 375, 768 y 1 366 píxeles de ancho mediante emulación. La carga inicial estimada en gzip fue de 35 255 bytes y la adicional de 3D de 182 820 bytes. Máximos de 35 044 triángulos por coche y 38 212 por unidad.
+
+## Revisión exterior de la fase 9
+
+Los alzados combinan los cristales de la revisión interior con las capas técnicas originales. El enlace PNG abre la revisión suministrada, que simplifica los bogies y la cubierta y omite los bajos. La geometría 3D sigue los intervalos de las nuevas cotas. Junto a cada fuelle se distinguen la ventana útil de 1 100 mm y el paño opaco de 850 mm. Mirando hacia E1, la puerta y el estribo están a la izquierda y la ventanilla a la derecha. La segunda semiunidad gira solidariamente con sus equipos.
 
 ## Comprobaciones de la fase 1
 
@@ -56,7 +110,7 @@ Las 17 láminas A3 se consultan mediante copias ampliables con enlaces a los pla
 
 El botón «Ver pieza en 3D» aparece al seleccionar un montaje con anclaje disponible en el plano. Abre una vista aislada con giro y ampliación. El plano conserva la selección y el zoom. Three.js se carga al abrir la vista. Los paneles y elementos internos sin coordenadas suficientes siguen disponibles en los datos sin asignarles una posición ficticia.
 
-El [generador](../planos/generador.mjs) traduce las coordenadas del plano a metros en Three.js mediante (X, Z, −Y) / 1000. El grupo de cada montaje conserva su identidad y transformación. Las piezas de cubierta toman como base la parte superior de la caja y los bogies usan el nivel del carril. El barrido del semiperfil está preparado para la fase 5. Las geometrías aisladas son aproximadas y los acabados quedan pendientes de contraste fotográfico.
+El [generador](../planos/generador.mjs) traduce las coordenadas del plano a metros en Three.js mediante (X, Z, Y) / 1000. El grupo de cada montaje conserva su identidad y transformación. Las piezas de cubierta toman como base la parte superior de la caja y los bogies usan el nivel del carril. El barrido del semiperfil está preparado para la fase 5. Las geometrías aisladas son aproximadas y los acabados quedan pendientes de contraste fotográfico.
 
 Las [revisiones visuales](../planos/variantes.mjs) se registran por identificador de objeto para aplicarlas a todos sus montajes compatibles, o por identificador de montaje cuando una pieza es distinta. Prevalece la revisión individual. Cada revisión indica sus referencias, estado y función de construcción local. Al recibir fotos, contrastar serie, coche, costado y dimensiones antes de extender una revisión a otros montajes. Conservar los originales 2D y sus cotas. Si una fotografía aporta una ubicación nueva, documentarla en el catálogo por separado.
 
@@ -76,11 +130,9 @@ Seleccionar un coche o una pieza en 3D resalta el destino sin desplazar la cáma
 
 «Mostrar cotas» está desactivado al abrir la página. La elección se comparte entre planos interactivos 2D y trenes 3D. Las líneas de medida proceden de las cotas del catálogo. No se muestran coordenadas ni medidas geométricas en las fichas. Las láminas A3 y los documentos originales conservan sus anotaciones impresas.
 
-La [biblioteca común](../planos.html#biblioteca) filtra por serie, coche y zona. Mantiene los enlaces a las 22 fichas originales y permite localizar montajes de 54 definiciones ferroviarias. Cuando falta una proyección independiente, la interfaz indica qué conjunto o referencia se muestra. La [documentación](../planos.html#documentacion) presenta los seis apartados del Markdown aportado y conserva los enlaces a los originales. Las fichas de cabina sin montaje documentado permanecen disponibles mediante el catálogo.
 
 ## Navegación de la fase 7
 
-El buscador de Planos y trenes reúne coches, montajes, fichas del catálogo y apartados de la guía técnica. Combina palabras sin distinguir mayúsculas ni tildes. Las funciones se buscan en las descripciones y en las líneas documentales vinculadas por referencia y apartado. La búsqueda desde el manual traslada el texto al visor sin atribuir relaciones de diagnóstico.
 
 La ficha permite copiar un enlace al montaje y su vista. El botón «Volver a la lectura» recupera el punto de origen al navegar desde la guía por la biblioteca. Los enlaces a componentes sin proyección individual conservan la identidad solicitada e indican el conjunto mostrado.
 

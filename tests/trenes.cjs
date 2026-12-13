@@ -27,6 +27,36 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     const canvas=p.locator('#lienzo canvas');
     await canvas.waitFor();
     await p.waitForFunction(()=>document.querySelector('#lienzo canvas').width>300);
+    await p.click('[data-id="ut600-n4-p1"]');
+    await p.uncheck('[data-parte="derecho"]');
+    assert.ok(await p.isVisible('#aproximar'));
+    assert.ok(await p.isHidden('[data-id="ut600-n4-p2"]'));
+    await p.uncheck('[data-parte="izquierdo"]');
+    assert.ok(await p.isHidden('#aproximar'));
+    await p.click('#abrir-coche');
+    await p.click('#ver-interior');
+    assert.ok(!await p.isChecked('[data-parte="techo"]'));
+    assert.ok(await p.isChecked('[data-parte="izquierdo"]'));
+    await p.click('#abrir-coche');
+    await p.click('#encuadrar');
+    await p.waitForTimeout(900);
+    await p.evaluate(async()=>{
+      const { WebGLRenderer }=await import('./vendor/three/three.module.min.js');
+      // Three.js define render en cada instancia. Leer la proyección desde la capa de cotas.
+      window.escalas=[];
+      const { OrthographicCamera }=await import('./vendor/three/three.module.min.js');
+      const actualizar=OrthographicCamera.prototype.updateProjectionMatrix;
+      OrthographicCamera.prototype.updateProjectionMatrix=function(){
+        if(document.querySelector('#lienzo canvas')) window.escalas.push(this.right-this.left);
+        return actualizar.call(this);
+      };
+    });
+    await canvas.press('ArrowRight');
+    await p.waitForTimeout(300);
+    await p.selectOption('#camara','frente');
+    await p.waitForTimeout(700);
+    const escalas=await p.evaluate(()=>window.escalas);
+    assert.ok(escalas.length>2 && escalas.every(v=>Math.abs(v-escalas[0])<1e-8));
     await p.locator('[data-id="ut600-n4-bf-n"]').click();
     assert.match(await p.innerText('#seleccion3d'),/Bloque de freno N · BF-N/);
     const fijo=await canvas.screenshot();
@@ -35,12 +65,13 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     assert.equal(await p.locator('#lienzo text').count(),0);
     await p.check('#cotas');
     await p.waitForSelector('#lienzo text');
+    // Comprobar fotogramas de la cámara incluso si la captura tarda más que la transición.
+    await p.evaluate(()=>{window.escalas=[];});
     await p.click('#aproximar');
-    await p.waitForTimeout(270);
-    const intermedio=await canvas.screenshot();
-    assert.ok(!fijo.equals(intermedio));
-    await p.waitForTimeout(900);
-    assert.ok(!intermedio.equals(await canvas.screenshot()));
+    await p.waitForTimeout(1000);
+    const zoom=await p.evaluate(()=>window.escalas);
+    assert.ok(zoom.some(v=>v<escalas[0] && v>zoom.at(-1)));
+    assert.ok(!fijo.equals(await canvas.screenshot()));
     assert.equal(await p.inputValue('#camara'),'abajo');
     await p.getByText('Localizar en 2D').click();
     await p.waitForSelector('[data-component="ut600-n4-bf-n"].activo');
@@ -48,15 +79,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await p.uncheck('#cotas');
     assert.equal(await p.locator('.acotacion').count(),0);
     assert.equal(await p.innerText('#seleccion2d'),'Bloque de freno N · BF-N');
-    assert.equal(await p.locator('#apartados details').count(),5);
-    assert.equal(await p.locator('#objeto option').count(),76);
-    await p.click('#detalle button:has-text("Consultar guía")');
-    await p.waitForSelector('#guia-5 p');
-    await p.selectOption('#serie-equipo','600');
-    await p.selectOption('#tipo-equipo','R');
-    await p.selectOption('#zona-equipo','bajos');
-    await p.selectOption('#objeto','tren-bloque-r');
-    await p.locator('#instalaciones button').first().click();
+    await p.goto(url.href+'?elemento=ut600-r5-bf-r&vista=2d');
     await p.waitForSelector('[data-component="ut600-r5-bf-r"].activo');
     assert.match(await p.innerText('#seleccion2d'),/Bloque de freno R/);
     await p.emulateMedia({reducedMotion:'reduce'});
@@ -86,6 +109,19 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await p.click('#completa');
     await canvas.waitFor();
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    for(const [serie,hoja] of [[500,'e1'],[550,'e1'],[600,'e2']]){
+      const id='ut'+serie+'-m1-apertura-p1-'+hoja;
+      await p.goto(url.href+'?elemento='+id+'&vista=2d');
+      await p.waitForSelector('[data-component="'+id+'"].activo');
+      await p.click('#trenes');
+      await p.waitForSelector('[data-id="'+id+'"][aria-pressed="true"]');
+      assert.equal(await p.isChecked('[data-parte="derecho"]'),false);
+      await p.click('#ver-cabina');
+      await p.click('[data-id="ut'+serie+'-m1-pupitre"]');
+      await p.click('[data-id="'+id+'"]');
+      await p.click('#dibujos');
+      await p.waitForSelector('[data-component="'+id+'"].activo');
+    }
     const medidas=await p.evaluate(async()=>{
       const T=await import('./vendor/three/three.module.min.js');
       const {crearCatalogo}=await import('./planos/catalogo.mjs');
@@ -124,8 +160,76 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
           }
           fin=Math.max(x,x2);
           const puerta=tren.limites.get(c.id+'-p1').getCenter(new T.Vector3());
-          cerca(Math.sign(puerta.z),-pos.sentido);
+          cerca(Math.sign(puerta.z),pos.sentido);
+          if(c.letra==='M'){
+            const izquierda=new T.Vector3(0,1,0).cross(new T.Vector3(-pos.sentido,0,0));
+            const cabina=tren.limites.get(c.id+'-cabina').getCenter(new T.Vector3());
+            if(cabina.dot(izquierda)<=0) throw Error('Acceso de cabina invertido en '+c.id);
+          }
           const individual=montarTren(T,datos,cat,u,c.id);
+          if(tren.capas) throw Error('Capas interiores en composición');
+          const capas=individual.capas;
+          if(c.letra==='M'){
+            const pupitre=individual.limites.get(c.id+'-pupitre');
+            cerca(pupitre.min.z,-1.3);
+            cerca(pupitre.max.z,1.3);
+            cerca(pupitre.min.x,.46);
+            cerca(pupitre.max.x,1.09);
+            cerca(pupitre.max.y,1.98);
+            const paso=individual.limites.get(c.id+'-paso');
+            cerca(paso.min.z,-.35);
+            cerca(paso.max.z,.35);
+          }
+          for(const id of c.zonas.armarios){
+            const m=cat.montajes.get(id),box=individual.limites.get(id);
+            cerca(box.min.x,m.posicion.x[0]/1000);
+            cerca(box.max.x,m.posicion.x[1]/1000);
+            cerca(box.min.y,1.05);
+            cerca(box.max.y,3.3);
+          }
+          let bancos=0, botones=0;
+          for(const [id,box] of individual.limites){
+            const m=cat.montajes.get(id);
+            if(m?.objeto==='tren-interior-banco'){
+              bancos++;
+              cerca(box.min.y,1.05);
+              cerca(box.max.y,1.93);
+              cerca(box.min.x,m.posicion.x[0]/1000);
+              cerca(box.max.x,m.posicion.x[1]/1000);
+            }
+            if(m?.hoja){
+              botones++;
+              const puerta=individual.limites.get(m.puerta);
+              const s=m.lado==='izquierdo'?1:-1;
+              const x=puerta.getCenter(new T.Vector3()).x+s*(c.serie===600?.1:-.1);
+              const caras=[];
+              capas[m.lado].traverse(n=>{
+                if(!n.isInstancedMesh || n.material.color.getHex()!==0x16c963) return;
+                n.userData.ids.forEach((valor,i)=>{
+                  if(valor!==id) return;
+                  const matrix=new T.Matrix4();
+                  n.getMatrixAt(i,matrix);
+                  const centro=new T.Vector3().setFromMatrixPosition(matrix);
+                  cerca(centro.x,x);
+                  cerca(centro.y,1.75);
+                  caras.push(s*centro.z);
+                });
+              });
+              if(caras.length!==2 || Math.min(...caras)>=1.3 || Math.max(...caras)<=1.4) throw Error(id);
+            }
+          }
+          cerca(bancos*2,c.interior.plazas);
+          cerca(botones,6);
+          for(const [nombre,parte] of Object.entries(capas)){
+            parte.visible=false;
+            for(const id of c.exteriores){
+              if(!individual.limites.has(id)) continue;
+              const m=cat.montajes.get(id);
+              const esperada=m.zona==='cubierta'?'techo':m.zona==='caja'?m.lado:'base';
+              if(individual.visible(id)!==(nombre!==esperada)) throw Error(id+' en capa incorrecta');
+            }
+            parte.visible=true;
+          }
           modelos.add(c.modelo);
           maxCoche=Math.max(maxCoche,contar(individual));
           cerca(individual.raiz.children.length,1);
