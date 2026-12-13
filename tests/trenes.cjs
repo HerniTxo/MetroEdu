@@ -123,6 +123,130 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       await p.click('#dibujos');
       await p.waitForSelector('[data-component="'+id+'"].activo');
     }
+    await p.evaluate(async()=>{
+      const { OrthographicCamera }=await import('./vendor/three/three.module.min.js');
+      window.camaras=[];
+      const actualizar=OrthographicCamera.prototype.updateProjectionMatrix;
+      OrthographicCamera.prototype.updateProjectionMatrix=function(){
+        window.camaras.push({w:this.right-this.left,cx:(this.left+this.right)/2,cy:(this.top+this.bottom)/2});
+        return actualizar.call(this);
+      };
+      window.toque=(el,tipo,id,x,y,extra={})=>el.dispatchEvent(new PointerEvent(tipo,{
+        bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',isPrimary:id===1,
+        clientX:x,clientY:y,button:tipo==='pointermove'?-1:0,buttons:tipo==='pointerup'?0:1,...extra
+      }));
+      window.esperarFrame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+    });
+    await p.selectOption('#vista','planta_bajo_bastidor');
+    await p.locator('[data-component="ut600-m1-bf-m"]').click();
+    await p.getByRole('button',{name:'Ver pieza en 3D'}).click();
+    const preview=p.locator('dialog#pieza .escena canvas');
+    await preview.waitFor();
+    await p.evaluate(async()=>{
+      const c=document.querySelector('dialog#pieza .escena canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      await window.esperarFrame();
+      window.antesPellizco=window.camaras.at(-1);
+      window.camaras=[];
+      window.toque(c,'pointerdown',1,x-30,y);
+      window.toque(c,'pointerdown',2,x+30,y);
+      window.toque(c,'pointermove',1,x-60,y);
+      window.toque(c,'pointermove',2,x+60,y);
+      await window.esperarFrame();
+      window.trasPellizco=window.camaras.at(-1);
+      window.camaras=[];
+      window.toque(c,'pointermove',1,x-20,y+20);
+      window.toque(c,'pointermove',2,x+100,y+20);
+      await window.esperarFrame();
+      window.trasPan2=window.camaras.at(-1);
+    });
+    const resPreview=await p.evaluate(()=>({a:window.antesPellizco,p:window.trasPellizco,pan:window.trasPan2}));
+    assert.ok(resPreview.p && resPreview.pan);
+    assert.ok(!resPreview.a || resPreview.p.w<resPreview.a.w);
+    assert.ok(resPreview.pan.cx<resPreview.p.cx && resPreview.pan.cy>resPreview.p.cy);
+    const antesSoltarPreview=await preview.screenshot();
+    await p.evaluate(async()=>{
+      const c=document.querySelector('dialog#pieza .escena canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      window.toque(c,'pointerup',1,x-20,y+20);
+      window.toque(c,'pointermove',2,x+150,y+20);
+      await window.esperarFrame();
+    });
+    assert.ok(antesSoltarPreview.equals(await preview.screenshot()));
+    await p.evaluate(async()=>{
+      const c=document.querySelector('dialog#pieza .escena canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      window.toque(c,'pointerup',2,x+150,y+20);
+      window.toque(c,'pointerdown',3,x,y);
+      window.toque(c,'pointermove',3,x+50,y);
+      window.toque(c,'pointerup',3,x+50,y);
+      await window.esperarFrame();
+    });
+    assert.ok(!antesSoltarPreview.equals(await preview.screenshot()));
+    await p.click('dialog#pieza form button');
+    await p.click('#trenes');
+    await canvas.waitFor();
+    await p.click('#encuadrar');
+    await p.waitForTimeout(750);
+    await p.evaluate(async()=>{
+      const c=document.querySelector('#lienzo canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      window.antesPellizco=window.camaras.at(-1);
+      window.camaras=[];
+      window.toque(c,'pointerdown',1,x-30,y);
+      window.toque(c,'pointerdown',2,x+30,y);
+      window.toque(c,'pointermove',1,x-60,y);
+      window.toque(c,'pointermove',2,x+60,y);
+      await window.esperarFrame();
+      window.trasPellizco=window.camaras.at(-1);
+      window.camaras=[];
+      window.toque(c,'pointermove',1,x-20,y+20);
+      window.toque(c,'pointermove',2,x+100,y+20);
+      await window.esperarFrame();
+      window.trasPan2=window.camaras.at(-1);
+    });
+    const resEscena=await p.evaluate(()=>({a:window.antesPellizco,p:window.trasPellizco,pan:window.trasPan2}));
+    assert.ok(resEscena.a && resEscena.p && resEscena.pan);
+    assert.ok(resEscena.p.w<resEscena.a.w*.85,'El pellizco debe hacer zoom inmediato sin esperar animación');
+    assert.ok(resEscena.pan.cx<resEscena.p.cx && resEscena.pan.cy>resEscena.p.cy);
+    const antesSoltarEscena=await canvas.screenshot();
+    await p.evaluate(async()=>{
+      const c=document.querySelector('#lienzo canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      window.toque(c,'pointerup',1,x-20,y+20);
+      window.toque(c,'pointermove',2,x+150,y+20);
+      await window.esperarFrame();
+    });
+    assert.ok(antesSoltarEscena.equals(await canvas.screenshot()));
+    await p.evaluate(async()=>{
+      const c=document.querySelector('#lienzo canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      window.toque(c,'pointerup',2,x+150,y+20);
+      window.toque(c,'pointerdown',3,x,y);
+      window.toque(c,'pointermove',3,x+50,y);
+      window.toque(c,'pointerup',3,x+50,y);
+      await window.esperarFrame();
+    });
+    assert.ok(!antesSoltarEscena.equals(await canvas.screenshot()));
+    const camDer=await p.evaluate(async()=>{
+      const c=document.querySelector('#lienzo canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      window.camaras=[];
+      c.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:10,pointerType:'mouse',isPrimary:true,clientX:x,clientY:y,button:2,buttons:2}));
+      c.dispatchEvent(new PointerEvent('pointermove',{bubbles:true,cancelable:true,pointerId:10,pointerType:'mouse',isPrimary:true,clientX:x+40,clientY:y+20,button:-1,buttons:2}));
+      c.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,cancelable:true,pointerId:10,pointerType:'mouse',isPrimary:true,clientX:x+40,clientY:y+20,button:2,buttons:0}));
+      await window.esperarFrame();
+      return {antes:window.camaras[0],despues:window.camaras.at(-1)};
+    });
+    assert.ok(camDer.despues.cx<camDer.antes.cx || camDer.despues.cx<resEscena.pan.cx);
+    assert.ok(camDer.despues.cy>resEscena.pan.cy);
     const medidas=await p.evaluate(async()=>{
       const T=await import('./vendor/three/three.module.min.js');
       const {crearCatalogo}=await import('./planos/catalogo.mjs');

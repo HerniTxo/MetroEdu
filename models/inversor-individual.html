@@ -102,8 +102,12 @@ pin(.082,.055,1.86,.57,black)
 mesh(key,new T.BoxGeometry(.14,.02,.012),metal,0,1.86,.602).rotation.z=.6
 base.position.y=-1.52
 pivot.position.y=-1.52
-let mounted=false,inserted=false,position=0,angle=0,pitch=.24,yaw=-.38
+let mounted=false,inserted=false,position=0,angle=0,pitch=.24,yaw=-.38,zoomFactor=1,panX=0,panY=0
 function draw(){
+ camera.zoom=(mounted?.8:1.12)*zoomFactor
+ camera.position.x=panX
+ camera.position.y=panY
+ camera.updateProjectionMatrix()
  world.rotation.set(pitch,yaw,0,'XYZ')
  renderer.render(scene,camera)
 }
@@ -131,20 +135,68 @@ function view(mode){
  mounted=mode
  pitch=mounted?.69:.09
  yaw=mounted?-.47:-1.02
+ zoomFactor=1;panX=0;panY=0
  pivot.rotation.x=mounted?-position*.61:0
  update()
 }
 el('solo').onclick=()=>view(false)
 el('base').onclick=()=>view(true)
-el('frente').onclick=()=>{pitch=yaw=0;draw()}
+el('frente').onclick=()=>{pitch=yaw=0;zoomFactor=1;panX=0;panY=0;draw()}
+function escalaPx(){
+ return 4.8/((mounted?.8:1.12)*zoomFactor)/Math.max(1,canvas.clientHeight)
+}
+const puntos=new Map()
+let multitoque=false
 canvas.oncontextmenu=e=>e.preventDefault()
-canvas.onpointerdown=e=>canvas.setPointerCapture(e.pointerId)
+canvas.onpointerdown=e=>{
+ try{canvas.setPointerCapture(e.pointerId)}catch{}
+ puntos.set(e.pointerId,e)
+ if(puntos.size>1)multitoque=true
+}
 canvas.onpointermove=e=>{
- if(canvas.hasPointerCapture(e.pointerId)){
- pitch+=e.movementY*.01
- yaw+=e.movementX*.01
- draw()
+ const previo=puntos.get(e.pointerId)
+ if(!previo)return
+ const dx=e.clientX-previo.clientX,dy=e.clientY-previo.clientY
+ if(puntos.size===2){
+  const otro=[...puntos.values()].find(p=>p.pointerId!==e.pointerId)
+  const distancia=p=>Math.max(1,Math.hypot(p.clientX-otro.clientX,p.clientY-otro.clientY))
+  const factor=distancia(e)/distancia(previo)
+  const rect=canvas.getBoundingClientRect()
+  const mx=(previo.clientX+otro.clientX)/2-rect.left-rect.width/2
+  const my=rect.height/2-((previo.clientY+otro.clientY)/2-rect.top)
+  const mdx=dx/2,mdy=dy/2
+  const escalaAnterior=escalaPx()
+  zoomFactor=Math.min(4,Math.max(.5,zoomFactor*factor))
+  const escalaNueva=escalaPx()
+  panX=Math.max(-6,Math.min(6,panX+mx*(escalaAnterior-escalaNueva)-mdx*escalaNueva))
+  panY=Math.max(-6,Math.min(6,panY+my*(escalaAnterior-escalaNueva)+mdy*escalaNueva))
+ }else if(puntos.size>2||multitoque){
+ }else if(e.shiftKey||e.buttons===2){
+  const s=escalaPx()
+  panX=Math.max(-6,Math.min(6,panX-dx*s))
+  panY=Math.max(-6,Math.min(6,panY+dy*s))
+ }else{
+  pitch+=dy*.01
+  yaw+=dx*.01
  }
+ puntos.set(e.pointerId,e)
+ draw()
+}
+canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+ puntos.delete(e.pointerId)
+ if(!puntos.size)multitoque=false
+}
+canvas.onwheel=e=>{
+ e.preventDefault()
+ const rect=canvas.getBoundingClientRect()
+ const mx=e.clientX-rect.left-rect.width/2
+ const my=rect.height/2-(e.clientY-rect.top)
+ const escalaAnterior=escalaPx()
+ zoomFactor=Math.min(4,Math.max(.5,zoomFactor*(e.deltaY<0?1.15:1/1.15)))
+ const escalaNueva=escalaPx()
+ panX=Math.max(-6,Math.min(6,panX+mx*(escalaAnterior-escalaNueva)))
+ panY=Math.max(-6,Math.min(6,panY+my*(escalaAnterior-escalaNueva)))
+ draw()
 }
 view(false)
 </script></html>

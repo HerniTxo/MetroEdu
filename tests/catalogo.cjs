@@ -30,6 +30,53 @@ const assert = require('node:assert/strict');
     await page.waitForFunction(() => document.querySelector('#vista').ariaLabel.includes('Encendido'));
     await page.waitForTimeout(300);
     assert.ok(!(await vista.screenshot()).equals(oscuro), 'Encender el piloto debe cambiar la vista 3D');
+    const antesPellizco = await vista.screenshot();
+    await page.evaluate(async () => {
+      const c = document.querySelector('#vista canvas');
+      const r = c.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const toque = (tipo, id, cx, cy) => c.dispatchEvent(new PointerEvent(tipo, {
+        bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: id === 1,
+        clientX: cx, clientY: cy, button: tipo === 'pointermove' ? -1 : 0, buttons: tipo === 'pointerup' ? 0 : 1
+      }));
+      toque('pointerdown', 1, x - 30, y);
+      toque('pointerdown', 2, x + 30, y);
+      toque('pointermove', 1, x - 65, y);
+      toque('pointermove', 2, x + 65, y);
+      toque('pointermove', 1, x - 35, y + 15);
+      toque('pointermove', 2, x + 95, y + 15);
+      await new Promise(res => requestAnimationFrame(res));
+    });
+    const trasPellizco = await vista.screenshot();
+    assert.ok(!trasPellizco.equals(antesPellizco), 'El pellizco con dos dedos debe hacer zoom y desplazar en 3D');
+    await page.evaluate(async () => {
+      const c = document.querySelector('#vista canvas');
+      const r = c.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const toque = (tipo, id, cx, cy) => c.dispatchEvent(new PointerEvent(tipo, {
+        bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: id === 1,
+        clientX: cx, clientY: cy, button: tipo === 'pointermove' ? -1 : 0, buttons: tipo === 'pointerup' ? 0 : 1
+      }));
+      toque('pointerup', 1, x - 35, y + 15);
+      toque('pointermove', 2, x + 150, y + 15);
+      await new Promise(res => requestAnimationFrame(res));
+    });
+    assert.ok((await vista.screenshot()).equals(trasPellizco), 'Soltar un dedo no debe girar el modelo');
+    await page.evaluate(async () => {
+      const c = document.querySelector('#vista canvas');
+      const r = c.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const toque = (tipo, id, cx, cy) => c.dispatchEvent(new PointerEvent(tipo, {
+        bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: true,
+        clientX: cx, clientY: cy, button: tipo === 'pointermove' ? -1 : 0, buttons: tipo === 'pointerup' ? 0 : 1
+      }));
+      toque('pointerup', 2, x + 150, y + 15);
+      toque('pointerdown', 3, x, y);
+      toque('pointermove', 3, x + 50, y);
+      toque('pointerup', 3, x + 50, y);
+      await new Promise(res => requestAnimationFrame(res));
+    });
+    assert.ok(!(await vista.screenshot()).equals(trasPellizco), 'Un toque nuevo con un dedo debe girar el modelo');
     await page.click('#frente');
     assert.equal(await rotulo.count(), 3);
     assert.equal(await page.getByRole('button', {name: /restablecer/i}).count(), 0);
@@ -79,6 +126,14 @@ const assert = require('node:assert/strict');
     await page.frameLocator('#vista iframe').locator('canvas').waitFor();
     await page.click('#frente');
     await page.waitForSelector('#vista svg[data-inversor="29"]');
+    const fecha = page.locator('#fecha-version');
+    await fecha.waitFor({state: 'visible'});
+    assert.match(await fecha.innerText(), /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
+    await Promise.all([
+      page.waitForURL(url => new URL(url).searchParams.has('v')),
+      page.click('#recargar-web')
+    ]);
+    await page.waitForSelector('#vista svg');
   } finally {
     await browser.close();
   }

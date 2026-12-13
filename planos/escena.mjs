@@ -213,13 +213,14 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   }
   canvas.ondblclick=e=>{if(!arrastre && pulsar(e)) acercar?.();};
   const puntos=new Map();
-  let inicio,arrastre;
+  let inicio,arrastre,multitoque=false;
   canvas.onpointerdown=e=>{
     cancelarRecorrido();
     viaje=null;
-    canvas.setPointerCapture(e.pointerId);
+    try{canvas.setPointerCapture(e.pointerId);}catch{}
     puntos.set(e.pointerId,e);
-    if(puntos.size===1){inicio=e;arrastre=false;} else arrastre=true;
+    if(puntos.size===1){inicio=e;arrastre=false;multitoque=false;}
+    else{arrastre=true;multitoque=true;}
   };
   canvas.onpointermove=e=>{
     const previo=puntos.get(e.pointerId);
@@ -228,11 +229,30 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     arrastre=true;
     const dx=e.clientX-previo.clientX, dy=e.clientY-previo.clientY;
     if(puntos.size===2) {
+      viaje=null;
       const otro=[...puntos.values()].find(p=>p.pointerId!==e.pointerId);
       const distancia=p=>Math.max(1,Math.hypot(p.clientX-otro.clientX,p.clientY-otro.clientY));
-      ampliar(distancia(e)/distancia(previo));
-      viaje.pan.x-=dx*escala/2;
-      viaje.pan.y+=dy*escala/2;
+      const factor=distancia(e)/distancia(previo);
+      escalaBase??=escalaDeEncuadre(objetivo,azimut,altura);
+      const encuadre=escalaDeEncuadre(total,azimut,altura);
+      if(factor<1 && !objetivo.equals(total) && escalaBase/(zoom*factor)>=encuadre){
+        transicion(total,azimut,altura,320,1,new T.Vector2(),false,encuadre);
+        puntos.set(e.pointerId,e);
+        return;
+      }
+      const rect=canvas.getBoundingClientRect();
+      const mx=(previo.clientX+otro.clientX)/2-rect.left-rect.width/2;
+      const my=rect.height/2-((previo.clientY+otro.clientY)/2-rect.top);
+      const mdx=dx/2, mdy=dy/2;
+      const minimo=Math.min(.6,escalaBase/encuadre);
+      const anterior=zoom;
+      const escalaAnterior=escalaBase/anterior;
+      zoom=Math.min(32,Math.max(minimo,anterior*factor));
+      escala=escalaBase/zoom;
+      desplazamiento.x+=mx*(escalaAnterior-escala)-mdx*escala;
+      desplazamiento.y+=my*(escalaAnterior-escala)+mdy*escala;
+      pedir();
+    } else if(puntos.size>2 || multitoque) {
     } else if(e.shiftKey || e.buttons===2) {
       desplazamiento.x-=dx*escala;
       desplazamiento.y+=dy*escala;
@@ -241,9 +261,14 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     puntos.set(e.pointerId,e);
   };
   canvas.onpointerup=e=>{
-    if(puntos.delete(e.pointerId) && !arrastre && e.button===0) pulsar(e);
+    const habia=puntos.delete(e.pointerId);
+    if(!puntos.size) multitoque=false;
+    if(habia && !arrastre && e.button===0) pulsar(e);
   };
-  canvas.onlostpointercapture=canvas.onpointercancel=e=>puntos.delete(e.pointerId);
+  canvas.onlostpointercapture=canvas.onpointercancel=e=>{
+    puntos.delete(e.pointerId);
+    if(!puntos.size) multitoque=false;
+  };
   canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onwheel=e=>{
     e.preventDefault();

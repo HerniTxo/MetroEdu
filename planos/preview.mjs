@@ -32,13 +32,18 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
   const radio=limites.getBoundingSphere(new T.Sphere()).radius;
   const camara=new T.OrthographicCamera(-1,1,1,-1,.001,radio*10);
   let azimut=pieza.children[0].rotation.y+.48, altura=m.zona==='cubierta'?.75:.29, zoom=1;
+  const desplazamiento=new T.Vector2();
+  function escalaPx(z=zoom) {
+    return 2*radio*1.08/Math.max(1,Math.min(contenedor.clientWidth,contenedor.clientHeight))/z;
+  }
   function dibujar() {
     const w=contenedor.clientWidth,h=contenedor.clientHeight;
     if (!w || !h) return;
     if (canvas.width!==Math.floor(w*renderer.getPixelRatio()) ||
         canvas.height!==Math.floor(h*renderer.getPixelRatio())) renderer.setSize(w,h,false);
     const k=radio*1.08/Math.min(w,h)/zoom;
-    Object.assign(camara,{left:-k*w,right:k*w,top:k*h,bottom:-k*h});
+    const px=desplazamiento.x, py=desplazamiento.y;
+    Object.assign(camara,{left:px-k*w,right:px+k*w,top:py+k*h,bottom:py-k*h});
     camara.position.setFromSphericalCoords(radio*4,Math.PI/2-altura,azimut).add(centro);
     camara.lookAt(centro);
     camara.updateProjectionMatrix();
@@ -57,17 +62,50 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
       dibujar();
     });
   }
-  let inicio;
+  const puntos=new Map();
+  let multitoque=false;
+  canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onpointerdown=e=>{
-    canvas.setPointerCapture(e.pointerId);
-    inicio=e;
+    animacion.cancelar();
+    a=azimut; b=altura; c=zoom;
+    try{canvas.setPointerCapture(e.pointerId);}catch{}
+    puntos.set(e.pointerId,e);
+    if(puntos.size>1) multitoque=true;
   };
   canvas.onpointermove=e=>{
-    if (inicio?.pointerId!==e.pointerId) return;
-    mover((inicio.clientX-e.clientX)*.01,(e.clientY-inicio.clientY)*.01);
-    inicio=e;
+    const previo=puntos.get(e.pointerId);
+    if (!previo) return;
+    const dx=e.clientX-previo.clientX, dy=e.clientY-previo.clientY;
+    if (puntos.size===2) {
+      const otro=[...puntos.values()].find(p=>p.pointerId!==e.pointerId);
+      const distancia=p=>Math.max(1,Math.hypot(p.clientX-otro.clientX,p.clientY-otro.clientY));
+      const factor=distancia(e)/distancia(previo);
+      const rect=canvas.getBoundingClientRect();
+      const mx=(previo.clientX+otro.clientX)/2-rect.left-rect.width/2;
+      const my=rect.height/2-((previo.clientY+otro.clientY)/2-rect.top);
+      const mdx=dx/2, mdy=dy/2;
+      const escalaAnterior=escalaPx(zoom);
+      zoom=Math.min(5,Math.max(.5,zoom*factor));
+      const escalaNueva=escalaPx(zoom);
+      desplazamiento.x+=mx*(escalaAnterior-escalaNueva)-mdx*escalaNueva;
+      desplazamiento.y+=my*(escalaAnterior-escalaNueva)+mdy*escalaNueva;
+    } else if (puntos.size>2 || multitoque) {
+    } else if (e.shiftKey || e.buttons===2) {
+      const s=escalaPx(zoom);
+      desplazamiento.x-=dx*s;
+      desplazamiento.y+=dy*s;
+    } else {
+      azimut+=-dx*.01;
+      altura=Math.max(-1.565,Math.min(1.565,altura+dy*.01));
+    }
+    a=azimut; b=altura; c=zoom;
+    puntos.set(e.pointerId,e);
+    dibujar();
   };
-  canvas.onlostpointercapture=()=>{inicio=null;};
+  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+    puntos.delete(e.pointerId);
+    if(!puntos.size) multitoque=false;
+  };
   canvas.onwheel=e=>{e.preventDefault();mover(0,0,e.deltaY<0?1.12:1/1.12);};
   const teclas={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2],
     '+':[0,0,1.2],'-':[0,0,1/1.2]};

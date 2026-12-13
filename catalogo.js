@@ -1,7 +1,7 @@
 const el = id => document.getElementById(id);
 const lista = el('lista'), vista = el('vista');
 let datos, ficha, modulo, activo3D = false, revision = 0;
-let T, renderer, escena, camara, pieza, x, y;
+let T, renderer, escena, camara, pieza, x, y, zoom3D = 1, panX = 0, panY = 0;
 
 
 
@@ -302,6 +302,7 @@ function cancelarPulsacion() {
   terminarPulsacion(true);
 }
 vista.addEventListener('pointerdown', e => {
+  if (!e.isPrimary) cancelarPulsacion();
   if (e.button !== 0 || !e.isPrimary || !ficha || ficha.teclasActivas) return;
   iniciarPulsacion(e);
   if (pulsacion && !activo3D) vista.setPointerCapture(e.pointerId);
@@ -393,16 +394,24 @@ function mostrarInversor() {
     const canvas = marco.contentDocument.querySelector('canvas');
     if (canvas && !solo) {
       let inicio;
-      canvas.addEventListener('pointerdown', e => { inicio = {x:e.clientX, y:e.clientY}; });
+      const activos = new Set();
+      canvas.addEventListener('pointerdown', e => {
+        activos.add(e.pointerId);
+        inicio = activos.size === 1 ? {x:e.clientX, y:e.clientY} : null;
+      });
       canvas.addEventListener('pointermove', e => {
         if (inicio && Math.hypot(e.clientX-inicio.x,e.clientY-inicio.y)>7) inicio=null;
       });
+      const limpiar = e => { activos.delete(e.pointerId); };
       canvas.addEventListener('pointerup', e => {
-        if (!inicio || e.button !== 0) return;
+        const eraUnico = activos.size === 1 && inicio && e.button === 0;
+        limpiar(e);
+        if (!eraUnico) { inicio = null; return; }
         inicio = null;
         const rect = canvas.getBoundingClientRect();
         controlInversor((e.clientX-rect.left)/rect.width,(e.clientY-rect.top)/rect.height).click();
       });
+      canvas.addEventListener('pointercancel', e => { limpiar(e); inicio = null; });
     }
     if (!canvas) {
       activo3D = false;
@@ -462,6 +471,10 @@ function animarPiezas(nueva, turno) {
 
 function dibujar() {
   if (!pieza) return;
+  camara.zoom = zoom3D;
+  camara.updateProjectionMatrix();
+  camara.position.x = panX;
+  camara.position.y = panY;
   pieza.rotation.set(x, y, 0, 'YXZ');
   renderer.render(escena, camara);
 }
@@ -486,11 +499,60 @@ function preparar() {
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', 'Girar con las flechas');
-  canvas.onpointerdown = e => canvas.setPointerCapture(e.pointerId);
+  function escalaMundo() {
+    return 2 * camara.position.z * Math.tan(29 * Math.PI / 360) / zoom3D / Math.max(1, canvas.clientHeight);
+  }
+  canvas.oncontextmenu = e => e.preventDefault();
+  const puntos = new Map();
+  let multitoque = false;
+  canvas.onpointerdown = e => {
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    puntos.set(e.pointerId, e);
+    if (puntos.size > 1) multitoque = true;
+  };
   canvas.onpointermove = e => {
-    if (!canvas.hasPointerCapture(e.pointerId)) return;
-    x += e.movementY * .01;
-    y += e.movementX * .01;
+    const previo = puntos.get(e.pointerId);
+    if (!previo) return;
+    const dx = e.clientX - previo.clientX, dy = e.clientY - previo.clientY;
+    if (puntos.size === 2) {
+      const otro = [...puntos.values()].find(p => p.pointerId !== e.pointerId);
+      const distancia = p => Math.max(1, Math.hypot(p.clientX - otro.clientX, p.clientY - otro.clientY));
+      const factor = distancia(e) / distancia(previo);
+      const rect = canvas.getBoundingClientRect();
+      const mx = (previo.clientX + otro.clientX) / 2 - rect.left - rect.width / 2;
+      const my = rect.height / 2 - ((previo.clientY + otro.clientY) / 2 - rect.top);
+      const mdx = dx / 2, mdy = dy / 2;
+      const escalaAnterior = escalaMundo();
+      zoom3D = Math.min(4, Math.max(.5, zoom3D * factor));
+      const escalaNueva = escalaMundo();
+      panX = Math.max(-8, Math.min(8, panX + mx * (escalaAnterior - escalaNueva) - mdx * escalaNueva));
+      panY = Math.max(-8, Math.min(8, panY + my * (escalaAnterior - escalaNueva) + mdy * escalaNueva));
+    } else if (puntos.size > 2 || multitoque) {
+    } else if (e.shiftKey || e.buttons === 2) {
+      const s = escalaMundo();
+      panX = Math.max(-8, Math.min(8, panX - dx * s));
+      panY = Math.max(-8, Math.min(8, panY + dy * s));
+    } else {
+      x += dy * .01;
+      y += dx * .01;
+    }
+    puntos.set(e.pointerId, e);
+    dibujar();
+  };
+  canvas.onpointerup = canvas.onpointercancel = canvas.onlostpointercapture = e => {
+    puntos.delete(e.pointerId);
+    if (!puntos.size) multitoque = false;
+  };
+  canvas.onwheel = e => {
+    e.preventDefault();
+    const rect = canvas.getBoundingClientRect();
+    const mx = e.clientX - rect.left - rect.width / 2;
+    const my = rect.height / 2 - (e.clientY - rect.top);
+    const escalaAnterior = escalaMundo();
+    zoom3D = Math.min(4, Math.max(.5, zoom3D * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
+    const escalaNueva = escalaMundo();
+    panX = Math.max(-8, Math.min(8, panX + mx * (escalaAnterior - escalaNueva)));
+    panY = Math.max(-8, Math.min(8, panY + my * (escalaAnterior - escalaNueva)));
     dibujar();
   };
   canvas.onkeydown = e => {
@@ -730,6 +792,9 @@ async function cargar() {
   el('tecla').hidden = !base.tapa;
   x = base.mando ? -.67 : base.selector ? -.68 : base.seta ? -.83 : redondo ? .65 : base.tapa ? -.09 : .27;
   y = base.mando ? -.38 : base.selector ? -.44 : base.seta ? -.44 : redondo ? -.55 : base.tapa ? -.54 : .48;
+  zoom3D = 1;
+  panX = 0;
+  panY = 0;
   el('lugar').textContent = ficha.ubicacion;
   el('series').textContent = ficha.series.map(n => 'UT ' + n).join(' · ') + (base.serieProvisional ? ' · Por confirmar' : '');
   vista.toggleAttribute('data-directo', Boolean(base.llave || base.selector || base.mando || instrumento || base.id === 'alojamiento-inversor'));

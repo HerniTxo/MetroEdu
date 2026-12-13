@@ -2,6 +2,8 @@
 
 El repositorio de referencia es [HerniTxo/MetroEdu](https://github.com/HerniTxo/MetroEdu). En la copia local de Aula Metro, el remoto `origin` apunta a ese repositorio y la rama `main` sigue a `origin/main`.
 
+Cada vez que se suba el proyecto a GitHub (`origin/main`), actualizar la fecha y hora de `<time id="fecha-version">` en la barra superior de [catalogo.html](catalogo.html) con el día y la hora de la subida (formato `DD/MM/AAAA HH:MM` y atributo `datetime` ISO). Esa misma barra mantiene el botón discreto `#recargar-web` para forzar la recarga sin caché del navegador.
+
 MetroEdu es un visor educativo para explorar los trenes CAF de Metro Bilbao. El objetivo inicial es localizar y explorar los armarios y cuadros técnicos de cada coche y consultar la función de sus componentes. Las vistas del tren sirven para orientarse. Los salones y la experiencia de viaje quedan fuera de la prioridad inicial.
 
 Antes de ampliar el visor, consulta la [guía de diseño visual](docs/diseno-visual.md). Úsala como referencia para la interfaz, la interacción 2D y 3D y la conservación de fuentes. Distingue las funciones disponibles de las previstas. Documenta las decisiones de diseño sin crear manuales, referencias técnicas ni relaciones de diagnóstico de ejemplo. Incorpora contenido técnico cuando se disponga de fuentes y se solicite su integración.
