@@ -4,7 +4,12 @@ export function navegarPanel(marco, panel, {ajustar}){
   const transicion=movimiento();
   const puntos=new Map();
   let escala=1, arrastre=false, inicio;
-  const ajuste=()=>Math.min(1,marco.clientWidth/panel.offsetWidth,marco.clientHeight/panel.offsetHeight);
+  let medidas;
+  function ajuste(){
+    medidas??={ancho:panel.offsetWidth,alto:panel.offsetHeight};
+    // Dar margen al redondeo de cada térmico cuando CSS aplica el zoom.
+    return Math.min(1,(marco.clientWidth-4)/medidas.ancho,(marco.clientHeight-4)/medidas.alto);
+  }
   function punto(e){
     const rect=marco.getBoundingClientRect();
     return {x:e.clientX-rect.left-marco.clientLeft,y:e.clientY-rect.top-marco.clientTop};
@@ -21,7 +26,18 @@ export function navegarPanel(marco, panel, {ajustar}){
     if(animar) transicion.iniciar(aplicar);
     else aplicar(1);
   }
-  function encajar(animar=true){ ampliar(ajuste(),0,0,animar); }
+  function encajar(animar=true){
+    transicion.cancelar();
+    const anterior=escala, destino=ajuste();
+    const x=marco.scrollLeft,y=marco.scrollTop;
+    function aplicar(k){
+      escala=anterior+(destino-anterior)*k;
+      panel.style.zoom=escala;
+      marco.scrollTo(x*(1-k),y*(1-k));
+    }
+    if(animar) transicion.iniciar(aplicar);
+    else aplicar(1);
+  }
   ajustar.onclick=()=>encajar();
   marco.onwheel=e=>{
     e.preventDefault();
