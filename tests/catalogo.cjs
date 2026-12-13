@@ -23,6 +23,25 @@ const assert = require('node:assert/strict');
     }
     const rotulo = page.locator('#vista text');
     assert.deepEqual(await rotulo.allTextContents(), ['COCHE','SIN','SERVICIO']);
+    assert.match(await page.getAttribute('meta[name="viewport"]', 'content'), /user-scalable=no/);
+    const antes2D = await vista.screenshot();
+    await page.evaluate(async () => {
+      const v = document.querySelector('#vista');
+      const r = v.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const enviar = (tipo, activos, cambiados = activos) => {
+        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: v, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+        v.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+      };
+      enviar('touchstart', [[1, x - 30, y]]);
+      enviar('touchstart', [[1, x - 30, y], [2, x + 30, y]], [[2, x + 30, y]]);
+      enviar('touchmove', [[1, x - 65, y], [2, x + 65, y]]);
+      enviar('touchmove', [[1, x - 45, y + 15], [2, x + 85, y + 15]]);
+      enviar('touchend', [], [[1, x - 45, y + 15], [2, x + 85, y + 15]]);
+      await new Promise(res => requestAnimationFrame(res));
+    });
+    assert.ok(!(await vista.screenshot()).equals(antes2D), 'El pellizco con dos dedos debe ampliar y mover en 2D');
     await page.click('#giro');
     await page.waitForSelector('canvas');
     const oscuro = await vista.screenshot();
@@ -35,16 +54,15 @@ const assert = require('node:assert/strict');
       const c = document.querySelector('#vista canvas');
       const r = c.getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const toque = (tipo, id, cx, cy) => c.dispatchEvent(new PointerEvent(tipo, {
-        bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: id === 1,
-        clientX: cx, clientY: cy, button: tipo === 'pointermove' ? -1 : 0, buttons: tipo === 'pointerup' ? 0 : 1
-      }));
-      toque('pointerdown', 1, x - 30, y);
-      toque('pointerdown', 2, x + 30, y);
-      toque('pointermove', 1, x - 65, y);
-      toque('pointermove', 2, x + 65, y);
-      toque('pointermove', 1, x - 35, y + 15);
-      toque('pointermove', 2, x + 95, y + 15);
+      const enviar = (tipo, activos, cambiados = activos) => {
+        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: c, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+        c.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+      };
+      enviar('touchstart', [[1, x - 30, y]]);
+      enviar('touchstart', [[1, x - 30, y], [2, x + 30, y]], [[2, x + 30, y]]);
+      enviar('touchmove', [[1, x - 65, y], [2, x + 65, y]]);
+      enviar('touchmove', [[1, x - 35, y + 15], [2, x + 95, y + 15]]);
       await new Promise(res => requestAnimationFrame(res));
     });
     const trasPellizco = await vista.screenshot();
@@ -53,12 +71,13 @@ const assert = require('node:assert/strict');
       const c = document.querySelector('#vista canvas');
       const r = c.getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const toque = (tipo, id, cx, cy) => c.dispatchEvent(new PointerEvent(tipo, {
-        bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: id === 1,
-        clientX: cx, clientY: cy, button: tipo === 'pointermove' ? -1 : 0, buttons: tipo === 'pointerup' ? 0 : 1
-      }));
-      toque('pointerup', 1, x - 35, y + 15);
-      toque('pointermove', 2, x + 150, y + 15);
+      const enviar = (tipo, activos, cambiados = activos) => {
+        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: c, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+        c.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+      };
+      enviar('touchend', [[2, x + 95, y + 15]], [[1, x - 35, y + 15]]);
+      enviar('touchmove', [[2, x + 150, y + 15]]);
       await new Promise(res => requestAnimationFrame(res));
     });
     assert.ok((await vista.screenshot()).equals(trasPellizco), 'Soltar un dedo no debe girar el modelo');
@@ -66,14 +85,15 @@ const assert = require('node:assert/strict');
       const c = document.querySelector('#vista canvas');
       const r = c.getBoundingClientRect();
       const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const toque = (tipo, id, cx, cy) => c.dispatchEvent(new PointerEvent(tipo, {
-        bubbles: true, cancelable: true, pointerId: id, pointerType: 'touch', isPrimary: true,
-        clientX: cx, clientY: cy, button: tipo === 'pointermove' ? -1 : 0, buttons: tipo === 'pointerup' ? 0 : 1
-      }));
-      toque('pointerup', 2, x + 150, y + 15);
-      toque('pointerdown', 3, x, y);
-      toque('pointermove', 3, x + 50, y);
-      toque('pointerup', 3, x + 50, y);
+      const enviar = (tipo, activos, cambiados = activos) => {
+        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: c, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+        c.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+      };
+      enviar('touchend', [], [[2, x + 150, y + 15]]);
+      enviar('touchstart', [[3, x, y]]);
+      enviar('touchmove', [[3, x + 50, y]]);
+      enviar('touchend', [], [[3, x + 50, y]]);
       await new Promise(res => requestAnimationFrame(res));
     });
     assert.ok(!(await vista.screenshot()).equals(trasPellizco), 'Un toque nuevo con un dedo debe girar el modelo');

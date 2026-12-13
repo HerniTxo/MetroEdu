@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="es">
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<script src="./theme.js"></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<script src="./theme.js?v=16"></script>
 <title>Catálogo de elementos · Aula Técnica</title>
-<link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./styles.css?v=16">
 <style>
 main{max-width:850px;margin:auto;padding:24px 16px}
 a,small{color:var(--accent)}
@@ -13,7 +13,7 @@ section{padding:18px}
 nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 button,input,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font:inherit;min-height:44px;max-width:100%}
 button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
-#vista{background:radial-gradient(#fff,#bdcbd9);border-radius:10px;margin:16px 0;display:grid;place-items:center;aspect-ratio:1.6}
+#vista{background:radial-gradient(#fff,#bdcbd9);border-radius:10px;margin:16px 0;display:grid;place-items:center;aspect-ratio:1.6;overflow:hidden;touch-action:none}
 #vista svg{width:63%;height:auto}
 canvas{width:100%;touch-action:none;cursor:grab}
 label{display:grid;gap:4px}p,label{color:var(--muted)}
@@ -26,6 +26,7 @@ button:disabled{opacity:.5}
 @keyframes sobrevelocidad{50%{opacity:0}}
 .parpadeo{animation:sobrevelocidad 1s steps(1,end) infinite}
 #vista.botonera{display:block;aspect-ratio:auto;overflow:auto}
+#vista.botonera.ampliada{overflow:hidden}
 #vista.botonera svg{width:100%;min-width:685px;max-width:none;display:block}
 #vista.botonera .tecla{cursor:pointer;touch-action:manipulation}
 #vista.botonera .tecla:focus-visible rect{stroke:#bcecff;stroke-width:4}
@@ -94,7 +95,7 @@ nav:has(.opciones){align-items:end}
 #teclas-alternativas div{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:5px;margin-top:10px}
 #teclas-alternativas button{font-size:13px}
 #vista[data-directo] svg,#vista[data-directo] img{cursor:pointer}
-#vista[data-directo]{touch-action:manipulation}
+#vista[data-directo]{touch-action:none}
 #vista[role=button]{touch-action:none}
 #vista img{pointer-events:auto}
 button{transition:background-color 300ms,color 300ms,box-shadow 300ms}
@@ -106,7 +107,7 @@ button:active:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
 #recargar-web:hover{color:var(--text);background:var(--surface)}
 </style>
 <div class="barra-version" role="region" aria-label="Versión de la web">
-<div><span>Última actualización: <time id="fecha-version" datetime="2026-12-14T00:26:49+01:00">14/12/2026 00:26</time></span><button id="recargar-web" type="button" title="Recargar sin caché">Actualizar</button></div>
+<div><span>Última actualización: <time id="fecha-version" datetime="2026-12-14T00:45:06+01:00">14/12/2026 00:45</time></span><button id="recargar-web" type="button" title="Recargar sin caché">Actualizar</button></div>
 </div>
 <script>
 document.getElementById('recargar-web').onclick = async () => {
@@ -119,7 +120,11 @@ document.getElementById('recargar-web').onclick = async () => {
       const regs = await navigator.serviceWorker.getRegistrations();
       await Promise.all(regs.map(r => r.unregister()));
     }
-    await fetch(location.pathname, { cache: 'reload' });
+    await Promise.all([
+      location.pathname, './catalogo.js?v=16', './styles.css?v=16', './theme.js?v=16',
+      './planos.html', './planos/visor.mjs?v=16', './planos/escena.mjs?v=16',
+      './planos/preview.mjs?v=16', './planos/panel-navegable.mjs', './planos/visor.css?v=16'
+    ].map(u => fetch(u, { cache: 'reload' })));
   } catch {}
   const url = new URL(location.href);
   url.searchParams.set('v', Date.now().toString(36));
@@ -223,5 +228,5 @@ document.getElementById('recargar-web').onclick = async () => {
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=15"></script>
+<script type="module" src="./catalogo.js?v=16"></script>
 </html>

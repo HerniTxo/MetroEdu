@@ -30,6 +30,7 @@
   --accent: #61e6ca;
 }
 * { box-sizing: border-box; }
+html, body { touch-action: pan-y; }
 body { margin: 0; background: var(--bg); color: var(--text); }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }

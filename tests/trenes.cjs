@@ -131,13 +131,29 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
         window.camaras.push({w:this.right-this.left,cx:(this.left+this.right)/2,cy:(this.top+this.bottom)/2});
         return actualizar.call(this);
       };
-      window.toque=(el,tipo,id,x,y,extra={})=>el.dispatchEvent(new PointerEvent(tipo,{
-        bubbles:true,cancelable:true,pointerId:id,pointerType:'touch',isPrimary:id===1,
-        clientX:x,clientY:y,button:tipo==='pointermove'?-1:0,buttons:tipo==='pointerup'?0:1,...extra
-      }));
+      window.enviarToque=(el,tipo,activos,cambiados=activos)=>{
+        const mk=([id,x,y])=>new Touch({identifier:id,target:el,clientX:x,clientY:y,pageX:x,pageY:y});
+        const tAct=activos.map(mk), tCamb=cambiados.map(mk);
+        el.dispatchEvent(new TouchEvent(tipo,{bubbles:true,cancelable:true,touches:tAct,targetTouches:tAct,changedTouches:tCamb}));
+      };
       window.esperarFrame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     });
+    assert.match(await p.getAttribute('meta[name="viewport"]','content'),/user-scalable=no/);
     await p.selectOption('#vista','planta_bajo_bastidor');
+    await p.evaluate(async()=>{
+      const m=document.querySelector('#marco');
+      const r=m.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      window.enviarToque(m,'touchstart',[[1,x-30,y]]);
+      window.enviarToque(m,'touchstart',[[1,x-30,y],[2,x+30,y]],[[2,x+30,y]]);
+      window.enviarToque(m,'touchmove',[[1,x-60,y],[2,x+60,y]]);
+      window.enviarToque(m,'touchmove',[[1,x-80,y-15],[2,x+40,y-15]]);
+      window.enviarToque(m,'touchend',[],[[1,x-80,y-15],[2,x+40,y-15]]);
+      await window.esperarFrame();
+    });
+    assert.ok(parseInt(await p.getAttribute('#ajustar','data-zoom'))>100,'El plano 2D debe ampliarse al instante con pellizco');
+    await p.click('#ajustar');
+    await p.waitForTimeout(350);
     await p.locator('[data-component="ut600-m1-bf-m"]').click();
     await p.getByRole('button',{name:'Ver pieza en 3D'}).click();
     const preview=p.locator('dialog#pieza .escena canvas');
@@ -149,15 +165,13 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       await window.esperarFrame();
       window.antesPellizco=window.camaras.at(-1);
       window.camaras=[];
-      window.toque(c,'pointerdown',1,x-30,y);
-      window.toque(c,'pointerdown',2,x+30,y);
-      window.toque(c,'pointermove',1,x-60,y);
-      window.toque(c,'pointermove',2,x+60,y);
+      window.enviarToque(c,'touchstart',[[1,x-30,y]]);
+      window.enviarToque(c,'touchstart',[[1,x-30,y],[2,x+30,y]],[[2,x+30,y]]);
+      window.enviarToque(c,'touchmove',[[1,x-60,y],[2,x+60,y]]);
       await window.esperarFrame();
       window.trasPellizco=window.camaras.at(-1);
       window.camaras=[];
-      window.toque(c,'pointermove',1,x-20,y+20);
-      window.toque(c,'pointermove',2,x+100,y+20);
+      window.enviarToque(c,'touchmove',[[1,x-20,y+20],[2,x+100,y+20]]);
       await window.esperarFrame();
       window.trasPan2=window.camaras.at(-1);
     });
@@ -170,8 +184,8 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       const c=document.querySelector('dialog#pieza .escena canvas');
       const r=c.getBoundingClientRect();
       const x=r.left+r.width/2, y=r.top+r.height/2;
-      window.toque(c,'pointerup',1,x-20,y+20);
-      window.toque(c,'pointermove',2,x+150,y+20);
+      window.enviarToque(c,'touchend',[[2,x+100,y+20]],[[1,x-20,y+20]]);
+      window.enviarToque(c,'touchmove',[[2,x+150,y+20]]);
       await window.esperarFrame();
     });
     assert.ok(antesSoltarPreview.equals(await preview.screenshot()));
@@ -179,10 +193,10 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       const c=document.querySelector('dialog#pieza .escena canvas');
       const r=c.getBoundingClientRect();
       const x=r.left+r.width/2, y=r.top+r.height/2;
-      window.toque(c,'pointerup',2,x+150,y+20);
-      window.toque(c,'pointerdown',3,x,y);
-      window.toque(c,'pointermove',3,x+50,y);
-      window.toque(c,'pointerup',3,x+50,y);
+      window.enviarToque(c,'touchend',[],[[2,x+150,y+20]]);
+      window.enviarToque(c,'touchstart',[[3,x,y]]);
+      window.enviarToque(c,'touchmove',[[3,x+50,y]]);
+      window.enviarToque(c,'touchend',[],[[3,x+50,y]]);
       await window.esperarFrame();
     });
     assert.ok(!antesSoltarPreview.equals(await preview.screenshot()));
@@ -197,15 +211,13 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       const x=r.left+r.width/2, y=r.top+r.height/2;
       window.antesPellizco=window.camaras.at(-1);
       window.camaras=[];
-      window.toque(c,'pointerdown',1,x-30,y);
-      window.toque(c,'pointerdown',2,x+30,y);
-      window.toque(c,'pointermove',1,x-60,y);
-      window.toque(c,'pointermove',2,x+60,y);
+      window.enviarToque(c,'touchstart',[[1,x-30,y]]);
+      window.enviarToque(c,'touchstart',[[1,x-30,y],[2,x+30,y]],[[2,x+30,y]]);
+      window.enviarToque(c,'touchmove',[[1,x-60,y],[2,x+60,y]]);
       await window.esperarFrame();
       window.trasPellizco=window.camaras.at(-1);
       window.camaras=[];
-      window.toque(c,'pointermove',1,x-20,y+20);
-      window.toque(c,'pointermove',2,x+100,y+20);
+      window.enviarToque(c,'touchmove',[[1,x-20,y+20],[2,x+100,y+20]]);
       await window.esperarFrame();
       window.trasPan2=window.camaras.at(-1);
     });
@@ -218,8 +230,8 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       const c=document.querySelector('#lienzo canvas');
       const r=c.getBoundingClientRect();
       const x=r.left+r.width/2, y=r.top+r.height/2;
-      window.toque(c,'pointerup',1,x-20,y+20);
-      window.toque(c,'pointermove',2,x+150,y+20);
+      window.enviarToque(c,'touchend',[[2,x+100,y+20]],[[1,x-20,y+20]]);
+      window.enviarToque(c,'touchmove',[[2,x+150,y+20]]);
       await window.esperarFrame();
     });
     assert.ok(antesSoltarEscena.equals(await canvas.screenshot()));
@@ -227,10 +239,10 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       const c=document.querySelector('#lienzo canvas');
       const r=c.getBoundingClientRect();
       const x=r.left+r.width/2, y=r.top+r.height/2;
-      window.toque(c,'pointerup',2,x+150,y+20);
-      window.toque(c,'pointerdown',3,x,y);
-      window.toque(c,'pointermove',3,x+50,y);
-      window.toque(c,'pointerup',3,x+50,y);
+      window.enviarToque(c,'touchend',[],[[2,x+150,y+20]]);
+      window.enviarToque(c,'touchstart',[[3,x,y]]);
+      window.enviarToque(c,'touchmove',[[3,x+50,y]]);
+      window.enviarToque(c,'touchend',[],[[3,x+50,y]]);
       await window.esperarFrame();
     });
     assert.ok(!antesSoltarEscena.equals(await canvas.screenshot()));

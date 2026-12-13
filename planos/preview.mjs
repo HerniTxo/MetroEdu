@@ -63,9 +63,25 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     });
   }
   const puntos=new Map();
-  let multitoque=false;
+  let multitoque=false, toque=null;
+  function medidaToque(a,b) {
+    const r=canvas.getBoundingClientRect();
+    return {
+      mx:(a.clientX+b.clientX)/2-r.left-r.width/2,
+      my:r.height/2-((a.clientY+b.clientY)/2-r.top),
+      dist:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY))
+    };
+  }
+  function aplicarPellizco(factor,mx,my,mdx,mdy) {
+    const escalaAnterior=escalaPx(zoom);
+    zoom=Math.min(5,Math.max(.5,zoom*factor));
+    const escalaNueva=escalaPx(zoom);
+    desplazamiento.x+=mx*(escalaAnterior-escalaNueva)-mdx*escalaNueva;
+    desplazamiento.y+=my*(escalaAnterior-escalaNueva)-mdy*escalaNueva;
+  }
   canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onpointerdown=e=>{
+    if(e.pointerType==='touch') return;
     animacion.cancelar();
     a=azimut; b=altura; c=zoom;
     try{canvas.setPointerCapture(e.pointerId);}catch{}
@@ -73,22 +89,14 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     if(puntos.size>1) multitoque=true;
   };
   canvas.onpointermove=e=>{
+    if(e.pointerType==='touch') return;
     const previo=puntos.get(e.pointerId);
     if (!previo) return;
     const dx=e.clientX-previo.clientX, dy=e.clientY-previo.clientY;
     if (puntos.size===2) {
       const otro=[...puntos.values()].find(p=>p.pointerId!==e.pointerId);
-      const distancia=p=>Math.max(1,Math.hypot(p.clientX-otro.clientX,p.clientY-otro.clientY));
-      const factor=distancia(e)/distancia(previo);
-      const rect=canvas.getBoundingClientRect();
-      const mx=(previo.clientX+otro.clientX)/2-rect.left-rect.width/2;
-      const my=rect.height/2-((previo.clientY+otro.clientY)/2-rect.top);
-      const mdx=dx/2, mdy=dy/2;
-      const escalaAnterior=escalaPx(zoom);
-      zoom=Math.min(5,Math.max(.5,zoom*factor));
-      const escalaNueva=escalaPx(zoom);
-      desplazamiento.x+=mx*(escalaAnterior-escalaNueva)-mdx*escalaNueva;
-      desplazamiento.y+=my*(escalaAnterior-escalaNueva)+mdy*escalaNueva;
+      const previoM=medidaToque(previo,otro), actualM=medidaToque(e,otro);
+      aplicarPellizco(actualM.dist/previoM.dist,previoM.mx,previoM.my,actualM.mx-previoM.mx,actualM.my-previoM.my);
     } else if (puntos.size>2 || multitoque) {
     } else if (e.shiftKey || e.buttons===2) {
       const s=escalaPx(zoom);
@@ -102,10 +110,50 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     puntos.set(e.pointerId,e);
     dibujar();
   };
-  canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{
+  canvas.onpointerup=canvas.onpointercancel=e=>{
+    if(e.pointerType==='touch') return;
     puntos.delete(e.pointerId);
     if(!puntos.size) multitoque=false;
   };
+  canvas.addEventListener('touchstart',e=>{
+    animacion.cancelar();
+    a=azimut; b=altura; c=zoom;
+    if(e.touches.length>=2){
+      e.preventDefault();
+      multitoque=true;
+      toque={tipo:2,...medidaToque(e.touches[0],e.touches[1])};
+    }else if(e.touches.length===1 && !multitoque){
+      const t=e.touches[0];
+      toque={tipo:1,x:t.clientX,y:t.clientY,inicioX:t.clientX,inicioY:t.clientY,arrastre:false};
+    }
+  },{passive:false});
+  canvas.addEventListener('touchmove',e=>{
+    e.preventDefault();
+    if(e.touches.length===2){
+      const m=medidaToque(e.touches[0],e.touches[1]);
+      if(!toque || toque.tipo!==2){toque={tipo:2,...m};return;}
+      aplicarPellizco(m.dist/toque.dist,toque.mx,toque.my,m.mx-toque.mx,m.my-toque.my);
+      toque={tipo:2,...m};
+      c=zoom;
+      dibujar();
+    }else if(e.touches.length===1 && !multitoque && toque?.tipo===1){
+      const t=e.touches[0];
+      if(!toque.arrastre && Math.hypot(t.clientX-toque.inicioX,t.clientY-toque.inicioY)<5) return;
+      toque.arrastre=true;
+      azimut+=-(t.clientX-toque.x)*.01;
+      altura=Math.max(-1.565,Math.min(1.565,altura+(t.clientY-toque.y)*.01));
+      a=azimut; b=altura;
+      toque.x=t.clientX; toque.y=t.clientY;
+      dibujar();
+    }
+  },{passive:false});
+  const finToque=e=>{
+    if(e.touches.length===0){multitoque=false;toque=null;}
+    else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1])};
+    else toque=null;
+  };
+  canvas.addEventListener('touchend',finToque,{passive:false});
+  canvas.addEventListener('touchcancel',finToque,{passive:false});
   canvas.onwheel=e=>{e.preventDefault();mover(0,0,e.deltaY<0?1.12:1/1.12);};
   const teclas={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2],
     '+':[0,0,1.2],'-':[0,0,1/1.2]};

@@ -61,7 +61,7 @@ button:disabled{opacity:.45}
   #envolvente:not([hidden]){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 8px}
   #envolvente button:last-child{grid-column:1/-1}
 }
-#marco{height:clamp(300px,42vh,540px);overflow:auto;background:white;border-block:1px solid var(--border);cursor:grab;overscroll-behavior:contain}
+#marco{height:clamp(300px,42vh,540px);overflow:auto;background:white;border-block:1px solid var(--border);cursor:grab;overscroll-behavior:contain;touch-action:none}
 body.a3 #marco{height:65vh}
 #papel,#papel>svg,#papel>img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 [data-component]{cursor:pointer;fill:transparent;stroke:none;vector-effect:non-scaling-stroke}

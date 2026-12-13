@@ -7,6 +7,7 @@ import { pintarPMR } from './senal-pmr.mjs';
 import { configurarBusquedaTermicos } from './buscar-termicos.mjs';
 
 const $ = id => document.getElementById(id);
+const consulta = new URL(import.meta.url).search;
 const raiz = './Planos_3D_coches/';
 const pdf = raiz+'Planos_Tecnicos_Trenes_Metro_Bilbao_A3.pdf';
 const nombres = {
@@ -39,14 +40,16 @@ async function obtener(url) {
 
 const animacion=movimiento();
 let escala = 1, visible=1;
-function ampliar(valor, cx=marco.clientWidth/2, cy=marco.clientHeight/2) {
+function ampliar(valor, cx=marco.clientWidth/2, cy=marco.clientHeight/2, animar=true) {
   const nueva = Math.max(1,Math.min(16,valor));
   const desde=visible, x=marco.scrollLeft+cx,y=marco.scrollTop+cy;
-  animacion.iniciar(k=>{
+  function aplicar(k){
     visible=desde+(nueva-desde)*k;
     papel.style.width=papel.style.height=visible*100+'%';
     marco.scrollTo(x*visible/desde-cx,y*visible/desde-cy);
-  });
+  }
+  if (animar) animacion.iniciar(aplicar);
+  else { animacion.cancelar(); aplicar(1); }
   escala = nueva;
   $('ajustar').dataset.zoom = Math.round(100*escala)+' %';
   $('menos').disabled = escala===1;
@@ -88,6 +91,56 @@ marco.onpointermove = e=>{
   }
 };
 marco.onpointerup = marco.onpointercancel = ()=>{ inicio=null; };
+let toque=null, multitoque=false;
+function medidaToque(a,b) {
+  const box=marco.getBoundingClientRect();
+  return {
+    mx:(a.clientX+b.clientX)/2-box.left,
+    my:(a.clientY+b.clientY)/2-box.top,
+    dist:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY))
+  };
+}
+marco.addEventListener('touchstart',e=>{
+  arrastre=false;
+  if(e.touches.length>=2){
+    e.preventDefault();
+    multitoque=true;
+    arrastre=true;
+    toque={tipo:2,...medidaToque(e.touches[0],e.touches[1])};
+  }else if(e.touches.length===1 && !multitoque){
+    const t=e.touches[0];
+    toque={tipo:1,x:t.clientX,y:t.clientY,inicioX:t.clientX,inicioY:t.clientY};
+  }
+},{passive:false});
+marco.addEventListener('touchmove',e=>{
+  e.preventDefault();
+  if(e.touches.length===2){
+    arrastre=true;
+    const m=medidaToque(e.touches[0],e.touches[1]);
+    if(!toque || toque.tipo!==2){toque={tipo:2,...m};return;}
+    ampliar(visible*(m.dist/toque.dist),toque.mx,toque.my,false);
+    marco.scrollBy(toque.mx-m.mx,toque.my-m.my);
+    toque={tipo:2,...m};
+  }else if(e.touches.length===1 && !multitoque && toque?.tipo===1 && escala>1){
+    const t=e.touches[0];
+    if(!arrastre && Math.hypot(t.clientX-toque.inicioX,t.clientY-toque.inicioY)<5) return;
+    arrastre=true;
+    animacion.cancelar();
+    escala=visible;
+    marco.scrollBy(toque.x-t.clientX,toque.y-t.clientY);
+    toque.x=t.clientX; toque.y=t.clientY;
+  }
+},{passive:false});
+const finToque=e=>{
+  if(e.touches.length===0){
+    multitoque=false;
+    toque=null;
+    setTimeout(()=>{arrastre=false;},0);
+  }else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1])};
+  else toque=null;
+};
+marco.addEventListener('touchend',finToque,{passive:false});
+marco.addEventListener('touchcancel',finToque,{passive:false});
 
 async function iniciar() {
   const [datos,fichas] = await Promise.all([raiz+'cotas_maestras.json','./models/elementos.json']
@@ -159,7 +212,7 @@ async function iniciar() {
 
   async function verCuadroBT(armario, destino){
     const actual=turno, contexto=unidad.id, vista=tridimensional?'3d':'2d';
-    const {mostrarCuadroBT}=await import('./cuadro-bt.mjs');
+    const {mostrarCuadroBT}=await import('./cuadro-bt.mjs'+consulta);
     if(turno===actual){
       mostrarCuadroBT(catalogo,armario,contexto,vista,destino);
     }
@@ -282,7 +335,7 @@ async function iniciar() {
       $('rotar').hidden=true;
       dialogo.showModal();
       try {
-        const { mostrarPieza }=await import('./preview.mjs');
+        const { mostrarPieza }=await import('./preview.mjs'+consulta);
         if (!dialogo.open || escena.querySelector('canvas')) return;
         $('rotar').hidden=false;
         mostrarPieza(dialogo,datos,catalogo,m);
@@ -657,7 +710,7 @@ async function iniciar() {
     $('completa').setAttribute('aria-pressed',completa);
     $('lienzo').textContent='Cargando modelo…';
     try {
-      const {abrirEscena}=await import('./escena.mjs');
+      const {abrirEscena}=await import('./escena.mjs'+consulta);
       if (turno!==actual) return;
       escenaTren=abrirEscena({datos,catalogo,unidad,aislado:completa?null:coche.id,elegir:elegir3D,acercar:()=>{if(!$('aproximar').hidden) $('aproximar').click();}});
       const ids=completa ? unidad.coches.map(p=>p.id) :
