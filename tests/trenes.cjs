@@ -22,6 +22,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       }
     }
     await p.locator('#papel [data-component="ut600-n4"]').click();
+    await p.waitForFunction(()=>document.querySelector('#vista').value==='alzado_derecho');
     assert.equal(await p.inputValue('#vista'),'alzado_derecho');
     await p.click('#trenes');
     const canvas=p.locator('#lienzo canvas');
@@ -167,6 +168,36 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
             if(cabina.dot(izquierda)<=0) throw Error('Acceso de cabina invertido en '+c.id);
           }
           const individual=montarTren(T,datos,cat,u,c.id);
+          if([...individual.limites.keys()].some(id=>/-eje-\d$/.test(id))) throw Error('Eje seleccionable');
+          if(c.letra==='M' && individual.limites.has(c.id+'-enganche-e1')) throw Error('Enganche frontal visible');
+          individual.raiz.traverse(n=>{
+            if(n.isMesh) for(const material of [n.material].flat()) material.side=T.DoubleSide;
+          });
+          for(const extremo of c.letra==='M'?[2]:[1,2]){
+            const sentido=extremo===1?1:-1;
+            const x=extremo===1?0:c.longitud/1000;
+            const paso=new T.Raycaster(new T.Vector3(x-sentido*.4,2,0),new T.Vector3(sentido,0,0),0,.46);
+            if(paso.intersectObject(individual.raiz,true).length) throw Error('Paso de fuelle obstruido en '+c.id+' E'+extremo);
+          }
+          const marcas=[];
+          individual.raiz.traverse(n=>{if(n.userData.marcaExtremo) marcas.push(n);});
+          const esperado=c.letra==='M'?[]:c.letra==='R'?['N2','N4']:['M',u.coches.length===5?'R':'N'];
+          for(const [j,texto] of esperado.entries()){
+            const caras=marcas.filter(n=>n.userData.marcaExtremo===j+1);
+            cerca(caras.length,4);
+            cerca(caras.filter(n=>n.userData.interior).length,2);
+            for(const cara of caras){
+              if(cara.userData.texto!==texto) throw Error(c.id+' · '+cara.userData.texto);
+              const izquierda=(j===0)!==(cara.rotation.y===Math.PI);
+              if(cara.userData.rotulo!==(izquierda?'← '+texto:texto+' →')) throw Error('Flecha invertida en '+c.id);
+              cerca(cara.position.x,j===0?1.18:c.longitud/1000-1.18);
+            }
+          }
+          cerca(marcas.length,4*esperado.length);
+          const propias=[];
+          raiz.traverse(n=>{if(n.userData.marcaExtremo) propias.push(n);});
+          cerca(propias.length,(c.letra==='M'?1:2)*2);
+          if(propias.some(n=>n.userData.rotulo!==c.numero)) throw Error(c.id);
           if(tren.capas) throw Error('Capas interiores en composición');
           const capas=individual.capas;
           if(c.letra==='M'){
@@ -182,7 +213,21 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
           }
           for(const id of c.zonas.armarios){
             const m=cat.montajes.get(id),box=individual.limites.get(id);
-            cerca(box.min.x,m.posicion.x[0]/1000);
+            if(m.armarioModular?.frente==='E1'){
+              const puerta=individual.puertasArmario.get(id);
+              const eje=puerta.getWorldPosition(new T.Vector3());
+              cerca(eje.x,m.posicion.x[0]/1000);
+              const derecha=m.codigo==='ARM-BT-M';
+              cerca(eje.z,(derecha?m.posicion.y[1]-18:m.posicion.y[0]+18)/1000);
+              if((puerta.userData.anguloAbierto>0)!==derecha) throw Error('Apertura incorrecta: '+id);
+              cerca(box.min.x,(m.posicion.x[0]-35)/1000); // Saliente del tirador.
+            }else{
+              cerca(box.min.x,m.posicion.x[0]/1000);
+              const puerta=individual.puertasArmario.get(id);
+              const eje=puerta.getWorldPosition(new T.Vector3());
+              const borde=m.extremo==='E1'?m.posicion.x[0]:m.posicion.x[1];
+              cerca(eje.x,(borde+(m.extremo==='E1'?18:-18))/1000);
+            }
             cerca(box.max.x,m.posicion.x[1]/1000);
             cerca(box.min.y,1.05);
             cerca(box.max.y,3.3);

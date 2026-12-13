@@ -18,7 +18,43 @@ for(const [ruta,hash] of Object.entries(leer('planos/huellas-interiores.json')))
 for(const c of coches.values()){
   const dentro=[...montajes.values()].filter(m=>m.coche===c.id && m.interior);
   const piezas=tipo=>dentro.filter(m=>m.objeto==='tren-interior-'+tipo);
-  assert.equal(dentro.filter(m=>m.zona==='armarios').length,4);
+  assert.equal(c.zonas.armarios.length,4);
+  if(c.letra==='M'){
+    const bt=piezas('cab_bt')[0];
+    assert.equal(bt.armarioModular.frente,'E1');
+    assert.equal(bt.armarioModular.bisagra,'derecha');
+    assert.equal(bt.armarioModular.ancho,bt.posicion.y[1]-bt.posicion.y[0]);
+    assert.equal(bt.armarioModular.fondo,bt.posicion.x[1]-bt.posicion.x[0]);
+    assert.equal(bt.armarioModular.montajes[0].tipo,'cuadro');
+  }
+  const cuadros=dentro.filter(m=>m.filas);
+  assert.equal(cuadros.length,['N','M'].includes(c.letra)?1:0);
+  for(const cuadro of cuadros){
+    const cabina=c.letra==='M';
+    assert.equal(montajes.get(cuadro.padre).codigo,'ARM-BT-'+c.letra);
+    if(c.serie===600){
+      assert.deepEqual(cuadro.filas.map(fila=>fila.length),cabina?[16,16,16]:[10,14,4]);
+      const termicos=cuadro.filas.flat().map(id=>montajes.get(id));
+      if(cabina){
+        assert.deepEqual(cuadro.grupoIndicacion.map(id=>montajes.get(id).codigo),['83Q01','83Q02','84Q01']);
+        assert.deepEqual(termicos.find(m=>m.codigo==='42Q01').nombresAlternativos,['Hombre Muerto','Interruptor H.M.']);
+      }else assert.deepEqual(termicos.filter(m=>m.codigo==='74Q02').map(m=>m.orden),[17,18]);
+      assert.deepEqual(termicos.filter(m=>['21Q01','21Q02'].includes(m.codigo))
+        .map(m=>m.nombresAlternativos),[['TCU 1'],['TCU 2']]);
+      continue;
+    }
+    assert.deepEqual(cuadro.filas.map(fila=>fila.length),cabina?[20,20,9]:[12,12,9]);
+    const mgrf=montajes.get(cuadro.filas.flat().find(id=>id.endsWith('-mgrf')));
+    assert.equal(mgrf.codigo,'MGRF');
+    assert.equal(mgrf.polos,3);
+    assert.equal(mgrf.cartel,'BAJAR SI REMOLCADORA');
+    if(cabina){
+      const cctv=montajes.get(cuadro.filas[2][0]);
+      assert.equal(cctv.codigo,'1-Q180');
+      assert.equal(cctv.detalle,'CCTV');
+      assert.equal(cctv.fuente,cuadro.fotos[1]);
+    }
+  }
   assert.equal(piezas('cab_aa')[0].chaflan,c.letra==='R'?160:0);
   assert.equal(piezas('desbloqueo').length,6);
   assert.equal(piezas('apertura').length,6);

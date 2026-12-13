@@ -1,6 +1,6 @@
 // Milímetros relativos al centro del montaje. +Z local mira hacia el exterior.
 export function construirSalon({m,a,caja,cilindro,simple,g}){
-  const fondo=0x293b4a, metal=0xbecad1, azul=0x1d4ed8;
+  const fondo=0x293b4a, metal=0xbecad1;
   if(m.hoja){
     const exterior=g.half_width-Math.abs(a.origen[1])+65;
     const y=m.exterior.z-a.origen[2];
@@ -22,20 +22,9 @@ export function construirSalon({m,a,caja,cilindro,simple,g}){
     for(const s of [-1,1]){
       const z=s*a.ancho/4;
       caja(0x3b82f6,0,suelo+475,z,a.largo,50,a.ancho/2-6);
-      caja(azul,-sentido*(a.largo-110)/2,suelo+690,z,110,380,a.ancho/2-6);
+      caja(0x1d4ed8,-sentido*(a.largo-110)/2,suelo+690,z,110,380,a.ancho/2-6);
       caja(metal,0,suelo+185,z,110,370,60);
     }
-    return;
-  }
-  if(m.codigo==='pmr'){
-    caja(0x70b9dd,0,2,0,a.largo,4,a.ancho);
-    cilindro(0xf4fbff,0,5,0,180,3);
-    cilindro(0x70b9dd,0,7,0,158,3);
-    return;
-  }
-  if(m.codigo==='90S09'){
-    caja(metal,0,0,-12,a.largo,a.alto,24);
-    cilindro(azul,0,0,-30,32,18,'z');
     return;
   }
   const frente=-a.ancho/2;

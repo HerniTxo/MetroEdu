@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pendientes de revisión · Aula Técnica</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+<style>
+main{max-width:850px;padding-block:24px}
+nav{display:flex;flex-wrap:wrap;gap:12px}
+a{color:var(--accent);text-underline-offset:3px}
+h1{margin-block:24px}
+.revisiones{padding:18px 22px 18px 44px}
+.revisiones h2{margin:0;font-size:1.25rem}
+.revisiones p{margin:8px 0}
+.revisiones small{color:var(--muted)}
+.enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
+.enlaces a{display:inline-flex;align-items:center;min-height:44px}
+</style>
+</head>
+<body>
+<main>
+<nav aria-label="Aula Técnica">
+<strong>Aula Técnica</strong>
+<a href="catalogo.html">Catálogo de elementos</a>
+<a href="planos.html">Planos y trenes</a>
+<a href="manual/">Manual de averías</a>
+</nav>
+<h1>Pendientes de revisión</h1>
+<ol class="card revisiones">
+<li id="ut600-n-74q02">
+<h2>Referencia 74Q02 duplicada</h2>
+<small>UT 600 · N2 y N4 · Armario BT</small>
+<p>El esquema asigna 74Q02 tanto a la posición 17 (alumbrado de emergencia) como a la 18 (alumbrado de limpieza). Queda pendiente contrastar las dos referencias con la rotulación del armario o con el esquema eléctrico oficial.</p>
+<div class="enlaces">
+<a href="planos.html?elemento=ut600-n2-arm-bt-n-cuadro-termicos-74q02-17">Posición 17 en N2</a>
+<a href="planos.html?elemento=ut600-n2-arm-bt-n-cuadro-termicos-74q02-18">Posición 18 en N2</a>
+<a href="planos/referencias/panel-termicos-ut600-n.webp">Esquema de referencia</a>
+</div>
+</li>
+</ol>
+<footer><span>Metro Bilbao · Aula Técnica</span><label><input id="dark-mode" type="checkbox"> Modo oscuro</label></footer>
+</main>
+</body>
+</html>

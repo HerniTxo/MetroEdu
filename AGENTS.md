@@ -4,7 +4,7 @@ El repositorio de referencia es [HerniTxo/MetroEdu](https://github.com/HerniTxo/
 
 MetroEdu es un visor educativo para explorar los trenes CAF de Metro Bilbao. El objetivo inicial es localizar y explorar los armarios y cuadros técnicos de cada coche y consultar la función de sus componentes. Las vistas del tren sirven para orientarse. Los salones y la experiencia de viaje quedan fuera de la prioridad inicial.
 
-Antes de ampliar el visor, consulta la guía de diseño. Distingue las funciones disponibles de las previstas. Documenta las decisiones de diseño sin crear manuales, referencias técnicas ni relaciones de diagnóstico de ejemplo. Incorpora contenido técnico cuando se disponga de fuentes y se solicite su integración.
+Antes de ampliar el visor, consulta la [guía de diseño visual](docs/diseno-visual.md). Úsala como referencia para la interfaz, la interacción 2D y 3D y la conservación de fuentes. Distingue las funciones disponibles de las previstas. Documenta las decisiones de diseño sin crear manuales, referencias técnicas ni relaciones de diagnóstico de ejemplo. Incorpora contenido técnico cuando se disponga de fuentes y se solicite su integración.
 
 ## Plan de trabajo
 
@@ -13,6 +13,8 @@ Antes de ampliar el visor, consulta la guía de diseño. Distingue las funciones
 3. Ampliar el catálogo con referencias verificadas y comprobar que la búsqueda y el visor sigan siendo ligeros y accesibles.
 
 ## Documentación
+
+MetroEdu mantendrá activas las animaciones con cualquier ajuste de movimiento del sistema.
 
 - Antes de crear o modificar objetos de la galería, consulta las [normas de los objetos del catálogo](docs/objetos-catalogo.md).
 - [Guía de diseño visual](docs/diseno-visual.md) fija los formatos, la reutilización de módulos, la animación y los criterios de rendimiento.

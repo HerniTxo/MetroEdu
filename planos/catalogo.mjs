@@ -60,7 +60,7 @@ export function crearCatalogo(datos, biblioteca) {
     function instalar(codigo, tipo, nombre, zona, opciones = {}) {
       const interior=Object.hasOwn(zonasInteriores,zona);
       const { padre, posicion = null, lado = null, fuente = guia, detalle = '',
-        apartado = 3, estado = 'Ubicación parcial' } = opciones;
+        apartado = 3, estado = 'Ubicación parcial', claveMontaje = codigo } = opciones;
       const objeto = 'tren-' + tipo;
       const categoria = zona === 'bajos' ?
         (apartado === 5 ? 'Neumática y freno' : 'Tracción y equipos eléctricos') : zonas[zona];
@@ -70,7 +70,7 @@ export function crearCatalogo(datos, biblioteca) {
       const def = objetos.get(objeto);
       if (!def.series.includes(serie)) def.series.push(serie);
       const montaje = registrar(montajes, {
-        id: (padre?.id ?? id) + '-' + clave(codigo), codigo, objeto, coche: id, serie,
+        id: (padre?.id ?? id) + '-' + clave(claveMontaje), codigo, objeto, coche: id, serie,
         zona, interior, lado, posicion, fuente, estado, detalle, padre: padre?.id ?? null, hijos: []
       });
       def.instalaciones.push(montaje.id);

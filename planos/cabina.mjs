@@ -1,4 +1,5 @@
 import datos from '../Planos_Interiores_3D/cotas_interiores_maestras.json' with {type:'json'};
+import {montarArmario} from './armario.mjs';
 
 const g=datos.interior_envelope;
 const grafito=0x293848, metal=0xc6ced4, naranja=0xf97316;
@@ -20,6 +21,8 @@ function armario(ctx){
   const {m,a,caja}=ctx;
   const x=a.largo/2,y=a.ancho/2,h=a.alto;
   const color=colores[m.objeto.slice('tren-interior-'.length)];
+  if(m.armarioModular) return montarArmario(ctx,color,m.armarioModular,
+    (perfil,altura,centro)=>extruir(ctx,perfil,altura,centro,color));
   if(m.chaflan){
     const d=m.chaflan;
     extruir(ctx,[[-x,-y+d],[-x+d,-y],[x,-y],[x,y],[-x,y]],h,0,color);

@@ -1,4 +1,9 @@
 import datos from '../Planos_Interiores_3D/cotas_interiores_maestras.json' with {type:'json'};
+import {
+  filasCuadroBT, fotosCuadroBT, filasCuadroBTM, fotosCuadroBTM,
+  filasCuadroBTN600, fotosCuadroBTN600, fichasCuadroBTN600,
+  filasCuadroBTM600, fotosCuadroBTM600, fichasCuadroBTM600, grupoIndicacionCabina600
+} from './cuadro-bt-datos.mjs';
 
 export const zonasInteriores={
   cabina:'Cabina', salon:'Salón y PMR', paredes:'Paredes y puertas', armarios:'Armarios interiores'
@@ -35,6 +40,51 @@ export function equiparInterior(coche,instalar){
       });
     armario.extremo=a<coche.longitud/2?'E1':'E2';
     armario.chaflan=chaflan?160:0;
+    const frontal=coche.letra==='M' && armario.extremo==='E1';
+    const haciaE1=armario.extremo==='E1';
+    armario.armarioModular={
+      ancho:frontal?d-c:b-a,alto:g.cabinet_top_z-suelo,fondo:frontal?b-a:d-c,
+      frente:frontal?'E1':undefined,
+      bisagra:frontal?(tipo==='cab_bt'?'derecha':'izquierda'):
+        ((armario.lado==='izquierdo')===haciaE1?'derecha':'izquierda'),
+      chaflan:armario.chaflan,montajes:[]
+    };
+    const serie600=coche.serie===600;
+    if(tipo==='cab_bt' && ['M','N'].includes(coche.letra)){
+      const cabina=coche.letra==='M';
+      const filas=cabina?(serie600?filasCuadroBTM600:filasCuadroBTM):(serie600?filasCuadroBTN600:filasCuadroBT);
+      const fotos=cabina?(serie600?fotosCuadroBTM600:fotosCuadroBTM):(serie600?fotosCuadroBTN600:fotosCuadroBT);
+      const fichas=serie600?(cabina?fichasCuadroBTM600:fichasCuadroBTN600):{};
+      const codigos=filas.flat().map(([codigo])=>codigo);
+      const cuadro=instalar('cuadro-termicos','cuadro-termicos-bt','Cuadro de térmicos','armarios',{
+        padre:armario, lado:armario.lado, fuente:fotos.join(' · '),
+        estado:cabina || serie600?'Altura aproximada':'A media altura', apartado:4
+      });
+      cuadro.fotos=fotos;
+      armario.cuadroBT=cuadro.id;
+      armario.armarioModular.montajes.push({tipo:'cuadro',altura:.5,filas});
+      let orden=0;
+      cuadro.filas=filas.map((fila,i)=>fila.map(([codigo,rotulo,polos,cartel])=>{
+        orden++;
+        const repetido=codigos.indexOf(codigo)!==codigos.lastIndexOf(codigo);
+        const ficha=fichas[codigo];
+        const termico=instalar(codigo,'termico-bt','Térmico modular','armarios',{
+          padre:cuadro, lado:armario.lado, fuente:fotos[serie600 || i<2?0:1],
+          detalle:rotulo, estado:serie600?'Según esquema':'Rótulos según fotografía', apartado:4,
+          claveMontaje:repetido?codigo+'-'+orden:codigo
+        });
+        termico.polos=polos;
+        termico.nombresAlternativos=ficha?.nombresAlternativos ?? [];
+        termico.funciones=ficha?.funciones ?? [];
+        termico.conexiones=[];
+        if(ficha?.observaciones) termico.observaciones=ficha.observaciones;
+        if(serie600) termico.orden=orden;
+        if(cartel) termico.cartel=cartel;
+        return termico.id;
+      }));
+      if(cabina && serie600)
+        cuadro.grupoIndicacion=grupoIndicacionCabina600.map(codigo=>cuadro.id+'-'+codigo.toLowerCase());
+    }
   });
   if(modelo.is_m){
     const tabique=g.cab_bulkhead_outer_x;
@@ -55,11 +105,7 @@ export function equiparInterior(coche,instalar){
       {x:[tabique-48,tabique],y:[-mitad,mitad],z:[suelo,2950]},4,
       {fuente:pupitre.fuente.replace('planta_suelo.svg#cabinets_cab','secciones_transversales.svg#shell_walls_windows')});
     coche.interior.accesoExterior=coche.id+'-cabina';
-    const [a,b,c,d]=modelo.pmr_zone;
-    agregar('pmr','pmr','Espacio PMR','salon',{x:[a,b],y:[c,d],z:suelo},3,
-      {lado:'izquierdo',fuente:fuente+'/pmr_zone'});
-    agregar('90S09','pulsador-pmr','Pulsador PMR','paredes',
-      {x:[4755,4845],y:pared,z:[1850,1970]},5,{lado:'izquierdo'});
+    coche.interior.zonaPMR=modelo.pmr_zone;
   }
 
   const borde=g.aisle_between_seats/2;

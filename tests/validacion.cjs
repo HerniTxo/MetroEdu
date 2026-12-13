@@ -38,6 +38,36 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await canvas.waitFor();
     const extra=await bytes(recursos.slice(inicio.length));
     assert.ok(extra<300000);
+    await p.evaluate(async()=>{
+      const T=await import('./vendor/three/three.module.min.js');
+      const {prepararOclusion}=await import('./planos/oclusion.mjs');
+      const raiz=new T.Group();
+      const muro=new T.Group();
+      const geometria=new T.BoxGeometry(2,2,.1);
+      const material=new T.MeshBasicMaterial();
+      muro.add(new T.Mesh(geometria,material));
+      muro.position.z=2;
+      raiz.add(muro);
+      const limites=new Map([['pieza',new T.Box3(new T.Vector3(-.2,-.2,-.2),new T.Vector3(.2,.2,.2))]]);
+      const oclusion=prepararOclusion(T,{raiz,limites,capas:{izquierdo:muro},soporte:()=>null},{montajes:new Map()});
+      const cam=new T.OrthographicCamera(-3,3,3,-3,.1,100);
+      function comprobar(z,esperada){
+        cam.position.z=z;
+        cam.lookAt(0,0,0);
+        cam.updateMatrixWorld(true);
+        oclusion.dibujar(cam,'pieza',()=>{
+          if(muro.visible!==esperada) throw Error('Visibilidad del obstáculo incorrecta');
+        });
+      }
+      comprobar(10,false);
+      comprobar(-10,true);
+      muro.visible=false;
+      comprobar(-10,false);
+      comprobar(10,false);
+      if(muro.visible) throw Error('Se restauró una pared ocultada manualmente');
+      geometria.dispose();
+      material.dispose();
+    });
     console.log('Bytes gzip estimados en frío',{inicio:base,adicional3D:extra});
     for(const id of ['acercar','alejar']){
       const antes=await canvas.screenshot();

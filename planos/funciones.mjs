@@ -22,7 +22,6 @@ export const funciones={
   'interior-apertura':'Solicita la apertura de la puerta de viajeros.',
   'interior-desbloqueo':'Permite desbloquear la puerta de viajeros desde el interior.',
   'interior-interfono':'Reúne el tirador de alarma y el interfono.',
-  'interior-pmr':'Reserva espacio para una silla de ruedas.',
   'interior-pupitre-500':'Reúne los mandos y la instrumentación de control de la conducción.',
   'interior-pupitre-550':'Reúne los mandos y la instrumentación de control de la conducción.',
   'interior-pupitre-600':'Reúne los mandos y la instrumentación de control de la conducción.',

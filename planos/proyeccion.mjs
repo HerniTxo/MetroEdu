@@ -62,21 +62,12 @@ export function proyectar(svg, vista, coche, catalogo) {
     if (m.zona === 'bogies') {
       if (lateral) area(m,'bogies_couplers',[u,-840,ancho,840]);
       if (bajos) area(m,'bogies_couplers',[u,-960,ancho,1920]);
-      if (lateral) for (const child of m.hijos) {
-        const eje = catalogo.montajes.get(child);
-        const cx = derecho ? coche.longitud-eje.posicion.x : eje.posicion.x;
-        area(eje,'bogies_couplers',[cx-180,-600,360,360]);
-      }
     }
     if (m.zona === 'uniones') {
       if (ancho) {
         if (lateral) area(m,'bogies_couplers',perfil());
         if (cubierta || bajos) area(m,'bogies_couplers',planta());
         if (testero && m.lado==='E2') area(m,'bogies_couplers',[-1050,-3320,2100,2300]);
-      } else if (m.objeto==='tren-scharfenberg') {
-        if (frontal) area(m,'bogies_couplers',[-220,-895,440,230]);
-        if (lateral) area(m,'bogies_couplers',[derecho ? coche.longitud : -590,-990,590,420]);
-        if (cubierta || bajos) area(m,'bogies_couplers',[-590,-210,590,420]);
       } else if (testero && m.lado==='E2') area(m,'bogies_couplers',[-120,-900,240,240]);
     }
   }
@@ -107,6 +98,7 @@ function proyectarInterior(svg,vista,coche,catalogo,area){
     for(const hijo of m.hijos) dibujar(catalogo.montajes.get(hijo));
   }
   function dibujar(m){
+    if(!m.posicion) return;
     const {x,y,z}=m.posicion;
     const capa=m.zona==='salon'?'seats_pmr':m.zona==='paredes'?'wall_door_equipment':'cabinets_cab';
     const [a,b]=intervalo(x,80),[c,d]=intervalo(y,70);

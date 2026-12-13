@@ -1,4 +1,6 @@
 import { crearGenerador } from './generador.mjs';
+import { crearMarcas3D, marcasDeCoche } from './marcas.mjs';
+import { revestirPMR } from './senal-pmr.mjs';
 import interiores from '../Planos_Interiores_3D/cotas_interiores_maestras.json' with {type:'json'};
 
 const plata=0xd4d8dd, naranja=0xea580c, negro=0x171f28, vidrio=0x344354;
@@ -14,8 +16,10 @@ function proa(z) {
 }
 
 function envolvente(T,modelo,g,capa) {
+  const paso=interiores.interior_envelope.gangway_clear_width/2;
+  const dintel=3050;
   const niveles=g.cross_section_half_profile_yz.filter(([y])=>y>0);
-  niveles.push([g.half_width,1200],[g.half_width,1800]);
+  niveles.push([g.half_width,1200],[g.half_width,1800],[g.half_width,dintel]);
   niveles.sort((a,b)=>a[1]-b[1]);
   const geo=new T.BufferGeometry(), vertices=[];
   const borde=niveles.map(([y,z])=>{
@@ -32,7 +36,15 @@ function envolvente(T,modelo,g,capa) {
     for(let j=0;j<4;j++) {
       const k=(j+1)%4;
       const base=niveles[i][1]<=g.floor_height_z;
-      const parte=base?'base':niveles[i][1]>3350?'techo':['base','izquierdo','base','derecho'][j];
+      const parte=base?'base':j===0?'frontal':niveles[i][1]>3350?'techo':['base','izquierdo','base','derecho'][j];
+      const testero=j===2 || (j===0 && !modelo.is_m);
+      if(testero && !base && niveles[i][1]<=dintel){
+        const signo=j===0?-1:1;
+        const jamba=(v,s)=>[v[0],v[1],s*paso];
+        cara(abajo[j],jamba(abajo[j],signo),jamba(arriba[j],signo),arriba[j],0,parte);
+        cara(jamba(abajo[k],-signo),abajo[k],arriba[k],jamba(arriba[k],-signo),0,parte);
+        continue;
+      }
       cara(abajo[j],abajo[k],arriba[k],arriba[j],base?1:0,parte);
     }
   }
@@ -84,13 +96,16 @@ function revestir(motor,capas,modelo) {
   const g=interiores.interior_envelope, l=modelo.length;
   const piso=g.floor_z, pared=g.interior_wall_half_width_y;
   const {caja}=motor.primitivas(capas.base);
+  const frontal=motor.primitivas(capas.frontal).caja;
   caja(0x687782,l/2,piso-15,0,l,30,2*pared);
+  const zonaPMR=interiores.cars[modelo.code].pmr_zone;
+  if(zonaPMR) revestirPMR(motor,capas.base,zonaPMR,piso);
   for(const s of lados) caja(0xa6afb5,l/2,piso-8,s*(pared+45),l,16,90);
   if(modelo.is_m){
     // Revestimiento aproximado que sigue el quiebro del frontal.
     for(const [a,b,color] of [[1050,1200,plata],[1200,1800,plata],[1800,3100,vidrio],[3100,3350,plata]]){
       const dx=proa(b)-proa(a);
-      caja(color,(proa(a)+proa(b))/2+35,(a+b)/2,0,45,Math.hypot(dx,b-a),2*pared)
+      frontal(color,(proa(a)+proa(b))/2+35,(a+b)/2,0,45,Math.hypot(dx,b-a),2*pared)
         .rotation.z=-Math.atan2(dx,b-a);
     }
   }
@@ -124,8 +139,9 @@ function revestir(motor,capas,modelo) {
     }
   }
   for(const x of modelo.is_m?[l-30]:[30,l-30]){
-    for(const s of lados) caja(0xd9dcd9,x,2200,s*(pared+g.gangway_clear_width/2)/2,50,2300,pared-g.gangway_clear_width/2);
-    caja(0xd9dcd9,x,3200,0,50,300,g.gangway_clear_width);
+    const muro=x===30?frontal:caja;
+    for(const s of lados) muro(0xd9dcd9,x,2200,s*(pared+g.gangway_clear_width/2)/2,50,2300,pared-g.gangway_clear_width/2);
+    muro(0xd9dcd9,x,3200,0,50,300,g.gangway_clear_width);
   }
 }
 
@@ -160,11 +176,7 @@ function carroceria(motor,raiz,modelo,serie,capas) {
       }
     }
   }
-  if (modelo.is_m) cabina(ctx,serie,motor,lateral);
-  for(const x of modelo.is_m?[l]:[0,l]) {
-    caja(negro,x,2170,0,15,2300,2100);
-    caja(0x48515a,x,2050,0,25,2000,1600);
-  }
+  if (modelo.is_m) cabina(capas?motor.primitivas(capas.frontal):ctx,serie,motor,lateral);
 }
 
 // Agrupar geometrías repetidas sin perder el origen de cada impacto del ratón.
@@ -172,7 +184,7 @@ function agrupar(T,raiz) {
   const lotes=new Map();
   raiz.updateMatrixWorld(true);
   raiz.traverse(mesh=>{
-    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
+    if (!mesh.isMesh || Array.isArray(mesh.material) || mesh.parent.name==='puerta-armario') return;
     const key=mesh.geometry.uuid+mesh.material.uuid;
     if (!lotes.has(key)) lotes.set(key,[]);
     lotes.get(key).push(mesh);
@@ -193,9 +205,11 @@ function agrupar(T,raiz) {
 
 export function montarTren(T,datos,catalogo,unidad,aislado=null) {
   const motor=crearGenerador(T,datos,catalogo,{simple:!aislado});
+  const marcas=crearMarcas3D(T);
   const raiz=new T.Group(), limites=new Map();
-  const capas=aislado?{base:new T.Group(),techo:new T.Group(),izquierdo:new T.Group(),derecho:new T.Group()}:null;
-  const porId=new Map();
+  const capas=aislado?{base:new T.Group(),techo:new T.Group(),izquierdo:new T.Group(),derecho:new T.Group(),
+    frontal:new T.Group(),cabina:new T.Group()}:null;
+  const porId=new Map(), puertasArmario=new Map();
   for (const p of unidad.coches) {
     if (aislado && aislado!==p.id) continue;
     const c=catalogo.coches.get(p.id);
@@ -208,10 +222,14 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
     for(const id of [...c.zonas.salon,...c.zonas.paredes,...c.zonas.cabina,...c.zonas.armarios]){
       const m=catalogo.montajes.get(id);
       if(!aislado && !m.hoja) continue;
-      const soporte=capas?.[m.zona==='paredes'?m.lado:'base']??coche;
-      if(m.hijos.length) tertulias.push(m);
-      for(const pieza of m.hijos.length?m.hijos:[id]){
-        soporte.add(motor.pieza(pieza));
+      const parte=m.zona==='paredes'?m.lado:['pupitre','butaca'].includes(m.codigo)?'cabina':'base';
+      const soporte=capas?.[parte]??coche;
+      const esTertulia=m.objeto==='tren-interior-tertulia';
+      if(esTertulia) tertulias.push(m);
+      for(const pieza of esTertulia?m.hijos:[id]){
+        const grupo=motor.pieza(pieza);
+        soporte.add(grupo);
+        if(m.armarioModular) puertasArmario.set(id,grupo.getObjectByName('puerta-armario'));
         porId.set(pieza,soporte);
       }
     }
@@ -228,6 +246,9 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
     coche.traverse(n=>{
       if(n.userData.objeto) limites.set(n.name,new T.Box3().setFromObject(n,true));
     });
+    coche.traverse(n=>{
+      if(n.userData.bogie) limites.set(n.userData.id,new T.Box3().setFromObject(n,true));
+    });
     for(const m of tertulias){
       const box=new T.Box3();
       for(const hijo of m.hijos) box.union(limites.get(hijo));
@@ -235,6 +256,13 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
     }
     if(capas) for(const grupo of Object.values(capas)) agrupar(T,grupo);
     else agrupar(T,coche);
+    for(const marca of marcasDeCoche(unidad,c,!!aislado)){
+      for(const lado of [-1,1]){
+        const pared=capas?.[lado>0?'izquierdo':'derecho']??coche;
+        marcas.montar(pared,lado,marca,false);
+        if(capas) marcas.montar(pared,lado,marca,true);
+      }
+    }
     if (!aislado) {
       coche.position.x=p.origenX/1000;
       coche.rotation.y=p.sentido===1?0:Math.PI;
@@ -249,6 +277,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
   function liberar() {
     raiz.traverse(n=>{if(n.isInstancedMesh)n.dispose();});
     motor.liberar();
+    marcas.liberar();
   }
-  return {raiz,limites,liberar,capas,visible:id=>porId.get(id)?.visible??true};
+  return {raiz,limites,liberar,capas,puertasArmario,soporte:id=>porId.get(id),visible:id=>porId.get(id)?.visible??true};
 }

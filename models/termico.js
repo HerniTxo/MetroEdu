@@ -1,5 +1,11 @@
 const colorPiloto = subido => subido ? '#70231d' : '#234731';
 const ivory=0xe6dfce,black=0x202126
+export function montarPerfilTermico(caja,x,y,z,ancho){
+ caja(ivory,x,y,z,ancho,90,20)
+ caja(0xc8261a,x,y+39,z-11,ancho,8,2)
+ caja(black,x,y,z-15,ancho-3,24,12)
+}
+
 export function modelo(T,ficha){
 let group,lever
 function mesh(parent,geo,x,y,z,color){
@@ -68,7 +74,7 @@ function print(x,y,z,w,h,paint){
 }
 }
 
-export function vistaFrontal(ficha){
+export function vistaFrontal(ficha, soloCuerpo=false){
 const {polos:n,subido:arriba,superior,inferior}=ficha
 const perspectiva=false
 
@@ -93,5 +99,6 @@ s+=bloque(0,a,w,27,3,'#15191d','#404549')
 const seguro=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
 s+='<text x="'+w/2+'" y="'+(a+18)+'" text-anchor="middle" fill="#faf7ef" font-family="sans-serif" font-weight="700" font-size="'+Math.min(15,(w-8)/Math.max(t.length*.65,1))+'">'+seguro+'</text>'
 }
-return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-38 -8 '+(w+85)+' 350">'+s+'</svg>'
+const encuadre=soloCuerpo?'0 55 '+w+' 218':'-38 -8 '+(w+85)+' 350'
+return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+encuadre+'">'+s+'</svg>'
 }

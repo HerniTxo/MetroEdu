@@ -2,6 +2,9 @@ import { movimiento } from './movimiento.mjs';
 import { compartir } from './navegacion.mjs';
 import { crearCatalogo } from './catalogo.mjs';
 import { capas, proyectar } from './proyeccion.mjs';
+import { marcarAlzado } from './marcas.mjs';
+import { pintarPMR } from './senal-pmr.mjs';
+import { configurarBusquedaTermicos } from './buscar-termicos.mjs';
 
 const $ = id => document.getElementById(id);
 const raiz = './Planos_3D_coches/';
@@ -45,7 +48,7 @@ function ampliar(valor, cx=marco.clientWidth/2, cy=marco.clientHeight/2) {
     marco.scrollTo(x*visible/desde-cx,y*visible/desde-cy);
   });
   escala = nueva;
-  $('ajustar').textContent = Math.round(100*escala)+' %';
+  $('ajustar').dataset.zoom = Math.round(100*escala)+' %';
   $('menos').disabled = escala===1;
   $('mas').disabled = escala===16;
 }
@@ -78,7 +81,7 @@ marco.onpointermove = e=>{
   if (arrastre) {
     animacion.cancelar();
     escala=visible;
-    $('ajustar').textContent=Math.round(100*escala)+' %';
+    $('ajustar').dataset.zoom=Math.round(100*escala)+' %';
     $('menos').disabled=escala<=1;
     $('mas').disabled=escala>=16;
     marco.scrollTo(inicio.left+dx,inicio.top+dy);
@@ -151,6 +154,17 @@ async function iniciar() {
   $('cotas').addEventListener('change',acotarPlano);
   new ResizeObserver(acotarPlano).observe(papel);
   let tridimensional=false, completa=false, escenaTren, referencia;
+  let cuadroPendiente;
+  const armariosAbiertos=new Set();
+
+  async function verCuadroBT(armario, destino){
+    const actual=turno, contexto=unidad.id, vista=tridimensional?'3d':'2d';
+    const {mostrarCuadroBT}=await import('./cuadro-bt.mjs');
+    if(turno===actual){
+      const abierto=armariosAbiertos.has(armario.id);
+      mostrarCuadroBT(catalogo,armario,contexto,vista,destino ?? (abierto?armario.cuadroBT:null),abierto);
+    }
+  }
 
   function actualizar(m){
     for(const vista of ['2d','3d']){
@@ -228,6 +242,39 @@ async function iniciar() {
     }
     panel.append(texto('h2',catalogo.objetos.get(solicitado.objeto).nombre),texto('small',solicitado.codigo));
     $('detalle').append(compartir(solicitado,tridimensional?'3d':'2d',unidad.id));
+    if(m.armarioModular && tridimensional && !completa){
+      const abierto=armariosAbiertos.has(m.id);
+      const puerta=boton(abierto?'Cerrar armario':'Abrir armario',()=>{
+        if(!abierto && !m.cuadroBT){
+          escenaTren.recorrerArmario(m.id,()=>{
+            armariosAbiertos.add(m.id);
+            ficha();
+            $('abrir-bt-3d').focus({preventScroll:true});
+          });
+          return;
+        }
+        if(abierto) escenaTren.cancelarRecorrido();
+        if(abierto) armariosAbiertos.delete(m.id);
+        else armariosAbiertos.add(m.id);
+        escenaTren.abrirArmario(m.id,!abierto);
+        if(!abierto){
+          descubrir(m,false);
+          escenaTren.enfocar(m.id,true);
+        }
+        ficha();
+        $('abrir-bt-3d').focus({preventScroll:true});
+      },abierto);
+      puerta.id='abrir-bt-3d';
+      panel.append(puerta);
+    }
+    if(m.cuadroBT){
+      panel.append(boton('Ver interior del armario',()=>verCuadroBT(m)));
+      if(!tridimensional && cuadroPendiente?.armario===m.id){
+        const {destino}=cuadroPendiente;
+        cuadroPendiente=null;
+        verCuadroBT(m,destino);
+      }
+    }
     if (!tridimensional && !m.interior && m.posicion && !m.posicion.referencia) panel.append(boton('Ver pieza en 3D',async()=>{
       const dialogo=$('pieza');
       const escena=dialogo.querySelector('.escena');
@@ -248,24 +295,37 @@ async function iniciar() {
     if (!tridimensional) panel.append(boton('Quitar selección',()=>seleccionar(null)));
   }
 
+  function acercarPlano(nodo,aumentar=true){
+    const elemento=nodo.getBoundingClientRect(), marcoRect=marco.getBoundingClientRect();
+    const desde=visible;
+    const final=aumentar?Math.max(escala,Math.min(16,.65*desde*Math.min(
+      marco.clientWidth/Math.max(1,elemento.width),marco.clientHeight/Math.max(1,elemento.height)))):escala;
+    const x=marco.scrollLeft,y=marco.scrollTop;
+    const centroX=x+elemento.left-marcoRect.left+elemento.width/2;
+    const centroY=y+elemento.top-marcoRect.top+elemento.height/2;
+    escala=final;
+    $('ajustar').dataset.zoom=Math.round(final*100)+' %';
+    $('menos').disabled=final===1;
+    $('mas').disabled=final===16;
+    animacion.iniciar(k=>{
+      visible=desde+(final-desde)*k;
+      papel.style.width=papel.style.height=visible*100+'%';
+      marco.scrollTo(x+k*(centroX*final/desde-marco.clientWidth/2-x),
+        y+k*(centroY*final/desde-marco.clientHeight/2-y));
+    },450);
+  }
+
   function seleccionar(id, enfocar=false) {
     seleccion=id;
     for (const z of zonas) {
       const activa = z.item.id===id;
       z.node.classList.toggle('activo',activa);
       z.boton.setAttribute('aria-pressed',activa);
-      if (activa && enfocar && visible>1) {
-        const r=z.node.getBoundingClientRect(), b=marco.getBoundingClientRect();
-        const x=marco.scrollLeft,y=marco.scrollTop;
-        const desde=visible;
-        animacion.iniciar(k=>{
-          visible=desde+(escala-desde)*k;
-          papel.style.width=papel.style.height=visible*100+'%';
-          marco.scrollTo(x+k*((x+r.left+r.width/2-b.left)*escala/desde-b.width/2-x),
-            y+k*((y+r.top+r.height/2-b.top)*escala/desde-b.height/2-y));
-        },450);
-      }
+      if (activa && enfocar && visible>1) acercarPlano(z.node,false);
     }
+    const zona=zonas.find(z=>z.item.id===id);
+    $('aproximar-plano').hidden=!zona;
+    $('aproximar-plano').onclick=zona?()=>acercarPlano(zona.node):null;
     ficha();
     acotarPlano();
   }
@@ -292,10 +352,12 @@ async function iniciar() {
     const vista=$('vista').value;
     svg.setAttribute('aria-label',coche.numero+' · '+nombres[vista]);
     zonas=proyectar(svg,vista,coche,catalogo);
+    marcarAlzado(svg,vista,unidad,coche,true);
     controlesCapas(svg,listar);
     for (const z of zonas) {
       const m=z.item;
       z.node.onclick=()=>{ if (!arrastre) seleccionar(m.id); };
+      z.node.ondblclick=()=>{if(!arrastre) acercarPlano(z.node);};
       z.boton=boton(m.codigo+' · '+catalogo.objetos.get(m.objeto).nombre,()=>seleccionar(m.id,true),false);
     }
     listar();
@@ -319,7 +381,7 @@ async function iniciar() {
     img.alt=titulos[n-1];
     img.onerror=()=>{if (img.isConnected) error();};
     const interior=n>17, paginaPdf=interior?n-17:n;
-    img.src='planos/laminas/'+(interior?'interior-'+paginaPdf+'.jpg':n+'.webp');
+    img.src='planos/laminas/'+(interior?'interior-'+paginaPdf:n)+'.webp';
     papel.append(img);
     $('original').href=(interior?correcciones+'Planos_Interiores_Trenes_Metro_Bilbao_A3.pdf':pdf)+'#page='+paginaPdf;
     $('original').textContent='PDF original ↗';
@@ -364,9 +426,31 @@ async function iniciar() {
     return svg;
   }
   async function leerSVG(ruta,c=coche) {
-    if(ruta.includes('/interior_')) return fuenteSVG(correcciones,ruta);
-    if(!ruta.includes('/alzado_')) return fuenteSVG(raiz,ruta);
-    const [svg,nuevo]=await Promise.all([fuenteSVG(raiz,ruta),fuenteSVG(correcciones,ruta)]);
+    if(ruta.includes('/interior_')){
+      const svg=await fuenteSVG(correcciones,ruta);
+      if(c.interior.zonaPMR){
+        if(ruta.endsWith('/interior_planta_suelo')) pintarPMR(svg,c.interior.zonaPMR);
+        svg.querySelector('#wall_door_equipment rect[x="4755"][width="90"][height="120"]')?.remove();
+      }
+      if(ruta.endsWith('/interior_planta_suelo') && c.letra==='M'){
+        const cabina=svg.querySelector('#cabinets_cab');
+        cabina?.querySelectorAll('path[d^="M 1870,1300 A"],path[d^="M 2520,-350 A"],polygon[points^="1276,566"],polygon[points^="1835,204"],line[x1="1120"][y1="1300"],line[x1="2520"][y1="-350"]').forEach(n=>n.remove());
+        cabina?.querySelectorAll('rect[transform^="rotate(-78"]').forEach(n=>n.removeAttribute('transform'));
+      }
+      return svg;
+    }
+    const lateral=ruta.includes('/alzado_');
+    const [svg,nuevo]=await Promise.all([fuenteSVG(raiz,ruta),lateral?fuenteSVG(correcciones,ruta):null]);
+    if(c.letra==='M'){
+      const capa=svg.querySelector('#bogies_couplers');
+      const geometria=ruta.endsWith('alzado_izquierdo')?['-260,-840,260,120','-590,-895,330,230']:
+        ruta.endsWith('alzado_derecho')?[c.longitud+',-840,260,120',(c.longitud+260)+',-895,330,230']:
+        ruta.endsWith('vista_frontal_cabina')?['-220,-895,440,230']:['-590,-210,590,420'];
+      for(const rect of capa?.querySelectorAll('rect')??[]){
+        if(geometria.includes(['x','y','width','height'].map(k=>rect.getAttribute(k)).join(','))) rect.remove();
+      }
+    }
+    if(!lateral) return svg;
     // Los alzados nuevos simplifican los bogies y omiten los bajos.
     const selector='#windows_doors rect[height="1080"]';
     const cristales=nuevo.querySelectorAll(selector);
@@ -416,8 +500,22 @@ async function iniciar() {
       hit.dataset.component=c.id;
       hit.append(textoSVG(c.numero));
       grupo.append(hit);
+      if(lateral) marcarAlzado(grupo,local,unidad,c,false);
       accesos[i]=()=>aislar(c.numero,local);
-      grupo.onclick=()=>{if(!arrastre) accesos[i]();};
+      let clicPendiente;
+      grupo.onclick=e=>{
+        if(arrastre || e.detail>1) return;
+        clicPendiente=setTimeout(()=>{if(actual===turno) accesos[i]();},300);
+      };
+      grupo.ondblclick=()=>{
+        clearTimeout(clicPendiente);
+        if(arrastre) return;
+        svg.querySelector('[data-component].activo')?.classList.remove('activo');
+        hit.classList.add('activo');
+        $('aproximar-plano').hidden=false;
+        $('aproximar-plano').onclick=()=>acercarPlano(hit);
+        acercarPlano(hit);
+      };
       return grupo;
     }));
     function textoSVG(nombre) {
@@ -442,16 +540,22 @@ async function iniciar() {
     elegirUnidad(numero,vista);
   }
   function elegir3D(id) {
+    const anterior=seleccion;
     const m=catalogo.montajes.get(id);
     const elegido=completa && id ? catalogo.coches.get(m?.coche ?? id) : null;
     seleccion=elegido?.id ?? m?.id;
+    if(!completa && m?.interior && seleccion!==anterior && !$('envolvente').hidden){
+      const techo=$('envolvente').querySelector('[data-parte="techo"]');
+      techo.checked=false;
+      techo.onchange();
+    }
     if (!m) actualizar(null);
     const destino=escenaTren.limites.has(seleccion)?seleccion:m?.padre;
     escenaTren.marcar(destino);
     $('aproximar').hidden=!destino;
     $('aproximar').onclick=()=>{
       const interior=!completa && m?.modelo3d && (!m.hoja || !$('envolvente').querySelector('[data-parte="techo"]').checked);
-      if(interior) descubrir(m);
+      if(interior) descubrir(m,false);
       escenaTren.enfocar(destino,interior);
     };
     const panel=$('ficha');
@@ -490,10 +594,10 @@ async function iniciar() {
     }
     render();
   }
-  function descubrir(m){
+  function descubrir(m,quitarTecho=true){
     const opuesta=m.lado==='izquierdo'?'derecho':'izquierdo';
     const techo=$('envolvente').querySelector('[data-parte="techo"]');
-    techo.checked=false;
+    if(quitarTecho) techo.checked=false;
     if(m.zona==='paredes') $('envolvente').querySelector('[data-parte="'+opuesta+'"]').checked=false;
     techo.onchange();
   }
@@ -529,7 +633,7 @@ async function iniciar() {
     };
     aplicar();
     const m=catalogo.montajes.get(seleccion);
-    if(m?.modelo3d) descubrir(m);
+    if(m?.interior) descubrir(m);
     $('envolvente').hidden=false;
   }
   async function verTren(actual,orientacion) {
@@ -542,7 +646,7 @@ async function iniciar() {
     try {
       const {abrirEscena}=await import('./escena.mjs');
       if (turno!==actual) return;
-      escenaTren=abrirEscena({datos,catalogo,unidad,aislado:completa?null:coche.id,elegir:elegir3D});
+      escenaTren=abrirEscena({datos,catalogo,unidad,aislado:completa?null:coche.id,elegir:elegir3D,acercar:()=>{if(!$('aproximar').hidden) $('aproximar').click();}});
       const ids=completa ? unidad.coches.map(p=>p.id) :
         [...escenaTren.limites.keys()].filter(id=>catalogo.montajes.has(id));
       for (const id of ids) {
@@ -556,6 +660,17 @@ async function iniciar() {
       elegir3D(completa ? null : seleccion);
       if(orientacion) escenaTren.orientar(orientacion);
       if(!completa) configurarEnvolvente();
+      if(cuadroPendiente && cuadroPendiente.armario===seleccion){
+        const {destino}=cuadroPendiente;
+        const armario=catalogo.montajes.get(seleccion);
+        cuadroPendiente=null;
+        escenaTren.recorrerArmario(armario.id,()=>{
+          if(turno!==actual) return;
+          armariosAbiertos.add(armario.id);
+          ficha();
+          verCuadroBT(armario,destino);
+        });
+      }
     } catch (e) {
       if(turno!==actual) return;
       console.error(e);
@@ -576,13 +691,14 @@ async function iniciar() {
     document.body.classList.toggle('a3',a3);
     escenaTren?.cerrar();
     escenaTren=null;
+    armariosAbiertos.clear();
     $('visor-plano').hidden=tridimensional;
     $('visor-tren').hidden=!tridimensional;
     $('alcance').hidden=a3;
     $('solo2d').setAttribute('aria-pressed',!completa);
     $('unidad2d').setAttribute('aria-pressed',completa);
-    $('trenes').setAttribute('aria-pressed',tridimensional);
-    $('dibujos').setAttribute('aria-pressed',!a3 && !tridimensional);
+    $('aproximar-plano').hidden=true;
+    $('aproximar').hidden=true;
     for(const b of $('semis').querySelectorAll('button'))
       b.setAttribute('aria-pressed',!completa && b.textContent===coche.numero);
     $('dossier').setAttribute('aria-pressed',a3);
@@ -594,7 +710,7 @@ async function iniciar() {
     visible=escala=1;
     papel.style.width=papel.style.height='100%';
     marco.scrollTo(0,0);
-    $('ajustar').textContent='100 %';
+    $('ajustar').dataset.zoom='100 %';
     $('menos').disabled=true;
     $('mas').disabled=false;
     if (tridimensional) return verTren(actual,typeof orientacion==='string'?orientacion:null);
@@ -624,7 +740,7 @@ async function iniciar() {
   $('color').onclick=()=>{acabado='livery_color';render();};
   $('linea').onclick=()=>{acabado='cad_line';render();};
   $('dibujos').onclick=()=>{a3=false;abrirPlano(tridimensional ? catalogo.montajes.get(seleccion) : null);};
-  $('dossier').onclick=()=>{tridimensional=false;a3=true;render();};
+  $('dossier').onclick=()=>{tridimensional=false;a3=!a3;render();};
   $('trenes').onclick=()=>{
     const m=catalogo.montajes.get(seleccion);
     if(m?.interior && !m.modelo3d) seleccion=null;
@@ -639,12 +755,20 @@ async function iniciar() {
   $('anterior').onclick=()=>pagina(Number($('lamina').value)-1);
   $('siguiente').onclick=()=>pagina(Number($('lamina').value)+1);
   $('controles').hidden=false;
+  configurarBusquedaTermicos(catalogo,{campo:$('buscar-termicos'),lista:$('resultados-termicos'),cuenta:$('cuenta-termicos')});
   const params=new URLSearchParams(location.search);
   const id=params.get('elemento'),modo=params.get('vista')==='3d';
   const preferida=catalogo.unidades.get(params.get('unidad'));
   if(catalogo.montajes.has(id)){
-    const montaje=catalogo.montajes.get(id);
-    localizar(montaje,modo && (!montaje.interior || montaje.modelo3d),preferida);
+    let montaje=catalogo.montajes.get(id);
+    if(montaje.objeto==='tren-eje') montaje=catalogo.montajes.get(montaje.padre);
+    const cuadro=montaje.filas?montaje:catalogo.montajes.get(montaje.padre);
+    if(cuadro?.filas){
+      montaje=catalogo.montajes.get(cuadro.padre);
+      cuadroPendiente={armario:montaje.id,destino:id};
+    }
+    localizar(montaje,Boolean(cuadro?.filas && !catalogo.montajes.get(id).filas) ||
+      (modo && (!montaje.interior || montaje.modelo3d)),preferida);
   }
   else if(catalogo.coches.has(id)){
     const c=catalogo.coches.get(id);

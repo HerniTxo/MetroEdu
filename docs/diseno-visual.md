@@ -1,6 +1,20 @@
-# Guía de diseño visual de MetroEdu · v1
+# Guía de diseño visual de MetroEdu
 
-Estas decisiones orientan los próximos desarrollos. El [estado del visor](visor.md) indica qué se puede probar hoy.
+Esta guía fija los criterios que deben conservarse al modificar la interfaz, el visor o sus recursos. Las funciones disponibles y las aproximaciones del modelo se registran en el [estado del visor](visor.md).
+
+## Planos y trenes
+
+- Mantener una entrada clara a Planos y trenes, al Catálogo de elementos y al Manual de averías. Dentro del visor, el selector de composición y los botones de coche conservan la numeración operativa y la agrupación por semiunidad. Las láminas A3 se abren desde un control de texto en la cabecera.
+- Colocar los controles comunes sobre el borde inferior del dibujo. A la izquierda van alejar, vista general y acercar. A la derecha van el cambio 2D/3D y el acercamiento a la selección. Usar iconos redondos, discretos y con nombre accesible. Dejar libre el espacio entre grupos para mover el dibujo o girar el modelo.
+- Mostrar el nombre de la selección justo debajo del visor y su función cuando exista una fuente. La ficha admite referencias y acciones pertinentes. Las medidas se muestran sobre el dibujo a petición del usuario. Mantener el acceso a la selección por lista y teclado.
+- En los coches N y R aislados, las marcas junto al fuelle identifican el coche vecino y apuntan hacia la unión. En una composición completa, identifican el coche que las lleva y se dibujan sin flecha. Mantener la asignación al extremo físico al invertir un coche. Dibujar las marcas sin fondo opaco en 3D.
+
+## Interacción 2D y 3D
+
+- Un clic selecciona. El doble clic o la lupa inician el acercamiento animado. La cámara 3D es ortográfica y mantiene la escala al girar. Tras acercarse a una pieza, el zoom hacia fuera debe poder recuperar el encuadre completo. Conservar la selección entre 2D y 3D cuando el montaje tenga ambas representaciones.
+- Al seleccionar un elemento interior se retira el techo, que el usuario puede volver a colocar. Durante el giro, ocultar de forma temporal los elementos que bloqueen la línea de visión hacia la selección. Restaurarlos al dejar de bloquearla y respetar los controles manuales.
+- Para acercarse a un armario, usar su frente y conservar el recorrido animado. El recorrido despeja la cabina en los armarios de cabina y la pared opuesta en los de testero. El lado de la bisagra se define desde el frente del armario. Comprobar la apertura y la restauración de la vista al salir del acercamiento.
+- Usar el mismo identificador de montaje en 2D, 3D y en los enlaces directos. Agrupar ruedas y ejes en la selección del bogie. La señal PMR se pinta en el suelo. Los datos constructivos pueden mantenerse en el catálogo técnico aunque su representación se integre en otra pieza.
 
 ## Elección de formatos
 
@@ -16,6 +30,12 @@ Estas decisiones orientan los próximos desarrollos. El [estado del visor](visor
 
 Mantener la aplicación web estática con módulos ES y recursos locales. Registrar versión y licencia de cada dependencia incorporada.
 
+## Fuentes y recursos publicados
+
+Conservar los planos originales y sus huellas de verificación. Si hace falta corregir una representación, aplicar la modificación en el visor o generar una copia derivada con un proceso reproducible. Tratar las láminas renderizadas y las fotos comprimidas como derivados. Antes de retirar un recurso, comprobar también enlaces directos, rutas construidas desde datos y pruebas de integridad.
+
+Las imágenes de consulta se cargan al abrir su vista. Para valorar una optimización, medir por separado el tamaño de los archivos del proyecto y la transferencia inicial de la web. Verificar los rótulos y líneas finas al ampliar antes de sustituir un formato.
+
 ## Cómo construir una vista
 
 1. Identificar el montaje y las fuentes disponibles. Señalar qué dimensiones y posiciones son aproximadas. Mantener la misma escala relativa entre coches.
@@ -30,7 +50,7 @@ Usar el tema claro por defecto y ofrecer el modo oscuro al pie de página. Recor
 
 Priorizar el dibujo. En escritorio, colocar la ficha junto al visor. En móvil, situarla debajo o en un panel plegable. Admitir ratón, teclado y gestos táctiles.
 
-Las secuencias futuras indicarán acción, destino y duración. Como valores iniciales, usar 850 ms para el acercamiento, 500 ms para una apertura documentada, 300 ms para pasar a 2D, 450 ms para enfocar y 200 ms para resaltar. Saltar los pasos que no correspondan al equipo. Cancelar la secuencia al intervenir el usuario. Con movimiento reducido, presentar directamente el destino. Consultar una pieza debe conservar su estado.
+Las secuencias futuras indicarán acción, destino y duración. Como valores iniciales, usar 850 ms para el acercamiento, 500 ms para una apertura documentada, 300 ms para pasar a 2D, 450 ms para enfocar y 200 ms para resaltar. Saltar los pasos que no correspondan al equipo. Cancelar la secuencia al intervenir el usuario. Mantener activas las animaciones con cualquier ajuste de movimiento del sistema. Consultar una pieza debe conservar su estado.
 
 ## Rendimiento y revisión
 

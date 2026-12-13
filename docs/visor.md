@@ -2,7 +2,7 @@
 
 ## Estado actual
 
-El inicio abre el [catálogo de elementos](../catalogo.html). Se mantienen las 22 fichas, sus enlaces directos y sus vistas 2D y 3D. El [manual de averías](../manual/) conserva sus 27 capítulos, filtros, búsqueda e imágenes. Hay enlaces en ambos sentidos. Se han retirado el cuadro eléctrico y los visores ferroviarios antiguos.
+El inicio abre el [catálogo de elementos](../catalogo.html). Se mantienen las 22 fichas, sus enlaces directos y sus vistas 2D y 3D. El [manual de averías](../manual/) conserva sus 27 capítulos, filtros, búsqueda e imágenes. Hay enlaces en ambos sentidos. Se han retirado el cuadro eléctrico y los visores ferroviarios antiguos. Planos y trenes incorpora los cuadros de térmicos del armario BT de los coches M y N de las UT 500 y 550.
 
 ## Planos y trenes
 
@@ -45,7 +45,7 @@ La agrupación de geometrías se realiza por capa. Los equipos ocultos quedan fu
 
 ## Salón y puertas de viajeros de la fase 13
 
-Cada coche individual incorpora bancos enfrentados, vestíbulos diáfanos, desbloqueos y tiradores con interfono. Los M incluyen el espacio PMR y 90S09. El modelo de cada banco usa el sentido del montaje. Las tertulias se enfocan a partir de los límites conjuntos de sus dos bancos. Los soportes, colores y detalles de los equipos son aproximados.
+Cada coche individual incorpora bancos enfrentados, vestíbulos diáfanos, desbloqueos y tiradores con interfono. En los M, la señal verde con el pictograma de silla de ruedas forma parte del suelo. El modelo de cada banco usa el sentido del montaje. Las tertulias se enfocan a partir de los límites conjuntos de sus dos bancos. Los soportes, colores y detalles de los equipos son aproximados.
 
 Cada puerta de viajeros comparte un identificador de apertura entre las caras interior y exterior de la misma hoja. El usuario confirmó que ambos pulsadores quedan enfrentados junto a la junta central. Se adopta la altura exterior de 1 750 mm sobre el carril para ambas caras y se estima una separación de 100 mm al eje de la junta. El símbolo interior original a 2 050 mm se conserva como referencia. Las unidades completas solo dibujan la cara exterior. La puerta de cabina queda fuera de esta regla.
 
@@ -57,11 +57,31 @@ Ver cabina abre el techo de un M individual y encuadra la cabina con una transic
 
 La butaca, el tabique, la puerta de comunicación y los cuatro armarios por coche tienen montajes seleccionables. La sección de cabina aporta la altura de paso de 1 900 mm. El armario de climatización de los R conserva el chaflán de 160 mm. Los herrajes, soportes, espesores y acabados son aproximados. La dotación se consulta en la ficha del armario, sin representar su contenido interno.
 
+## Cuadro de térmicos del armario BT
+
+En las cabinas de los coches M de las UT 500 y 550, el armario ARM-BT-M conserva su ubicación de plano. La puerta queda en la cara hacia E1, frente al pupitre, y abre sobre la bisagra derecha vista desde el pupitre. Su cuadro reúne 49 térmicos repartidos en las tres filas fotografiadas. Se representa a media altura como aproximación. La última fila incluye las placas de CCTV y el cartel sobre MGRF.
+
+El armario ARM-BT-N de N2 y N4 se selecciona en la planta interior o en el coche 3D. En 3D se puede abrir su puerta para ver el cuadro a media altura. La vista de detalle funciona también sin WebGL y reutiliza el dibujo frontal del térmico modular de la biblioteca. Las proporciones del cuadro, el sentido de apertura y los herrajes son aproximados. Se reserva espacio por encima y por debajo para otros equipos.
+
+Los 33 montajes conservan referencia, rótulo, número de polos y fuente fotográfica. La búsqueda admite el código y el texto de la placa inferior. Cada térmico tiene un enlace directo en el contexto de su coche y serie. El cartel «BAJAR SI REMOLCADORA» se reproduce sobre MGRF como parte del rótulo fotografiado. Las copias WebP de las dos fotos están enlazadas desde el detalle.
+
+El panel conserva la escala por polo al ampliar. Se desplaza por arrastre y se amplía con la rueda o un pellizco. Las placas seleccionan el térmico. La palanca se acciona al pulsar el cuerpo de un térmico que ya está seleccionado. Con el teclado, la primera activación selecciona y la siguiente acciona. El estado de la simulación se conserva en la pestaña al volver al cuadro. Los montajes admiten nombres alternativos, funciones y conexiones a otros montajes.
+
+Un enlace directo a un térmico inicia un acercamiento desde el exterior del coche. En los M, la cámara entra de frente y se retiran temporalmente el testero delantero, el pupitre y la butaca. En los armarios con puerta lateral, la cámara entra por el costado opuesto al armario y se retira esa pared. La puerta se abre y se muestra el cuadro completo con el térmico resaltado mediante un parpadeo. Las referencias del cuadro abierto centran y resaltan el destino en la misma vista. Sin WebGL se abre el detalle 2D.
+
+El buscador general de Planos y trenes admite el ID de montaje, la referencia impresa, el rótulo, los nombres alternativos y la descripción. Los resultados identifican la serie y el coche para distinguir referencias compartidas entre cuadros.
+
+El armario BT de N2 y N4 de la UT 600 contiene 28 térmicos en el orden del esquema «Panel Magnetotermicos UT600 Coche N». La altura del cuadro en 3D es aproximada. El esquema repite 74Q02 en las posiciones 17 y 18, que se conservan como montajes distintos. Las fichas de 21Q01 y 21Q02 recogen las funciones y observaciones de sus TCU indicadas en el esquema.
+
+El armario BT de cabina de M1 y M3 de la UT 600 reúne los 48 térmicos del panel «Magnetotérmicos 1». La ficha de 42Q01 (CESIS) recoge la referencia al interruptor de hombre muerto y la ubicación del equipo en el armario auxiliar. Las fichas de 83Q01, 83Q02 y 84Q01 enlazan los tres montajes de la anotación común. La simulación acciona cada térmico por separado.
+
 ## Simplificación del visor tras la fase 15
 
 Planos y trenes permite seleccionar elementos en 2D y 3D y consultar su nombre y su función documentada. La función se guarda en la definición del catálogo. Los montajes conservan las notas de posición y los archivos originales siguen en sus carpetas. El acceso desde el manual abre el visor general. Las láminas y los enlaces directos siguen disponibles.
 
 ## Validación integral de la fase 16
+
+Los alzados exteriores e interiores y el modelo 3D individual muestran las marcas bajo las ventanas próximas al fuelle. Los coches N y R aislados indican el vecino de cada extremo. En las vistas de unidad completa, la marca identifica el coche. La composición y el sentido de cada semiunidad determinan las marcas.
 
 La suite local de Chromium comprobó 112 SVG, 33 láminas, seis modelos y cuatro composiciones. La función aparece bajo el nombre y desaparece al seleccionar un elemento sin función documentada. Los componentes que utilizan la proyección de su conjunto conservan su propio nombre y código.
 
@@ -134,7 +154,7 @@ Seleccionar un coche o una pieza en 3D resalta el destino sin desplazar la cáma
 ## Navegación de la fase 7
 
 
-La ficha permite copiar un enlace al montaje y su vista. El botón «Volver a la lectura» recupera el punto de origen al navegar desde la guía por la biblioteca. Los enlaces a componentes sin proyección individual conservan la identidad solicitada e indican el conjunto mostrado.
+La ficha permite copiar un enlace al montaje y su vista. Los enlaces a componentes sin proyección individual conservan la identidad solicitada e indican el conjunto mostrado.
 
 ## Validación de la fase 8
 

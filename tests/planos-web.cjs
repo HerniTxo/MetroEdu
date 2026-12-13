@@ -39,6 +39,13 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
             const xml=await (await fetch('./Planos_3D_coches/SVG/'+ruta+'.svg')).text();
             const original=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
             const copia=node.cloneNode(true);
+            if(ruta.includes('_M_')){
+              const anchos=ruta.endsWith('vista_frontal_cabina')?['440']:ruta.includes('/alzado_')?['260','330']:['590'];
+              for(const rect of original.querySelectorAll('#bogies_couplers rect[stroke-dasharray]')){
+                if(anchos.includes(rect.getAttribute('width'))) rect.remove();
+              }
+            }
+            copia.querySelectorAll('[data-marca-extremo]').forEach(n=>n.remove());
             if(ruta.includes('/alzado_')){
               const rev=await (await fetch('./Planos_Interiores_3D/SVG/'+ruta+'.svg')).text();
               const corregido=new DOMParser().parseFromString(rev,'image/svg+xml');
@@ -84,6 +91,10 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
           await p.click('#'+estilo);
           await svg.locator('[data-component]').first().waitFor();
           assert.ok((await p.getAttribute('#original','href')).endsWith(view+'.png'));
+          if(modelo.car_type==='M'){
+            assert.equal(await svg.locator('[data-component$="-pmr"],[data-component$="-90s09"],#wall_door_equipment rect[x="4755"][width="90"][height="120"]').count(),0);
+            if(view==='interior_planta_suelo') assert.equal(await svg.locator('#shell_walls_windows rect[fill="#16704c"] + g polyline').count(),2);
+          }
           if(view.includes('alzado')){
             const xs=await svg.locator('#wall_door_equipment circle[cy="-1750"]').evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('cx'))));
             assert.deepEqual(xs,car.doors_x.map(x=>(view.endsWith('der')?car.length-x:x)+(modelo.is_600?100:-100)));
@@ -95,6 +106,31 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       }
     }
     assert.equal(total,112);
+    for(const [unidad,vecino] of [['ut500-4','N'],['ut500-5','R'],['ut550-4','N'],['ut600-5','R']]){
+      await p.selectOption('#unidad',unidad);
+      for(const numero of vecino==='R'?['N2','N4','R5']:['N2','N4']){
+        await p.locator('#semis').getByRole('button',{name:numero,exact:true}).click();
+        const esperado=numero==='R5'?['N2','N4']:['M',vecino];
+        for(const vista of ['alzado_izquierdo','alzado_derecho','interior_alzado_pared_izq','interior_alzado_pared_der']){
+          await p.selectOption('#vista',vista);
+          const marcas=svg.locator('[data-marca-extremo]');
+          await marcas.first().waitFor();
+          const sentidoDirecto=vista.endsWith('izquierdo')||vista.endsWith('_izq');
+          assert.deepEqual(await marcas.allTextContents(),sentidoDirecto?
+            ['← '+esperado[0],esperado[1]+' →']:[esperado[0]+' →','← '+esperado[1]]);
+          assert.equal(await marcas.first().getAttribute('font-size'),'500');
+          const xs=await marcas.evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('x'))));
+          assert.equal(xs[0]<xs[1],vista.endsWith('izquierdo')||vista.endsWith('_izq'));
+        }
+      }
+      await p.click('#unidad2d');
+      await p.selectOption('#vista','alzado_izquierdo');
+      const rotulos=svg.locator('[data-marca-extremo]');
+      await rotulos.first().waitFor();
+      assert.deepEqual([...new Set(await rotulos.allTextContents())],
+        vecino==='R'?['M1','N2','R5','N4','M3']:['M1','N2','N4','M3']);
+      await p.click('#solo2d');
+    }
     await p.check('#cotas');
     for (const vista of ['vista_testero_seccion','alzado_derecho','planta_cubierta','planta_bajo_bastidor']){
       await p.selectOption('#vista',vista);
@@ -113,10 +149,12 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     await p.waitForSelector('dialog .escena:has-text("Vista 3D no disponible")');
     await p.click('dialog form button');
     assert.ok(await bf.isVisible());
+    await bf.dblclick();
+    assert.ok(parseInt(await p.getAttribute('#ajustar','data-zoom'))>100);
     await p.click('#color');
     await p.waitForSelector('[data-component="ut600-m1-bf-m"].activo');
     await p.click('#mas');
-    assert.equal(await p.innerText('#ajustar'),'150 %');
+    assert.equal(await p.getAttribute('#ajustar','data-zoom'),'150 %');
     await p.click('summary');
     await p.getByLabel('Bajos',{exact:true}).uncheck();
     assert.ok(await bf.isHidden());

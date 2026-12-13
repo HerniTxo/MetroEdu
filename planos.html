@@ -10,11 +10,17 @@
 </head>
 <body>
 <main>
-<nav aria-label="Aula Técnica"><strong>Aula Técnica</strong><a href="catalogo.html">Catálogo de elementos</a><a href="manual/">Manual de averías</a></nav>
+<nav aria-label="Aula Técnica"><strong>Aula Técnica</strong><a href="catalogo.html">Catálogo de elementos</a><a href="manual/">Manual de averías</a><a href="revisiones.html">Pendientes de revisión</a></nav>
 <header><h1>Planos y trenes</h1>
-<div class="grupo"><button id="dibujos" aria-pressed="true">Planos 2D</button><button id="trenes" aria-pressed="false">Trenes 3D</button><button id="dossier" aria-pressed="false">Láminas A3</button></div></header>
+<button id="dossier" class="enlace-laminas" aria-pressed="false">Láminas A3</button></header>
 <p id="aviso" role="status">Cargando planos…</p>
 <div id="controles" hidden>
+<section class="card buscar" id="buscador-termicos" aria-label="Buscar térmicos">
+<label for="buscar-termicos">Buscar térmicos por ID, referencia, rótulo o descripción</label>
+<input id="buscar-termicos" type="search" autocomplete="off" aria-controls="resultados-termicos">
+<p id="cuenta-termicos" role="status" hidden></p>
+<ul id="resultados-termicos" hidden></ul>
+</section>
 <section class="card tren" id="tren" aria-label="Composición">
 <label>Unidad<select id="unidad"></select></label>
 <div id="semis"></div>
@@ -39,13 +45,13 @@
 <button id="ver-interior">Vista interior</button>
 <button id="ver-cabina" hidden>Ver cabina</button>
 </div>
-<div id="lienzo"></div>
-<div class="rotulo barra"><span id="seleccion3d" role="status"></span><button id="aproximar" hidden>Acercarse</button></div>
-<p id="funcion3d" class="funcion" hidden></p>
-<div class="barra">
-<div class="grupo"><button id="alejar" aria-label="Alejar tren">−</button><button id="encuadrar">Vista general</button><button id="acercar" aria-label="Acercar tren">+</button></div>
-<small>Geometría aproximada</small>
+<div class="superficie-visor"><div id="lienzo"></div>
+<div class="mandos-visor">
+<div class="grupo"><button id="alejar" aria-label="Alejar tren">−</button><button id="encuadrar" class="icono-visor" aria-label="Vista general" title="Vista general"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button><button id="acercar" aria-label="Acercar tren">+</button></div>
+<div class="grupo"><button id="dibujos" class="icono-visor" aria-label="Cambiar a 2D" title="Cambiar a 2D"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="1"/><path d="M7 10h10m-10 4h6"/></svg></button><button id="aproximar" class="icono-visor" aria-label="Acercarse" title="Acercarse"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5m-12-9h6m-3-3v6"/></svg></button></div>
 </div></div>
+<div class="rotulo barra"><span id="seleccion3d" role="status"></span></div>
+<p id="funcion3d" class="funcion" hidden></p></div>
 <div id="visor-plano">
 <div class="barra" id="alcance"><div class="grupo"><button id="solo2d">Coche</button><button id="unidad2d">Unidad completa</button></div></div>
 <div class="barra" id="vistas">
@@ -56,13 +62,14 @@
 <select id="lamina" aria-label="Lámina A3"></select>
 <div class="grupo"><button id="anterior" aria-label="Lámina anterior">‹</button><button id="siguiente" aria-label="Lámina siguiente">›</button></div>
 </div>
-<div id="marco" tabindex="0" aria-label="Plano ampliable"><div id="papel"></div></div>
+<div class="superficie-visor"><div id="marco" tabindex="0" aria-label="Plano ampliable"><div id="papel"></div></div>
+<div class="mandos-visor">
+<div class="grupo"><button id="menos" aria-label="Alejar">−</button><button id="ajustar" data-zoom="100 %" class="icono-visor" aria-label="Vista general" title="Vista general"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button><button id="mas" aria-label="Acercar">+</button></div>
+<div class="grupo"><button id="trenes" class="icono-visor" aria-label="Cambiar a 3D" title="Cambiar a 3D"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9L12 3Zm0 9 8-4.5M12 12 4 7.5m8 4.5v9"/></svg></button><button id="aproximar-plano" class="icono-visor" aria-label="Acercarse" title="Acercarse"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="10" r="5.5"/><path d="m14 14 5 5m-12-9h6m-3-3v6"/></svg></button></div>
+</div></div>
 <div id="seleccion2d" class="rotulo" role="status"></div>
 <p id="funcion2d" class="funcion" hidden></p>
-<div class="barra">
-<div class="grupo"><button id="menos" aria-label="Alejar">−</button><button id="ajustar" aria-label="Ajustar al marco">100 %</button><button id="mas" aria-label="Acercar">+</button></div>
-<a id="original" target="_blank" rel="noopener"></a>
-</div>
+<div class="barra"><a id="original" target="_blank" rel="noopener"></a></div>
 <details id="capas"><summary>Capas del dibujo</summary><div id="checks"></div></details>
 </div>
 </section>
@@ -88,6 +95,30 @@
 <button data-tecla="+" aria-label="Acercar pieza">+</button>
 </div></div>
 <small>Geometría aproximada a partir de los planos.</small>
+</dialog>
+<dialog id="armario-bt" aria-labelledby="nombre-armario-bt">
+<form method="dialog" class="barra">
+<h2 id="nombre-armario-bt"></h2><button>Cerrar vista</button>
+</form>
+<div class="armario-bt-vista">
+<div id="frente-bt" aria-hidden="true"></div>
+<button id="puerta-bt" type="button" aria-expanded="false" aria-controls="interior-bt">Abrir armario</button>
+</div>
+<section id="interior-bt" hidden>
+<h3>Cuadro de térmicos</h3>
+<div class="grupo">
+<button id="alejar-bt" type="button" aria-label="Alejar cuadro">−</button>
+<button id="ajustar-bt" type="button">Ajustar</button>
+<button id="acercar-bt" type="button" aria-label="Acercar cuadro">+</button>
+</div>
+<div id="dibujo-bt" tabindex="0" role="region" aria-label="Cuadro de tres filas"></div>
+<p id="seleccion-bt" role="status"></p>
+<div id="ficha-termico-bt" hidden></div>
+<a id="enlace-bt">Enlace al cuadro</a>
+<label class="busqueda-bt">Buscar térmico <input id="buscar-bt" type="search" placeholder="Referencia o rótulo"></label>
+<div id="resultados-bt"></div>
+<div id="fotos-bt" class="barra"></div>
+</section>
 </dialog>
 <script type="module" src="planos/visor.mjs"></script>
 </body></html>

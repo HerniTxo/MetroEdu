@@ -25,7 +25,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     assert.ok(!antes.equals(await canvas.screenshot()));
     await p.keyboard.press('Escape');
     await p.waitForSelector('dialog canvas',{state:'detached'});
-    assert.equal(await p.innerText('#ajustar'),'150 %');
+    assert.equal(await p.getAttribute('#ajustar','data-zoom'),'150 %');
     assert.equal(await p.getAttribute('.activo','data-component'),id);
 
     const resultado=await p.evaluate(async()=>{
@@ -49,7 +49,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
           for(const id of c.exteriores) {
             const grupo=motor.conjunto(id);
             if (!grupo) {
-              comprobar(id.includes('pna-z'),id);
+              comprobar(id.includes('pna-z') || cat.montajes.get(id).objeto==='tren-scharfenberg',id);
               continue;
             }
             grupo.traverse(o=>{
