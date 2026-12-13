@@ -1,5 +1,7 @@
+import { movimiento } from './movimiento.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import { crearGenerador } from './generador.mjs';
+import { crearCotas } from './cotas.mjs';
 
 export function mostrarPieza(dialogo,datos,catalogo,m) {
   const contenedor=dialogo.querySelector('.escena');
@@ -11,6 +13,15 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
   canvas.tabIndex=0;
   canvas.setAttribute('aria-label','Vista 3D de '+catalogo.objetos.get(m.objeto).nombre);
   contenedor.replaceChildren(canvas);
+  const control=document.getElementById('cotas');
+  const opcion=document.getElementById('cotas-pieza');
+  opcion.checked=control.checked;
+  const cotas=crearCotas(T,contenedor,datos,catalogo,null,m.coche);
+  opcion.onchange=()=>{
+    control.checked=opcion.checked;
+    control.dispatchEvent(new Event('change'));
+    dibujar();
+  };
   renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));
   const escena=new T.Scene();
   const luz=new T.DirectionalLight(0xfffaf0,2.1);
@@ -32,12 +43,19 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     camara.lookAt(centro);
     camara.updateProjectionMatrix();
     renderer.render(escena,camara);
+    cotas(camara,m.id,opcion.checked);
   }
+  const animacion=movimiento();
+  let a=azimut,b=altura,c=zoom;
   function mover(x,y,z=1) {
-    azimut+=x;
-    altura=Math.max(-1.565,Math.min(1.565,altura+y));
-    zoom=Math.min(5,Math.max(.5,zoom*z));
-    dibujar();
+    const origen=[azimut,altura,zoom];
+    a+=x;
+    b=Math.max(-1.565,Math.min(1.565,b+y));
+    c=Math.min(5,Math.max(.5,c*z));
+    animacion.iniciar(k=>{
+      [azimut,altura,zoom]=[a,b,c].map((v,i)=>origen[i]+(v-origen[i])*k);
+      dibujar();
+    });
   }
   let inicio;
   canvas.onpointerdown=e=>{
@@ -63,11 +81,13 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     if (tecla) mover(...teclas[tecla]);
   };
   dialogo.onclose=()=>{
+    animacion.cancelar();
     observador.disconnect();
     generador.liberar();
     renderer.dispose();
     renderer.forceContextLoss();
-    canvas.remove();
+    opcion.onchange=null;
+    contenedor.replaceChildren();
     dialogo.onclick=dialogo.onclose=null;
   };
   dibujar();

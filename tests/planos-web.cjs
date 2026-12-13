@@ -50,6 +50,13 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       }
     }
     assert.equal(total,64);
+    await p.check('#cotas');
+    for (const vista of ['vista_testero_seccion','alzado_derecho','planta_cubierta','planta_bajo_bastidor']){
+      await p.selectOption('#vista',vista);
+      await p.waitForSelector('.acotacion text');
+      assert.match(await p.locator('.acotacion text').first().textContent(),/mm/);
+    }
+    await p.uncheck('#cotas');
     await p.selectOption('#unidad','ut550-4');
     assert.equal(await p.locator('#semis button').count(),4);
     await p.selectOption('#unidad','ut600-5');

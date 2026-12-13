@@ -1,8 +1,6 @@
 # Estado de AULA
 
-## Primer punto al retomar el trabajo
-
-Antes de comenzar la fase 6, animar el acercamiento de la cámara al seleccionar un elemento en la vista 3D. Actualmente el encuadre cambia de golpe. Partir del encuadre visible, permitir interrumpir el movimiento y respetar la preferencia de movimiento reducido.
+## Estado actual
 
 El inicio abre el [catálogo de elementos](../catalogo.html). Se mantienen las 22 fichas, sus enlaces directos y sus vistas 2D y 3D. El [manual de averías](../manual/) conserva sus 27 capítulos, filtros, búsqueda e imágenes. Hay enlaces en ambos sentidos. Se han retirado el cuadro eléctrico y los visores ferroviarios antiguos.
 
@@ -15,9 +13,9 @@ El inicio abre el [catálogo de elementos](../catalogo.html). Se mantienen las 2
 | 3 | SVG interactivos y láminas | Completada |
 | 4 | Generador 3D y módulos compartidos | Completada |
 | 5 | Seis coches y cuatro composiciones | Completada |
-| 6 | Integración de fichas y documentos | Pendiente |
-| 7 | Navegación, búsqueda y enlaces | Pendiente |
-| 8 | Validación visual, técnica y de rendimiento | Pendiente |
+| 6 | Integración de fichas y documentos | Completada en local |
+| 7 | Navegación, búsqueda y enlaces | Completada en local |
+| 8 | Validación visual, técnica y de rendimiento | Completada en entorno local |
 
 ## Comprobaciones de la fase 1
 
@@ -71,6 +69,26 @@ En [Planos y trenes](../planos.html), las vistas 2D y 3D permiten alternar entre
 El [montaje 3D](../planos/trenes.mjs) utiliza el perfil transversal, el alzado de cabina y los anclajes del catálogo. Las longitudes de 72 120 y 90 060 mm se miden entre extremos de caja, sin añadir los enganches desplegados. Los semifueles de 320 mm se encuentran a mitad del espacio entre coches. Los detalles de carrocería, cofres, equipos, rodadura y uniones son aproximaciones para orientación. Los salones y el interior de los paneles quedan fuera de esta fase.
 
 El [visor 3D](../planos/escena.mjs) usa una cámara ortográfica con giro libre, vistas laterales, extremos, cubierta y bajos. Se puede aislar un coche desde el dibujo o la lista, enfocar montajes y volver a su proyección 2D cuando exista. El conjunto usa geometrías simplificadas e instancias de mallas repetidas. La prueba local cuenta un máximo de 26 972 triángulos por coche detallado y 38 020 por unidad simplificada, antes de añadir el resaltado. La revisión de rendimiento en dispositivos reales queda para la fase 8.
+
+## Biblioteca y documentación de la fase 6
+
+Seleccionar un coche o una pieza en 3D resalta el destino sin desplazar la cámara. «Acercarse» inicia una transición de 850 ms desde la vista actual. Se interrumpe al manipular la cámara. El nombre y el código aparecen bajo la imagen.
+
+«Mostrar cotas» está desactivado al abrir la página. La elección se comparte entre planos interactivos 2D y trenes 3D. Las líneas de medida proceden de las cotas del catálogo. No se muestran coordenadas ni medidas geométricas en las fichas. Las láminas A3 y los documentos originales conservan sus anotaciones impresas.
+
+La [biblioteca común](../planos.html#biblioteca) filtra por serie, coche y zona. Mantiene los enlaces a las 22 fichas originales y permite localizar montajes de 54 definiciones ferroviarias. Cuando falta una proyección independiente, la interfaz indica qué conjunto o referencia se muestra. La [documentación](../planos.html#documentacion) presenta los seis apartados del Markdown aportado y conserva los enlaces a los originales. Las fichas de cabina sin montaje documentado permanecen disponibles mediante el catálogo.
+
+## Navegación de la fase 7
+
+El buscador de Planos y trenes reúne coches, montajes, fichas del catálogo y apartados de la guía técnica. Combina palabras sin distinguir mayúsculas ni tildes. Las funciones se buscan en las descripciones y en las líneas documentales vinculadas por referencia y apartado. La búsqueda desde el manual traslada el texto al visor sin atribuir relaciones de diagnóstico.
+
+La ficha permite copiar un enlace al montaje y su vista. El botón «Volver a la lectura» recupera el punto de origen al navegar desde la guía por la biblioteca. Los enlaces a componentes sin proyección individual conservan la identidad solicitada e indican el conjunto mostrado.
+
+## Validación de la fase 8
+
+En Planos y trenes las transiciones de cámara y zoom están siempre activas, incluso con movimiento reducido en el sistema. El zoom dura 280 ms, los cambios de vista 3D y el regreso al encuadre general duran 650 ms. Las acciones consecutivas parten del estado visible. El arrastre sigue al puntero.
+
+La suite local de Chromium cubre escritorio, tamaños móviles, eventos táctiles, teclado, WebGL por software y consulta 2D con WebGL desactivado. La prueba de carga en frío estimó 35 460 bytes gzip de inicio y 178 852 adicionales al abrir Trenes 3D. Se comprimen las respuestas locales para comparar con el presupuesto. No se han medido la red de producción ni dispositivos físicos.
 
 ## Datos por contrastar
 

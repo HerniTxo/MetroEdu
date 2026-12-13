@@ -15,9 +15,16 @@
 <div class="grupo"><button id="dibujos" aria-pressed="true">Planos 2D</button><button id="trenes" aria-pressed="false">Trenes 3D</button><button id="dossier" aria-pressed="false">Láminas A3</button></div></header>
 <p id="aviso" role="status">Cargando planos…</p>
 <div id="controles" hidden>
+<section class="card buscar" aria-label="Búsqueda en AULA">
+<input type="search" id="buscar" aria-label="Buscar en AULA" placeholder="Buscar equipo, referencia, función, coche o serie…">
+<span id="cuenta" role="status"></span>
+<div id="resultados" hidden></div>
+</section>
+<button id="volver" hidden>Volver a la lectura</button>
 <section class="card tren" id="tren" aria-label="Composición">
 <label>Unidad<select id="unidad"></select></label>
-<div id="semis"></div><div id="longitud"></div>
+<div id="semis"></div>
+<label class="medidas"><input type="checkbox" id="cotas"> Mostrar cotas</label>
 </section>
 <div class="espacio">
 <section class="card plano" aria-label="Visor de planos">
@@ -31,6 +38,7 @@
 <option value="final">Extremo E2</option>
 </select></div>
 <div id="lienzo"></div>
+<div class="rotulo barra"><span id="seleccion3d" role="status"></span><button id="aproximar" hidden>Acercarse</button></div>
 <div class="barra">
 <div class="grupo"><button id="alejar" aria-label="Alejar tren">−</button><button id="encuadrar">Vista general</button><button id="acercar" aria-label="Acercar tren">+</button></div>
 <small>Geometría aproximada</small>
@@ -46,6 +54,7 @@
 <div class="grupo"><button id="anterior" aria-label="Lámina anterior">‹</button><button id="siguiente" aria-label="Lámina siguiente">›</button></div>
 </div>
 <div id="marco" tabindex="0" aria-label="Plano ampliable"><div id="papel"></div></div>
+<div id="seleccion2d" class="rotulo" role="status"></div>
 <div class="barra">
 <div class="grupo"><button id="menos" aria-label="Alejar">−</button><button id="ajustar" aria-label="Ajustar al marco">100 %</button><button id="mas" aria-label="Acercar">+</button></div>
 <a id="original" target="_blank" rel="noopener"></a>
@@ -55,6 +64,24 @@
 </section>
 <aside class="card"><div id="ficha" aria-live="polite"></div><div id="lista"></div></aside>
 </div>
+<section class="card consulta" id="detalle" hidden></section>
+<section class="card consulta" id="biblioteca">
+<h2>Biblioteca de equipos</h2>
+<div class="filtros">
+<label>Serie<select id="serie-equipo"></select></label>
+<label>Coche<select id="tipo-equipo"></select></label>
+<label>Zona<select id="zona-equipo"></select></label>
+<label>Objeto<select id="objeto"></select></label>
+</div>
+<div id="instalaciones"></div>
+</section>
+<section class="card consulta" id="documentacion">
+<h2>Documentación técnica</h2>
+<div class="filtros"><a href="Planos_3D_coches/Guia_Tecnica_Equipos_y_Planos.pdf" target="_blank" rel="noopener">Guía PDF ↗</a>
+<a href="Planos_3D_coches/Planos_Tecnicos_Trenes_Metro_Bilbao_A3.pdf" target="_blank" rel="noopener">Planos A3 ↗</a>
+<a href="Planos_3D_coches/README_Guia_Tecnica_y_Modelado_3D.md" download>Markdown original</a></div>
+<div id="apartados"></div>
+</section>
 <footer><span>Metro Bilbao · Aula Técnica</span><label><input id="dark-mode" type="checkbox"> Modo oscuro</label></footer>
 </div>
 </main>
@@ -62,6 +89,7 @@
 <form method="dialog" class="barra"><h2 id="nombre-pieza"></h2><button>Cerrar</button></form>
 <div class="escena"></div>
 <div class="barra" id="rotar">
+<label class="medidas"><input type="checkbox" id="cotas-pieza"> Mostrar cotas</label>
 <div class="grupo">
 <button data-tecla="ArrowLeft" aria-label="Girar a la izquierda">←</button>
 <button data-tecla="ArrowRight" aria-label="Girar a la derecha">→</button>

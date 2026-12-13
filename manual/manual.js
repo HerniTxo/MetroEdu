@@ -187,6 +187,9 @@ function toggle(open) {
 find('toggle').onclick = () => toggle(results.hidden);
 
 function search(preferred) {
+  const planos=find('buscar-planos');
+  planos.href='../planos.html'+(query.value.trim()?'?buscar='+encodeURIComponent(query.value.trim()):'');
+  planos.textContent=query.value.trim()?'Buscar también en planos':'Planos y trenes';
   words = normalize(query.value).trim().split(/\s+/).filter(Boolean);
   results.replaceChildren();
   const matches = chapters.filter(chapter => {
@@ -224,4 +227,16 @@ function restore() {
 }
 query.oninput = series.onchange = () => search();
 window.onhashchange = restore;
-restore();
+const lectura=history.state?.lectura;
+if(lectura && performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
+  series.value=lectura.serie;
+  query.value=lectura.texto;
+  search(chapters.find(c=>c.id===lectura.id));
+  toggle(lectura.abierto);
+  find('buscar-planos').focus({preventScroll:true});
+  requestAnimationFrame(()=>scrollTo(0,lectura.y));
+} else restore();
+find('buscar-planos').addEventListener('click',()=>{
+  history.replaceState({lectura:{id:current?.id,serie:series.value,texto:query.value,
+    abierto:!results.hidden,y:scrollY}},'');
+});

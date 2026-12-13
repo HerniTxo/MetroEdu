@@ -17,6 +17,9 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     await p.click('#ficha button');
     const canvas=p.locator('dialog canvas');
     await canvas.waitFor();
+    await p.check('#cotas-pieza');
+    await p.waitForSelector('.escena svg text');
+    await p.uncheck('#cotas-pieza');
     const antes=await canvas.screenshot();
     await canvas.press('ArrowRight');
     assert.ok(!antes.equals(await canvas.screenshot()));

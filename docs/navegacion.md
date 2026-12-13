@@ -1,4 +1,4 @@
-# Enlaces entre documentación y visor · Diseño previsto
+# Enlaces entre documentación y visor
 
 ## Identidad y enlaces
 
@@ -11,7 +11,7 @@ Cada montaje tendrá un identificador estable y único. Conservarlo al cambiar l
 | Representación concreta | Añadir `&vista=2d` o `&vista=3d` para entrar directamente. |
 | Texto de origen | Conservar el documento, el ancla del apartado y la posición de lectura en el historial. |
 
-Los enlaces de elemento son una especificación futura. Usar enlaces Markdown ordinarios relativos a la raíz de la aplicación y resolverlos también al recargar o abrir una pestaña nueva. El enlace compartido debe funcionar por sí solo.
+La fase 7 admite enlaces como [BF-M en el coche M1 de la UT 600](../planos.html?elemento=ut600-m1-bf-m&vista=3d). El parámetro opcional `unidad=ut500-5` distingue la composición de cinco coches en la serie 500. La selección se carga sin mover la cámara. «Acercarse» inicia la transición. Si falta WebGL se ofrece el plano 2D. Un identificador desconocido muestra un aviso y el buscador.
 
 ## Flujo previsto
 
