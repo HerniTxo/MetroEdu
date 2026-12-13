@@ -7,9 +7,9 @@ export function svg(p){
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.6 -1.32 3.2 3.15" role="img" aria-label="Pulsador rojo ${p.encendido?'encendido':'apagado'}, ${p.pulsado?'pulsado':'en reposo'}">
  <defs><linearGradient id="aro" x2=".8" y2="1"><stop stop-color="#f0ebdd"/><stop offset=".46" stop-color="#aaa9a1"/><stop offset="1" stop-color="#6c6d69"/></linearGradient><radialGradient id="rojo"><stop stop-color="${p.encendido?'#ff4469':'#ac1124'}"/><stop offset=".85" stop-color="${p.encendido?'#fa0730':'#780c19'}"/><stop offset="1" stop-color="#4f0914"/></radialGradient></defs>
  ${p.placa==='sin'?'':`<path d="${contorno}" transform="scale(1 -1)" fill="${fondo}" stroke="#c3b9ab" stroke-width=".017"/><text x="0" y="1.38" text-anchor="middle" fill="#faf6ee" font-family="sans-serif" font-size="${Math.min(.18,3.3/Math.max(1,p.texto.length))}">${limpiar(p.texto)}</text>`}
- <circle r="1.035" fill="#292827"/><circle r=".996" fill="url(#aro)"/><circle r=".717" fill="#2f2023"/><circle r=".694" fill="url(#rojo)"/>
+ <circle r="1.035" fill="#292827"/><circle r=".996" fill="url(#aro)"/><circle r=".717" fill="#2f2023"/><g data-recorrido transform="scale(${p.pulsado?.91:1})"><circle r=".694" fill="url(#rojo)"/>
  ${p.pulsado?'<circle r=".665" fill="none" stroke="#27090e" stroke-opacity=".62" stroke-width=".11"/>':''}
- <path d="M-.39 -.39Q-.16 -.61 .16 -.55" fill="none" stroke="#ffe0e4" stroke-opacity="${p.encendido?.47:.19}" stroke-width=".034" stroke-linecap="round"/>
+</g> <path d="M-.39 -.39Q-.16 -.61 .16 -.55" fill="none" stroke="#ffe0e4" stroke-opacity="${p.encendido?.47:.19}" stroke-width=".034" stroke-linecap="round"/>
  </svg>`;
 }
 function crear(T){
@@ -30,7 +30,8 @@ function crear(T){
  rotulo.position.set(0,-1.31,-.008);raiz.add(rotulo);
  function cambiar(p){
   base.visible=rotulo.visible=p.placa!=='sin';base.material.color.set(p.placa==='roja'?roja:placa);
-  lente.position.z=p.pulsado?-.17:0;
+  lente.name = 'accion';
+ lente.position.z=p.pulsado?-.17:0;
   lente.material.emissive.set(0xff032c);lente.material.emissiveIntensity=p.encendido?.88:0;
   ctx.clearRect(0,0,960,190);ctx.font='76px sans-serif';ctx.fillStyle='#fff9ef';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.texto,480,95,890);map.needsUpdate=true;
  }

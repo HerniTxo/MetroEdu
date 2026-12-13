@@ -15,24 +15,20 @@
     "nombre": "Piloto pulsador de cabina",
     "modulo": "pulsador.js",
     "ubicacion": "Cabina · Pupitre de control del maquinista",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones estimadas",
     "color": "#ff590e",
     "texto": ["MANUAL"],
     "encendido": false,
     "pulsado": false,
-    "tapa": "cerrada",
-    "ejemplos": [
-      {"texto":["MANUAL"], "color":"#ff590e", "tapa":"cerrada"},
-      {"texto":["CON-", "FIRMAR"], "color":"#ff1422", "tapa":"sin"}
-    ]
+    "tapa": "cerrada"
   },
   {
     "id": "zumbador-cabina",
     "nombre": "Zumbador de cabina",
     "modulo": "zumbador.js",
     "ubicacion": "Cabina · Pupitre de control del maquinista",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones estimadas",
     "tapa": "abierta",
     "ondas": true
@@ -42,12 +38,10 @@
     "nombre": "Térmico modular",
     "modulo": "termico.js",
     "ubicacion": "Armario eléctrico",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones y serigrafía aproximadas",
     "polos": 3,
     "subido": true,
-    "piloto": "rojo",
-    "encendido": true,
     "superior": "1-Q107",
     "inferior": "POTENCIA VENTILACIÓN"
   },
@@ -56,7 +50,7 @@
     "nombre": "Velocímetro 2D",
     "modulo": "velocimetro.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "0–100 km/h",
     "actual": 61,
     "objetivo": 70
@@ -75,7 +69,7 @@
     },
     "modulo": "voltimetro.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": []
+    "series": [500, 550, 600]
   },
   {
     "id": "esfuercimetro",
@@ -91,7 +85,7 @@
     },
     "modulo": "esfuercimetro.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": []
+    "series": [500, 550, 600]
   },
   {
     "id": "pulsador-redondo",
@@ -101,7 +95,7 @@
     "encendido": false,
     "modulo": "pulsador-redondo.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones y recorrido aproximados",
     "pulsado": false
   },
@@ -114,7 +108,7 @@
     "proteccion": "cerrada",
     "modulo": "pulsador-torre.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones y recorrido aproximados",
     "pulsado": false
   },
@@ -124,7 +118,7 @@
     "seta": "enclavada",
     "modulo": "seta-emergencia.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones y recorrido aproximados",
     "pulsado": false
   },
@@ -134,7 +128,7 @@
     "seta": "momentanea",
     "modulo": "pantografo.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones y recorrido aproximados",
     "pulsado": false
   },
@@ -143,7 +137,7 @@
     "nombre": "Indicador de presión de freno",
     "modulo": "presiones.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "kg/cm²",
     "presiones": {
       "tdp": 9.4,
@@ -155,9 +149,7 @@
     "nombre": "Botonera plana de cabina",
     "modulo": "botonera-ut500.js",
     "ubicacion": "Cabina · Panel de control",
-    "series": [
-      500
-    ],
+    "series": [500, 550, 600],
     "escala": "Vista frontal",
     "teclasActivas": [
       "manual",
@@ -170,7 +162,7 @@
     "nombre": "Selector del limpiaparabrisas",
     "modulo": "selectores.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones y recorrido aproximados",
     "selector": "limpia",
     "posicion": 0,
@@ -181,7 +173,7 @@
     "nombre": "Selector de conducción",
     "modulo": "selectores.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones y recorrido aproximados",
     "selector": "modo",
     "posicion": 0,
@@ -212,7 +204,7 @@
     "mando": "retrovisor",
     "posicion": "abajo",
     "mantener": false,
-    "series": [],
+    "series": [500, 550, 600],
     "modulo": "selector-retrovisor.js",
     "ubicacion": "Cabina · Pupitre de control",
     "escala": "Proporciones y recorrido aproximados"
@@ -222,18 +214,18 @@
     "nombre": "Palanca de señales acústicas",
     "mando": "acusticas",
     "posicion": 0,
-    "series": [],
+    "series": [500, 550, 600],
     "modulo": "palanca-acustica.js",
     "ubicacion": "Cabina · Pupitre de control",
     "escala": "Proporciones y recorrido aproximados"
   },
   {
     "id": "llave-cabina",
-    "nombre": "Llave de cabina",
+    "nombre": "Llavín",
     "llave": "individual",
     "modulo": "llave-cabina.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones aproximadas"
   },
   {
@@ -242,9 +234,9 @@
     "llave": "alojamiento",
     "modulo": "llave-cabina.js",
     "ubicacion": "Cabina · Pupitre de control",
-    "series": [],
+    "series": [500, 550, 600],
     "escala": "Proporciones aproximadas"
   },
-  {"id": "inversor-individual", "nombre": "Inversor de marcha", "visor": "inversor-individual.html", "ubicacion": "Cabina · Pupitre de control", "series": [], "escala": "Proporciones y recorrido aproximados"},
-  {"id": "alojamiento-inversor", "nombre": "Alojamiento del inversor", "visor": "alojamiento-inversor.html", "ubicacion": "Cabina · Pupitre de control", "series": [], "escala": "Proporciones y recorrido aproximados"}
+  {"id": "inversor-individual", "nombre": "Inversor de marcha", "visor": "inversor-individual.html", "ubicacion": "Cabina · Pupitre de control", "series": [500, 550, 600], "escala": "Proporciones y recorrido aproximados"},
+  {"id": "alojamiento-inversor", "nombre": "Alojamiento del inversor", "visor": "alojamiento-inversor.html", "ubicacion": "Cabina · Pupitre de control", "series": [500, 550, 600], "escala": "Proporciones y recorrido aproximados"}
 ]

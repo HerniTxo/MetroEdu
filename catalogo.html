@@ -19,19 +19,87 @@ canvas{width:100%;touch-action:none;cursor:grab}
 label{display:grid;gap:4px}p,label{color:var(--muted)}
 [hidden]{display:none!important}
 button:disabled{opacity:.5}
-#tecla:not([hidden]) + #vista svg{width:73%}
+#vista img{-webkit-user-drag:none}
 #vista.instrumento{aspect-ratio:auto;padding:12px}
 #vista.instrumento svg{width:100%;max-width:470px}
 #controles-velocidad{margin-bottom:12px}
 @keyframes sobrevelocidad{50%{opacity:0}}
 .parpadeo{animation:sobrevelocidad 1s steps(1,end) infinite}
-@media(prefers-reduced-motion:reduce){.parpadeo{animation:none}}
 #vista.botonera{display:block;aspect-ratio:auto;overflow:auto}
 #vista.botonera svg{width:100%;min-width:685px;max-width:none;display:block}
 #vista.botonera .tecla{cursor:pointer;touch-action:manipulation}
 #vista.botonera .tecla:focus-visible rect{stroke:#bcecff;stroke-width:4}
 #vista.mando-cabina{aspect-ratio:auto}
 #vista.mando-cabina svg{max-height:420px}
+#pilotos-puertas{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+  max-width:342px;margin:0 auto 16px;font-size:14px
+}
+#pilotos-puertas button{font-weight:600;padding:5px;cursor:pointer}
+#pilotos-puertas label{
+  display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  min-height:44px;border-radius:8px;color:var(--muted);font-size:13px
+}
+#pilotos-puertas input{
+  appearance:none;border-radius:50%;width:14px;height:14px;min-height:0;
+  margin:0;padding:0;border:2px solid var(--lampara);cursor:pointer
+}
+#pilotos-puertas label:has(:checked){background:var(--surface);color:var(--text);font-weight:600}
+#pilotos-puertas input:checked{background:var(--lampara);box-shadow:0 0 7px var(--lampara)}
+#pilotos-puertas .ambar{--lampara:#df900f}
+#pilotos-puertas .verde{--lampara:#38a64a}
+#pilotos-puertas span{justify-self:center;width:16px;height:16px;border-radius:50%;background:var(--border)}
+#vista,button,nav,label{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input[type=text],input:not([type]){user-select:text;-webkit-user-select:text}
+button{cursor:pointer;touch-action:manipulation}
+#vista[role=button]{cursor:pointer;touch-action:none}
+#vista:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#vista img,#vista iframe{display:block;width:100%;aspect-ratio:1380/960;border:0}
+#vista:has(iframe),#vista:has(img){aspect-ratio:auto}
+#vistas{justify-content:center;gap:4px}
+#vistas button{min-width:72px}
+nav:not(#vistas),footer{margin-block:12px;justify-content:center}
+nav:has(.opciones){align-items:end}
+.opciones{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.opciones button{font-size:14px;padding:7px 12px}
+#luz,#apagar-botonera{display:block;margin:16px auto 0}
+#aviso{text-align:center;font-size:14px}
+#aviso:empty{display:none}
+#lista,nav label,footer label{min-width:0;max-width:100%}
+
+#acciones,#controles-mando,#controles-selector{justify-content:center;align-items:center}
+#inversor,.arco,.retrovisor,.limpia{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  max-width:370px;margin:12px auto;text-align:center
+}
+#inversor button,.arco button,.retrovisor button,.limpia button{padding:5px;font-size:14px;line-height:1.2}
+#inversor button[data-marcha],.arco button,.retrovisor button{border-radius:16px}
+#inversor [data-marcha="0"],.arco button:nth-child(2){transform:translateY(-13px)}
+#inversor,#controles-selector:has(.arco){margin-top:34px}
+.arco{margin-top:22px}
+#controles-mando:has(#silbato:not([hidden])) button{min-width:205px}
+#insertar{grid-area:2/1/3/4;justify-self:center;margin-top:6px}
+.retrovisor button:nth-child(2){transform:translateY(17px)}
+.retrovisor{margin-bottom:26px}
+.limpia{grid-template-columns:52px 52px 52px;grid-template-rows:repeat(3,44px)}
+.limpia button{border-radius:50%;width:44px}
+.limpia button:first-child{grid-area:1/2}
+.limpia button:nth-child(2){grid-area:1/3;transform:translate(-9px,12px)}
+.limpia button:nth-child(3){grid-area:2/3;transform:translate(5px,12px)}
+.limpia button:last-child{grid-area:3/3;transform:translate(-14px,12px)}
+.limpia:before{content:"";grid-area:2/2;width:40px;height:40px;border-radius:50%;background:var(--border)}
+#controles-selector,#controles-mando{flex-direction:column;gap:6px;text-align:center}
+#teclas-alternativas{margin:12px auto}
+#teclas-alternativas summary{cursor:pointer;text-align:center}
+#teclas-alternativas div{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:5px;margin-top:10px}
+#teclas-alternativas button{font-size:13px}
+#vista[data-directo] svg,#vista[data-directo] img{cursor:pointer}
+#vista[data-directo]{touch-action:manipulation}
+#vista[role=button]{touch-action:none}
+#vista img{pointer-events:auto}
+button{transition:background-color 300ms,color 300ms,box-shadow 300ms}
+button:active:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
+#vista svg[data-inversor]{width:100%;display:block}
 </style>
 <main>
 <a href="./index.html">← Aula Técnica</a>
@@ -39,28 +107,33 @@ button:disabled{opacity:.5}
 <section class="card">
 <label>Modelo base<select id="lista"></select></label>
 <p id="lugar"></p><p id="series"></p>
-<nav aria-label="Vista del modelo">
+<nav id="vistas" aria-label="Vista del modelo">
 <button id="frente" aria-pressed="true">2D</button>
 <button id="giro" aria-pressed="false">3D</button>
-<button id="luz" aria-pressed="false">Encender</button>
-<button id="inicio">Restablecer</button>
 </nav>
+<div id="vista" role="img"></div>
+<nav id="acciones" aria-label="Acciones del modelo" hidden>
+<button id="pulsar" style="touch-action:none">Pulsar</button>
+<button id="palanca">Bajar palanca</button>
+</nav>
+<details id="teclas-alternativas" hidden><summary>Botones del panel</summary><div></div></details>
+<nav id="inversor" hidden aria-label="Inversor">
+<button data-marcha="-1">↖ Atrás</button>
+<button data-marcha="0">↑ Neutro</button>
+<button data-marcha="1">Adelante ↗</button>
+<button id="insertar">Insertar inversor</button>
+</nav>
+<button id="luz" aria-pressed="false">Encender</button>
 <nav id="tecla" hidden aria-label="Pulsador" style="margin-top:12px">
-<label id="ondas-control" hidden><span>Ondas</span><input id="ondas" type="checkbox"></label>
-<select id="ejemplo" aria-label="Ejemplo de pulsador"></select>
+<button id="ondas" hidden aria-pressed="false">Ondas</button>
 <select id="tapa" aria-label="Protección">
 <option value="cerrada">Tapa cerrada</option>
 <option value="abierta">Tapa levantada</option>
 <option value="sin">Sin tapa</option>
 </select>
-<button id="pulsar" aria-pressed="false">Pulsar</button>
-<button id="mantener" style="touch-action:none">Mantén pulsado</button>
-<button id="abajo">Desde abajo</button>
 </nav>
 <nav id="termico" hidden aria-label="Controles del térmico">
 <label>Polos<select id="polos"><option>1</option><option>2</option><option>3</option></select></label>
-<button id="palanca" type="button">Bajar palanca</button>
-<label>Color del piloto<select id="piloto"><option value="rojo">Rojo</option><option value="verde">Verde</option></select></label>
 <label>Rótulo superior<input id="superior" maxlength="40"></label>
 <label>Rótulo inferior<input id="inferior" maxlength="40"></label>
 </nav>
@@ -72,14 +145,11 @@ button:disabled{opacity:.5}
 <label><span id="etiqueta-medida"></span><input type="range" id="medida"><output id="lectura-medida" for="medida"></output></label>
 </nav>
 <nav id="controles-redondo" hidden aria-label="Pulsador rojo">
-<button id="presion-redondo" aria-pressed="false">Pulsar</button>
 <label id="proteccion-control">Tapa<select id="proteccion"><option value="cerrada">Bajada</option><option value="abierta">Levantada</option><option value="sin">Sin tapa · solo cilindro</option></select></label>
 <label>Placa<select id="placa"><option value="negra">Negra</option><option value="roja">Roja</option><option value="sin">Sin placa</option></select></label>
 <label>Rótulo<input id="texto-placa" maxlength="35"></label>
 </nav>
 <nav id="controles-seta" hidden aria-label="Seta">
-<button id="activar-seta" type="button" aria-pressed="false" style="touch-action:none">Pulsar</button>
-<button id="restablecer-seta" type="button">Restablecer simulación</button>
 <output id="estado-seta" aria-live="polite"></output>
 </nav>
 <nav id="controles-presion" hidden aria-label="Presiones">
@@ -89,30 +159,35 @@ button:disabled{opacity:.5}
 <button id="apagar-botonera" type="button" hidden>Apagar todas</button>
 <nav id="controles-selector" hidden aria-label="Selector">
 <label>Posición<select id="posicion-selector"></select></label>
-<button id="agua-selector" type="button" aria-pressed="false" style="touch-action:none">Mantén para echar agua</button>
+<button id="agua-selector" type="button" aria-pressed="false" style="touch-action:none">Agua</button>
 <output id="estado-selector"></output>
 </nav>
 <div id="controles-llave" hidden>
 <button id="accion-llave" type="button"></button>
-<button id="retirar-llave" type="button">Retirar llave</button>
+<button id="retirar-llave" type="button">Retirar llavín</button>
 <output id="estado-llave" aria-live="polite"></output>
 </div>
 <nav id="controles-mando" hidden aria-label="Mando de cabina">
 <label id="posicion-mando-control">Posición<select id="posicion-mando"></select></label>
-<button id="abrir-retrovisor" type="button" aria-pressed="false" style="touch-action:none">Mantén para abrir (+45°)</button>
-<button id="silbato" type="button" aria-pressed="false" style="touch-action:none">↑ Mantén para silbato</button>
-<button id="bocina" type="button" aria-pressed="false" style="touch-action:none">↓ Mantén para bocina</button>
-<fieldset id="pilotos-puertas"><legend>Pilotos</legend>
-<label><input type="checkbox" id="piloto-puerta-0"> Ámbar izquierdo</label>
-<label><input type="checkbox" id="piloto-puerta-1"> Verde izquierdo</label>
-<label><input type="checkbox" id="piloto-puerta-2"> Ámbar derecho</label>
-<label><input type="checkbox" id="piloto-puerta-3"> Verde derecho</label>
-</fieldset>
+<button id="abrir-retrovisor" type="button" aria-pressed="false" style="touch-action:none">Abrir retrovisor</button>
+<button id="silbato" type="button" aria-pressed="false" style="touch-action:none">↑ Silbato</button>
+<button id="bocina" type="button" aria-pressed="false" style="touch-action:none">↓ Bocina</button>
 <output id="estado-mando" aria-live="polite"></output>
 </nav>
-<div id="vista" role="img"></div>
+
+<div id="pilotos-puertas" role="group" aria-label="Posición de la maneta y pilotos" hidden>
+  <label class="ambar"><input type="checkbox" id="piloto-puerta-0" aria-label="Ámbar izquierdo">Ámbar</label>
+  <button data-posicion="AMBAS">↑ Ambas</button>
+  <label class="ambar"><input type="checkbox" id="piloto-puerta-2" aria-label="Ámbar derecho">Ámbar</label>
+  <button data-posicion="PI" aria-label="PI · Puertas izquierdas">← PI</button>
+  <span aria-hidden="true"></span>
+  <button data-posicion="PD" aria-label="PD · Puertas derechas">PD →</button>
+  <label class="verde"><input type="checkbox" id="piloto-puerta-1" aria-label="Verde izquierdo">Verde</label>
+  <button data-posicion="NEUTRO">↓ Neutro</button>
+  <label class="verde"><input type="checkbox" id="piloto-puerta-3" aria-label="Verde derecho">Verde</label>
+</div>
 <p id="aviso" role="status">Cargando modelo…</p>
-<small>Prueba de aspecto · Los cambios no se guardan</small>
+
 <footer id="rotulo">
 <label>Color<input type="color" id="color"></label>
 <label>Rótulo<input id="a" maxlength="20" size="14"></label>

@@ -10,13 +10,14 @@ function frontal(pos='NEUTRO',luces=[]){
  ${placas.map(([x,y,t,a])=>`<g transform="translate(${x} ${y}) rotate(${a})"><rect x="-.49" y="-.125" width=".98" height=".25" rx=".043" fill="#e0dac4"/><text y=".051" text-anchor="middle" fill="#262722" font-size=".15" font-family="sans-serif" font-weight="700">${t}</text></g>`).join('')}
  ${pilotos.map(([x,y],i)=>`<g transform="translate(${x} ${-y})"><circle r=".136" fill="#282b2a" stroke="#949893" stroke-width=".042"/><circle r=".082" fill="${colores[i%2][Number(Boolean(luces[i]))]}"/>${luces[i]?'<circle cx="-.025" cy="-.025" r=".027" fill="#fffbd7"/>':''}</g>`).join('')}
  <circle r=".62" fill="#2d2e2b" stroke="#70736e" stroke-width=".06"/>
- <g transform="rotate(${posiciones[pos]})"><path d="M-.238 -.22L-.158 -1.72H.158L.238 -.22Z" fill="url(#metal)" stroke="#515450" stroke-width=".024"/>
- <path d="M-.155 -1.55Q-.34 -1.82 -.39 -2.03Q-.39 -2.25 0 -2.29Q.39 -2.25 .39 -2.03Q.34 -1.82 .155 -1.55Z" fill="url(#pomo)" stroke="#4d504a" stroke-width=".022"/>
+ <g class="palanca" transform="rotate(${posiciones[pos]})"><path d="M-.238 -.22L-.158 -1.72H.158L.238 -.22Z" fill="url(#metal)" stroke="#515450" stroke-width=".024"/>
+ <circle cy="-1.91" r=".38" fill="url(#pomo)" stroke="#4d504a" stroke-width=".022"/>
  <circle r=".485" fill="url(#pomo)" stroke="#92938a" stroke-width=".035"/><circle r=".333" fill="#868780" stroke="#aaa99e" stroke-width=".023"/><circle r=".186" fill="#20201d" stroke="#55574f" stroke-width=".03"/><circle cx="-.253" r=".033" fill="#121311"/><circle cx=".253" r=".033" fill="#121311"/></g>
  </svg>`;
 }
 function crear(T){
- const raiz=new T.Group(),maneta=new T.Group();raiz.add(maneta);
+ const raiz=new T.Group(),maneta=new T.Group();maneta.name = 'accion';
+ raiz.add(maneta);
  const mat=(color,roughness=.4,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
  const acero=mat(0x9b9d92,.34,.63),negro=mat(0x141513,.28);
  function mesh(parent,g,m,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
@@ -38,7 +39,8 @@ function crear(T){
  torno(maneta,[[.456,1.069],[.448,1.082],[.356,1.085],[.344,1.077],[.208,1.077],[.184,1.062]],acero);
  for(const x of [-.273,.273])torno(maneta,[[.035,1.077],[.036,1.083],[0,1.083]],negro,x,0);
  const brazo=mesh(maneta,new T.CylinderGeometry(.156,.22,1.43,48),acero,0,.92,.79);brazo.rotation.x=-.14;
- const pomo=mesh(maneta,new T.SphereGeometry(1,48,32),negro,0,1.91,.92);pomo.scale.set(.34,.45,.29);
+ const centroPomo = brazo.localToWorld(new T.Vector3(0, 1, 0));
+ mesh(maneta, new T.SphereGeometry(.38,48,32), negro, ...centroPomo.toArray());
  const leds=pilotos.map(([x,y],i)=>{
   torno(raiz,[[0,0],[.122,0],[.144,.027],[.12,.068],[.083,.076]],acero,x,y);
   const lente=mesh(raiz,new T.SphereGeometry(.082,32,20),mat(colores[i%2][0],.25),x,y,.062);

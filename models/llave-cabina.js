@@ -11,7 +11,7 @@ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${solo?'-140 -80 280 30
 ${solo?'':`<path d="${placa}" fill="url(#bola)" stroke="#d3c7af" stroke-width="2" filter="url(#sh)"/>
 <text y="-80" text-anchor="middle" fill="#f3e5cd" font-family="Arial,sans-serif" font-weight="bold" font-size="18">CABINA HABILITADA</text>
 <path d="${flecha}" fill="#f3e5cd"/><g transform="translate(0 28)"><circle r="60" fill="url(#acero)" stroke="#49443e" stroke-width="4"/><path d="${ranura}" fill="#070605"/><rect x="-6" y="-25" width="12" height="50" fill="url(#acero)"/><circle r="13" fill="url(#acero)"/></g>`}
-<g transform="translate(0 ${solo?0:28}) rotate(${a})" opacity="${visible}" filter="url(#sh)">
+<g data-llavin transform="translate(0 ${solo?0:28}) rotate(${a})" opacity="${visible}" filter="url(#sh)">
 <circle r="59" fill="url(#bola)"/><path d="${asa}" fill="url(#negro)" stroke="#171617"/>
 ${[-6,0,6].map(x=>`<path d="M${x} 141v38" stroke="#545252" stroke-linecap="round" stroke-width="3"/>`).join('')}
 ${solo&&reverso?'<circle r="42" fill="#242321" stroke="#514d46"/><circle r="27" fill="none" stroke="url(#acero)" stroke-width="13" stroke-dasharray="65 20"/><path d="M25 -8h21v16H25" fill="url(#acero)"/>':''}</g></svg>`

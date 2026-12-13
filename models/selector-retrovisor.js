@@ -17,7 +17,8 @@ function frontal(pos='abajo',mantener=false){
  </svg>`;
 }
 function crear(T){
- const raiz=new T.Group(),mando=new T.Group();raiz.add(mando);mando.position.y=-.20;
+ const raiz=new T.Group(),mando=new T.Group();mando.name = 'accion';
+ raiz.add(mando);mando.position.y=-.20;
  const negro=new T.MeshStandardMaterial({color:0x171715,roughness:.235});
  function mesh(parent,g,m,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
  function placa(w,h,r,parent,y,z,d,mat){

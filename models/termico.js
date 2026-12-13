@@ -1,3 +1,4 @@
+const colorPiloto = subido => subido ? '#70231d' : '#234731';
 const ivory=0xe6dfce,black=0x202126
 export function modelo(T,ficha){
 let group,lever
@@ -42,12 +43,7 @@ function print(x,y,z,w,h,paint){
  drum.rotation.z=Math.PI/2
  box(lever,x,0,.397,.62,.264,.378,0x151619,.038)
  box(group,x,-.68,.46,.39,.188,.031,0x938875)
- const red=ficha.piloto==='rojo'
- const lens=box(group,x,-.675,.478,.337,.135,.017,red?0x70231d:0x234731,.006)
- if(ficha.encendido){
-  lens.material.emissive.setHex(red?0xff341f:0x33ff78)
-  lens.material.emissiveIntensity=1.1
- }
+ box(group,x,-.675,.478,.337,.135,.017,colorPiloto(ficha.subido),.006)
  for(const y of [-.99,-1.16])box(group,x,y,.413,.981,.145,.12,ivory,.034)
  }
  box(lever,0,0,.61,n-.247,.243,.21,black,.038)
@@ -66,13 +62,14 @@ function print(x,y,z,w,h,paint){
  rows.forEach((v,j)=>c.fillText(v,w/2,.265+(j-(rows.length-1)/2)*.215,w-.16))
  })
  }
+ lever.name = 'accion';
  lever.rotation.x=ficha.subido?-.56:.56
  return group
 }
 }
 
 export function vistaFrontal(ficha){
-const {polos:n,subido:arriba,superior,inferior,encendido,piloto}=ficha
+const {polos:n,subido:arriba,superior,inferior}=ficha
 const perspectiva=false
 
 const w=n*80,y=arriba?110:166
@@ -86,11 +83,11 @@ s+=bloque(x,55,79,218,23,'#e1d7be','#b2a68e')
 s+=bloque(x+2,61,75,15,3,'#b73521','#8b281b')
 s+=bloque(x+4,107,71,100,6,'#eee4ce','#b5a992')
 s+=bloque(x+16,116,47,82,3,'#383432','#23211e')
-s+=bloque(x+19,y,42,38,10,'#191a1c','#424348')
-s+=bloque(x+26,220,27,13,2,piloto==='rojo'?(encendido?'#ff3e24':'#70231d'):(encendido?'#35ef76':'#234731'),'#65574b')
+s+='<g class="corredera" transform="translate(0 '+y+')">'+bloque(x+19,0,42,38,10,'#191a1c','#424348')+'</g>'
+s+=bloque(x+26,220,27,13,2,colorPiloto(arriba),'#65574b')
 for(const a of [246,259])s+=bloque(x+2,a,75,6,3,'#bcb097','#978b78')
 }
-s+=bloque(7,y+6,w-14,17,11,'#232427','#55565a')
+s+='<g class="corredera" transform="translate(0 '+y+')">'+bloque(7,6,w-14,17,11,'#232427','#55565a')+'</g>'
 for(const [a,t] of [[11,superior],[294,inferior]])if(t){
 s+=bloque(0,a,w,27,3,'#15191d','#404549')
 const seguro=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))

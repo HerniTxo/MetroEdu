@@ -1,8 +1,10 @@
 const assert = require('node:assert/strict');
+const { tmpdir } = require('node:os');
+const { join } = require('node:path');
 const { chromium } = require('playwright');
 
 const url = process.env.VIEWER_URL || 'http://127.0.0.1:3000/';
-const executablePath = process.env.CHROMIUM_PATH || '/usr/bin/chromium';
+const executablePath = process.env.CHROMIUM_PATH;
 
 async function run() {
   const browser = await chromium.launch({ executablePath });
@@ -54,7 +56,7 @@ async function run() {
     await page.getByRole('button', { name: 'Restablecer vista' }).click();
     assert.equal(await zoom.textContent(), '100%');
     assert.equal(await transform(), 'translate(0px, 0px) scale(1)');
-    await page.screenshot({ path: '/tmp/aula-escritorio.png', fullPage: true });
+    await page.screenshot({ path: join(tmpdir(), 'aula-escritorio.png'), fullPage: true });
 
     const mobile = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true });
     mobile.on('pageerror', (error) => errors.push(error.message));
@@ -71,7 +73,7 @@ async function run() {
     await mobileZoomIn.tap();
     await mobile.getByRole('button', { name: 'Restablecer vista' }).tap();
     assert.equal(await mobileZoom.textContent(), '100%');
-    await mobile.screenshot({ path: '/tmp/aula-movil.png', fullPage: true });
+    await mobile.screenshot({ path: join(tmpdir(), 'aula-movil.png'), fullPage: true });
     await mobileZoomIn.tap();
     await mobileZoomIn.tap();
     const mobileSvg = mobile.locator('#stage svg');

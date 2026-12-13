@@ -1,0 +1,12 @@
+{
+  "name": "metroedu",
+  "private": true,
+  "scripts": {
+    "start": "python tools/dev-server.py",
+    "check:content": "node tools/check-content.cjs",
+    "test": "npm run check:content && node tests/viewer.cjs && node tests/catalogo.cjs"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
+  }
+}

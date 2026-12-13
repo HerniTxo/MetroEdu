@@ -28,9 +28,9 @@ export function svg(p){
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-145 -210 770 650">
  <rect x="-33" y="-25" width="546" height="360" rx="9" fill="#121419"/>
  <path d="M-30 -22H510L498 -11H-17Z" fill="#606774"/>
- <g transform="translate(240 155) scale(${k}) translate(-240 -155)">${lenteSVG(p,true).replace('960','480').replace('620','310')}</g>
+ <g data-recorrido transform="translate(240 155) scale(${k}) translate(-240 -155)">${lenteSVG(p,true).replace('960','480').replace('620','310')}</g>
  ${p.tapa==='sin'?'':`<rect x="-45" y="-90" width="570" height="78" rx="10" fill="#1e222b"/>
- <g transform="translate(0 -57) scale(1 ${abierta?-.31:1})" stroke="#f8fcff">
+ <g data-recorrido transform="translate(0 -57) scale(1 ${abierta?-.31:1})" stroke="#f8fcff">
  <rect x="-45" y="0" width="570" height="407" rx="9" fill="#dbeaff" fill-opacity=".19" stroke-width="8"/>
  <path d="M-35 45H513V397H-35Z" fill="none" stroke="#c3d0db" stroke-width="10"/>
  <path d="M-40 335L300 40H382L-40 404Z" fill="white" opacity=".14"/>
@@ -93,6 +93,7 @@ export async function modelo(T, ficha) {
   m.guard.visible = ficha.tapa !== 'sin';
   m.lid.name = 'metacrilato';
   m.lid.rotation.x = ficha.tapa === 'abierta' ? -1.89 : 0;
-  m.key.position.z = ficha.pulsado && ficha.tapa !== 'cerrada' ? -.31 : 0;
+  m.key.name = 'accion';
+ m.key.position.z = ficha.pulsado && ficha.tapa !== 'cerrada' ? -.31 : 0;
   return m.root;
 }

@@ -4,7 +4,7 @@ function angulo(tipo, posicion) {
  return Math.atan2(x, (tipo==='limpia'?.08:.23)-y)*180/Math.PI;
 }
 const placa='M-1.42 -.99Q0 -1.60 1.42 -.99L.95 1.22H-.95Z';
-const puntos={limpia:[[0,-.806],[.88,-.47],[.98,.14],[.75,.79]],modo:[[-.91,-.77],[0,-1.03],[.91,-.77]]};
+export const puntos={limpia:[[0,-.806],[.88,-.47],[.98,.14],[.75,.79]],modo:[[-.91,-.77],[0,-1.03],[.91,-.77]]};
 function frontal(tipo,posicion,pulsado){
  const limpia=tipo==='limpia',a=angulo(tipo,posicion), hundido=limpia&&pulsado,y=limpia?.08:.23;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.69 -1.55 3.38 3" role="img" aria-label="${limpia?'Limpiaparabrisas':'Selector de conducción'}, ${rotulos[tipo][posicion]}${pulsado?' · Agua':''}">
@@ -19,7 +19,8 @@ function frontal(tipo,posicion,pulsado){
  <g class="mando-frontal" transform="translate(0 ${y}) rotate(${a}) scale(${hundido?.80:1})"><path d="M-.135 .40L-.154 -.395Q0 -.47 .154 -.395L.135 .40Q0 .44 -.135 .40Z" fill="url(#grip)" stroke="#777770" stroke-width=".015"/><path d="M0 -.35V.31" stroke="#97988f" stroke-opacity=".6" stroke-width=".016"/><path d="M-.068 -.347L0 -.405L.068 -.347V-.279H-.068Z" fill="#fffdf3"/></g></svg>`;
 }
 function crear(T,tipo){
- const g=new T.Group(),mando=new T.Group();g.add(mando);
+ const g=new T.Group(),mando=new T.Group();mando.name = 'accion';
+ g.add(mando);
  const limpia=tipo==='limpia', centro=limpia?-.08:-.23;
  const mate=(color,roughness=.47)=>new T.MeshStandardMaterial({color,roughness,side:T.DoubleSide});
  const negro=mate(0x171817,.29);

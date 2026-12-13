@@ -7,9 +7,9 @@ export function svg(p){
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.6 -1.32 3.2 3.15" role="img" aria-label="Pulsador rojo ${p.encendido?'encendido':'apagado'}, ${p.pulsado?'pulsado':'en reposo'}">
  <defs><linearGradient id="aro" x2=".8" y2="1"><stop stop-color="#f0ebdd"/><stop offset=".46" stop-color="#aaa9a1"/><stop offset="1" stop-color="#6c6d69"/></linearGradient><radialGradient id="rojo"><stop stop-color="${p.encendido?'#ff4469':'#ac1124'}"/><stop offset=".85" stop-color="${p.encendido?'#fa0730':'#780c19'}"/><stop offset="1" stop-color="#4f0914"/></radialGradient></defs>
  ${(p.proteccion==='sin'||p.placa==='sin')?'':`<path d="${contorno}" transform="scale(1 -1)" fill="${fondo}" stroke="#c3b9ab" stroke-width=".017"/><text x="0" y="1.38" text-anchor="middle" fill="#faf6ee" font-family="sans-serif" font-size="${Math.min(.18,3.3/Math.max(1,p.texto.length))}">${limpiar(p.texto)}</text>`}
- <circle r="1.035" fill="#292827"/><circle r=".996" fill="url(#aro)"/><circle r=".717" fill="#2f2023"/><circle r=".694" fill="url(#rojo)"/>
+ <circle r="1.035" fill="#292827"/><circle r=".996" fill="url(#aro)"/><circle r=".717" fill="#2f2023"/><g data-recorrido transform="scale(${p.pulsado?.91:1})"><circle r=".694" fill="url(#rojo)"/>
  ${p.pulsado?'<circle r=".665" fill="none" stroke="#27090e" stroke-opacity=".62" stroke-width=".11"/>':''}
- ${p.proteccion==='cerrada'?'<path d="M-.91 -1.02H.91L1.12 -.65V.57L.8 .99H-.8L-1.12 .57V-.65Z" fill="#e1efff" fill-opacity=".12" stroke="#e4eef7" stroke-width=".046"/>':p.proteccion==='abierta'?'<path d="M-.89 -.98H.89L.99 -1.22H-.99Z" fill="#d2e0ea" fill-opacity=".4" stroke="#f1f7fc" stroke-width=".027"/>':''}
+</g> ${p.proteccion==='cerrada'?'<path d="M-.91 -1.02H.91L1.12 -.65V.57L.8 .99H-.8L-1.12 .57V-.65Z" fill="#e1efff" fill-opacity=".12" stroke="#e4eef7" stroke-width=".046"/>':p.proteccion==='abierta'?'<path d="M-.89 -.98H.89L.99 -1.22H-.99Z" fill="#d2e0ea" fill-opacity=".4" stroke="#f1f7fc" stroke-width=".027"/>':''}
  <path d="M-.39 -.39Q-.16 -.61 .16 -.55" fill="none" stroke="#ffe0e4" stroke-opacity="${p.encendido?.47:.19}" stroke-width=".034" stroke-linecap="round"/>
  </svg>`;
 }
@@ -22,6 +22,7 @@ function crear(T){
  torno(perfil,new T.MeshStandardMaterial({color:0xbab9af,metalness:.48,roughness:.36,side:T.DoubleSide}));
  const lente=torno([[0,.75],[.63,.75],[.682,.74],[.695,.716],[.695,.51],[0,.51]],new T.MeshPhysicalMaterial({color:0xa90c20,roughness:.27,clearcoat:1,side:T.DoubleSide}));
  const soporte=new T.Group(), bisagra=new T.Group();
+ bisagra.name = 'metacrilato';
  raiz.add(soporte);soporte.add(bisagra);bisagra.position.set(0,1.08,.22);
  const cristal=new T.MeshPhysicalMaterial({color:0xe6f3ff,roughness:.20,transparent:true,opacity:.26,depthWrite:false,side:T.DoubleSide});
  const borde=cristal.clone();borde.opacity=.58;
@@ -48,7 +49,8 @@ function crear(T){
  function cambiar(p){
   soporte.visible=p.proteccion!=='sin';bisagra.rotation.x=p.proteccion==='abierta'?-1.66:0;
   rotulo.visible=p.proteccion!=='sin'&&p.placa!=='sin';
-  lente.position.z=p.pulsado&&p.proteccion!=='cerrada'?-.16:0;
+  lente.name = 'accion';
+ lente.position.z=p.pulsado&&p.proteccion!=='cerrada'?-.16:0;
   lente.material.emissive.set(0xff1649);lente.material.emissiveIntensity=p.encendido?1.12:0;
   ctx.fillStyle=p.placa==='roja'?roja:placa;ctx.fillRect(0,0,960,190);
   ctx.strokeStyle='#c2b9ae';ctx.lineWidth=7;ctx.strokeRect(4,4,952,182);
