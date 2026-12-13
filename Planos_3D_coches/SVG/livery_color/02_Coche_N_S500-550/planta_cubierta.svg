@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="18900" height="3800" viewBox="-800 -1900 18900 3800">
+<rect x="-800" y="-1900" width="18900" height="3800" fill="#ffffff"/>
+<g id="guides_axes">
+<line x1="-800" y1="0" x2="-540" y2="0" stroke="#94a3b8" stroke-width="4"/>
+<line x1="17840" y1="0" x2="18100" y2="0" stroke="#94a3b8" stroke-width="4"/>
+<line x1="0" y1="-1900" x2="0" y2="-1640" stroke="#94a3b8" stroke-width="4"/>
+<line x1="17300" y1="-1900" x2="17300" y2="-1640" stroke="#94a3b8" stroke-width="4"/>
+<line x1="-450" y1="0" x2="17750" y2="0" stroke="#cbd5e1" stroke-width="2.5" stroke-dasharray="60,30"/>
+</g>
+<g id="bogies_couplers">
+<rect x="-320" y="-1050" width="320" height="2100" fill="#22262a" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="17300" y="-1050" width="320" height="2100" fill="#22262a" stroke="#0f172a" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="carbody">
+<rect x="0" y="-1400" width="17300" height="2800" fill="#d4d8dd" stroke="#0f172a" stroke-width="5.0" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="80" y1="-1220" x2="17220" y2="-1220" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="80" y1="-1150" x2="17220" y2="-1150" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="80" y1="1150" x2="17220" y2="1150" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<line x1="80" y1="1220" x2="17220" y2="1220" fill="none" stroke="#64748b" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+<g id="roof_equipment">
+<rect x="40" y="-1080" width="17220" height="2160" rx="60" fill="#373c42" stroke="#0f172a" stroke-width="4.0" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="490" y="-820" width="16710" height="1640" rx="30" fill="#5a626a" stroke="#334155" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+<rect x="6950" y="-900" width="3400" height="1800" rx="25" fill="#5a626a" stroke="#0f172a" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="8030.0" cy="-380" r="210" fill="#1f2328" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="8030.0" cy="-380" r="60" fill="#adb5bd" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="8030.0" cy="380" r="210" fill="#1f2328" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="8030.0" cy="380" r="60" fill="#adb5bd" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="9270.0" cy="-380" r="210" fill="#1f2328" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="9270.0" cy="-380" r="60" fill="#adb5bd" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="9270.0" cy="380" r="210" fill="#1f2328" stroke="#0f172a" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="9270.0" cy="380" r="60" fill="#adb5bd" stroke="#334155" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>
+</g>
+</svg>

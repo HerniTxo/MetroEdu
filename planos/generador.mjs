@@ -1,0 +1,109 @@
+import { construirPieza } from './piezas.mjs';
+import { variantes3D } from './variantes.mjs';
+
+// El catálogo conserva X, Y, Z en mm. En la escena Y es vertical y +Z mira a la derecha.
+export const metros = ([x,y,z]) => [x/1000,z/1000,-y/1000];
+const centro = valor => Array.isArray(valor) ? (valor[0]+valor[1])/2 : valor;
+const medida = valor => Array.isArray(valor) ? valor[1]-valor[0] : null;
+
+export function anclaje(m, g) {
+  const p = m.posicion;
+  if (!p || p.referencia) return null;
+  const altura = m.zona==='cubierta' ? g.roof_top_body_z :
+    m.zona==='bogies' && !m.padre ? 0 : centro(p.z);
+  const origen = [centro(p.x),centro(p.y),altura];
+  if (!origen.every(Number.isFinite)) return null;
+  const giro = {izquierdo:Math.PI,E1:-Math.PI/2,E2:Math.PI/2}[m.lado] ?? 0;
+  return {origen,giro,largo:medida(p.x),alto:medida(p.z),ancho:medida(p.y)};
+}
+
+// Una sesión comparte los recursos de todas sus piezas. Las fábricas solo reciben
+// el grupo visual, separado del anclaje que mantiene la posición y la identidad.
+export function crearGenerador(T, datos, catalogo, {simple=false, variantes=variantes3D}={}) {
+  const g=datos.shared_geometry;
+  const materiales=new Map(), formas=new Map();
+  function forma(id, crear) {
+    if (!formas.has(id)) formas.set(id,crear());
+    return formas.get(id);
+  }
+  function material(color) {
+    if (!materiales.has(color)) materiales.set(color,new T.MeshStandardMaterial({
+      color,roughness:.55,metalness:.22
+    }));
+    return materiales.get(color);
+  }
+  function primitivas(raiz) {
+    function malla(geo,color,x,y,z,w,h,d) {
+      const mesh=new T.Mesh(geo,material(color));
+      mesh.position.set(x/1000,y/1000,z/1000);
+      mesh.scale.set(w/1000,h/1000,d/1000);
+      raiz.add(mesh);
+      return mesh;
+    }
+    function caja(color,x,y,z,w,h,d) {
+      return malla(forma('cubo',()=>new T.BoxGeometry()),color,x,y,z,w,h,d);
+    }
+    function cilindro(color,x,y,z,r,h,eje='y') {
+      const geo=forma('cilindro',()=>new T.CylinderGeometry(1,1,1,simple?12:32));
+      const pieza=malla(geo,color,x,y,z,r,h,r);
+      if (eje==='z') pieza.rotation.x=Math.PI/2;
+      if (eje==='x') pieza.rotation.z=Math.PI/2;
+      return pieza;
+    }
+    function barra(color,a,b,grosor) {
+      const v=new T.Vector3(...a), delta=new T.Vector3(...b).sub(v);
+      const medio=v.addScaledVector(delta,.5);
+      const pieza=caja(color,...medio.toArray(),grosor,delta.length(),grosor);
+      pieza.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());
+    }
+    return {caja,cilindro,barra,raiz,material,simple,T,g};
+  }
+  function pieza(id) {
+    const m=catalogo.montajes.get(id);
+    if (!m) throw Error('Montaje desconocido: '+id);
+    const a=anclaje(m,g);
+    if (!a) return null;
+    const ancla=new T.Group(), visual=new T.Group();
+    ancla.name=id;
+    ancla.position.set(...metros(a.origen));
+    ancla.rotation.y=a.giro;
+    ancla.add(visual);
+    const variante=variantes.get(id) ?? variantes.get(m.objeto);
+    ancla.userData={id,objeto:m.objeto,fuente:m.fuente,estado:m.estado,
+      geometria:variante?.estado ?? 'Aproximada', referencias:variante?.referencias ?? []};
+    const construir=variante?.construir ?? construirPieza;
+    construir({...primitivas(visual),a,m});
+    if (!visual.children.length) throw Error('Pieza sin geometría: '+id);
+    return ancla;
+  }
+  function conjunto(id) {
+    const principal=pieza(id);
+    if (!principal) return null;
+    const grupo=new T.Group();
+    grupo.add(principal);
+    for (const hijo of catalogo.montajes.get(id).hijos) {
+      const sub=pieza(hijo);
+      if (sub) grupo.add(sub);
+    }
+    return grupo;
+  }
+  function perfil(puntos,longitud) {
+    // Barrido del semiperfil YZ documentado y su reflejo en el plano medio.
+    const key=JSON.stringify(puntos);
+    const geo=forma(key,()=>{
+      const curva=[...puntos,...puntos.slice().reverse().map(([y,z])=>[-y,z])];
+      const forma2D=new T.Shape(curva.map(([y,z])=>new T.Vector2(y,z)));
+      const geo=new T.ExtrudeGeometry(forma2D,{depth:1,bevelEnabled:false});
+      return geo.rotateY(Math.PI/2);
+    });
+    const malla=new T.Mesh(geo,material(0xc8cfd5));
+    malla.scale.set(longitud/1000,.001,.001);
+    return malla;
+  }
+  function liberar() {
+    for (const recurso of [...formas.values(),...materiales.values()]) recurso.dispose();
+    formas.clear();
+    materiales.clear();
+  }
+  return {pieza,conjunto,perfil,primitivas,forma,liberar};
+}

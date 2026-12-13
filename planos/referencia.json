@@ -1,0 +1,2295 @@
+{
+  "unidad": "mm",
+  "pxPorMm": 0.5,
+  "geometria": {
+    "track_gauge": 1000,
+    "car_width": 2800,
+    "half_width": 1400,
+    "skirt_bottom_z": 820,
+    "floor_height_z": 1050,
+    "window_bottom_z": 1900,
+    "window_top_z": 3100,
+    "cantrail_z": 3350,
+    "roof_top_body_z": 3550,
+    "roof_shroud_top_z": 3850,
+    "pantograph_working_z": 4500,
+    "pantograph_folded_z": 3880,
+    "coupler_z": 780,
+    "scharfenberg_extended_protrusion": 590,
+    "semi_gangway_depth": 320,
+    "inter_car_gap": 640,
+    "gangway_clear_width": 1600,
+    "gangway_outer_width": 2100,
+    "gangway_z_min": 1020,
+    "gangway_z_max": 3320,
+    "passenger_door_width": 1200,
+    "passenger_door_height": 1900,
+    "bogie_centers_distance": 12500,
+    "bogie_wheelbase": 2200,
+    "bogie_frame_length_550_600": 3696,
+    "bogie_frame_length_500_doc": 3845,
+    "wheel_diameter_new": 840,
+    "wheel_diameter_worn": 770,
+    "brake_disc_diameter": 640,
+    "brake_discs_per_motor_bogie": 2,
+    "brake_discs_per_trailer_bogie": 4,
+    "secondary_suspension_bellows_spacing": 1680,
+    "crown_to_rail_z": 912,
+    "cross_section_half_profile_yz": [
+      [
+        0,
+        820
+      ],
+      [
+        1295,
+        820
+      ],
+      [
+        1365,
+        900
+      ],
+      [
+        1400,
+        1050
+      ],
+      [
+        1400,
+        3100
+      ],
+      [
+        1375,
+        3350
+      ],
+      [
+        1260,
+        3490
+      ],
+      [
+        1080,
+        3550
+      ],
+      [
+        0,
+        3550
+      ]
+    ],
+    "roof_shroud_half_profile_yz": [
+      [
+        1080,
+        3550
+      ],
+      [
+        920,
+        3830
+      ],
+      [
+        820,
+        3850
+      ],
+      [
+        0,
+        3850
+      ]
+    ]
+  },
+  "composiciones": [
+    {
+      "serie": 500,
+      "orden": "MNNM",
+      "longitud": 72120
+    },
+    {
+      "serie": 500,
+      "orden": "MNRNM",
+      "longitud": 90060
+    },
+    {
+      "serie": 550,
+      "orden": "MNNM",
+      "longitud": 72120
+    },
+    {
+      "serie": 600,
+      "orden": "MNRNM",
+      "longitud": 90060
+    }
+  ],
+  "coches": {
+    "Coche_M_S500-550": {
+      "series": [
+        500,
+        550
+      ],
+      "longitud": 17800,
+      "tipo": "M",
+      "carpeta": "01_Coche_M_S500-550",
+      "bogies": [
+        {
+          "centroX": 2900,
+          "tipo": "motor_b1",
+          "bastidor": 3696
+        },
+        {
+          "centroX": 15400,
+          "tipo": "motor_std",
+          "bastidor": 3696
+        }
+      ],
+      "puertas": [
+        {
+          "codigo": "P1",
+          "centroX": 3550,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P2",
+          "centroX": 3550,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P3",
+          "centroX": 9150,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P4",
+          "centroX": 9150,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P5",
+          "centroX": 14750,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P6",
+          "centroX": 14750,
+          "lado": "derecho"
+        }
+      ],
+      "cubierta": [
+        {
+          "codigo": "AC-CAB",
+          "tipo": "cab_ac_louver",
+          "nombre": "Toma A/A Cabina (rejilla frontal 5 lamas)",
+          "x": [
+            850,
+            1950
+          ],
+          "y": [
+            -780,
+            780
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "CARE-M1",
+          "tipo": "smooth_shroud",
+          "nombre": "Carenado liso superior (base S/550)",
+          "x": [
+            1950,
+            10400
+          ],
+          "y": [
+            -820,
+            820
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "HVAC",
+          "tipo": "hvac_550",
+          "nombre": "Equipo compacto A/A Viajeros (4 ventiladores)",
+          "x": [
+            10400,
+            13800
+          ],
+          "y": [
+            -900,
+            900
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01Y01",
+          "tipo": "panto_bay_abb",
+          "nombre": "Pantógrafo ABB en hueco rebajado + pararrayos",
+          "x": [
+            13900,
+            17100
+          ],
+          "y": [
+            -960,
+            960
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "CAP-E2",
+          "tipo": "rear_cap",
+          "nombre": "Carenado trasero con rejillas laterales",
+          "x": [
+            17100,
+            17700
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        }
+      ],
+      "bajos": [
+        {
+          "codigo": "AC6",
+          "tipo": "aux_panel",
+          "nombre": "Panel Auxiliar frontal (bocinas, silbato y desacople Scharfenberg)",
+          "x": [
+            480,
+            980
+          ],
+          "y": [
+            -450,
+            450
+          ],
+          "z": [
+            470,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "OND",
+          "tipo": "inverter",
+          "nombre": "Cofre Ondulador / Tracción Bombardier (ALG/DCU)",
+          "x": [
+            4950,
+            7350
+          ],
+          "y": [
+            -1180,
+            550
+          ],
+          "z": [
+            390,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "RF",
+          "tipo": "resistor_uf",
+          "nombre": "Cofre Resistencias de Freno (bajo bastidor)",
+          "x": [
+            7550,
+            9250
+          ],
+          "y": [
+            -1180,
+            -100
+          ],
+          "z": [
+            410,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "BF-M",
+          "tipo": "brake_block",
+          "nombre": "Bloque de Freno M (2×100 L + 50 L + Panel freno y transductores a der.)",
+          "x": [
+            9450,
+            11450
+          ],
+          "y": [
+            -1180,
+            950
+          ],
+          "z": [
+            400,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "DE1/2",
+          "tipo": "breaker",
+          "nombre": "Cofre Disyuntores extrarrápidos (DE1 y DE2)",
+          "x": [
+            11700,
+            13250
+          ],
+          "y": [
+            -1180,
+            -180
+          ],
+          "z": [
+            430,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "SPAT1",
+          "tipo": "switchgear",
+          "nombre": "Cofre Seccionador de Puesta a Tierra (SPAT1)",
+          "x": [
+            11700,
+            13150
+          ],
+          "y": [
+            200,
+            1180
+          ],
+          "z": [
+            440,
+            810
+          ],
+          "rectanguloSVG": true
+        }
+      ],
+      "vistas": {
+        "alzado_izquierdo": {
+          "encuadre": [
+            -1000,
+            -4700,
+            19600,
+            5000
+          ],
+          "origenPx": [
+            500.0,
+            2350.0
+          ],
+          "pixeles": [
+            9800,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "alzado_derecho": {
+          "encuadre": [
+            -1000,
+            -4700,
+            19600,
+            5000
+          ],
+          "origenPx": [
+            500.0,
+            2350.0
+          ],
+          "pixeles": [
+            9800,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "planta_cubierta": {
+          "encuadre": [
+            -1000,
+            -1900,
+            19600,
+            3800
+          ],
+          "origenPx": [
+            500.0,
+            950.0
+          ],
+          "pixeles": [
+            9800,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        },
+        "planta_bajo_bastidor": {
+          "encuadre": [
+            -1000,
+            -1900,
+            19600,
+            3800
+          ],
+          "origenPx": [
+            500.0,
+            950.0
+          ],
+          "pixeles": [
+            9800,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "carbody",
+            "bogies_couplers",
+            "underframe"
+          ]
+        },
+        "vista_frontal_cabina": {
+          "encuadre": [
+            -1900,
+            -4700,
+            3800,
+            5000
+          ],
+          "origenPx": [
+            950.0,
+            2350.0
+          ],
+          "pixeles": [
+            1900,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "vista_testero_seccion": {
+          "encuadre": [
+            -1900,
+            -4700,
+            3800,
+            5000
+          ],
+          "origenPx": [
+            950.0,
+            2350.0
+          ],
+          "pixeles": [
+            1900,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        }
+      }
+    },
+    "Coche_N_S500-550": {
+      "series": [
+        500,
+        550
+      ],
+      "longitud": 17300,
+      "tipo": "N",
+      "carpeta": "02_Coche_N_S500-550",
+      "bogies": [
+        {
+          "centroX": 2400,
+          "tipo": "motor_std",
+          "bastidor": 3696
+        },
+        {
+          "centroX": 14900,
+          "tipo": "motor_std",
+          "bastidor": 3696
+        }
+      ],
+      "puertas": [
+        {
+          "codigo": "P1",
+          "centroX": 3050,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P2",
+          "centroX": 3050,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P3",
+          "centroX": 8650,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P4",
+          "centroX": 8650,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P5",
+          "centroX": 14250,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P6",
+          "centroX": 14250,
+          "lado": "derecho"
+        }
+      ],
+      "cubierta": [
+        {
+          "codigo": "CAP-E1",
+          "tipo": "rear_cap",
+          "nombre": "Carenado extremo E1 con rejillas",
+          "x": [
+            120,
+            1800
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "CARE-N1",
+          "tipo": "smooth_shroud",
+          "nombre": "Carenado liso superior",
+          "x": [
+            1800,
+            6950
+          ],
+          "y": [
+            -820,
+            820
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "HVAC",
+          "tipo": "hvac_550",
+          "nombre": "Equipo compacto A/A Viajeros (4 ventiladores)",
+          "x": [
+            6950,
+            10350
+          ],
+          "y": [
+            -900,
+            900
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "CARE-N2",
+          "tipo": "smooth_shroud",
+          "nombre": "Carenado liso superior",
+          "x": [
+            10350,
+            15500
+          ],
+          "y": [
+            -820,
+            820
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "CAP-E2",
+          "tipo": "rear_cap",
+          "nombre": "Carenado extremo E2 con rejillas",
+          "x": [
+            15500,
+            17180
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        }
+      ],
+      "bajos": [
+        {
+          "codigo": "OND",
+          "tipo": "inverter",
+          "nombre": "Cofre Ondulador / Tracción Bombardier (ALG/DCU)",
+          "x": [
+            4450,
+            6850
+          ],
+          "y": [
+            -1180,
+            550
+          ],
+          "z": [
+            390,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "RF",
+          "tipo": "resistor_uf",
+          "nombre": "Cofre Resistencias de Freno (bajo bastidor)",
+          "x": [
+            7050,
+            8650
+          ],
+          "y": [
+            -1180,
+            -100
+          ],
+          "z": [
+            410,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "BF-N",
+          "tipo": "brake_block",
+          "nombre": "Bloque Freno + Motocompresor Knorr-Bremse + Secador + 2×50 L (panel a der.)",
+          "x": [
+            8850,
+            10850
+          ],
+          "y": [
+            -1180,
+            950
+          ],
+          "z": [
+            400,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "CAUX",
+          "tipo": "aux_conv",
+          "nombre": "Convertidor Estático Auxiliares SEPSA 140/145 kVA + cargador",
+          "x": [
+            11050,
+            12600
+          ],
+          "y": [
+            180,
+            1180
+          ],
+          "z": [
+            400,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "INV2",
+          "tipo": "aux_conv",
+          "nombre": "Inversor Estático de Emergencia 2 kVA",
+          "x": [
+            12660,
+            13020
+          ],
+          "y": [
+            320,
+            1150
+          ],
+          "z": [
+            450,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "BAT",
+          "tipo": "battery",
+          "nombre": "Caja de Baterías 72 Vcc · 140 Ah",
+          "x": [
+            11050,
+            12800
+          ],
+          "y": [
+            -1180,
+            -180
+          ],
+          "z": [
+            420,
+            810
+          ],
+          "rectanguloSVG": true
+        }
+      ],
+      "vistas": {
+        "alzado_izquierdo": {
+          "encuadre": [
+            -800,
+            -4700,
+            18900,
+            5000
+          ],
+          "origenPx": [
+            400.0,
+            2350.0
+          ],
+          "pixeles": [
+            9450,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "alzado_derecho": {
+          "encuadre": [
+            -800,
+            -4700,
+            18900,
+            5000
+          ],
+          "origenPx": [
+            400.0,
+            2350.0
+          ],
+          "pixeles": [
+            9450,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "planta_cubierta": {
+          "encuadre": [
+            -800,
+            -1900,
+            18900,
+            3800
+          ],
+          "origenPx": [
+            400.0,
+            950.0
+          ],
+          "pixeles": [
+            9450,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        },
+        "planta_bajo_bastidor": {
+          "encuadre": [
+            -800,
+            -1900,
+            18900,
+            3800
+          ],
+          "origenPx": [
+            400.0,
+            950.0
+          ],
+          "pixeles": [
+            9450,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "carbody",
+            "bogies_couplers",
+            "underframe"
+          ]
+        },
+        "vista_testero_seccion": {
+          "encuadre": [
+            -1900,
+            -4700,
+            3800,
+            5000
+          ],
+          "origenPx": [
+            950.0,
+            2350.0
+          ],
+          "pixeles": [
+            1900,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        }
+      }
+    },
+    "Coche_R_S500": {
+      "series": [
+        500
+      ],
+      "longitud": 17300,
+      "tipo": "R",
+      "carpeta": "03_Coche_R_S500",
+      "bogies": [
+        {
+          "centroX": 2400,
+          "tipo": "trailer_r",
+          "bastidor": 3696
+        },
+        {
+          "centroX": 14900,
+          "tipo": "trailer_r",
+          "bastidor": 3696
+        }
+      ],
+      "puertas": [
+        {
+          "codigo": "P1",
+          "centroX": 3050,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P2",
+          "centroX": 3050,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P3",
+          "centroX": 8650,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P4",
+          "centroX": 8650,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P5",
+          "centroX": 14250,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P6",
+          "centroX": 14250,
+          "lado": "derecho"
+        }
+      ],
+      "cubierta": [
+        {
+          "codigo": "CAP-E1",
+          "tipo": "rear_cap",
+          "nombre": "Carenado extremo E1",
+          "x": [
+            120,
+            1800
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "CARE-R1",
+          "tipo": "smooth_shroud",
+          "nombre": "Carenado liso superior (sin resistencias)",
+          "x": [
+            1800,
+            6950
+          ],
+          "y": [
+            -820,
+            820
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "HVAC",
+          "tipo": "hvac_550",
+          "nombre": "Equipo compacto HVAC Departamento (central)",
+          "x": [
+            6950,
+            10350
+          ],
+          "y": [
+            -900,
+            900
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "CARE-R2",
+          "tipo": "smooth_shroud",
+          "nombre": "Carenado liso superior (sin resistencias)",
+          "x": [
+            10350,
+            15500
+          ],
+          "y": [
+            -820,
+            820
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "CAP-E2",
+          "tipo": "rear_cap",
+          "nombre": "Carenado extremo E2",
+          "x": [
+            15500,
+            17180
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        }
+      ],
+      "bajos": [
+        {
+          "codigo": "BF-R",
+          "tipo": "brake_block",
+          "nombre": "Bloque de Freno R (3×Depósitos aux. 50 L + Panel 19 elem. y transductores a der.)",
+          "x": [
+            7650,
+            9650
+          ],
+          "y": [
+            -1180,
+            850
+          ],
+          "z": [
+            410,
+            810
+          ],
+          "rectanguloSVG": true
+        }
+      ],
+      "vistas": {
+        "alzado_izquierdo": {
+          "encuadre": [
+            -800,
+            -4700,
+            18900,
+            5000
+          ],
+          "origenPx": [
+            400.0,
+            2350.0
+          ],
+          "pixeles": [
+            9450,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "alzado_derecho": {
+          "encuadre": [
+            -800,
+            -4700,
+            18900,
+            5000
+          ],
+          "origenPx": [
+            400.0,
+            2350.0
+          ],
+          "pixeles": [
+            9450,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "planta_cubierta": {
+          "encuadre": [
+            -800,
+            -1900,
+            18900,
+            3800
+          ],
+          "origenPx": [
+            400.0,
+            950.0
+          ],
+          "pixeles": [
+            9450,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        },
+        "planta_bajo_bastidor": {
+          "encuadre": [
+            -800,
+            -1900,
+            18900,
+            3800
+          ],
+          "origenPx": [
+            400.0,
+            950.0
+          ],
+          "pixeles": [
+            9450,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "carbody",
+            "bogies_couplers",
+            "underframe"
+          ]
+        },
+        "vista_testero_seccion": {
+          "encuadre": [
+            -1900,
+            -4700,
+            3800,
+            5000
+          ],
+          "origenPx": [
+            950.0,
+            2350.0
+          ],
+          "pixeles": [
+            1900,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        }
+      }
+    },
+    "Coche_M_S600": {
+      "series": [
+        600
+      ],
+      "longitud": 17800,
+      "tipo": "M",
+      "carpeta": "04_Coche_M_S600",
+      "bogies": [
+        {
+          "centroX": 2900,
+          "tipo": "motor_b1",
+          "bastidor": 3696
+        },
+        {
+          "centroX": 15400,
+          "tipo": "motor_std",
+          "bastidor": 3696
+        }
+      ],
+      "puertas": [
+        {
+          "codigo": "P1",
+          "centroX": 3550,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P2",
+          "centroX": 3550,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P3",
+          "centroX": 9150,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P4",
+          "centroX": 9150,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P5",
+          "centroX": 14750,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P6",
+          "centroX": 14750,
+          "lado": "derecho"
+        }
+      ],
+      "cubierta": [
+        {
+          "codigo": "80W01",
+          "tipo": "uhf_antenna",
+          "nombre": "Antena UHF Tren-Tierra",
+          "x": [
+            900,
+            1350
+          ],
+          "y": [
+            -180,
+            180
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "CARE-F",
+          "tipo": "cab_ac_louver",
+          "nombre": "Carenado delantero con rejilla A/A cabina",
+          "x": [
+            1350,
+            2400
+          ],
+          "y": [
+            -820,
+            820
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01R01",
+          "tipo": "resistor_600",
+          "nombre": "Resistencia de freno KLK 1 (rejillas techo)",
+          "x": [
+            2500,
+            6200
+          ],
+          "y": [
+            -880,
+            880
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "71A02",
+          "tipo": "hvac_600",
+          "nombre": "Equipo compacto HVAC Departamento",
+          "x": [
+            6600,
+            10200
+          ],
+          "y": [
+            -900,
+            900
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01R02",
+          "tipo": "resistor_600",
+          "nombre": "Resistencia de freno KLK 2 (rejillas techo)",
+          "x": [
+            10600,
+            13600
+          ],
+          "y": [
+            -880,
+            880
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01Y01",
+          "tipo": "panto_bay_schunk",
+          "nombre": "Pantógrafo Schunk + pararrayos 01F01",
+          "x": [
+            13800,
+            17100
+          ],
+          "y": [
+            -960,
+            960
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "CAP-E2",
+          "tipo": "rear_cap",
+          "nombre": "Carenado trasero E2",
+          "x": [
+            17100,
+            17700
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        }
+      ],
+      "bajos": [
+        {
+          "codigo": "PA-F",
+          "tipo": "aux_panel",
+          "nombre": "Panel Auxiliar frontal (Vista X: bocinas, silbato y acoplamiento)",
+          "x": [
+            480,
+            980
+          ],
+          "y": [
+            -450,
+            450
+          ],
+          "z": [
+            470,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01U01",
+          "tipo": "inverter",
+          "nombre": "Cofre Inversor / Convertidor de Tracción CAF (IGBT)",
+          "x": [
+            4900,
+            7450
+          ],
+          "y": [
+            -1180,
+            850
+          ],
+          "z": [
+            390,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01L01/02",
+          "tipo": "inductor",
+          "nombre": "Cofre Inductancias de Filtro (fuera del convertidor)",
+          "x": [
+            7650,
+            9100
+          ],
+          "y": [
+            -1050,
+            650
+          ],
+          "z": [
+            410,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "BF-M",
+          "tipo": "brake_block",
+          "nombre": "Bloque de Freno M (2×100 L + 50 L + Panel freno y transductores a der.)",
+          "x": [
+            9300,
+            11050
+          ],
+          "y": [
+            -1180,
+            950
+          ],
+          "z": [
+            400,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "46B01",
+          "tipo": "cau_beacon",
+          "nombre": "Antena de baliza CAU (entre bloque freno y disyuntores)",
+          "x": [
+            11120,
+            11420
+          ],
+          "y": [
+            -240,
+            240
+          ],
+          "z": [
+            440,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01A01",
+          "tipo": "switchgear",
+          "nombre": "Cofre Seccionadores / Puesta a tierra",
+          "x": [
+            11550,
+            13250
+          ],
+          "y": [
+            200,
+            1180
+          ],
+          "z": [
+            430,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01Q01/02",
+          "tipo": "breaker",
+          "nombre": "Cofre Disyuntores de Alta Tensión",
+          "x": [
+            11550,
+            13250
+          ],
+          "y": [
+            -1180,
+            -200
+          ],
+          "z": [
+            430,
+            810
+          ],
+          "rectanguloSVG": true
+        }
+      ],
+      "vistas": {
+        "alzado_izquierdo": {
+          "encuadre": [
+            -1000,
+            -4700,
+            19600,
+            5000
+          ],
+          "origenPx": [
+            500.0,
+            2350.0
+          ],
+          "pixeles": [
+            9800,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "alzado_derecho": {
+          "encuadre": [
+            -1000,
+            -4700,
+            19600,
+            5000
+          ],
+          "origenPx": [
+            500.0,
+            2350.0
+          ],
+          "pixeles": [
+            9800,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "planta_cubierta": {
+          "encuadre": [
+            -1000,
+            -1900,
+            19600,
+            3800
+          ],
+          "origenPx": [
+            500.0,
+            950.0
+          ],
+          "pixeles": [
+            9800,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        },
+        "planta_bajo_bastidor": {
+          "encuadre": [
+            -1000,
+            -1900,
+            19600,
+            3800
+          ],
+          "origenPx": [
+            500.0,
+            950.0
+          ],
+          "pixeles": [
+            9800,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "carbody",
+            "bogies_couplers",
+            "underframe"
+          ]
+        },
+        "vista_frontal_cabina": {
+          "encuadre": [
+            -1900,
+            -4700,
+            3800,
+            5000
+          ],
+          "origenPx": [
+            950.0,
+            2350.0
+          ],
+          "pixeles": [
+            1900,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "vista_testero_seccion": {
+          "encuadre": [
+            -1900,
+            -4700,
+            3800,
+            5000
+          ],
+          "origenPx": [
+            950.0,
+            2350.0
+          ],
+          "pixeles": [
+            1900,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        }
+      }
+    },
+    "Coche_N_S600": {
+      "series": [
+        600
+      ],
+      "longitud": 17300,
+      "tipo": "N",
+      "carpeta": "05_Coche_N_S600",
+      "bogies": [
+        {
+          "centroX": 2400,
+          "tipo": "motor_std",
+          "bastidor": 3696
+        },
+        {
+          "centroX": 14900,
+          "tipo": "motor_std",
+          "bastidor": 3696
+        }
+      ],
+      "puertas": [
+        {
+          "codigo": "P1",
+          "centroX": 3050,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P2",
+          "centroX": 3050,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P3",
+          "centroX": 8650,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P4",
+          "centroX": 8650,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P5",
+          "centroX": 14250,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P6",
+          "centroX": 14250,
+          "lado": "derecho"
+        }
+      ],
+      "cubierta": [
+        {
+          "codigo": "CAP-E1",
+          "tipo": "rear_cap",
+          "nombre": "Carenado extremo E1",
+          "x": [
+            120,
+            1300
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "01R01",
+          "tipo": "resistor_600",
+          "nombre": "Resistencia de freno KLK 1 (rejillas techo)",
+          "x": [
+            1400,
+            5900
+          ],
+          "y": [
+            -880,
+            880
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "71A02",
+          "tipo": "hvac_600",
+          "nombre": "Equipo compacto HVAC Departamento",
+          "x": [
+            6950,
+            10350
+          ],
+          "y": [
+            -900,
+            900
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01R02",
+          "tipo": "resistor_600",
+          "nombre": "Resistencia de freno KLK 2 (rejillas techo)",
+          "x": [
+            11400,
+            15900
+          ],
+          "y": [
+            -880,
+            880
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "CAP-E2",
+          "tipo": "rear_cap",
+          "nombre": "Carenado extremo E2",
+          "x": [
+            16000,
+            17180
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        }
+      ],
+      "bajos": [
+        {
+          "codigo": "01U01",
+          "tipo": "inverter",
+          "nombre": "Cofre Inversor de Tracción CAF (IGBT)",
+          "x": [
+            4400,
+            6950
+          ],
+          "y": [
+            -1180,
+            850
+          ],
+          "z": [
+            390,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "01L01/02",
+          "tipo": "inductor",
+          "nombre": "Cofre Inductancias de Filtro (fuera del convertidor)",
+          "x": [
+            7150,
+            8600
+          ],
+          "y": [
+            -1050,
+            650
+          ],
+          "z": [
+            410,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "BF-N",
+          "tipo": "brake_block",
+          "nombre": "Bloque Freno N + Motocompresor tornillo + Secador + Filtro + NHS + 2×50 L",
+          "x": [
+            8800,
+            10800
+          ],
+          "y": [
+            -1180,
+            950
+          ],
+          "z": [
+            400,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "14U01",
+          "tipo": "aux_conv",
+          "nombre": "Cofre Convertidor Auxiliar SEPSA",
+          "x": [
+            11000,
+            12850
+          ],
+          "y": [
+            200,
+            1180
+          ],
+          "z": [
+            400,
+            810
+          ],
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "BAT",
+          "tipo": "battery",
+          "nombre": "Cofre de Baterías",
+          "x": [
+            11000,
+            12800
+          ],
+          "y": [
+            -1180,
+            -200
+          ],
+          "z": [
+            420,
+            810
+          ],
+          "rectanguloSVG": true
+        }
+      ],
+      "vistas": {
+        "alzado_izquierdo": {
+          "encuadre": [
+            -800,
+            -4700,
+            18900,
+            5000
+          ],
+          "origenPx": [
+            400.0,
+            2350.0
+          ],
+          "pixeles": [
+            9450,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "alzado_derecho": {
+          "encuadre": [
+            -800,
+            -4700,
+            18900,
+            5000
+          ],
+          "origenPx": [
+            400.0,
+            2350.0
+          ],
+          "pixeles": [
+            9450,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "planta_cubierta": {
+          "encuadre": [
+            -800,
+            -1900,
+            18900,
+            3800
+          ],
+          "origenPx": [
+            400.0,
+            950.0
+          ],
+          "pixeles": [
+            9450,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        },
+        "planta_bajo_bastidor": {
+          "encuadre": [
+            -800,
+            -1900,
+            18900,
+            3800
+          ],
+          "origenPx": [
+            400.0,
+            950.0
+          ],
+          "pixeles": [
+            9450,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "carbody",
+            "bogies_couplers",
+            "underframe"
+          ]
+        },
+        "vista_testero_seccion": {
+          "encuadre": [
+            -1900,
+            -4700,
+            3800,
+            5000
+          ],
+          "origenPx": [
+            950.0,
+            2350.0
+          ],
+          "pixeles": [
+            1900,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        }
+      }
+    },
+    "Coche_R_S600": {
+      "series": [
+        600
+      ],
+      "longitud": 17300,
+      "tipo": "R",
+      "carpeta": "06_Coche_R_S600",
+      "bogies": [
+        {
+          "centroX": 2400,
+          "tipo": "trailer_r",
+          "bastidor": 3696
+        },
+        {
+          "centroX": 14900,
+          "tipo": "trailer_r",
+          "bastidor": 3696
+        }
+      ],
+      "puertas": [
+        {
+          "codigo": "P1",
+          "centroX": 3050,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P2",
+          "centroX": 3050,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P3",
+          "centroX": 8650,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P4",
+          "centroX": 8650,
+          "lado": "derecho"
+        },
+        {
+          "codigo": "P5",
+          "centroX": 14250,
+          "lado": "izquierdo"
+        },
+        {
+          "codigo": "P6",
+          "centroX": 14250,
+          "lado": "derecho"
+        }
+      ],
+      "cubierta": [
+        {
+          "codigo": "CAP-E1",
+          "tipo": "rear_cap",
+          "nombre": "Carenado extremo E1",
+          "x": [
+            120,
+            1800
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "CARE-R1",
+          "tipo": "smooth_shroud",
+          "nombre": "Carenado liso superior (sin resistencias)",
+          "x": [
+            1800,
+            6950
+          ],
+          "y": [
+            -820,
+            820
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "71A02",
+          "tipo": "hvac_600",
+          "nombre": "Equipo compacto HVAC Departamento (central)",
+          "x": [
+            6950,
+            10350
+          ],
+          "y": [
+            -900,
+            900
+          ],
+          "z": null,
+          "rectanguloSVG": true
+        },
+        {
+          "codigo": "CARE-R2",
+          "tipo": "smooth_shroud",
+          "nombre": "Carenado liso superior (sin resistencias)",
+          "x": [
+            10350,
+            15500
+          ],
+          "y": [
+            -820,
+            820
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        },
+        {
+          "codigo": "CAP-E2",
+          "tipo": "rear_cap",
+          "nombre": "Carenado extremo E2",
+          "x": [
+            15500,
+            17180
+          ],
+          "y": [
+            -800,
+            800
+          ],
+          "z": null,
+          "rectanguloSVG": false
+        }
+      ],
+      "bajos": [
+        {
+          "codigo": "BF-R",
+          "tipo": "brake_block",
+          "nombre": "Bloque de Freno R (3×Depósitos aux. 50 L + Panel 19 elem. y transductores a der.)",
+          "x": [
+            7650,
+            9650
+          ],
+          "y": [
+            -1180,
+            850
+          ],
+          "z": [
+            410,
+            810
+          ],
+          "rectanguloSVG": true
+        }
+      ],
+      "vistas": {
+        "alzado_izquierdo": {
+          "encuadre": [
+            -800,
+            -4700,
+            18900,
+            5000
+          ],
+          "origenPx": [
+            400.0,
+            2350.0
+          ],
+          "pixeles": [
+            9450,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "alzado_derecho": {
+          "encuadre": [
+            -800,
+            -4700,
+            18900,
+            5000
+          ],
+          "origenPx": [
+            400.0,
+            2350.0
+          ],
+          "pixeles": [
+            9450,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "underframe",
+            "carbody",
+            "windows_doors",
+            "roof_equipment",
+            "details"
+          ]
+        },
+        "planta_cubierta": {
+          "encuadre": [
+            -800,
+            -1900,
+            18900,
+            3800
+          ],
+          "origenPx": [
+            400.0,
+            950.0
+          ],
+          "pixeles": [
+            9450,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        },
+        "planta_bajo_bastidor": {
+          "encuadre": [
+            -800,
+            -1900,
+            18900,
+            3800
+          ],
+          "origenPx": [
+            400.0,
+            950.0
+          ],
+          "pixeles": [
+            9450,
+            1900
+          ],
+          "capas": [
+            "guides_axes",
+            "carbody",
+            "bogies_couplers",
+            "underframe"
+          ]
+        },
+        "vista_testero_seccion": {
+          "encuadre": [
+            -1900,
+            -4700,
+            3800,
+            5000
+          ],
+          "origenPx": [
+            950.0,
+            2350.0
+          ],
+          "pixeles": [
+            1900,
+            2500
+          ],
+          "capas": [
+            "guides_axes",
+            "bogies_couplers",
+            "carbody",
+            "roof_equipment"
+          ]
+        }
+      }
+    }
+  },
+  "sha256": {
+    "cotas_maestras.json": "31b2c21a26f4ace1b6a9cced0e20306dfca959b31b6055dc2ab537fc514bca8a",
+    "Guia_Tecnica_Equipos_y_Planos.pdf": "0d9775b6d9afa91db77fd07dabdbd6061f8c83c8a9f0616e92dd387b81a1e86a",
+    "Planos_Tecnicos_Trenes_Metro_Bilbao_A3.pdf": "581a7b688725fef1a2a0d6ae6d960cd632ca17a45d6ecad39ebe1a24fd1ccaa2",
+    "PNG_Blueprints_3D/cad_line/01_Coche_M_S500-550/alzado_derecho.png": "92ac0ce5e6ac4803f2a773e6f856307df7e3f2b8e1606867526abaf410333cb2",
+    "PNG_Blueprints_3D/cad_line/01_Coche_M_S500-550/alzado_izquierdo.png": "ba3b66a3f1bba728d95c1ee9b01a3ec8bd1c4d55284b714790dfe74f495489b7",
+    "PNG_Blueprints_3D/cad_line/01_Coche_M_S500-550/planta_bajo_bastidor.png": "39fae74ae77c264c49427ac5b3cd97fd02e6239f783a8ecaae60affc7af2f28b",
+    "PNG_Blueprints_3D/cad_line/01_Coche_M_S500-550/planta_cubierta.png": "b606a090a9604cfe47922571e3f516e2fbbb2aa4c3cbcc2c733e5482cd6c2710",
+    "PNG_Blueprints_3D/cad_line/01_Coche_M_S500-550/vista_frontal_cabina.png": "571063336b0f67be5c7deb8b848eaca453ab58d4816fc47dc6b2d7598bb941a4",
+    "PNG_Blueprints_3D/cad_line/01_Coche_M_S500-550/vista_testero_seccion.png": "15ff12687b11dad3a762c8fd4ac1df31545914a48a0860e0a2ea9fcac9caa4f9",
+    "PNG_Blueprints_3D/cad_line/02_Coche_N_S500-550/alzado_derecho.png": "795c510be656e8b471ef53c6ae3b569ec800fc036016c134996bae39b2f08f92",
+    "PNG_Blueprints_3D/cad_line/02_Coche_N_S500-550/alzado_izquierdo.png": "48ab0423609ec54fe29ed2a0941f301694f2b5c2a182d369c10881d355b7b932",
+    "PNG_Blueprints_3D/cad_line/02_Coche_N_S500-550/planta_bajo_bastidor.png": "b415b19208ceca88b4cabd0e2a5ee2dcdbbbdbe3646a124f378ca5b7509aedda",
+    "PNG_Blueprints_3D/cad_line/02_Coche_N_S500-550/planta_cubierta.png": "de43fed8549dc391744f5b92e3adda6b4b9bcd7a7378549e5a7b7ee0112f938d",
+    "PNG_Blueprints_3D/cad_line/02_Coche_N_S500-550/vista_testero_seccion.png": "e6d3c8aebfcec07d2b602bb3dd9288c91623fd0da830f0f601cf1829dfc4f015",
+    "PNG_Blueprints_3D/cad_line/03_Coche_R_S500/alzado_derecho.png": "b0237d7f4413de91294675b4efd6d2aa88fa7529a696ccecf53035528073f235",
+    "PNG_Blueprints_3D/cad_line/03_Coche_R_S500/alzado_izquierdo.png": "a428c4722c50b2d88eb02bb545ebab63d0e6f5941726fcfbc6515cc537243a17",
+    "PNG_Blueprints_3D/cad_line/03_Coche_R_S500/planta_bajo_bastidor.png": "905e654caa0475bce357fca2ee8a0601761a4c00f796f4ab017eb5fc04fdff00",
+    "PNG_Blueprints_3D/cad_line/03_Coche_R_S500/planta_cubierta.png": "de43fed8549dc391744f5b92e3adda6b4b9bcd7a7378549e5a7b7ee0112f938d",
+    "PNG_Blueprints_3D/cad_line/03_Coche_R_S500/vista_testero_seccion.png": "e6d3c8aebfcec07d2b602bb3dd9288c91623fd0da830f0f601cf1829dfc4f015",
+    "PNG_Blueprints_3D/cad_line/04_Coche_M_S600/alzado_derecho.png": "ec25abc7d73e150deb2cd81faea69e2142becd4a5da449257d510a890959135a",
+    "PNG_Blueprints_3D/cad_line/04_Coche_M_S600/alzado_izquierdo.png": "cb2ee655115785af22f0b0231724a5970b2e849a2c290007241e4d2b2ca3c002",
+    "PNG_Blueprints_3D/cad_line/04_Coche_M_S600/planta_bajo_bastidor.png": "18798d22a1c081facec178493ca37806a1073ea3b4ea87b67b69641b437fdd27",
+    "PNG_Blueprints_3D/cad_line/04_Coche_M_S600/planta_cubierta.png": "e8ebee0599cf21676952d47356e7b436d5413ef8d7ee631b7fd0d7cf4b4fc09f",
+    "PNG_Blueprints_3D/cad_line/04_Coche_M_S600/vista_frontal_cabina.png": "0e0c03f01c5edbccab17efd3024650f8fd707945bae46f810e6e3d428406335b",
+    "PNG_Blueprints_3D/cad_line/04_Coche_M_S600/vista_testero_seccion.png": "15ff12687b11dad3a762c8fd4ac1df31545914a48a0860e0a2ea9fcac9caa4f9",
+    "PNG_Blueprints_3D/cad_line/05_Coche_N_S600/alzado_derecho.png": "47e3610b5014b4d5dfa2d689af4994fa14cf3a66e1918beefebda11214ccf10c",
+    "PNG_Blueprints_3D/cad_line/05_Coche_N_S600/alzado_izquierdo.png": "ef99d03a7c2988ba2b0cab028636fbe52c94e87afbf2a1cd067d20dc62a3acbe",
+    "PNG_Blueprints_3D/cad_line/05_Coche_N_S600/planta_bajo_bastidor.png": "f0c4b93f9f8dd1288a111192366f92779c60a6a2c0cfeabe1b3371acece2cc27",
+    "PNG_Blueprints_3D/cad_line/05_Coche_N_S600/planta_cubierta.png": "c809fae3f0558e4a42b79ebc50121b7cf38aca91240d5eab23b14b6b8b5798a1",
+    "PNG_Blueprints_3D/cad_line/05_Coche_N_S600/vista_testero_seccion.png": "e6d3c8aebfcec07d2b602bb3dd9288c91623fd0da830f0f601cf1829dfc4f015",
+    "PNG_Blueprints_3D/cad_line/06_Coche_R_S600/alzado_derecho.png": "b0237d7f4413de91294675b4efd6d2aa88fa7529a696ccecf53035528073f235",
+    "PNG_Blueprints_3D/cad_line/06_Coche_R_S600/alzado_izquierdo.png": "a428c4722c50b2d88eb02bb545ebab63d0e6f5941726fcfbc6515cc537243a17",
+    "PNG_Blueprints_3D/cad_line/06_Coche_R_S600/planta_bajo_bastidor.png": "905e654caa0475bce357fca2ee8a0601761a4c00f796f4ab017eb5fc04fdff00",
+    "PNG_Blueprints_3D/cad_line/06_Coche_R_S600/planta_cubierta.png": "de43fed8549dc391744f5b92e3adda6b4b9bcd7a7378549e5a7b7ee0112f938d",
+    "PNG_Blueprints_3D/cad_line/06_Coche_R_S600/vista_testero_seccion.png": "e6d3c8aebfcec07d2b602bb3dd9288c91623fd0da830f0f601cf1829dfc4f015",
+    "PNG_Blueprints_3D/livery_color/01_Coche_M_S500-550/alzado_derecho.png": "76f1286993178b3933ebc988142c6a3b5770153a9d3f2b1a48fe4d623c2da346",
+    "PNG_Blueprints_3D/livery_color/01_Coche_M_S500-550/alzado_izquierdo.png": "1d5fe4e4ad93f64ebc7ce6cfbdc34220bfd46e19cc0feb1b5d57ea16369cff0b",
+    "PNG_Blueprints_3D/livery_color/01_Coche_M_S500-550/planta_bajo_bastidor.png": "7f1e05a4ea7bc3e84600da98b0e707113d6b5eb3705e80d543390a7f96b3db15",
+    "PNG_Blueprints_3D/livery_color/01_Coche_M_S500-550/planta_cubierta.png": "6a08bd74d6f3886be588ebdd20222d4e42579cae25e2478fd8cdde85cf688ee4",
+    "PNG_Blueprints_3D/livery_color/01_Coche_M_S500-550/vista_frontal_cabina.png": "2b73320250e82c6de249432fb18116932fadae9dfc84826870f1e0c819a04785",
+    "PNG_Blueprints_3D/livery_color/01_Coche_M_S500-550/vista_testero_seccion.png": "77e3e9a251ea7348191637dce5a3bdd7005a263b5d1f03ae6fae2e207ea413bf",
+    "PNG_Blueprints_3D/livery_color/02_Coche_N_S500-550/alzado_derecho.png": "2d769c59e3e3b6d0c72a708920891b74397e1d903e6c1d2061b87079061f3d0c",
+    "PNG_Blueprints_3D/livery_color/02_Coche_N_S500-550/alzado_izquierdo.png": "c25f1ac3529d84dcd8f413b04933eff2eb49086cbcbebfd21089d32af1f12513",
+    "PNG_Blueprints_3D/livery_color/02_Coche_N_S500-550/planta_bajo_bastidor.png": "8e0db61be8092dda6ce272965073afaf6e4a41d30eeffc8a18928311b8d750bf",
+    "PNG_Blueprints_3D/livery_color/02_Coche_N_S500-550/planta_cubierta.png": "4efb8311a9788748ffde93b12971487d52011c8028b502a343c7796bcb8e2cc5",
+    "PNG_Blueprints_3D/livery_color/02_Coche_N_S500-550/vista_testero_seccion.png": "7f131da03592888f83eaa2d820dcfc5bc9e64b794081d48b290d5b9840619783",
+    "PNG_Blueprints_3D/livery_color/03_Coche_R_S500/alzado_derecho.png": "ecf0867fc577cb9452f6b79d44debaf57eba90e56c263f6473f18dd484196ad6",
+    "PNG_Blueprints_3D/livery_color/03_Coche_R_S500/alzado_izquierdo.png": "dbcf6b5ac5a95aacf7dc7a3b9d622322cc3564716dc326156de0ac7790188e72",
+    "PNG_Blueprints_3D/livery_color/03_Coche_R_S500/planta_bajo_bastidor.png": "6936ee7e9201b5453798df761dc0a4d119e6a6537f303ec2e1d0c09da210050d",
+    "PNG_Blueprints_3D/livery_color/03_Coche_R_S500/planta_cubierta.png": "4efb8311a9788748ffde93b12971487d52011c8028b502a343c7796bcb8e2cc5",
+    "PNG_Blueprints_3D/livery_color/03_Coche_R_S500/vista_testero_seccion.png": "7f131da03592888f83eaa2d820dcfc5bc9e64b794081d48b290d5b9840619783",
+    "PNG_Blueprints_3D/livery_color/04_Coche_M_S600/alzado_derecho.png": "b23abac8041dae6ccde5e9d8f62ab6e710e5339ee973df6607c20448bde77982",
+    "PNG_Blueprints_3D/livery_color/04_Coche_M_S600/alzado_izquierdo.png": "3dc133b3d47ee9d012a2af668587d13f3919a5cb3be212eba2b961db9837bddc",
+    "PNG_Blueprints_3D/livery_color/04_Coche_M_S600/planta_bajo_bastidor.png": "e12608ea22d43055115b2df70faf980f5308fc47f937b278545ddd9d2b23c841",
+    "PNG_Blueprints_3D/livery_color/04_Coche_M_S600/planta_cubierta.png": "614c497e07244a54c916b272784a9996adf0c25a1c49f504ceebb917098898b8",
+    "PNG_Blueprints_3D/livery_color/04_Coche_M_S600/vista_frontal_cabina.png": "e6f85855a9720ab46415e36e83c87a9b5dd1493554eac8beb8b747e7ef370537",
+    "PNG_Blueprints_3D/livery_color/04_Coche_M_S600/vista_testero_seccion.png": "77e3e9a251ea7348191637dce5a3bdd7005a263b5d1f03ae6fae2e207ea413bf",
+    "PNG_Blueprints_3D/livery_color/05_Coche_N_S600/alzado_derecho.png": "cd2c540f1790f4fdcc23bd69faa53c9a228e78982231a22d09d82f672659a28a",
+    "PNG_Blueprints_3D/livery_color/05_Coche_N_S600/alzado_izquierdo.png": "9e3b0ceefc5718c7502fd70f5798938b3bd8f9fff46053c6c4945755f44ab5a1",
+    "PNG_Blueprints_3D/livery_color/05_Coche_N_S600/planta_bajo_bastidor.png": "885da1238456051a213310157c28ea69afdc2402c6c61ea09a925141dc6e6cd1",
+    "PNG_Blueprints_3D/livery_color/05_Coche_N_S600/planta_cubierta.png": "08e76efca654ccb6dd87b7528d76edfccc2d50981269d337c2c60398d534583e",
+    "PNG_Blueprints_3D/livery_color/05_Coche_N_S600/vista_testero_seccion.png": "7f131da03592888f83eaa2d820dcfc5bc9e64b794081d48b290d5b9840619783",
+    "PNG_Blueprints_3D/livery_color/06_Coche_R_S600/alzado_derecho.png": "ecf0867fc577cb9452f6b79d44debaf57eba90e56c263f6473f18dd484196ad6",
+    "PNG_Blueprints_3D/livery_color/06_Coche_R_S600/alzado_izquierdo.png": "dbcf6b5ac5a95aacf7dc7a3b9d622322cc3564716dc326156de0ac7790188e72",
+    "PNG_Blueprints_3D/livery_color/06_Coche_R_S600/planta_bajo_bastidor.png": "6936ee7e9201b5453798df761dc0a4d119e6a6537f303ec2e1d0c09da210050d",
+    "PNG_Blueprints_3D/livery_color/06_Coche_R_S600/planta_cubierta.png": "4efb8311a9788748ffde93b12971487d52011c8028b502a343c7796bcb8e2cc5",
+    "PNG_Blueprints_3D/livery_color/06_Coche_R_S600/vista_testero_seccion.png": "7f131da03592888f83eaa2d820dcfc5bc9e64b794081d48b290d5b9840619783",
+    "README_Guia_Tecnica_y_Modelado_3D.md": "bc18a7aa9547046af48192cd87e2abfbaf6e33995484599c39ed96e532069ee6",
+    "SVG/cad_line/01_Coche_M_S500-550/alzado_derecho.svg": "5820d96da91a8729e58e3230e0f426ab2bdd30583f3b8e0dd742d9b02c954d38",
+    "SVG/cad_line/01_Coche_M_S500-550/alzado_izquierdo.svg": "a2a6314d08ef95219f3d1fbe2d31282ba0355263d4b4f29e0c534c9643a017a6",
+    "SVG/cad_line/01_Coche_M_S500-550/planta_bajo_bastidor.svg": "433e3ef538170ecccde96f5e37fb31c76719f79ab39e94354867bc6b5b944726",
+    "SVG/cad_line/01_Coche_M_S500-550/planta_cubierta.svg": "4d5b9dc33364f744a165c289d56dd162b3bd920638b275355707e99de3edd70a",
+    "SVG/cad_line/01_Coche_M_S500-550/vista_frontal_cabina.svg": "f9c8c496e18c7ca81bdaeff57e6c7756b38be2a10b49519e83e069a74bb1c761",
+    "SVG/cad_line/01_Coche_M_S500-550/vista_testero_seccion.svg": "b663d763e028f018ae792d7b1b00b15e455c22515ea122a0e5eac489187f2c41",
+    "SVG/cad_line/02_Coche_N_S500-550/alzado_derecho.svg": "78576d82d2f0dd56cf5ba8856725b868b9f3294aba5b63784083d7dc29a33265",
+    "SVG/cad_line/02_Coche_N_S500-550/alzado_izquierdo.svg": "183d79584a73f522b35b493b2ba8f4e5720fcab83c58ee39d72dfd121f3d1bbf",
+    "SVG/cad_line/02_Coche_N_S500-550/planta_bajo_bastidor.svg": "f87e7877312ac6932d1e7e4c9f8730b956fe170ed454510911d869d50d196afb",
+    "SVG/cad_line/02_Coche_N_S500-550/planta_cubierta.svg": "004b5fe29d2c06face66806b068cff3fa1e80234b163c2d29961221cc4c35278",
+    "SVG/cad_line/02_Coche_N_S500-550/vista_testero_seccion.svg": "dcb243ee4cbde14dcd4df96deee475c514435ea86067556b37d05ffa35d3b575",
+    "SVG/cad_line/03_Coche_R_S500/alzado_derecho.svg": "fbe7165799bd1a43ddadbbfade87093ae4e6ba25d65e0a4d54e0ab361ccfb5a0",
+    "SVG/cad_line/03_Coche_R_S500/alzado_izquierdo.svg": "275c1622fc31ff05c15e14cac27caba45ebd173971308cdccf43c9dbc10ffe42",
+    "SVG/cad_line/03_Coche_R_S500/planta_bajo_bastidor.svg": "6829137cc5a4ac17ca90139c311934c881b31bd5eebe87da77f634aa1643bb85",
+    "SVG/cad_line/03_Coche_R_S500/planta_cubierta.svg": "004b5fe29d2c06face66806b068cff3fa1e80234b163c2d29961221cc4c35278",
+    "SVG/cad_line/03_Coche_R_S500/vista_testero_seccion.svg": "dcb243ee4cbde14dcd4df96deee475c514435ea86067556b37d05ffa35d3b575",
+    "SVG/cad_line/04_Coche_M_S600/alzado_derecho.svg": "1a82c841d6750b5cc7e494efb8d6a899b166032dfc6fd2365202cdb93b924f6f",
+    "SVG/cad_line/04_Coche_M_S600/alzado_izquierdo.svg": "7c44f62b1bafb36b051b07684ec0413fe481286de3534b033b343bc91d54c59d",
+    "SVG/cad_line/04_Coche_M_S600/planta_bajo_bastidor.svg": "8d98b5935765ba9ee98fe3e21707c8cb83ba715e71f356275f90904c2e242bcb",
+    "SVG/cad_line/04_Coche_M_S600/planta_cubierta.svg": "4f8d097a229768ca90e37c9ae8924e4bdcc5a19695aef15a824b72249c2c01b6",
+    "SVG/cad_line/04_Coche_M_S600/vista_frontal_cabina.svg": "d96e1847f2505760f2321f0eb9d42679f536826ed0ef34a010d51c2e74877da4",
+    "SVG/cad_line/04_Coche_M_S600/vista_testero_seccion.svg": "b663d763e028f018ae792d7b1b00b15e455c22515ea122a0e5eac489187f2c41",
+    "SVG/cad_line/05_Coche_N_S600/alzado_derecho.svg": "aab1c353597e27ebfd46fe656648f22aa45a706da7ca7917adec589eca9b377e",
+    "SVG/cad_line/05_Coche_N_S600/alzado_izquierdo.svg": "776f28bfe2b030ec5a6db54e2329675173f45f84c600c2589012e24e570a1b5c",
+    "SVG/cad_line/05_Coche_N_S600/planta_bajo_bastidor.svg": "1c22df45614980db3e7cfac82c6f60200b15a057c8d0419b7b0063e42328f8cf",
+    "SVG/cad_line/05_Coche_N_S600/planta_cubierta.svg": "118c6b3d5d7b0cff498bcfe50a114e52fe401ebdef22e2e8bf722a976db4bcfb",
+    "SVG/cad_line/05_Coche_N_S600/vista_testero_seccion.svg": "dcb243ee4cbde14dcd4df96deee475c514435ea86067556b37d05ffa35d3b575",
+    "SVG/cad_line/06_Coche_R_S600/alzado_derecho.svg": "fbe7165799bd1a43ddadbbfade87093ae4e6ba25d65e0a4d54e0ab361ccfb5a0",
+    "SVG/cad_line/06_Coche_R_S600/alzado_izquierdo.svg": "275c1622fc31ff05c15e14cac27caba45ebd173971308cdccf43c9dbc10ffe42",
+    "SVG/cad_line/06_Coche_R_S600/planta_bajo_bastidor.svg": "6829137cc5a4ac17ca90139c311934c881b31bd5eebe87da77f634aa1643bb85",
+    "SVG/cad_line/06_Coche_R_S600/planta_cubierta.svg": "004b5fe29d2c06face66806b068cff3fa1e80234b163c2d29961221cc4c35278",
+    "SVG/cad_line/06_Coche_R_S600/vista_testero_seccion.svg": "dcb243ee4cbde14dcd4df96deee475c514435ea86067556b37d05ffa35d3b575",
+    "SVG/livery_color/01_Coche_M_S500-550/alzado_derecho.svg": "1f4d617c7964fac6efc2cfe3b069c988c60c3d56230f230ec2501118ba4f6d77",
+    "SVG/livery_color/01_Coche_M_S500-550/alzado_izquierdo.svg": "f13e5f4b9760f7f141161c5cc0d3d80dda02e506af4c094a37e2ce02cbb94846",
+    "SVG/livery_color/01_Coche_M_S500-550/planta_bajo_bastidor.svg": "dd7e90f67dcf1f7e0eb8703157683dddc331cc0ad7147ead9a6be08eacfbe27e",
+    "SVG/livery_color/01_Coche_M_S500-550/planta_cubierta.svg": "b3c3bc9eb17841b03976b0d929cbdce1994b46da010fc924cffc7456bfa4f25e",
+    "SVG/livery_color/01_Coche_M_S500-550/vista_frontal_cabina.svg": "2430f9eeab7b50b24e3ca7deb4c634dec3a50a47739191db9cd08fa050a079d3",
+    "SVG/livery_color/01_Coche_M_S500-550/vista_testero_seccion.svg": "5156267ce7d78c96c24a4ac246f9a155558cc3de627e83d39a2e59aaab1a05a6",
+    "SVG/livery_color/02_Coche_N_S500-550/alzado_derecho.svg": "d62c2e31854518411a7e3d099d9b87ae2b25a42baab3b55d33568ddd1f0a41e4",
+    "SVG/livery_color/02_Coche_N_S500-550/alzado_izquierdo.svg": "6f0de2e499e342c8f60a835cb7eea3502a6d06a8fed536939df22061a28fd1be",
+    "SVG/livery_color/02_Coche_N_S500-550/planta_bajo_bastidor.svg": "6b1b71609419e5d11e81b8a554c303a59329f9ff52ddde1d7f8f474df17725d4",
+    "SVG/livery_color/02_Coche_N_S500-550/planta_cubierta.svg": "3e91bab18ef6a4bfb799d2a0e8328198343a50159887ea26137bdde684615531",
+    "SVG/livery_color/02_Coche_N_S500-550/vista_testero_seccion.svg": "2e641a88dfad8f5c878dd5fad0f9a281d73df2af8fc5f7185f2ab97c44150284",
+    "SVG/livery_color/03_Coche_R_S500/alzado_derecho.svg": "4b1df3b72b3c0eafdd93b4f23b157e814e5d2082f6c00c802ad974f2919568b9",
+    "SVG/livery_color/03_Coche_R_S500/alzado_izquierdo.svg": "d3d60ce91405b7ebf58fddbb48551d872a814d027bd3aa8edf009c690eee952d",
+    "SVG/livery_color/03_Coche_R_S500/planta_bajo_bastidor.svg": "5bbd71dd432a53c899dafd4564b1f758e92fd8a3db7984473881aae5d3f40302",
+    "SVG/livery_color/03_Coche_R_S500/planta_cubierta.svg": "3e91bab18ef6a4bfb799d2a0e8328198343a50159887ea26137bdde684615531",
+    "SVG/livery_color/03_Coche_R_S500/vista_testero_seccion.svg": "2e641a88dfad8f5c878dd5fad0f9a281d73df2af8fc5f7185f2ab97c44150284",
+    "SVG/livery_color/04_Coche_M_S600/alzado_derecho.svg": "cf192b15735021a85b1bc2a68bf268cdc01623c940befb9cc67fed573de96865",
+    "SVG/livery_color/04_Coche_M_S600/alzado_izquierdo.svg": "eb09acd077fd10b0f3871c8eabf49ca36f508ef195bb39f625493ed6351392f8",
+    "SVG/livery_color/04_Coche_M_S600/planta_bajo_bastidor.svg": "95a13116307fdab8a6cc976b5b39da32b2e529490871d1293d181a644a6023ee",
+    "SVG/livery_color/04_Coche_M_S600/planta_cubierta.svg": "e508b4f35740e598caeadbfb16143c942ffae9d03d89d5db488114a64cc4fbea",
+    "SVG/livery_color/04_Coche_M_S600/vista_frontal_cabina.svg": "beb32c87d07daeb2515e233874286dbb3ae7b8ef6c69a9d294f3200d6015cb78",
+    "SVG/livery_color/04_Coche_M_S600/vista_testero_seccion.svg": "5156267ce7d78c96c24a4ac246f9a155558cc3de627e83d39a2e59aaab1a05a6",
+    "SVG/livery_color/05_Coche_N_S600/alzado_derecho.svg": "8983fa8c787467e4b89035064818412ecf5344957fa143a8bea8b6f742e399c5",
+    "SVG/livery_color/05_Coche_N_S600/alzado_izquierdo.svg": "84b3378a1e46e17f24e1b2774b1a0d99f74b9d6c7ccb7d4ed8ac05655526c415",
+    "SVG/livery_color/05_Coche_N_S600/planta_bajo_bastidor.svg": "6d40f330c55db8e45d507182c913e4bf6273e28aeb677883d450c8feb29d9e0a",
+    "SVG/livery_color/05_Coche_N_S600/planta_cubierta.svg": "dd0c4ce70d0798ce8b4aab43850e6daa7d6c330baa3bd3239ff1b6d24feeb452",
+    "SVG/livery_color/05_Coche_N_S600/vista_testero_seccion.svg": "2e641a88dfad8f5c878dd5fad0f9a281d73df2af8fc5f7185f2ab97c44150284",
+    "SVG/livery_color/06_Coche_R_S600/alzado_derecho.svg": "4b1df3b72b3c0eafdd93b4f23b157e814e5d2082f6c00c802ad974f2919568b9",
+    "SVG/livery_color/06_Coche_R_S600/alzado_izquierdo.svg": "d3d60ce91405b7ebf58fddbb48551d872a814d027bd3aa8edf009c690eee952d",
+    "SVG/livery_color/06_Coche_R_S600/planta_bajo_bastidor.svg": "5bbd71dd432a53c899dafd4564b1f758e92fd8a3db7984473881aae5d3f40302",
+    "SVG/livery_color/06_Coche_R_S600/planta_cubierta.svg": "3e91bab18ef6a4bfb799d2a0e8328198343a50159887ea26137bdde684615531",
+    "SVG/livery_color/06_Coche_R_S600/vista_testero_seccion.svg": "2e641a88dfad8f5c878dd5fad0f9a281d73df2af8fc5f7185f2ab97c44150284"
+  }
+}

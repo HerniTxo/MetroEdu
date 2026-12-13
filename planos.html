@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Planos y trenes · Aula Técnica</title>
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="planos/visor.css">
+</head>
+<body>
+<main>
+<nav aria-label="Aula Técnica"><strong>Aula Técnica</strong><a href="catalogo.html">Catálogo de elementos</a><a href="manual/">Manual de averías</a></nav>
+<header><h1>Planos y trenes</h1>
+<div class="grupo"><button id="dibujos" aria-pressed="true">Planos 2D</button><button id="trenes" aria-pressed="false">Trenes 3D</button><button id="dossier" aria-pressed="false">Láminas A3</button></div></header>
+<p id="aviso" role="status">Cargando planos…</p>
+<div id="controles" hidden>
+<section class="card tren" id="tren" aria-label="Composición">
+<label>Unidad<select id="unidad"></select></label>
+<div id="semis"></div><div id="longitud"></div>
+</section>
+<div class="espacio">
+<section class="card plano" aria-label="Visor de planos">
+<div id="visor-tren" hidden>
+<div class="barra">
+<div class="grupo"><button id="individual">Coche</button><button id="completa">Unidad completa</button></div>
+<select id="camara" aria-label="Cámara 3D">
+<option value="libre">Perspectiva libre</option><option value="izquierdo">Lado izquierdo</option>
+<option value="derecho">Lado derecho</option><option value="arriba">Cubierta</option>
+<option value="abajo">Bajos</option><option value="frente">Extremo E1</option>
+<option value="final">Extremo E2</option>
+</select></div>
+<div id="lienzo"></div>
+<div class="barra">
+<div class="grupo"><button id="alejar" aria-label="Alejar tren">−</button><button id="encuadrar">Vista general</button><button id="acercar" aria-label="Acercar tren">+</button></div>
+<small>Geometría aproximada</small>
+</div></div>
+<div id="visor-plano">
+<div class="barra" id="alcance"><div class="grupo"><button id="solo2d">Coche</button><button id="unidad2d">Unidad completa</button></div></div>
+<div class="barra" id="vistas">
+<select id="vista" aria-label="Vista del coche"></select>
+<div class="grupo"><button id="color" aria-pressed="true">Color</button><button id="linea" aria-pressed="false">Línea CAD</button></div>
+</div>
+<div class="barra" id="paginas" hidden>
+<select id="lamina" aria-label="Lámina A3"></select>
+<div class="grupo"><button id="anterior" aria-label="Lámina anterior">‹</button><button id="siguiente" aria-label="Lámina siguiente">›</button></div>
+</div>
+<div id="marco" tabindex="0" aria-label="Plano ampliable"><div id="papel"></div></div>
+<div class="barra">
+<div class="grupo"><button id="menos" aria-label="Alejar">−</button><button id="ajustar" aria-label="Ajustar al marco">100 %</button><button id="mas" aria-label="Acercar">+</button></div>
+<a id="original" target="_blank" rel="noopener"></a>
+</div>
+<details id="capas"><summary>Capas del dibujo</summary><div id="checks"></div></details>
+</div>
+</section>
+<aside class="card"><div id="ficha" aria-live="polite"></div><div id="lista"></div></aside>
+</div>
+<footer><span>Metro Bilbao · Aula Técnica</span><label><input id="dark-mode" type="checkbox"> Modo oscuro</label></footer>
+</div>
+</main>
+<dialog id="pieza" aria-labelledby="nombre-pieza">
+<form method="dialog" class="barra"><h2 id="nombre-pieza"></h2><button>Cerrar</button></form>
+<div class="escena"></div>
+<div class="barra" id="rotar">
+<div class="grupo">
+<button data-tecla="ArrowLeft" aria-label="Girar a la izquierda">←</button>
+<button data-tecla="ArrowRight" aria-label="Girar a la derecha">→</button>
+<button data-tecla="ArrowUp" aria-label="Ver desde arriba">↑</button>
+<button data-tecla="ArrowDown" aria-label="Ver desde abajo">↓</button>
+</div>
+<div class="grupo">
+<button data-tecla="-" aria-label="Alejar pieza">−</button>
+<button data-tecla="+" aria-label="Acercar pieza">+</button>
+</div></div>
+<small>Geometría aproximada a partir de los planos.</small>
+</dialog>
+<script type="module" src="planos/visor.mjs"></script>
+</body></html>

@@ -1,68 +1,8 @@
 <!doctype html>
 <html lang="es">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f3f6fa">
-  <script src="theme.js"></script>
-  <title>Aula Técnica · Visor de cuadros eléctricos</title>
-  <script src="./assets.js" data-entry="app"></script>
-</head>
-<body>
-  <header class="masthead">
-    <div class="brand">
-      <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m13 2-8 12h6l-1 8 9-12h-6z"/></svg></span>
-      <span>Aula Técnica <small>Laboratorio interactivo</small></span>
-    </div>
-    <div><a href="./manual/" style="color:var(--accent)">Manual de averías</a> · <a href="./catalogo.html" style="color:var(--accent)">Catálogo 2D y 3D</a></div>
-    <label class="model-picker" for="model-select">Modelo <select id="model-select"></select></label>
-    <div class="release">
-      <time id="version" aria-live="polite">Comprobando versión…</time>
-      <button id="refresh" type="button">↻ Actualizar</button>
-    </div>
-  </header>
-  <main>
-    <div class="intro">
-      <p class="eyebrow"><span aria-hidden="true">▦</span> SISTEMAS ELÉCTRICOS</p>
-      <h1 id="model-title">Cuadro eléctrico</h1>
-      <p id="model-summary">Explora el cuadro y selecciona sus componentes para conocer su función.</p>
-      <a id="related-view" hidden></a>
-    </div>
-    <div class="workspace">
-      <section class="viewer card" aria-labelledby="viewer-title">
-        <header class="card-header">
-          <h2 id="viewer-title"><span class="line-icon" aria-hidden="true">⌖</span> <span id="view-label">Vista frontal</span></h2>
-          <span id="model-code" class="model-code"></span>
-        </header>
-        <div class="viewport" id="viewport" tabindex="0" role="group" aria-label="Modelo interactivo" aria-describedby="viewer-help">
-          <div class="stage" id="stage"></div>
-        </div>
-        <div class="viewer-footer">
-          <p id="viewer-help">Selecciona una pieza. Arrastra para mover la vista ampliada. Usa +, − y las flechas con el teclado.</p>
-          <div class="zoom" role="group" aria-label="Controles de zoom">
-            <button type="button" id="zoom-out" aria-label="Alejar">−</button>
-            <output id="zoom-level" aria-live="polite">100%</output>
-            <button type="button" id="zoom-in" aria-label="Acercar">+</button>
-            <button type="button" id="zoom-reset" aria-label="Restablecer vista" title="Restablecer vista"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6"/></svg></button>
-          </div>
-        </div>
-      </section>
-      <aside class="sidebar" aria-label="Información del modelo">
-        <section class="card detail" aria-labelledby="detail-heading">
-          <header class="card-header"><h2 id="detail-heading"><span class="line-icon" aria-hidden="true">◇</span> Ficha del componente</h2></header>
-          <div class="detail-body" aria-live="polite" aria-atomic="true">
-            <p class="detail-meta"><span id="component-id"></span><span id="component-type"></span></p>
-            <h3 id="component-name"></h3>
-            <p id="component-description"></p>
-          </div>
-        </section>
-        <section class="card catalogue" aria-labelledby="catalogue-heading">
-          <header class="card-header"><h2 id="catalogue-heading"><span class="line-icon" aria-hidden="true">☷</span> Componentes</h2><span id="component-count" class="model-code"></span></header>
-          <ul id="components"></ul>
-        </section>
-      </aside>
-    </div>
-    <footer><span>Aula Técnica</span><span>Modelo didáctico simplificado</span><label class="theme"><input type="checkbox" id="dark-mode"> Modo oscuro</label></footer>
-  </main>
-</body>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aula Técnica · Catálogo de elementos</title>
+<script>location.replace('./catalogo.html' + location.hash)</script>
+<a href="./catalogo.html">Catálogo de elementos</a>
 </html>

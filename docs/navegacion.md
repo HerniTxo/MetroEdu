@@ -6,7 +6,7 @@ Cada montaje tendrá un identificador estable y único. Conservarlo al cambiar l
 
 | Destino | Convención |
 | --- | --- |
-| Vista existente | Conservar `?modelo=<id>` y la entrada `coche-3d.html`. |
+| Vista existente | Conservar `catalogo.html#<id-ficha>` para la biblioteca. |
 | Montaje o componente | Usar `?elemento=<id-estable>` como enlace permanente. |
 | Representación concreta | Añadir `&vista=2d` o `&vista=3d` para entrar directamente. |
 | Texto de origen | Conservar el documento, el ancla del apartado y la posición de lectura en el historial. |

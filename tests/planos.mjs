@@ -1,0 +1,89 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { crearCatalogo, enUnidad } from '../planos/catalogo.mjs';
+
+const leer = ruta => JSON.parse(readFileSync(new URL('../' + ruta, import.meta.url), 'utf8'));
+const ref = leer('planos/referencia.json');
+const datos = leer('Planos_3D_coches/cotas_maestras.json');
+const fichas = leer('models/elementos.json');
+const { objetos, montajes, coches, unidades } = crearCatalogo(datos, fichas);
+assert.deepEqual(datos.shared_geometry, ref.geometria);
+assert.equal(coches.size, 14);
+assert.equal(unidades.size, 4);
+assert.equal(new Set([...coches.values()].map(c=>c.modelo)).size, 6);
+assert.equal(new Set([...objetos.keys(),...montajes.keys(),...coches.keys(),...unidades.keys()]).size,
+  objetos.size + montajes.size + coches.size + unidades.size);
+
+for (const ficha of fichas) {
+  const objeto = objetos.get(ficha.id);
+  assert.equal(objeto.nombre, ficha.nombre);
+  assert.deepEqual(objeto.instalaciones, []);
+}
+for (const item of montajes.values()) {
+  const def = objetos.get(item.objeto);
+  assert.ok(def.nombre && def.categoria && item.fuente && item.estado);
+  assert.ok(def.series.includes(item.serie) && def.instalaciones.includes(item.id));
+  const coche = coches.get(item.coche);
+  assert.equal(item.serie,coche.serie);
+  if (item.padre) {
+    const padre = montajes.get(item.padre);
+    assert.ok(padre.hijos.includes(item.id));
+    assert.equal(padre.coche, item.coche);
+    assert.equal(padre.zona, item.zona);
+  } else assert.ok(coche.zonas[item.zona].includes(item.id));
+}
+
+for (const {serie,orden,longitud} of ref.composiciones) {
+  const unidad = unidades.get('ut'+serie+'-'+orden.length);
+  assert.equal(unidad.longitud,longitud);
+  assert.deepEqual(unidad.semiunidades.map(s=>s.coches),
+    [orden.length === 5 ? ['M1','N2','R5'] : ['M1','N2'], ['N4','M3']]);
+  assert.deepEqual(unidad.coches.map(p=>p.semiunidad),orden.length === 5 ? [1,1,1,2,2] : [1,1,2,2]);
+  assert.deepEqual(unidad.coches.map(p=>coches.get(p.id).numero),
+    orden.length === 4 ? ['M1','N2','N4','M3'] : ['M1','N2','R5','N4','M3']);
+  let inicio = 0;
+  for (const p of unidad.coches) {
+    const coche = coches.get(p.id);
+    const modelo = ref.coches[coche.modelo];
+    assert.ok(modelo.series.includes(serie));
+    assert.equal(coche.longitud,modelo.longitud);
+    const sentido = ['M3','N4'].includes(coche.numero) ? -1 : 1;
+    const origen = inicio + (sentido === 1 ? 0 : modelo.longitud);
+    assert.deepEqual(enUnidad(p,[120,1400,1050]),[origen+sentido*120,sentido*1400,1050]);
+    inicio += modelo.longitud + 640;
+    const tomar = codigo => montajes.get(p.id+'-'+codigo.toLowerCase().replaceAll('/','-'));
+    for (const zona of ['cubierta','bajos']) {
+      for (const {codigo,x,y,z} of modelo[zona]) {
+        assert.equal(tomar(codigo).zona,zona);
+        assert.deepEqual(tomar(codigo).posicion,{x,y,z});
+      }
+    }
+    for (const {codigo,centroX,lado} of modelo.puertas) {
+      const puerta = tomar(codigo);
+      assert.equal(puerta.lado,lado);
+      assert.deepEqual(puerta.posicion.x,[centroX-600,centroX+600]);
+      assert.equal(puerta.posicion.y,lado === 'izquierdo' ? 1400 : -1400);
+    }
+    assert.equal(Boolean(tomar('cabina')),coche.letra === 'M');
+    modelo.bogies.forEach(({centroX,bastidor},i)=>{
+      const bogie = tomar('b'+(i+1));
+      assert.deepEqual(bogie.posicion.x,[centroX-bastidor/2,centroX+bastidor/2]);
+      assert.deepEqual(bogie.hijos.map(id=>montajes.get(id).posicion.x),[centroX-1100,centroX+1100]);
+      assert.equal(tomar('pna-z-'+(i+1)).posicion.referencia,tomar(i ? 'p5':'p2').id);
+    });
+    const panel = tomar('bf-'+coche.letra+'-panel');
+    assert.equal(panel.lado,'derecho');
+    assert.equal(panel.posicion,null);
+    assert.equal(Boolean(tomar('bf-'+coche.letra+'-panel-areneros')),coche.letra !== 'R');
+    assert.equal(tomar('enganche-e2').posicion.x,modelo.longitud);
+    assert.equal(tomar('enganche-e1').posicion.x,0);
+  }
+  assert.equal(inicio-640,longitud);
+}
+assert.equal(montajes.get('ut600-m1-bf-m').objeto,'tren-bloque-m');
+assert.notEqual(montajes.get('ut500-m1-ond').objeto,montajes.get('ut550-m1-ond').objeto);
+assert.equal(montajes.get('ut600-m1-01y01').objeto,'tren-panto-bay-schunk');
+assert.equal(montajes.get('ut500-m1-01y01').objeto,'tren-panto-bay-abb');
+assert.ok(!coches.has('ut550-r5'));
+assert.throws(()=>crearCatalogo(datos,[...fichas,fichas[0]]),/repetida/);
+console.log(objetos.size,'definiciones,',montajes.size,'registros de montaje,',coches.size,'coches por serie y posición,',unidades.size,'composiciones.');
