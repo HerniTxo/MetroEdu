@@ -161,8 +161,7 @@ async function iniciar() {
     const actual=turno, contexto=unidad.id, vista=tridimensional?'3d':'2d';
     const {mostrarCuadroBT}=await import('./cuadro-bt.mjs');
     if(turno===actual){
-      const abierto=armariosAbiertos.has(armario.id);
-      mostrarCuadroBT(catalogo,armario,contexto,vista,destino ?? (abierto?armario.cuadroBT:null),abierto);
+      mostrarCuadroBT(catalogo,armario,contexto,vista,destino);
     }
   }
 
@@ -317,6 +316,7 @@ async function iniciar() {
 
   function seleccionar(id, enfocar=false) {
     seleccion=id;
+    $('limpiar-marco').hidden=!id;
     for (const z of zonas) {
       const activa = z.item.id===id;
       z.node.classList.toggle('activo',activa);
@@ -352,6 +352,16 @@ async function iniciar() {
     const vista=$('vista').value;
     svg.setAttribute('aria-label',coche.numero+' · '+nombres[vista]);
     zonas=proyectar(svg,vista,coche,catalogo);
+    if(vista.startsWith('interior_alzado_pared_')){
+      // Los SVG de origen siguen el sentido exterior de cada costado.
+      for(const capa of svg.querySelectorAll(':scope > g[id]')){
+        capa.setAttribute('transform',`translate(${coche.longitud} 0) scale(-1 1)`);
+      }
+      for(const {node} of zonas){
+        const x=Number(node.getAttribute('x')), ancho=Number(node.getAttribute('width'));
+        node.setAttribute('x',coche.longitud-x-ancho);
+      }
+    }
     marcarAlzado(svg,vista,unidad,coche,true);
     controlesCapas(svg,listar);
     for (const z of zonas) {
@@ -512,6 +522,7 @@ async function iniciar() {
         if(arrastre) return;
         svg.querySelector('[data-component].activo')?.classList.remove('activo');
         hit.classList.add('activo');
+        $('limpiar-marco').hidden=false;
         $('aproximar-plano').hidden=false;
         $('aproximar-plano').onclick=()=>acercarPlano(hit);
         acercarPlano(hit);
@@ -544,6 +555,8 @@ async function iniciar() {
     const m=catalogo.montajes.get(id);
     const elegido=completa && id ? catalogo.coches.get(m?.coche ?? id) : null;
     seleccion=elegido?.id ?? m?.id;
+    $('limpiar-lienzo').hidden=!seleccion;
+    if(!seleccion && armariosAbiertos.delete(anterior)) escenaTren.abrirArmario(anterior,false);
     if(!completa && m?.interior && seleccion!==anterior && !$('envolvente').hidden){
       const techo=$('envolvente').querySelector('[data-parte="techo"]');
       techo.checked=false;
@@ -699,6 +712,8 @@ async function iniciar() {
     $('unidad2d').setAttribute('aria-pressed',completa);
     $('aproximar-plano').hidden=true;
     $('aproximar').hidden=true;
+    $('limpiar-marco').hidden=$('limpiar-lienzo').hidden=true;
+    zonas=[];
     for(const b of $('semis').querySelectorAll('button'))
       b.setAttribute('aria-pressed',!completa && b.textContent===coche.numero);
     $('dossier').setAttribute('aria-pressed',a3);
@@ -751,6 +766,11 @@ async function iniciar() {
   $('individual').onclick=()=>aislar(coche.numero);
   $('completa').onclick=()=>{completa=true;seleccion=null;render();};
   $('encuadrar').onclick=()=>{if(escenaTren) { elegir3D(null); escenaTren.enfocar(null); }};
+  $('limpiar-lienzo').onclick=()=>{if(escenaTren) elegir3D(null);};
+  $('limpiar-marco').onclick=()=>{
+    papel.querySelector('[data-component].activo')?.classList.remove('activo');
+    seleccionar(null);
+  };
   $('lamina').onchange=render;
   $('anterior').onclick=()=>pagina(Number($('lamina').value)-1);
   $('siguiente').onclick=()=>pagina(Number($('lamina').value)+1);

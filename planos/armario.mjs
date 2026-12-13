@@ -2,29 +2,6 @@ import {montarPerfilTermico} from '../models/termico.js';
 
 const grafito=0x293848, metal=0xc6ced4;
 
-export function frenteArmario({ancho,alto,bisagra,montajes}){
-  const frente=document.createElement('div');
-  frente.className='armario-bt-caja';
-  const izquierda=bisagra==='izquierda';
-  frente.style.setProperty('--ancho-armario',228*ancho/alto+'px');
-  frente.style.setProperty('--bisagra',izquierda?'left':'right');
-  frente.style.setProperty('--tirador-derecha',izquierda?'8px':'auto');
-  frente.style.setProperty('--tirador-izquierda',izquierda?'auto':'8px');
-  frente.style.setProperty('--giro-puerta',izquierda?'-86deg':'86deg');
-  for(const montaje of montajes){
-    if(montaje.tipo!=='cuadro') continue;
-    const cuadro=document.createElement('div');
-    cuadro.className='armario-bt-cuadro';
-    cuadro.style.top=100*(1-montaje.altura)+'%';
-    for(const fila of montaje.filas) cuadro.append(document.createElement('i'));
-    frente.append(cuadro);
-  }
-  const puerta=document.createElement('div');
-  puerta.className='armario-bt-puerta';
-  frente.append(puerta);
-  return frente;
-}
-
 function montarCuadro(caja,ancho,fondo,{filas,altura},alto){
   const base=(altura-.5)*alto;
   const paso=175;
@@ -46,7 +23,7 @@ function montarCuadro(caja,ancho,fondo,{filas,altura},alto){
   });
 }
 
-export function montarArmario({T,raiz,caja},color,{ancho,alto,fondo,bisagra,montajes,frente,chaflan=0},tapa){
+export function montarArmario({T,raiz,caja},color,{ancho,alto,fondo,bisagra,montajes,frente,desplazamientoX,chaflan=0},tapa){
   if(frente==='E1') raiz.rotation.y=Math.PI/2;
   const x=ancho/2,z=fondo/2;
   caja(color,0,0,z-9,ancho,alto,18);
@@ -63,7 +40,7 @@ export function montarArmario({T,raiz,caja},color,{ancho,alto,fondo,bisagra,mont
   const lado=bisagra==='izquierda'?1:-1;
   const pivote=new T.Group();
   pivote.name='puerta-armario';
-  pivote.userData.anguloAbierto=-lado*Math.PI*.56;
+  pivote.userData.anguloAbierto=-lado*Math.PI*(desplazamientoX?.5:.56);
   const anchoPuerta=ancho-chaflan;
   pivote.position.set((chaflan/2+lado*(anchoPuerta/2-18))/1000,0,-z/1000);
   pivote.add(caja(color,lado*(18-anchoPuerta/2),0,0,anchoPuerta-36,alto-34,18));

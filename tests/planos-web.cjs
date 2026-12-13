@@ -96,6 +96,16 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
             if(view==='interior_planta_suelo') assert.equal(await svg.locator('#shell_walls_windows rect[fill="#16704c"] + g polyline').count(),2);
           }
           if(view.includes('alzado')){
+            const desdeDentro=x=>view.endsWith('_izq')?car.length-x:x;
+            const puertas=car.doors_x.map(desdeDentro);
+            for(const [selector,signo] of [['[data-component*="-desb-"]',-1],['[data-component$="-t1"],[data-component$="-t2"],[data-component$="-t3"]',1]]){
+              const centros=await svg.locator(selector).evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('x'))+Number(n.getAttribute('width'))/2));
+              if(signo<0) assert.equal(centros.length,3);
+              for(const x of centros){
+                const puerta=puertas.reduce((a,b)=>Math.abs(a-x)<Math.abs(b-x)?a:b);
+                assert.equal(Math.sign(x-puerta),signo);
+              }
+            }
             const xs=await svg.locator('#wall_door_equipment circle[cy="-1750"]').evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('cx'))));
             assert.deepEqual(xs,car.doors_x.map(x=>(view.endsWith('der')?car.length-x:x)+(modelo.is_600?100:-100)));
             await svg.locator('[data-component*="-apertura-"]').first().click();
@@ -115,12 +125,12 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
           await p.selectOption('#vista',vista);
           const marcas=svg.locator('[data-marca-extremo]');
           await marcas.first().waitFor();
-          const sentidoDirecto=vista.endsWith('izquierdo')||vista.endsWith('_izq');
+          const sentidoDirecto=vista.endsWith('izquierdo')||vista.endsWith('_der');
           assert.deepEqual(await marcas.allTextContents(),sentidoDirecto?
             ['← '+esperado[0],esperado[1]+' →']:[esperado[0]+' →','← '+esperado[1]]);
           assert.equal(await marcas.first().getAttribute('font-size'),'500');
           const xs=await marcas.evaluateAll(ns=>ns.map(n=>Number(n.getAttribute('x'))));
-          assert.equal(xs[0]<xs[1],vista.endsWith('izquierdo')||vista.endsWith('_izq'));
+          assert.equal(xs[0]<xs[1],sentidoDirecto);
         }
       }
       await p.click('#unidad2d');

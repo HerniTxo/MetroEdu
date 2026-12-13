@@ -11,6 +11,8 @@ Esta guía fija los criterios que deben conservarse al modificar la interfaz, el
 
 ## Interacción 2D y 3D
 
+El botón de cambio de vista muestra en texto la vista de destino, «2D» o «3D». La X de la esquina superior derecha quita la selección y cierra el armario seleccionado si estaba abierto. El diálogo de cuadro mantiene fijos el título y el cierre. Entra con el cuadro entero encajado y permite seleccionar los térmicos sobre el dibujo.
+
 - Un clic selecciona. El doble clic o la lupa inician el acercamiento animado. La cámara 3D es ortográfica y mantiene la escala al girar. Tras acercarse a una pieza, el zoom hacia fuera debe poder recuperar el encuadre completo. Conservar la selección entre 2D y 3D cuando el montaje tenga ambas representaciones.
 - Al seleccionar un elemento interior se retira el techo, que el usuario puede volver a colocar. Durante el giro, ocultar de forma temporal los elementos que bloqueen la línea de visión hacia la selección. Restaurarlos al dejar de bloquearla y respetar los controles manuales.
 - Para acercarse a un armario, usar su frente y conservar el recorrido animado. El recorrido despeja la cabina en los armarios de cabina y la pared opuesta en los de testero. El lado de la bisagra se define desde el frente del armario. Comprobar la apertura y la restauración de la vista al salir del acercamiento.

@@ -51,7 +51,9 @@ button:disabled{opacity:.45}
 .mandos-visor{position:absolute;inset:auto 10px 10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:2}
 .mandos-visor .grupo{gap:4px}
 .mandos-visor button{pointer-events:auto;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:var(--panel);box-shadow:0 1px 3px #0002}
-.mandos-visor button:hover:not(:disabled){background:var(--selected)}
+.mandos-visor button:hover:not(:disabled),.limpiar-seleccion:hover{background:var(--selected)}
+#dibujos,#trenes{font-size:12px;font-weight:750}
+.limpiar-seleccion{position:absolute;inset:10px 10px auto auto;z-index:2;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;font-size:21px}
 .mandos-visor button svg{width:17px;height:17px}
 @media(pointer:coarse){.mandos-visor button{width:40px;height:40px}}
 #envolvente label{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}
@@ -102,33 +104,12 @@ input{accent-color:var(--accent);width:18px;height:18px}
 #compartir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 #armario-bt{width:min(1110px,96vw);max-height:92dvh}
-.armario-bt-vista{display:grid;justify-items:center;gap:12px;padding:12px;background:#263445}
-.armario-bt-caja{
-  position:relative;width:var(--ancho-armario);height:228px;border:5px solid #53667c;
-  box-shadow:inset 4px 0 12px #111a23;background:#77899b;perspective:400px;
-}
-.armario-bt-cuadro{
-  position:absolute;inset-inline:6px;display:grid;gap:8px;padding-block:9px;transform:translateY(-50%);
-  background:#939fa9;border:1px solid #394957;padding-inline:4px;
-}
-.armario-bt-cuadro i{
-  height:10px;border-block:2px solid #1d242b;
-  background:repeating-linear-gradient(90deg,#e1d7be 0 4px,#49433b 4px 5px);
-}
-.armario-bt-puerta{
-  position:absolute;inset:0;display:grid;place-items:start center;padding:18px 0;
-  background:linear-gradient(100deg,#314a65,#496883);color:white;
-  border:1px solid #283b50;transform-origin:var(--bisagra) center;
-  transition:transform 500ms ease;backface-visibility:hidden;
-}
-.armario-bt-puerta::after{
-  content:'';position:absolute;top:44%;inset-inline-end:var(--tirador-derecha);
-  inset-inline-start:var(--tirador-izquierda);width:5px;height:25px;background:#d5dde5;
-}
-.armario-bt-caja[data-abierto="true"] .armario-bt-puerta{transform:rotateY(var(--giro-puerta))}
+#armario-bt>form{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--border)}
+#nombre-armario-bt{margin:0;font-size:clamp(1rem,3vw,1.35rem)}
 #interior-bt{padding:0 16px}
 #dibujo-bt{
-  overflow:auto;max-height:min(65vh,600px);overscroll-behavior:contain;
+  scrollbar-width:none;
+  overflow:auto;height:min(60dvh,600px);overscroll-behavior:contain;
   touch-action:none;user-select:none;cursor:grab;background:#83919d;
   border:3px solid #536474;border-radius:4px;
 }
@@ -149,14 +130,3 @@ input{accent-color:var(--accent);width:18px;height:18px}
   display:block;width:calc(var(--polos) * 28px);justify-self:center;
 }
 .cuerpo-bt svg{width:100%;height:auto;display:block;pointer-events:none}
-.busqueda-bt{display:grid;gap:4px;margin:16px 0 8px;max-width:460px}
-#buscar-bt{
-  width:100%;height:44px;background:var(--panel);color:var(--text);font:inherit;
-  border:1px solid var(--border);border-radius:8px;padding:0 10px;
-}
-#resultados-bt{
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));
-  align-content:start;max-height:206px;overflow:auto;gap:4px;padding:3px;
-}
-#resultados-bt button{text-align:left;font-size:13px}
-#fotos-bt{justify-content:flex-start;padding-inline:0}

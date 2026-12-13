@@ -213,6 +213,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
           }
           for(const id of c.zonas.armarios){
             const m=cat.montajes.get(id),box=individual.limites.get(id);
+            const desplazamiento=m.armarioModular.desplazamientoX;
             if(m.armarioModular?.frente==='E1'){
               const puerta=individual.puertasArmario.get(id);
               const eje=puerta.getWorldPosition(new T.Vector3());
@@ -222,13 +223,19 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
               if((puerta.userData.anguloAbierto>0)!==derecha) throw Error('Apertura incorrecta: '+id);
               cerca(box.min.x,(m.posicion.x[0]-35)/1000); // Saliente del tirador.
             }else{
-              cerca(box.min.x,m.posicion.x[0]/1000);
+              cerca(box.min.x,(m.posicion.x[0]+desplazamiento)/1000);
               const puerta=individual.puertasArmario.get(id);
               const eje=puerta.getWorldPosition(new T.Vector3());
               const borde=m.extremo==='E1'?m.posicion.x[0]:m.posicion.x[1];
-              cerca(eje.x,(borde+(m.extremo==='E1'?18:-18))/1000);
+              cerca(eje.x,(borde+desplazamiento+(m.extremo==='E1'?18:-18))/1000);
+              for(let paso=0;paso<=10;paso++){
+                puerta.rotation.y=puerta.userData.anguloAbierto*paso/10;
+                const giro=new T.Box3().setFromObject(puerta,true);
+                if(m.extremo==='E1'?giro.min.x<=.055:giro.max.x>=c.longitud/1000-.055) throw Error('Puerta en el testero: '+id);
+              }
+              puerta.rotation.y=0;
             }
-            cerca(box.max.x,m.posicion.x[1]/1000);
+            cerca(box.max.x,(m.posicion.x[1]+desplazamiento)/1000);
             cerca(box.min.y,1.05);
             cerca(box.max.y,3.3);
           }

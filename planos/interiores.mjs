@@ -45,6 +45,7 @@ export function equiparInterior(coche,instalar){
     armario.armarioModular={
       ancho:frontal?d-c:b-a,alto:g.cabinet_top_z-suelo,fondo:frontal?b-a:d-c,
       frente:frontal?'E1':undefined,
+      desplazamientoX:frontal?0:haciaE1?100:-100,
       bisagra:frontal?(tipo==='cab_bt'?'derecha':'izquierda'):
         ((armario.lado==='izquierdo')===haciaE1?'derecha':'izquierda'),
       chaflan:armario.chaflan,montajes:[]

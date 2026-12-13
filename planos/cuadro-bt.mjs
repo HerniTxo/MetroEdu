@@ -1,7 +1,6 @@
 import {vistaFrontal} from '../models/termico.js';
 import {destino} from './navegacion.mjs';
 import {navegarPanel} from './panel-navegable.mjs';
-import {frenteArmario} from './armario.mjs';
 
 const estados = new Map();
 function encendido(id){
@@ -11,8 +10,6 @@ function encendido(id){
 }
 
 const $ = id => document.getElementById(id);
-const normalizar = texto => texto.normalize('NFD').replace(/\p{Diacritic}/gu,'')
-  .toLowerCase().replace(/[^a-z0-9]/g,'');
 
 function crear(tag, texto, clase){
   const nodo=document.createElement(tag);
@@ -21,28 +18,23 @@ function crear(tag, texto, clase){
   return nodo;
 }
 
-export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, abiertoEn3D=false){
+export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion){
   const cuadro=catalogo.montajes.get(armario.cuadroBT);
-  const dialogo=$('armario-bt'), puerta=$('puerta-bt'), interior=$('interior-bt');
-  const dibujo=$('dibujo-bt'), lista=$('resultados-bt'), buscar=$('buscar-bt');
+  const dialogo=$('armario-bt');
+  const dibujo=$('dibujo-bt');
   const rotulo=$('seleccion-bt'), enlace=$('enlace-bt');
   const ficha=$('ficha-termico-bt');
   const entradas=new Map();
   let seleccionado, parpadeo;
   const panel=crear('div',null,'panel-bt');
   dibujo.replaceChildren(panel);
-  const navegador=navegarPanel(dibujo,panel,{menos:$('alejar-bt'),mas:$('acercar-bt'),ajustar:$('ajustar-bt')});
-  const frente=frenteArmario(armario.armarioModular);
-  $('frente-bt').replaceChildren(frente);
-  $('nombre-armario-bt').textContent='Armario BT · UT '+armario.serie+' · '+catalogo.coches.get(armario.coche).numero;
-  lista.replaceChildren();
-  buscar.value='';
+  const navegador=navegarPanel(dibujo,panel,{ajustar:$('ajustar-bt')});
+  $('nombre-armario-bt').textContent=cuadro.nombre ?? 'Cuadro de térmicos · UT '+armario.serie+' · '+catalogo.coches.get(armario.coche).numero;
   function seleccionar(id, desplazar=false){
     seleccionado=id;
-    for(const [clave,{pieza,resultado}] of entradas){
+    for(const [clave,{pieza}] of entradas){
       const activo=clave===id;
       pieza.dataset.seleccionado=activo;
-      resultado.setAttribute('aria-pressed',activo);
     }
     const termico=catalogo.montajes.get(id);
     const subido=termico && encendido(id);
@@ -77,8 +69,8 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, abi
       ficha.append(nota,grupo);
     }
     ficha.hidden=!ficha.childElementCount;
-    enlace.textContent=termico?'Enlace al térmico':'Enlace al cuadro';
-    enlace.href=destino(termico?.id ?? cuadro.id,vista,unidad);
+    enlace.hidden=Boolean(termico);
+    enlace.href=destino(cuadro.id,vista,unidad);
     if(desplazar){
       const {pieza}=entradas.get(id);
       navegador.centrar(pieza);
@@ -104,7 +96,7 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, abi
     fila.setAttribute('role','group');
     fila.setAttribute('aria-label','Fila '+(i+1));
     for(const id of ids){
-      const {codigo,detalle,polos,cartel,nombresAlternativos}=catalogo.montajes.get(id);
+      const {codigo,detalle,polos,cartel}=catalogo.montajes.get(id);
       const nombre=codigo+' · '+detalle;
       const pieza=crear('button',null,'termico-bt');
       pieza.type='button';
@@ -128,65 +120,19 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, abi
         else seleccionar(id,!sobreCuerpo);
       };
       fila.append(pieza);
-      const resultado=crear('button',nombre);
-      resultado.type='button';
-      resultado.onclick=()=>seleccionar(id,true);
-      lista.append(resultado);
-      entradas.set(id,{pieza,resultado,actualizar,clave:normalizar([nombre,...nombresAlternativos].join(' '))});
+      entradas.set(id,{pieza,actualizar});
     }
     panel.append(fila);
   });
 
-  function abrir(estado){
-    puerta.setAttribute('aria-expanded',estado);
-    puerta.textContent=estado?'Cerrar armario':'Abrir armario';
-    frente.dataset.abierto=estado;
-    interior.hidden=!estado;
-    if(!estado) navegador.cancelar();
-  }
-  puerta.onclick=()=>{
-    const estado=puerta.getAttribute('aria-expanded')==='false';
-    abrir(estado);
-    if(estado) navegador.encajar(false);
-  };
   dialogo.onclose=()=>{
     navegador.cancelar();
     parpadeo?.cancel();
   };
-  buscar.oninput=()=>{
-    const consulta=normalizar(buscar.value);
-    let total=0;
-    for(const {resultado,clave} of entradas.values()){
-      resultado.hidden=!clave.includes(consulta);
-      if(!resultado.hidden) total++;
-    }
-    vacio.hidden=total>0;
-  };
-  const vacio=crear('p','No se encontraron térmicos.');
-  vacio.setAttribute('role','status');
-  vacio.hidden=true;
-  lista.append(vacio);
-  $('fotos-bt').replaceChildren(...cuadro.fotos.map((ruta,i)=>{
-    const link=crear('a',cuadro.fotos.length===1?'Esquema de las tres filas':
-      i===0?'Foto de las filas 1 y 2':'Foto de la fila 3');
-    link.href=ruta;
-    link.target='_blank';
-    link.rel='noopener';
-    return link;
-  }));
 
-  abrir(abiertoEn3D);
   if(!dialogo.open) dialogo.showModal();
-  if(seleccion){
-    if(!abiertoEn3D){
-      // Fijar el frente cerrado antes de iniciar la apertura en 2D.
-      frente.getBoundingClientRect();
-      abrir(true);
-    }
-    navegador.encajar(false);
-    dibujo.scrollTo(0,0);
-  }
-  const id=entradas.has(seleccion)?seleccion:null;
-  seleccionar(id,Boolean(id));
-  puerta.focus();
+  navegador.encajar(false);
+  dibujo.scrollTo(0,0);
+  seleccionar(entradas.has(seleccion)?seleccion:null);
+  dialogo.querySelector('form button').focus({preventScroll:true});
 }

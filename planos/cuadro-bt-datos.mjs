@@ -1,6 +1,6 @@
 export const fotosCuadroBT = [
-  'planos/referencias/PXL_20261212_203237540.webp',
-  'planos/referencias/PXL_20261212_203245114.MP.webp'
+  'Fotografía de referencia PXL_20261212_203237540',
+  'Fotografía de referencia PXL_20261212_203245114.MP'
 ];
 
 export const filasCuadroBT = [
@@ -46,8 +46,8 @@ export const filasCuadroBT = [
 ];
 
 export const fotosCuadroBTM = [
-  'planos/referencias/PXL_20261212_203416479.MP.webp',
-  'planos/referencias/PXL_20261212_203423916.webp'
+  'Fotografía de referencia PXL_20261212_203416479.MP',
+  'Fotografía de referencia PXL_20261212_203423916'
 ];
 
 export const filasCuadroBTM = [

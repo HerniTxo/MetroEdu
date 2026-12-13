@@ -17,7 +17,7 @@ export function rotuloMarca({extremo,texto,vecino},invertida){
 
 export function marcarAlzado(padre,vista,unidad,coche,aislado){
   if(!vista.includes('alzado')) return;
-  const invertida=vista.endsWith('derecho')||vista.endsWith('_der');
+  const invertida=vista.endsWith('derecho')||vista.endsWith('_izq');
   for(const datos of marcasDeCoche(unidad,coche,aislado)){
     const {extremo,x}=datos;
     const marca=padre.ownerDocument.createElementNS(padre.namespaceURI,'text');

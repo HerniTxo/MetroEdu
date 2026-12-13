@@ -11,7 +11,7 @@ export function anclaje(m, g) {
   if (!p || p.referencia) return null;
   const altura = m.zona==='cubierta' ? g.roof_top_body_z :
     m.zona==='bogies' && !m.padre ? 0 : centro(p.z);
-  const origen = [centro(p.x),centro(p.y),altura];
+  const origen = [centro(p.x)+(m.armarioModular?.desplazamientoX??0),centro(p.y),altura];
   if (!origen.every(Number.isFinite)) return null;
   const giro = m.armarioModular?.frente==='E1' ? 0 :
     ({derecho:Math.PI,E1:-Math.PI/2,E2:Math.PI/2}[m.lado] ?? 0);

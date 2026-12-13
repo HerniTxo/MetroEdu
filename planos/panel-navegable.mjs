@@ -1,10 +1,10 @@
 import {movimiento} from './movimiento.mjs';
 
-export function navegarPanel(marco, panel, {menos, mas, ajustar}){
+export function navegarPanel(marco, panel, {ajustar}){
   const transicion=movimiento();
   const puntos=new Map();
   let escala=1, arrastre=false, inicio;
-  const ajuste=()=>Math.min(1,marco.clientWidth/panel.offsetWidth);
+  const ajuste=()=>Math.min(1,marco.clientWidth/panel.offsetWidth,marco.clientHeight/panel.offsetHeight);
   function punto(e){
     const rect=marco.getBoundingClientRect();
     return {x:e.clientX-rect.left-marco.clientLeft,y:e.clientY-rect.top-marco.clientTop};
@@ -22,8 +22,6 @@ export function navegarPanel(marco, panel, {menos, mas, ajustar}){
     else aplicar(1);
   }
   function encajar(animar=true){ ampliar(ajuste(),0,0,animar); }
-  menos.onclick=()=>ampliar(escala/1.35);
-  mas.onclick=()=>ampliar(escala*1.35);
   ajustar.onclick=()=>encajar();
   marco.onwheel=e=>{
     e.preventDefault();
