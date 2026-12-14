@@ -24,3 +24,7 @@ Las 33 láminas A3 siguen disponibles como originales y enlazan con cámaras. La
 ## Validación
 
 Con el servidor activo ejecutar npm.cmd test y después node tests/estudio.cjs. tests/planos-web.cjs verifica los originales, el aviso sin WebGL y las cámaras móviles para seis modelos. tests/trenes.cjs cubre capas, gestos y geometría. tests/generador.cjs verifica los colores de las hojas. tests/navegacion.cjs comprueba las cuatro composiciones, enlaces antiguos, retorno desde pieza por comparación de capturas y [cuadros BT](cuadros-3d.md). tests/validacion.cjs mide la entrada directa 3D. No comparar sus bytes iniciales con los del anterior arranque SVG.
+
+### Material de puertas y obstáculos durante el acercamiento
+
+Las superficies plateadas de las puertas conservan el material iluminado de la carrocería. Los detalles de contraste mantienen su material. La ocultación comprueba una cuadrícula sobre la puerta o el armario y se aplica durante el recorrido al BT. Si otro armario o puerta intercepta la vista, el visor oculta también sus detalles identificados durante el fotograma. La escena recupera su estado al terminar el dibujo y respeta las capas ocultadas manualmente.

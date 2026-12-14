@@ -41,27 +41,55 @@ export function prepararOclusion(T,tren,catalogo){
     cam.getWorldDirection(direccion);
     const distancia=punto.clone().sub(cam.position).dot(direccion);
     if(distancia<=cam.near) return render();
-    ray.set(punto.clone().addScaledVector(direccion,-distancia),direccion);
+    const derecha=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,0);
+    const arriba=new T.Vector3().setFromMatrixColumn(cam.matrixWorld,1);
+    const radio=caja.getSize(new T.Vector3()).multiplyScalar(.5);
+    const alcance=eje=>Math.abs(eje.x)*radio.x+Math.abs(eje.y)*radio.y+Math.abs(eje.z)*radio.z;
+    const ancho=alcance(derecha)*.75, alto=alcance(arriba)*.75;
+    const centro=punto.clone().addScaledVector(direccion,-distancia);
+    const obstaculos=new Set();
+    function quitar(mesh,i){
+      if(i===undefined){ocultos.add(mesh);return;}
+      if(!instancias.has(mesh))instancias.set(mesh,new Map());
+      const lote=instancias.get(mesh);
+      if(!lote.has(i)){
+        const matriz=new T.Matrix4();
+        mesh.getMatrixAt(i,matriz);
+        lote.set(i,matriz);
+      }
+    }
+    // Muestrear también los bordes de la pieza para detectar obstáculos parciales.
     ray.near=cam.near;
     ray.far=distancia-.005;
     tren.raiz.updateMatrixWorld(true);
-    for(const hit of ray.intersectObject(tren.raiz,true)){
-      if(!impactoVisible(hit)) continue;
-      if(pertenece(identidadImpacto(hit),seleccion)) break;
-      let capa=hit.object;
-      while(capa && !capas.has(capa)) capa=capa.parent;
-      if(capa && capa!==tren.soporte(seleccion)){
-        ocultos.add(capa);
-      }else if(hit.instanceId!==undefined){
-        if(!instancias.has(hit.object)) instancias.set(hit.object,new Map());
-        const lote=instancias.get(hit.object);
-        if(!lote.has(hit.instanceId)){
-          const matriz=new T.Matrix4();
-          hit.object.getMatrixAt(hit.instanceId,matriz);
-          lote.set(hit.instanceId,matriz);
-        }
-      }else ocultos.add(hit.object);
+    const piezaActual=catalogo.montajes.get(seleccion);
+    const ampliar=!piezaActual||piezaActual.pulsador||piezaActual.armarioModular;
+    for(const x of ampliar?[-ancho,0,ancho]:[0])for(const y of ampliar?[-alto,0,alto]:[0]){
+      ray.set(centro.clone().addScaledVector(derecha,x).addScaledVector(arriba,y),direccion);
+      for(const hit of ray.intersectObject(tren.raiz,true)){
+        if(!impactoVisible(hit))continue;
+        const id=identidadImpacto(hit);
+        if(pertenece(id,seleccion))break;
+        let capa=hit.object;
+        while(capa&&!capas.has(capa))capa=capa.parent;
+        if(capa&&capa!==tren.soporte(seleccion))ocultos.add(capa);
+        const montaje=catalogo.montajes.get(id);
+        const conjunto=montaje?.puerta??id;
+        const pieza=catalogo.montajes.get(conjunto);
+        if(pieza?.armarioModular||pieza?.pulsador)obstaculos.add(conjunto);
+        else if(!capa||capa===tren.soporte(seleccion))quitar(hit.object,hit.instanceId);
+      }
     }
+    // Eliminar también los detalles del armario o puerta que bloquea la vista.
+    if(obstaculos.size)tren.raiz.traverse(mesh=>{
+      if(!mesh.isMesh||!impactoVisible({object:mesh}))return;
+      const revisar=i=>{
+        const id=identidadImpacto({object:mesh,instanceId:i});
+        if(!pertenece(id,seleccion)&&[...obstaculos].some(o=>pertenece(id,o)))quitar(mesh,i);
+      };
+      if(mesh.isInstancedMesh){for(let i=0;i<mesh.count;i++)revisar(i);}
+      else revisar(undefined);
+    });
     // Los cambios duran un solo dibujo. La visibilidad manual sigue en la escena.
     for(const nodo of ocultos) nodo.visible=false;
     for(const [lote,matrices] of instancias){

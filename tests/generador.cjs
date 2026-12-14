@@ -90,7 +90,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const otra=accionesPuerta(motor.pieza('ut600-m1-p1'));
       for(const puerta of [primera,segunda,otra,accionesPuerta(motor.pieza('ut550-m1-p1'))]){
         for(const hoja of ['hoja-a','hoja-b']){
-          comprobar(puerta.componentes.get(hoja).material.color.getHex()===0xd4d8dd,'Gris de carrocería');
+          comprobar(puerta.componentes.get(hoja).material.isMeshStandardMaterial && puerta.componentes.get(hoja).material.color.getHex()===0xd4d8dd,'Gris de carrocería');
         }
       }
       const tecla=(obj,cara='exterior')=>obj.componentes.get('pulsador/'+cara+'/tecla').position.z;

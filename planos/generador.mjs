@@ -1,3 +1,4 @@
+import {plataCarroceria} from './modelos-puerta.mjs';
 import {crearMateriales} from '../motor/materiales.mjs';
 import { construirPieza } from './piezas.mjs';
 import { variantes3D } from './variantes.mjs';
@@ -79,7 +80,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     if(m.pulsador || m.hoja){
       visual.traverse(n=>{
         if(!n.isMesh)return;
-        n.material=uniforme(n.material.color);
+        if(n.material.color.getHex()!==plataCarroceria)n.material=uniforme(n.material.color);
       });
     }
     return ancla;

@@ -123,7 +123,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     escala=escalaBase/zoom;
     const x=desplazamiento.x,y=desplazamiento.y;
     proyectarFrontal(cam,w*escala/2,h*escala/2,x,y);
-    oclusion.dibujar(cam,viaje?.recorrido?null:seleccionado,()=>renderer.render(escena,cam));
+    oclusion.dibujar(cam,recorrido?.id??seleccionado,()=>renderer.render(escena,cam));
   }
   function pedir(){sesion?.solicitarDibujo(dibujar);}
   function vista(tipo,limites=total) {

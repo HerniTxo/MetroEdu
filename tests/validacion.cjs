@@ -32,10 +32,10 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       const {prepararOclusion}=await import('./planos/oclusion.mjs');
       const raiz=new T.Group();
       const muro=new T.Group();
-      const geometria=new T.BoxGeometry(2,2,.1);
+      const geometria=new T.BoxGeometry(.08,2,.1);
       const material=new T.MeshBasicMaterial();
       muro.add(new T.Mesh(geometria,material));
-      muro.position.z=2;
+      muro.position.set(.15,0,2);
       raiz.add(muro);
       const limites=new Map([['pieza',new T.Box3(new T.Vector3(-.2,-.2,-.2),new T.Vector3(.2,.2,.2))]]);
       const oclusion=prepararOclusion(T,{raiz,limites,capas:{izquierdo:muro},soporte:()=>null},{montajes:new Map()});
