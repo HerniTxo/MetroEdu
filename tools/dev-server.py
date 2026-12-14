@@ -10,7 +10,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parents[1]
 REVISION_URL = "/__metroedu_revision"
 RELOAD_SCRIPT = """
-<script>
+<script data-metroedu-dev>
 (() => {
   const initial = "__REVISION__";
   async function check() {

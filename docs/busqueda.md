@@ -26,4 +26,4 @@ Las búsquedas recorren los textos ya normalizados. La interfaz crea 20 grupos p
 
 Al incorporar un tipo nuevo, añadir su origen, ID estable, etiquetas, filtros y destino a crearIndice. Actualizar los recuentos en tests/busqueda.mjs cuando cambie el inventario. La función buscar es independiente del DOM. El coste actual es lineal por consulta. Medir antes de introducir un índice persistente y vincularlo a la versión de sus datos si se incorpora a la instalación local.
 
-Con el servidor activo ejecutar node tests/busqueda.mjs y node tests/busqueda-web.cjs. Cubren ID, códigos separados, alias, acentos, términos parciales, prioridad, duplicados, ausencia de coincidencias, pantallas estrechas, vuelta a grupos abiertos, foco, cámara y salto al lector. Ambas forman parte de npm.cmd test.
+Con el servidor activo ejecutar node tests/busqueda.mjs y node tests/busqueda-web.cjs. Cubren ID, códigos separados, alias, acentos, términos parciales, prioridad, referencias corregidas, ausencia de coincidencias, pantallas estrechas, vuelta a grupos abiertos, foco, cámara y salto al lector. Ambas forman parte de npm.cmd test.

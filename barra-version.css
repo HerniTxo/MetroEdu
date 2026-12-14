@@ -2,3 +2,9 @@
 .barra-version>div{max-width:850px;margin:auto;padding:4px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .barra-version #recargar-web{min-height:28px;padding:2px 9px;margin:0;font:inherit;color:inherit;background:transparent;border:1px solid var(--border,#51687c);border-radius:6px;cursor:pointer}
 .barra-version #recargar-web:hover{background:var(--surface,#51687c33)}
+
+.barra-version button:not(#recargar-web){min-height:30px;background:var(--selected);color:var(--accent);border:1px solid var(--border);border-radius:6px;padding:4px 10px;font:inherit}
+.barra-version [hidden]{display:none!important}
+#estado-local:empty{display:none}
+.archivos>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.archivos button,#copia-lamina button{font-size:13px}

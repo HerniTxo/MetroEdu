@@ -6,6 +6,10 @@
 
 El inicio abre [Trenes](../planos.html). Consultar [navegación](navegacion-2.md) y [búsqueda](busqueda.md). Las fichas se definen en `models/elementos.json`. Los módulos de dibujo proporcionan `modelo(THREE, ficha)`. Three.js se sirve localmente con su [licencia MIT](../vendor/three/LICENSE).
 
+## Edición para uso sin conexión
+
+Después de modificar código, HTML, estilos, modelos o datos públicos, ejecutar npm.cmd run edicion antes de la batería completa. Incluir edicion.js junto al cambio. Ver [instalación y actualización](instalacion.md) y [referencias de manuales](manuales-interactivos.md).
+
 ## Validación local
 
 Usa Python 3 y Node.js 20 o posterior. En PowerShell, desde la raíz del repositorio, instala las dependencias de desarrollo y el navegador de pruebas dentro de `node_modules`.

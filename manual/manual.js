@@ -1,7 +1,11 @@
 import {memoria,regreso,situar} from '../navegacion.mjs';
 import {leerContenido} from '../datos/contenidos.mjs';
 const find = id => document.getElementById(id);
-const {chapters, edition, index} = await leerContenido('manual',{cache:'no-cache'});
+import {destinos,referenciasDe} from './referencias.mjs';
+const [{chapters,edition,index},referencias]=await Promise.all([
+  leerContenido('manual',{cache:'no-cache'}),
+  leerContenido('referencias',{cache:'no-cache'}).catch(()=>null)
+]);
 const query = find('query');
 const series = find('series');
 const results = find('results');
@@ -140,7 +144,8 @@ function show(chapter) {
   highlight(title,chapter.title);
   reader.append(label,title);
   let count = 0;
-  for (const {kind,value} of chapter.content) {
+  for (const bloque of chapter.content) {
+    const {kind,value}=bloque;
     if (kind === 'image') addPhoto(value, chapter.title+' · Imagen '+(++count));
     else if (kind === 'table') addTable(value);
     else {
@@ -151,6 +156,18 @@ function show(chapter) {
       line.className = kind;
       highlight(line,value);
       reader.append(line);
+      const refs=referenciasDe(referencias,edition,chapter.id,bloque);
+      if(refs.length){
+        const grupo=node('div');
+        grupo.className='referencias';
+        for(const ref of refs)for(const {nombre,href} of destinos(ref)){
+          const a=node('a',nombre);
+          a.href=href;
+          a.id='ref-'+chapter.id+'-'+ref.pagina+'-'+grupo.childElementCount+'-'+ref.texto;
+          grupo.append(a);
+        }
+        reader.append(grupo);
+      }
     }
   }
   if (index[chapter.series]) {

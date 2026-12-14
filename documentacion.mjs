@@ -1,6 +1,7 @@
+import {opcionLocal} from './instalacion.mjs';
 import {memoria,regreso,situar} from './navegacion.mjs';
 import {documentos,titulosA3} from './datos/documentos.mjs';
-import {leerContenido} from '../datos/contenidos.mjs';
+import {leerContenido} from './datos/contenidos.mjs';
 import { movimiento } from './planos/movimiento.mjs';
 const $ = id => document.getElementById(id);
 const nombres = {
@@ -157,7 +158,10 @@ for(const {id,nombre,ruta} of documentos){
   link.href=ruta;
   link.target='_blank';
   link.rel='noopener';
-  $(pdf?'pdf':'imagenes').append(link);
+  const grupo=document.createElement('div');
+  grupo.append(link);
+  $(pdf?'pdf':'imagenes').append(grupo);
+  opcionLocal(grupo,ruta);
 }
 const datos=await leerContenido('trenes');
 const pdf=documentos.find(d=>d.id==='planos').ruta;
@@ -173,6 +177,8 @@ function mostrarLamina(n) {
   const interior=n>17, paginaPdf=interior?n-17:n;
   img.src='planos/laminas/'+(interior?'interior-'+paginaPdf:n)+'.webp';
   papel.append(img);
+  $('copia-lamina').replaceChildren();
+  opcionLocal($('copia-lamina'),img.src);
   $('original').href=(interior?pdfInterior:pdf)+'#page='+paginaPdf;
   $('original').textContent='PDF original ↗';
   $('anterior').disabled=n===1;

@@ -361,7 +361,9 @@ async function iniciar() {
     situar(anterior);
     return;
   }
-  const id=params.get('elemento');
+  // Enlaces anteriores a la corrección de los rótulos de N2 y N4.
+  const id=params.get('elemento')?.replace(/^(ut600-n[24]-arm-bt-n-cuadro-termicos-)74q02-(17|18)$/,
+    (_,base,pos)=>base+(pos==='17'?'74q01':'74q02'));
   const preferida=catalogo.unidades.get(params.get('unidad'));
   if(catalogo.montajes.has(id)){
     let montaje=catalogo.montajes.get(id);

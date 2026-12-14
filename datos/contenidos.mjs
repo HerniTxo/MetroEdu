@@ -10,6 +10,7 @@ const recursos = {
   encuadres: ['planos/encuadres.json', encuadresValidos],
   biblioteca: ['models/elementos.json', Array.isArray],
   trenes: ['Planos_3D_coches/cotas_maestras.json', datos => datos?.cars && datos.shared_geometry],
+  referencias: ['manual/referencias.json', datos => Array.isArray(datos?.enlaces) && datos.edicion],
   manual: ['manual/guia.json', datos => Array.isArray(datos?.chapters) && datos.edition]
 };
 

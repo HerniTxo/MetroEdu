@@ -73,7 +73,7 @@ Un enlace directo a un térmico inicia un acercamiento desde el exterior del coc
 
 El buscador general de Planos y trenes admite el ID de montaje, la referencia impresa, el rótulo, los nombres alternativos y la descripción. Los resultados identifican la serie y el coche para distinguir referencias compartidas entre cuadros.
 
-El armario BT de N2 y N4 de la UT 600 contiene 28 térmicos en el orden del esquema «Panel Magnetotermicos UT600 Coche N». La altura del cuadro en 3D es aproximada. El esquema repite 74Q02 en las posiciones 17 y 18, que se conservan como montajes distintos. Las fichas de 21Q01 y 21Q02 recogen las funciones y observaciones de sus TCU indicadas en el esquema.
+El armario BT de N2 y N4 de la UT 600 contiene 28 térmicos en el orden del esquema «Panel Magnetotermicos UT600 Coche N». La altura del cuadro en 3D es aproximada. El esquema original repite 74Q02. El responsable confirmó el 14/12/2026 que la posición 17 es 74Q01 (emergencia) y la 18 es 74Q02 (limpieza). Las fichas de 21Q01 y 21Q02 recogen las funciones y observaciones de sus TCU indicadas en el esquema.
 
 El armario BT de cabina de M1 y M3 de la UT 600 reúne los 48 térmicos del panel «Magnetotérmicos 1». La ficha de 42Q01 (CESIS) recoge la referencia al interruptor de hombre muerto y la ubicación del equipo en el armario auxiliar. Las fichas de 83Q01, 83Q02 y 84Q01 enlazan los tres montajes de la anotación común. La simulación acciona cada térmico por separado.
 

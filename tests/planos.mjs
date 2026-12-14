@@ -38,7 +38,10 @@ for(const c of coches.values()){
       if(cabina){
         assert.deepEqual(cuadro.grupoIndicacion.map(id=>montajes.get(id).codigo),['83Q01','83Q02','84Q01']);
         assert.deepEqual(termicos.find(m=>m.codigo==='42Q01').nombresAlternativos,['Hombre Muerto','Interruptor H.M.']);
-      }else assert.deepEqual(termicos.filter(m=>m.codigo==='74Q02').map(m=>m.orden),[17,18]);
+      }else {
+        assert.deepEqual(termicos.filter(m=>m.codigo==='74Q01').map(m=>[m.orden,m.detalle]),[[17,'ALUMBRADO EMERGENCIA']]);
+        assert.deepEqual(termicos.filter(m=>m.codigo==='74Q02').map(m=>[m.orden,m.detalle]),[[18,'ALUMBRADO LIMPIEZA']]);
+      }
       assert.deepEqual(termicos.filter(m=>['21Q01','21Q02'].includes(m.codigo))
         .map(m=>m.nombresAlternativos),[['TCU 1'],['TCU 2']]);
       continue;

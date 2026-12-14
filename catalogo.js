@@ -1,4 +1,4 @@
-import {identificarPivotes} from './motor/componentes.mjs';
+import {identificarPivotes,indexarComponentes} from './motor/componentes.mjs';
 import {controlarCamara} from './motor/controles.mjs';
 import {abrirSesion} from './motor/sesion.mjs';
 import {orientar, proyectarFrontal, liberarPieza} from './motor/grafica.mjs';
@@ -439,6 +439,18 @@ function alternarTecla(tecla) {
   mostrar();
 }
 
+function vistaEnlazada(predeterminada){
+  const params=new URLSearchParams(location.search);
+  const ruta=params.get('componente');
+  if(ruta){
+    const nodo=indexarComponentes(pieza).get(ruta);
+    if(nodo){
+      const limites=new T.Box3().setFromObject(nodo);
+      if(!limites.isEmpty()&&limites.getSize(new T.Vector3()).length()>0)camaraGuardada={limites};
+    }
+  }
+  encuadrar(params.get('vista')==='frontal'?undefined:predeterminada);
+}
 function encuadrar(guardada){
   const limites=camaraGuardada?.limites??new T.Box3().setFromObject(pieza);
   const esfera=limites.getBoundingSphere(new T.Sphere());
@@ -473,7 +485,7 @@ async function mostrarInstrumento(turno){
       liberarPieza(pieza);
       pieza=nueva;
       pieza.userData.ficha=ficha.id;
-      encuadrar(encuadres[ficha.id]);
+      vistaEnlazada(encuadres[ficha.id]);
       escena.add(pieza);
       renderer.domElement.dataset.modelo=renderer.domElement.dataset.instrumento=ficha.id;
       vista.replaceChildren(renderer.domElement);
@@ -613,7 +625,7 @@ async function mostrar(error = '', reutilizarLlave = false) {
     pieza = identificarPivotes(nueva);
     delete renderer.domElement.dataset.instrumento;
     renderer.domElement.dataset.modelo=ficha.id;
-    if(!camaraGuardada)encuadrar(encuadres[ficha.id]??inicial);
+    if(!camaraGuardada)vistaEnlazada(encuadres[ficha.id]??inicial);
     escena.add(pieza);
     if (!reutilizarLlave && !enMovimiento) animarCambio(renderer.domElement);
     if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
@@ -921,7 +933,7 @@ try {
     cargar();
   });
   lista.onchange = () => {
-    history.pushState(null, '', '#' + lista.value);
+    history.pushState(null, '', location.pathname+'#'+lista.value);
     cargar();
   };
   function moverLlave(destino) {

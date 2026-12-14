@@ -130,7 +130,7 @@ export const filasCuadroBTN600 = [
     ['60Q01', 'CONTROL COMPRESOR', 1],
     ['64Q01', 'LIMPIEZA ZAPATAS', 1],
     ['71Q01', 'A.A. SALA', 1],
-    ['74Q02', 'ALUMBRADO EMERGENCIA', 1],
+    ['74Q01', 'ALUMBRADO EMERGENCIA', 1],
     ['74Q02', 'ALUMBRADO LIMPIEZA', 1],
     ['74Q03', 'ALUMBRADO EMER. COCHE R', 1],
     ['83Q02', 'SISTEMA SIV', 1],

@@ -41,7 +41,9 @@ export function memoria(leer){
   return guardar;
 }
 export function regreso(){
-  return performance.getEntriesByType('navigation')[0]?.type==='back_forward'?history.state?.regreso:null;
+  const volver=history.state?.actualizando||performance.getEntriesByType('navigation')[0]?.type==='back_forward';
+  if(history.state?.actualizando)history.replaceState({...history.state,actualizando:false},'');
+  return volver?history.state?.regreso:null;
 }
 export function situar(estado){
   if(!estado)return;

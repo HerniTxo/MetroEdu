@@ -1,0 +1,73 @@
+{
+  "edicion": "2048b44bb9",
+  "enlaces": [
+    {
+      "capitulo": "500-550-2",
+      "pagina": 9,
+      "texto": "velocímetro",
+      "objeto": "velocimetro",
+      "vista": "frontal"
+    },
+    {
+      "capitulo": "600-2",
+      "pagina": 39,
+      "texto": "14Q01",
+      "montajes": [
+        "ut600-n2-arm-bt-n-cuadro-termicos-14q01",
+        "ut600-n4-arm-bt-n-cuadro-termicos-14q01"
+      ]
+    },
+    {
+      "capitulo": "600-2",
+      "pagina": 42,
+      "texto": "42Q01",
+      "montajes": [
+        "ut600-m1-arm-bt-m-cuadro-termicos-42q01",
+        "ut600-m3-arm-bt-m-cuadro-termicos-42q01"
+      ]
+    },
+    {
+      "capitulo": "600-2",
+      "pagina": 42,
+      "texto": "velocímetro",
+      "objeto": "velocimetro",
+      "vista": "frontal"
+    },
+    {
+      "capitulo": "600-5",
+      "pagina": 49,
+      "texto": "60Q01",
+      "montajes": [
+        "ut600-n2-arm-bt-n-cuadro-termicos-60q01",
+        "ut600-n4-arm-bt-n-cuadro-termicos-60q01"
+      ]
+    },
+    {
+      "capitulo": "600-9",
+      "pagina": 52,
+      "texto": "83Q01",
+      "montajes": [
+        "ut600-m1-arm-bt-m-cuadro-termicos-83q01",
+        "ut600-m3-arm-bt-m-cuadro-termicos-83q01"
+      ]
+    },
+    {
+      "capitulo": "600-9",
+      "pagina": 52,
+      "texto": "83Q02",
+      "montajes": [
+        "ut600-m1-arm-bt-m-cuadro-termicos-83q02",
+        "ut600-m3-arm-bt-m-cuadro-termicos-83q02"
+      ]
+    },
+    {
+      "capitulo": "600-9",
+      "pagina": 52,
+      "texto": "84Q01",
+      "montajes": [
+        "ut600-m1-arm-bt-m-cuadro-termicos-84q01",
+        "ut600-m3-arm-bt-m-cuadro-termicos-84q01"
+      ]
+    }
+  ]
+}

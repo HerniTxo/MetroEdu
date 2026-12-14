@@ -1,0 +1,90 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {createServer}=require('node:http');
+const {readFileSync}=require('node:fs');
+const {createHash}=require('node:crypto');
+const path=require('node:path');
+const raiz=path.resolve(__dirname,'..');
+const leer=r=>readFileSync(path.join(raiz,r));
+const manifiesto=JSON.parse(leer('edicion.js').toString().trim().slice('self.EDICION='.length,-1));
+const tipos={'.js':'text/javascript','.mjs':'text/javascript','.webmanifest':'application/manifest+json',
+  '.css':'text/css','.html':'text/html','.json':'application/json','.webp':'image/webp','.png':'image/png','.pdf':'application/pdf'};
+const rutas=new Set([...manifiesto.base,...manifiesto.opcionales].map(r=>r.ruta).concat('sw.js','edicion.js'));
+const peticiones=[];
+let cambio=false,interrumpir=false;
+const servidor=createServer((req,res)=>{
+  const u=new URL(req.url,'http://localhost');
+  const ruta=decodeURIComponent(u.pathname.slice('/MetroEdu/'.length))+(u.pathname.endsWith('/')?'index.html':'');
+  if(!u.pathname.startsWith('/MetroEdu/')||!rutas.has(ruta)){res.writeHead(404).end();return;}
+  peticiones.push(ruta);
+  let cuerpo=leer(ruta);
+  if(cambio&&ruta==='edicion.js')cuerpo=Buffer.from('self.EDICION='+JSON.stringify(cambio)+';');
+  if(cambio&&ruta==='theme.js')cuerpo=interrumpir?'incompleto':nuevo;
+  res.writeHead(200,{'Content-Type':tipos[path.extname(ruta)],'Cache-Control':'no-store'});
+  res.end(cuerpo);
+});
+const nuevo=leer('theme.js').toString().replaceAll('\r\n','\n')+'\nwindow.edicionPrueba=2;';
+(async()=>{
+  const navegador=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']});
+  try{
+    await new Promise(resolve=>servidor.listen(0,'127.0.0.1',resolve));
+    const base='http://127.0.0.1:'+servidor.address().port+'/MetroEdu/';
+    const contexto=await navegador.newContext(),p=await contexto.newPage();
+    p.setDefaultTimeout(16000);
+    const errores=[];
+    p.on('pageerror',e=>errores.push(e.message));
+    const estado=t=>p.locator('#estado-local').filter({hasText:t}).waitFor();
+    await p.goto(base+'buscar.html?q=42Q01');
+    await p.click('#guardar-local');
+    await estado('Disponible sin conexión');
+    assert.ok(!peticiones.some(r=>r.endsWith('.pdf')||r.startsWith('planos/laminas/')));
+    p.on('console',m=>{if(m.type()==='error')console.log(m.text())});
+    p.on('requestfailed',r=>console.log(r.url(),r.failure()));
+    p.on('response',r=>{if(r.status()>=400)console.log(r.url(),r.status())});
+    await p.goto(base+'documentacion.html');
+    await p.locator('#esquema-n + button').click();
+    await p.locator('#esquema-n + button').filter({hasText:'Quitar'}).waitFor();
+    await contexto.setOffline(true);
+    await p.goto(base+'manual/#600-2');
+    await p.waitForSelector('#reader h2');
+    await p.locator('#reader img').first().evaluate(img=>img.decode());
+    await p.locator('.referencias a[href*="ut600-m1"][href*="42q01"]').first().click();
+    await p.waitForSelector('#armario-bt[open]');
+    assert.match(await p.innerText('#seleccion-bt'),/42Q01/);
+    await p.goBack();
+    await p.waitForSelector('.referencias a:focus');
+    await p.locator('.referencias a[href*="velocimetro"]').click();
+    await p.waitForSelector('#vista canvas[data-modelo=velocimetro]');
+    await p.goto(base+'buscar.html?q=74Q01');
+    await p.waitForSelector('#resultados article');
+    assert.ok(await p.evaluate(async()=> (await (await fetch('planos/referencias/panel-termicos-ut600-n.webp')).blob()).size>0));
+    for(const [pos,codigo] of [[17,'74Q01'],[18,'74Q02']]){
+      await p.goto(base+'planos.html?elemento=ut600-n2-arm-bt-n-cuadro-termicos-74q02-'+pos);
+      await p.waitForSelector('#armario-bt[open]');
+      assert.match(await p.innerText('#seleccion-bt'),new RegExp(codigo));
+    }
+    await p.goto(base);
+    await p.waitForSelector('#lienzo canvas');
+    await contexto.setOffline(false);
+    await estado('Disponible sin conexión');
+    cambio=structuredClone(manifiesto);
+    cambio.version='0123456789abcdef0123';
+    const recurso=cambio.base.find(r=>r.ruta==='theme.js');
+    recurso.sha=createHash('sha256').update(nuevo).digest('hex');
+    recurso.bytes=Buffer.byteLength(nuevo);
+    interrumpir=true;
+    peticiones.length=0;
+    await p.click('#recargar-web');
+    await estado('interrumpida');
+    assert.equal(await p.evaluate(()=>window.edicionPrueba),undefined);
+    assert.ok(await p.evaluate(async()=> (await (await fetch('theme.js')).text()).includes('metroedu.theme')));
+    interrumpir=false;
+    await p.click('#recargar-web');
+    await estado('Nueva edición');
+    await p.click('#recargar-web');
+    await p.waitForFunction(()=>window.edicionPrueba===2);
+    assert.ok(!peticiones.includes('vendor/three/three.module.min.js'));
+    assert.deepEqual(errores,[]);
+    console.log('Instalación, arranque sin red, regreso, fallo de integridad y actualización incremental correctos.');
+  }finally{await navegador.close();servidor.close();}
+})();

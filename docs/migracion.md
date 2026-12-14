@@ -16,11 +16,19 @@ Rama codex/metroedu-2. Base a4fa90a. Lee [arquitectura](arquitectura.md), [desar
 | 7. Cuadros | Completa | [Cuatro distribuciones BT](cuadros-3d.md), térmicos 3D frontales, selección sin conmutación y enlaces por montaje. |
 | 8. Navegación | Completa | [Cabecera e historial](navegacion-2.md) en las páginas públicas. Documentación reúne PDF, esquemas y láminas. |
 | 9. Búsqueda | Completa | [Índice y relevancia](busqueda.md) por sección, serie y coche, con agrupación y enlaces al lector. |
-| 10. Manuales | Pendiente | Resolver referencias estables sin perder la lectura. Validar contenidos existentes y conservar ilustraciones. |
-| 11. Instalación | Pendiente | PWA, descarga local selectiva y actualizaciones verificables. Comprobar recuperación tras interrupción. |
+| 10. Manuales | Completa | [Referencias verificadas](manuales-interactivos.md), selección de coche y vuelta al capítulo. |
+| 11. Instalación | Completa | [Copia local](instalacion.md), originales opcionales y actualización incremental con integridad. |
 | 12. Validación | Pendiente | Ejecutar ambas suites, medir red, memoria y renderizado en escritorio y móvil. Verificar publicación y versión. |
 
 ## Punto de reanudación
+
+Entrega de fases 10 y 11 del 14/12/2026. Seguir por la fase 12 de validación. Consultar [manuales interactivos](manuales-interactivos.md), [instalación](instalacion.md) y [desarrollo](desarrollo.md). Verificar memoria, rendimiento y gestos en escritorio y móvil físico. Probar instalación desde el sistema, poco espacio y varias ventanas. Publicar solo cuando lo indique el usuario. Regenerar edicion.js después de modificar los recursos, incluida la fecha de versión.
+
+El responsable confirmó 74Q01 para alumbrado de emergencia en N2 y N4 de UT 600 (posición 17). 74Q02 corresponde a limpieza (18). Se resolvió la revisión y se conservan los enlaces históricos y el esquema original. Las ocho referencias documentales de origen mantienen la guía importada intacta.
+
+Pasaron npm.cmd test, node tests/estudio.cjs y la prueba de instalación desde el puerto 3200 en un perfil temporal. Se comprobó el arranque en /MetroEdu/ sin red, la actualización tras fallo de integridad y los enlaces antiguos. La edición básica de esta entrega ocupa aproximadamente 4,27 MB antes de compresión, con 204 archivos. Los 40 originales opcionales se guardan bajo demanda. La entrada directa a Trenes estimó 235 748 bytes gzip. Sigue pendiente la validación física y en alojamiento real.
+
+## Historial
 
 Entrega de fases 8 y 9 del 14/12/2026. Seguir por la fase 10 de Manuales. Leer [navegación](navegacion-2.md), [búsqueda](busqueda.md) y [arquitectura](arquitectura.md). Integrar referencias verificadas por ID de objeto, montaje, vista y componente en el flujo de manual/manual.js. Preservar el texto, las imágenes explicativas y las sustituciones locales. Añadir pruebas de retorno a la lectura. No inventar relaciones técnicas ni implementar el reproductor avanzado.
 
@@ -28,7 +36,6 @@ Las seis páginas públicas comparten cabecera y barra de versión. Las rutas hi
 
 La primera suite registró ERR_CONNECTION_REFUSED al solicitar escena.mjs. Se amplió la cola del servidor de desarrollo de 5 a 128 conexiones pendientes. La batería npm.cmd test pasó con una instancia nueva en un puerto temporal. También pasaron node tests/estudio.cjs, la repetición de node tests/busqueda-web.cjs y git diff --check. El arranque directo de Trenes estimó 233 209 bytes gzip. Pendiente comprobar móvil físico y almacenamiento local en las fases correspondientes.
 
-## Historial
 
 Entrega de fases 6 y 7 del 14/12/2026. Seguir por la fase 8. Revisar primero el historial y los destinos de entrada.mjs, planos/navegacion.mjs y manual. Trasladar el bloque de láminas A3 de planos/visor.mjs y la descarga de originales a Documentación. Conservar enlaces y el regreso al capítulo, búsqueda o ficha de partida. Mantener el Estudio fuera de la navegación pública.
 

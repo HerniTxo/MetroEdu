@@ -74,6 +74,10 @@ export function equiparInterior(coche,instalar,montajes){
           detalle:rotulo, estado:serie600?'Según esquema':'Rótulos según fotografía', apartado:4,
           claveMontaje:repetido?codigo+'-'+orden:codigo
         });
+        if(serie600&&!cabina&&orden===17){
+          termico.estado='Referencia corregida';
+          termico.fuente+=' · Corrección confirmada por el responsable de MetroEdu, 14/12/2026';
+        }
         termico.polos=polos;
         termico.nombresAlternativos=ficha?.nombresAlternativos ?? [];
         termico.funciones=ficha?.funciones ?? [];

@@ -1,9 +1,12 @@
+import {prepararInstalacion,actualizarLocal} from './instalacion.mjs';
 import {cabecera} from './navegacion.mjs';
 const raiz = new URL('.', import.meta.url);
 
 async function actualizar(evento) {
   const boton = evento.currentTarget;
   boton.disabled = true;
+  try{if(await actualizarLocal())return;}
+  finally{boton.disabled=false;}
   const url = new URL(location.href);
   const recarga = new URL(url);
   recarga.hash = '';
@@ -35,6 +38,7 @@ async function mostrarBarra() {
   hoja.href = new URL('barra-version.css' + new URL(import.meta.url).search, raiz);
   document.head.append(hoja);
   barra.querySelector('#recargar-web').addEventListener('click', actualizar);
+  await prepararInstalacion(barra.firstElementChild);
 }
 
 if (window.self === window.top) {

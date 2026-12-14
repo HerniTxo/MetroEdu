@@ -18,8 +18,11 @@ assert.equal(consulta('freno')[0].tipo,'Manual');
 assert.equal(consulta('velocim',{tipo:'Biblioteca'})[0].id,'velocimetro');
 assert.equal(consulta('térmico').length,consulta('termico').length);
 assert.equal(consulta('sincoincidencias9999').length,0);
-const duplicados=consulta('74Q02',{serie:'600',coche:'N2'}).flatMap(g=>g.instalaciones);
-assert.deepEqual(duplicados.map(r=>r.id.slice(-2)).sort(),['17','18']);
+for(const coche of ['N2','N4'])for(const [q,n] of [['74Q01',17],['74Q02',18]]){
+  const filas=consulta(q,{serie:'600',coche}).flatMap(g=>g.instalaciones);
+  assert.equal(filas.length,1);
+  assert.ok(filas[0].info.includes('Posición '+n));
+}
 const puertas=consulta('puerta de viajeros',{serie:'600',coche:'M1'})[0];
 assert.equal(puertas.instalaciones.length,6);
 assert.ok(puertas.instalaciones.every(m=>m.id.startsWith('ut600-m1-')));

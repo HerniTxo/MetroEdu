@@ -47,7 +47,7 @@
   },
   {
     "id": "velocimetro",
-    "nombre": "Velocímetro 2D",
+    "nombre": "Velocímetro",
     "modulo": "velocimetro.js",
     "ubicacion": "Cabina · Pupitre de control",
     "series": [500, 550, 600],
