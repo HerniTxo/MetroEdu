@@ -8,23 +8,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     const errores=[];
     p.on('pageerror',e=>errores.push(e.message));
     p.setDefaultTimeout(7500);
-    await p.goto(url.href+'?vista=2d');
-    await p.click('#unidad2d');
-    for(const id of ['ut500-4','ut500-5','ut550-4','ut600-5']){
-      await p.selectOption('#unidad',id);
-      for(const vista of ['planta_bajo_bastidor','planta_cubierta','alzado_derecho','alzado_izquierdo']){
-        await p.selectOption('#vista',vista);
-        await p.waitForSelector('#papel svg');
-        const n=Number(id.at(-1));
-        assert.equal(await p.locator('#papel [data-component]').count(),n);
-        const orden=await p.locator('#papel [data-component]').evaluateAll(nodes=>nodes.map(el=>el.getBoundingClientRect().left));
-        assert.deepEqual(orden,[...orden].sort((a,b)=>vista==='alzado_derecho'?b-a:a-b));
-      }
-    }
-    await p.locator('#papel [data-component="ut600-n4"]').click();
-    await p.waitForFunction(()=>document.querySelector('#vista').value==='alzado_derecho');
-    assert.equal(await p.inputValue('#vista'),'alzado_derecho');
-    await p.click('#trenes');
+    await p.goto(url.href+'?elemento=ut600-n4&unidad=ut600-5');
     const canvas=p.locator('#lienzo canvas');
     await canvas.waitFor();
     await p.waitForFunction(()=>document.querySelector('#lienzo canvas').width>300);
@@ -73,15 +57,12 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     assert.ok(zoom.some(v=>v<escalas[0] && v>zoom.at(-1)));
     assert.ok(!fijo.equals(await canvas.screenshot()));
     assert.equal(await p.inputValue('#camara'),'abajo');
-    await p.getByText('Localizar en 2D').click();
-    await p.waitForSelector('[data-component="ut600-n4-bf-n"].activo');
-    assert.equal(await p.locator('.acotacion').count(),0);
-    assert.equal(await p.innerText('#seleccion2d'),'Bloque de freno N · BF-N');
+    assert.equal(await p.innerText('#seleccion3d'),'Bloque de freno N · BF-N');
     await p.goto(url.href+'?elemento=ut600-r5-bf-r&vista=2d');
-    await p.waitForSelector('[data-component="ut600-r5-bf-r"].activo');
-    assert.match(await p.innerText('#seleccion2d'),/Bloque de freno R/);
+    await p.waitForSelector('[data-id="ut600-r5-bf-r"][aria-pressed="true"]');
+    assert.match(await p.innerText('#seleccion3d'),/Bloque de freno R/);
+    assert.equal(await p.inputValue('#camara'),'abajo');
     await p.emulateMedia({reducedMotion:'reduce'});
-    await p.click('#trenes');
     await p.click('[data-id="ut600-r5-p1"]');
     await p.click('#aproximar');
     const directo=await canvas.screenshot();
@@ -110,15 +91,12 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     for(const [serie,hoja] of [[500,'e1'],[550,'e1'],[600,'e2']]){
       const id='ut'+serie+'-m1-apertura-p1-'+hoja;
       await p.goto(url.href+'?elemento='+id+'&vista=2d');
-      await p.waitForSelector('[data-component="'+id+'"].activo');
-      await p.click('#trenes');
       await p.waitForSelector('[data-id="'+id+'"][aria-pressed="true"]');
       assert.equal(await p.isChecked('[data-parte="derecho"]'),false);
       await p.click('#ver-cabina');
       await p.click('[data-id="ut'+serie+'-m1-pupitre"]');
       await p.click('[data-id="'+id+'"]');
-      await p.click('#dibujos');
-      await p.waitForSelector('[data-component="'+id+'"].activo');
+      assert.equal(await p.getAttribute('[data-id="'+id+'"]','aria-pressed'),'true');
     }
     await p.evaluate(async()=>{
       const { OrthographicCamera }=await import('./vendor/three/three.module.min.js');
@@ -136,45 +114,8 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       window.esperarFrame=()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
     });
     assert.match(await p.getAttribute('meta[name="viewport"]','content'),/user-scalable=no/);
-    await p.selectOption('#vista','planta_bajo_bastidor');
-    await p.evaluate(async()=>{
-      const m=document.querySelector('#marco');
-      const r=m.getBoundingClientRect();
-      const x=r.left+r.width/2, y=r.top+r.height/2;
-      window.enviarToque(m,'touchstart',[[1,x-30,y]]);
-      window.enviarToque(m,'touchstart',[[1,x-30,y],[2,x+30,y]],[[2,x+30,y]]);
-      window.enviarToque(m,'touchmove',[[1,x-60,y],[2,x+60,y]]);
-      window.enviarToque(m,'touchmove',[[1,x-80,y-15],[2,x+40,y-15]]);
-      window.enviarToque(m,'touchend',[],[[1,x-80,y-15],[2,x+40,y-15]]);
-      await window.esperarFrame();
-    });
-    assert.ok(parseInt(await p.getAttribute('#ajustar','data-zoom'))>100,'El plano 2D debe ampliarse al instante con pellizco');
-    await p.click('#ajustar');
-    await p.waitForTimeout(350);
-    await p.evaluate(async()=>{
-      const m=document.querySelector('#marco');
-      const r=m.getBoundingClientRect();
-      const x=r.left+8, y=r.top+8;
-      window.enviarToque(m,'touchstart',[[1,x,y]]);
-      window.enviarToque(m,'touchend',[],[[1,x,y]]);
-      window.enviarToque(m,'touchstart',[[2,x,y]]);
-      window.enviarToque(m,'touchend',[],[[2,x,y]]);
-    });
-    await p.waitForTimeout(350);
-    assert.equal(await p.getAttribute('#ajustar','data-zoom'),'250 %');
-    await p.evaluate(async()=>{
-      const m=document.querySelector('#marco');
-      const r=m.getBoundingClientRect();
-      const x=r.left+8, y=r.top+8;
-      window.enviarToque(m,'touchstart',[[3,x,y]]);
-      window.enviarToque(m,'touchend',[],[[3,x,y]]);
-      window.enviarToque(m,'touchstart',[[4,x,y]]);
-      window.enviarToque(m,'touchend',[],[[4,x,y]]);
-    });
-    await p.waitForTimeout(350);
-    assert.equal(await p.getAttribute('#ajustar','data-zoom'),'100 %');
-    await p.locator('[data-component="ut600-m1-bf-m"]').click();
-    await p.getByRole('button',{name:'Ver pieza en 3D'}).click();
+    await p.click('[data-id="ut600-m1-bf-m"]');
+    await p.getByRole('button',{name:'Aislar pieza'}).click();
     const preview=p.locator('dialog#pieza .escena canvas');
     await preview.waitFor();
     await p.evaluate(async()=>{
@@ -246,7 +187,6 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     const previewRecentrado=await p.evaluate(()=>window.camaras.at(-1));
     assert.ok(previewRecentrado && Math.abs(previewRecentrado.w-resPreview.a.w)<1e-3 && Math.abs(previewRecentrado.cx)<1e-3);
     await p.click('dialog#pieza form button');
-    await p.click('#trenes');
     await canvas.waitFor();
     await p.click('#encuadrar');
     await p.waitForTimeout(750);

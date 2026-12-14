@@ -1,18 +1,7 @@
-// Símbolo estático exclusivo del cuadro heredado. Se retira en fase 7.
-function simboloBT(n){
-  const polos=Array.from({length:n},(_,i)=>`<g transform="translate(${i*80} 0)">
-    <rect y="55" width="79" height="218" fill="#e1d7be"/>
-    <rect x="2" y="61" width="75" height="15" fill="#b73521"/>
-    <rect x="4" y="107" width="71" height="100" fill="#eee4ce"/>
-    <rect x="16" y="116" width="47" height="82" fill="#383432"/>
-    <rect x="19" y="110" width="42" height="38" fill="#191a1c"/>
-    <rect x="26" y="220" width="27" height="13" fill="#70231d"/>
-    <path d="M2 249h75 M2 262h75" stroke="#bcb097" stroke-width="6"/>
-  </g>`).join('');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 55 ${n*80} 218" stroke="#514b43">
-    ${polos}<rect x="7" y="116" width="${n*80-14}" height="17" rx="2" fill="#232427"/>
-  </svg>`;
-}
+import * as T from '../vendor/three/three.module.min.js';
+import {modelo} from '../models/termico.js';
+import {abrirSesion} from '../motor/sesion.mjs';
+import {iluminarPieza,liberarPieza,ajustarResolucion} from '../motor/grafica.mjs';
 import {destino} from './navegacion.mjs';
 import {navegarPanel} from './panel-navegable.mjs';
 
@@ -25,7 +14,43 @@ function crear(tag, texto, clase){
   return nodo;
 }
 
-export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion){
+// Una unidad de escena por píxel lógico. Las placas HTML gobiernan la distribución.
+function montarFrente(panel){
+  const sesion=abrirSesion(T);
+  const {canvas,renderer}=sesion;
+  const escena=new T.Scene(), tipos=new Map();
+  function liberar(){
+    liberarPieza(escena);
+    sesion.cerrarSesion();
+  }
+  try{
+    iluminarPieza(T,escena);
+    const ancho=panel.offsetWidth, alto=panel.offsetHeight;
+    const camara=new T.OrthographicCamera(0,ancho,alto,0,1,300);
+    camara.position.z=150;
+    for(const hueco of panel.querySelectorAll('.cuerpo-bt')){
+      const polos=Number(hueco.dataset.polos);
+      if(!tipos.has(polos)){
+        tipos.set(polos,modelo(T,{polos,subido:true,superior:'',inferior:''}));
+      }
+      const pieza=tipos.get(polos).clone();
+      pieza.scale.setScalar(28);
+      pieza.position.set(hueco.offsetLeft+hueco.offsetWidth/2,alto-hueco.offsetTop-hueco.offsetHeight/2,0);
+      escena.add(pieza);
+    }
+    canvas.tabIndex=-1;
+    canvas.setAttribute('aria-label','Cuadro de térmicos en 3D · frontal fijo');
+    panel.append(canvas);
+    ajustarResolucion(renderer,ancho,alto);
+    renderer.render(escena,camara);
+    return liberar;
+  }catch(error){
+    liberar();
+    throw error;
+  }
+}
+
+export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, volver){
   const cuadro=catalogo.montajes.get(armario.cuadroBT);
   const dialogo=$('armario-bt');
   const dibujo=$('dibujo-bt');
@@ -75,8 +100,8 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion){
       ficha.append(nota,grupo);
     }
     ficha.hidden=!ficha.childElementCount;
-    enlace.hidden=Boolean(termico);
-    enlace.href=destino(cuadro.id,vista,unidad);
+    enlace.textContent=termico?'Enlace al térmico':'Enlace al cuadro';
+    enlace.href=destino(termico?.id??cuadro.id,vista,unidad);
     if(desplazar){
       const {pieza}=entradas.get(id);
       navegador.centrar(pieza);
@@ -101,7 +126,7 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion){
       pieza.setAttribute('aria-label',nombre+(cartel?' · '+cartel:''));
       const dibujo=crear('span',null,'cuerpo-bt');
       dibujo.setAttribute('aria-hidden','true');
-      dibujo.innerHTML=simboloBT(polos);
+      dibujo.dataset.polos=polos;
       pieza.append(crear('span',cartel,'cartel-bt'),crear('span',codigo,'placa-bt'),
         dibujo,crear('span',detalle.replace(/^ALIMENTACION /,'ALIMENTA-\nCION ')
           .replace(/^(LIMPIA-|LAVA-)/,'$1\n'),'placa-bt'));
@@ -116,12 +141,22 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion){
     panel.append(fila);
   });
 
+  let liberar;
   dialogo.onclose=()=>{
+    dialogo.onclose=null;
     navegador.cancelar();
     parpadeo?.cancel();
+    liberar?.();
+    panel.remove();
+    volver();
   };
 
   if(!dialogo.open) dialogo.showModal();
+  try{liberar=montarFrente(panel);}
+  catch(error){
+    console.error(error);
+    $('nombre-armario-bt').textContent+=' · Vista 3D no disponible';
+  }
   navegador.encajar(false);
   dibujo.scrollTo(0,0);
   seleccionar(entradas.has(seleccion)?seleccion:null);

@@ -15,25 +15,14 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       if(!r.ok()) errores.push(r.url());
       recursos.push(r);
     });
-    await p.goto(url.href+'?vista=2d');
-    await p.waitForSelector('#papel svg');
+    await p.goto(url.href);
+    await p.waitForSelector('#lienzo canvas');
     const inicio=recursos.slice();
-    assert.ok(!inicio.some(r=>/three.module|\.pdf|\.png|\.webp/.test(r.url())));
+    assert.equal(inicio.filter(r=>r.url().includes('three.module')).length,1);
+    assert.ok(!inicio.some(r=>/\.(svg|pdf|png|webp)(\?|$)/.test(r.url())));
     const bytes=async lista=>(await Promise.all(lista.map(async r=>gzipSync(await r.body()).length))).reduce((a,b)=>a+b,0);
     const base=await bytes(inicio);
-    assert.ok(base<150000);
-    const zoom=()=>p.evaluate(()=>parseFloat(document.querySelector('#papel').style.width));
-    await p.click('#mas');
-    await p.waitForTimeout(70);
-    const medio=await zoom();
-    assert.ok(medio>100 && medio<150);
-    await p.click('#mas');
-    await p.waitForTimeout(360);
-    assert.equal(await zoom(),225);
-    await p.click('#ajustar');
-    await p.waitForTimeout(350);
-    assert.equal(await zoom(),100);
-    await p.click('#trenes');
+    assert.ok(base<350000);
     const canvas=p.locator('#lienzo canvas');
     await canvas.waitFor();
     const extra=await bytes(recursos.slice(inicio.length));
@@ -83,9 +72,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       await p.click('#individual');
       await canvas.waitFor();
     }
-    await p.click('#dibujos');
-    await p.waitForSelector('#papel svg');
-    assert.equal(await canvas.count(),0);
+    assert.equal(await p.locator('#dibujos,#vista,#papel svg').count(),0);
     assert.deepEqual(errores,[]);
   }finally{await browser.close();}
 })();

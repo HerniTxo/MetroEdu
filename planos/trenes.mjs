@@ -1,10 +1,10 @@
-import {accionesPuerta} from './modelos-puerta.mjs';
+import {accionesPuerta,plataCarroceria as plata} from './modelos-puerta.mjs';
 import { crearGenerador } from './generador.mjs';
 import { crearMarcas3D, marcasDeCoche } from './marcas.mjs';
 import { revestirPMR } from './senal-pmr.mjs';
 import interiores from '../datos/interiores.mjs';
 
-const plata=0xd4d8dd, naranja=0xea580c, negro=0x171f28, vidrio=0x344354;
+const naranja=0xea580c, negro=0x171f28, vidrio=0x344354;
 const lados=[-1,1];
 
 // Intersecciones del perfil YZ con el contorno delantero del alzado M.

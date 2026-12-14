@@ -158,8 +158,7 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
       return [view.apertura,view.solo];
     });
     assert.deepEqual(estado,[48,key]);
-    await p.click('#views button:text("2D")');
-    await p.waitForSelector('#image svg');
+    assert.equal(await p.locator('#views button:text("2D")').count(),0);
     await p.click('#views button:text("Coche")');
     await p.waitForSelector('#image canvas');
     await p.selectOption('#action','abrir');

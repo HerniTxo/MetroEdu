@@ -181,15 +181,14 @@ function cancel(){
 }
 $('cancel').onclick=cancel;
 function modes(f){
-  if(f.coche)return !f.padre&&['caja','cubierta','bajos','bogies'].includes(f.zona)?
-    ['3D','2D','Coche']:['3D','Coche'];
+  if(f.coche)return ['3D','Coche'];
   return ['3D','Prueba'];
 }
 async function openItem(f,next=modes(f)[0],note){
   if(loading||!form.hidden&&$('text').value&&!confirm('¿Descartar el comentario sin guardar?'))return false;
   loading=true;
   stop();cancel();panel();
-  const frontalAntiguo=f.modulo&&next==='2D';
+  const frontalAntiguo=next==='2D';
   item=f;mode=frontalAntiguo?'3D':next;all=false;
   $('source').selectedIndex=f.coche?1:0;
   if(f.coche)$('car').value=f.coche;
@@ -278,7 +277,6 @@ function desplazar(dx,dy){
 controlarCamara({canvas:stage,eventos:new AbortController()},{
   habilitada:()=>!loading&&form.hidden&&mode!=='Prueba'&&!!viewer.view,
   girar(dx,dy){
-    if(mode==='2D')return desplazar(dx,dy);
     const v=viewer.view;
     v.yaw-=dx*.008;
     v.pitch=Math.max(-1.55,Math.min(1.55,v.pitch+dy*.008));
@@ -292,7 +290,7 @@ controlarCamara({canvas:stage,eventos:new AbortController()},{
     const k=1-v.zoom/antes;
     v.x+=k*(mx/stage.clientWidth-v.x)+dx/stage.clientWidth;
     v.y+=k*(-my/stage.clientHeight-v.y)-dy/stage.clientHeight;
-    if(mode!=='2D')v.yaw-=giro;
+    v.yaw-=giro;
     actualizarCara();
   },
   doble(){if(!tool)$('fit').click()},
@@ -402,7 +400,7 @@ $('close').onclick=()=>document.querySelector('dialog').close();
 const [id,requested]=location.hash.slice(1).split('/');
 const initial=objects.get(id)||library[1];
 // Los enlaces históricos 2D siguen siendo válidos para las revisiones anteriores.
-await openItem(initial,modes(initial).includes(requested)||requested==='2D'&&initial.modulo?requested:undefined);
+await openItem(initial,modes(initial).includes(requested)||requested==='2D'?requested:undefined);
 let notesVersion=initialNotes;
 async function refresh(){
   try{

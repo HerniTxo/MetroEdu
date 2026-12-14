@@ -28,7 +28,7 @@ Las agujas interpolan desde el ángulo visible durante 300 ms. La revisión de p
 
 [Inversor](../models/inversor.js) construye las dos variantes registradas en [modelos](../datos/modelos.mjs). Los HTML históricos redirigen a las fichas. Para cambiar el mando usar la transición del grupo desde su pose visible, incluso cuando otra acción interrumpe el recorrido. Comprobar neutro, inserción, ambos sentidos y retirada. No añadir un visor HTML por variante.
 
-Los SVG de escalas y rótulos viven dentro del modelo. El símbolo de los cuadros BT se mantiene temporalmente en planos/cuadro-bt.mjs hasta la fase 7. Sin WebGL la ficha conserva los textos y controles y avisa de que falta la imagen.
+Los SVG de escalas y rótulos viven dentro del modelo. Los [cuadros BT](cuadros-3d.md) reutilizan el térmico con cámara frontal fija. Sin WebGL la ficha conserva los textos y controles y avisa de que falta la imagen.
 
 ## Validación
 

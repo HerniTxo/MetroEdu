@@ -1,8 +1,8 @@
-# Trenes 3D · fase 6 en curso
+# Trenes 3D · fase 6
 
 ## Entrada y destinos
 
-[Visor](../planos/visor.mjs) abre planos.html en 3D. Si falta un destino, se elige M1. La entrada normal oculta el selector del plano. El visor, la pieza aislada y los planos heredados ya no dibujan cotas. Conservar los datos geométricos y los originales.
+[Visor](../planos/visor.mjs) abre planos.html en 3D. Si falta un destino, se elige M1. El recorrido interactivo usa exclusivamente geometría 3D. El visor, la pieza aislada y los planos heredados ya no dibujan cotas. Conservar los datos geométricos y los originales.
 
 - [Unidad desde cubierta](../planos.html?unidad=ut600-5&alcance=unidad&camara=arriba). Sin elemento, alcance=unidad muestra la composición. Se admiten ut500-4, ut500-5, ut550-4 y ut600-5.
 - [Coche desde bajos](../planos.html?elemento=ut600-m1&unidad=ut600-5&camara=abajo). Al indicar elemento se resuelve su coche y se prefiere la unidad solicitada si contiene ese coche.
@@ -13,10 +13,14 @@
 
 Al seleccionar un montaje exterior con posición propia, Aislar pieza abre [la previsualización](../planos/preview.mjs). La [escena](../planos/escena.mjs) suspende el tren mientras se usa el lienzo compartido. Al cerrar se reanuda únicamente si sigue siendo la escena activa. Conservar el estado de cámara, selección y capas. No reconstruir el tren al cerrar el diálogo. Si falla la apertura, devolver el control al tren.
 
-## Cómo continuar
+## Compatibilidad y materiales
 
-1. Inventariar los destinos interiores que todavía dependen de planos porque carecen de modelo3d o armarioModular. Definir su cámara o referencia 3D antes de retirar la proyección. Revisar también los recortes de tren del Estudio.
-2. Mantener de momento vista=2d para enlaces explícitos y el plano de emergencia ante errores de WebGL. Migrar los recorridos de tests/planos-web.cjs, tests/generador.cjs, tests/trenes.cjs y tests/validacion.cjs a comprobaciones de cámara, selección y capas. Después convertir las URL antiguas en destinos 3D. Los tamaños de la prueba de validación corresponden al arranque heredado.
-3. Los originales y láminas A3 se trasladarán a su página en fase 8. Revisar el retorno desde una lámina antes de retirar sus accesos. Los cuadros BT corresponden a la fase 7.
+Los enlaces vista=2d se resuelven en 3D. Una cámara explícita válida tiene prioridad. El montaje determina el costado, los bajos, la cubierta o el extremo. En el interior se retira el techo y se aproxima la cámara. Si se pide un componente sin proyección individual, se identifica su referencia y se conserva el identificador original para compartir. Los cuadros y térmicos se abren mediante el armario correspondiente. El Estudio trabaja con pieza o coche. En las revisiones antiguas consultar la captura original.
 
-Con el servidor activo ejecutar node tests/navegacion.cjs. Comprueba las cuatro composiciones desde cubierta, los bajos del coche, la selección y el retorno desde una pieza mediante comparación de capturas. Repetir npm.cmd test y node tests/estudio.cjs por separado. Falta validar en móvil físico.
+Las hojas de viajeros y de cabina usan plataCarroceria de [modelos de puerta](../planos/modelos-puerta.mjs), el mismo 0xd4d8dd que la envolvente. Mantener el color común para el perfil simplificado y el completo. El cristal, las juntas, las bandas y los perfiles conservan sus materiales.
+
+Las 33 láminas A3 siguen disponibles como originales y enlazan con cámaras. La fase 8 debe trasladarlas junto con los PDF a Documentación. Sin WebGL se conservan el aviso, las fichas enlazadas, el buscador y los documentos. Los SVG originales permanecen en disco. No generar una segunda geometría para esta situación.
+
+## Validación
+
+Con el servidor activo ejecutar npm.cmd test y después node tests/estudio.cjs. tests/planos-web.cjs verifica los originales, el aviso sin WebGL y las cámaras móviles para seis modelos. tests/trenes.cjs cubre capas, gestos y geometría. tests/generador.cjs verifica los colores de las hojas. tests/navegacion.cjs comprueba las cuatro composiciones, enlaces antiguos, retorno desde pieza por comparación de capturas y [cuadros BT](cuadros-3d.md). tests/validacion.cjs mide la entrada directa 3D. No comparar sus bytes iniciales con los del anterior arranque SVG.

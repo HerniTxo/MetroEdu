@@ -9,12 +9,9 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     p.setDefaultTimeout(7500);
     const errores=[];
     p.on('pageerror',e=>errores.push(e.message));
-    await p.goto(url.href+'?vista=2d');
     const id='ut500-m1-p1';
-    await p.locator('[data-component="'+id+'"]').click();
-    assert.ok(!await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('three.module'))));
-    await p.click('#mas');
-    await p.click('#ficha button');
+    await p.goto(url.href+'?elemento='+id);
+    await p.getByRole('button',{name:'Aislar pieza'}).click();
     const canvas=p.locator('dialog canvas');
     await canvas.waitFor();
     assert.equal(await p.locator('#cotas-pieza').count(),0);
@@ -24,15 +21,10 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     const lienzoInicial=await canvas.elementHandle();
     await p.keyboard.press('Escape');
     await p.waitForSelector('dialog canvas',{state:'detached'});
-    assert.equal(await p.getAttribute('#ajustar','data-zoom'),'150 %');
-    assert.equal(await p.getAttribute('.activo','data-component'),id);
-
-    await p.click('#trenes');
     await p.waitForSelector('#lienzo canvas');
+    assert.equal(await p.getAttribute('[data-id="'+id+'"]','aria-pressed'),'true');
     assert.ok(await lienzoInicial.evaluate(n=>n===document.querySelector('#lienzo canvas')));
-    await p.click('#dibujos');
-    await p.waitForSelector('#papel svg');
-    await p.click('#ficha button');
+    await p.getByRole('button',{name:'Aislar pieza'}).click();
     await canvas.waitFor();
     assert.ok(await lienzoInicial.evaluate(n=>n===document.querySelector('dialog canvas')));
     await p.keyboard.press('Escape');
@@ -96,6 +88,11 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const {accionesPuerta}=await import('/planos/modelos-puerta.mjs');
       const primera=accionesPuerta(a),segunda=accionesPuerta(b);
       const otra=accionesPuerta(motor.pieza('ut600-m1-p1'));
+      for(const puerta of [primera,segunda,otra,accionesPuerta(motor.pieza('ut550-m1-p1'))]){
+        for(const hoja of ['hoja-a','hoja-b']){
+          comprobar(puerta.componentes.get(hoja).material.color.getHex()===0xd4d8dd,'Gris de carrocería');
+        }
+      }
       const tecla=(obj,cara='exterior')=>obj.componentes.get('pulsador/'+cara+'/tecla').position.z;
       const z=tecla(primera),otroZ=tecla(segunda),interior=tecla(otra,'interior');
       comprobar(a.userData.objeto==='tren-puerta-faiveley'&&b.userData.objeto===a.userData.objeto &&

@@ -19,7 +19,7 @@ dialog h2{margin:0}
 [data-theme=dark] #lienzo{background:radial-gradient(#3f5064,#18232f)}
 #visor-tren small{color:var(--muted)}
 @media(max-width:480px){header .grupo button{font-size:14px;padding-inline:8px}}
-nav,header,.barra,.tren,#semis,.grupo,#checks{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,header,.barra,.tren,#semis,.grupo{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 nav{min-height:64px;padding:12px 0;border-bottom:1px solid var(--border);font-size:15px;gap:18px}
 nav strong{margin-right:auto}
 header,.barra,.tren{justify-content:space-between}
@@ -49,7 +49,7 @@ button:disabled{opacity:.45}
 .mandos-visor .grupo{gap:4px}
 .mandos-visor button{pointer-events:auto;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:var(--panel);box-shadow:0 1px 3px #0002}
 .mandos-visor button:hover:not(:disabled),.limpiar-seleccion:hover{background:var(--selected)}
-#dibujos,#trenes{font-size:12px;font-weight:750}
+#trenes{font-size:12px;font-weight:750}
 .limpiar-seleccion{position:absolute;inset:10px 10px auto auto;z-index:2;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;font-size:21px}
 .mandos-visor button svg{width:17px;height:17px}
 @media(pointer:coarse){.mandos-visor button{width:40px;height:40px}}
@@ -60,14 +60,10 @@ button:disabled{opacity:.45}
 }
 #marco{height:clamp(300px,42vh,540px);overflow:auto;background:white;border-block:1px solid var(--border);cursor:grab;overscroll-behavior:contain;touch-action:none}
 body.a3 #marco{height:65vh}
-#papel,#papel>svg,#papel>img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
-[data-component]{cursor:pointer;fill:transparent;stroke:none;vector-effect:non-scaling-stroke}
-[data-component]:hover,[data-component].activo{stroke:#00796e;stroke-width:2px;fill:#05cdb933}
-[data-component].activo{stroke-width:3px;fill:#09c3a84d}
+#papel,#papel>img{display:block;width:100%;height:100%;object-fit:contain;user-select:none;-webkit-user-drag:none}
 details,#lista{border-top:1px solid var(--border)}
 summary{padding:14px 16px;cursor:pointer;font-weight:600}
-#checks{gap:0 16px;padding:0 16px 10px}
-#checks label,footer label{display:flex;gap:6px;min-height:44px;align-items:center}
+footer label{display:flex;gap:6px;min-height:44px;align-items:center}
 input{accent-color:var(--accent);width:18px;height:18px}
 #ficha{padding:18px;overflow-wrap:anywhere}
 #ficha p{margin:6px 0}
@@ -87,7 +83,6 @@ input{accent-color:var(--accent);width:18px;height:18px}
  .barra a{font-size:14px}footer{align-items:center}
  .barra .grupo{gap:2px}.barra button{padding-inline:8px}
 }
-#papel>svg{overflow:visible}
 .buscar{margin-bottom:14px;padding:10px 14px}
 #buscar-termicos{width:100%;height:44px;background:var(--surface);border:1px solid var(--border);border-radius:8px;color:var(--text);font:inherit;padding:0 12px}
 #resultados-termicos{max-height:38vh;overflow:auto;list-style:none;padding:0;margin:0}
@@ -107,7 +102,7 @@ input{accent-color:var(--accent);width:18px;height:18px}
   touch-action:none;user-select:none;cursor:grab;background:#83919d;
   border:3px solid #536474;border-radius:4px;
 }
-.panel-bt{width:max-content}
+.panel-bt{position:relative;width:max-content}
 .fila-bt{display:flex;gap:3px;padding:5px 8px 8px}
 #dibujo-bt .termico-bt{
   flex:none;width:max(66px,calc(var(--polos) * 28px + 18px));min-width:0;
@@ -123,4 +118,4 @@ input{accent-color:var(--accent);width:18px;height:18px}
 .cuerpo-bt{
   display:block;width:calc(var(--polos) * 28px);justify-self:center;
 }
-.cuerpo-bt svg{width:100%;height:auto;display:block;pointer-events:none}
+.panel-bt canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

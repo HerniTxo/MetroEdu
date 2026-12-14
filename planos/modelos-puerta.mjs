@@ -1,5 +1,7 @@
 import {indexarComponentes} from '../motor/componentes.mjs';
 
+export const plataCarroceria=0xd4d8dd;
+
 const faiveley = Object.freeze({tipo:'puerta-faiveley',proveedor:'Faiveley', hoja:'derecha', series:'500–550'});
 const ife = Object.freeze({tipo:'puerta-ife',proveedor:'IFE', hoja:'izquierda', series:'600'});
 

@@ -1,5 +1,6 @@
 // Geometría local en milímetros. Los detalles sin cota son aproximados.
-const metal=0xc6ced4, claro=0xe9ecef, acero=0x667380, oscuro=0x303b46;
+import {plataCarroceria as claro} from './modelos-puerta.mjs';
+const metal=0xc6ced4, acero=0x667380, oscuro=0x303b46;
 const negro=0x171f28, vidrio=0x2c4050, naranja=0xea580c;
 const lados=[-1,1];
 
@@ -30,7 +31,7 @@ export function puerta({T,forma,caja,a,m,simple,g}) {
     identificar(marco(caja(negro,0,0,z-8,1240,2050,18)),'marco-interior','marco interior');
     for(const lado of lados){
       const nombre=lado<0?'hoja-a':'hoja-b';
-      identificar(caja(0xd4d8dd,lado*300,-10,z-20,588,2020,10),nombre+'/cara-interior',nombre+' · cara interior');
+      identificar(caja(claro,lado*300,-10,z-20,588,2020,10),nombre+'/cara-interior',nombre+' · cara interior');
       identificar(caja(0x344354,lado*300,425,z-30,440,1000,12),nombre+'/luna-interior',nombre+' · luna interior');
     }
   }

@@ -8,13 +8,12 @@ import {recursoModelo} from '../datos/modelos.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import {crearGenerador} from '../planos/generador.mjs';
 import {montarTren} from '../planos/trenes.mjs';
-import {proyectar} from '../planos/proyeccion.mjs';
 
 const image=document.querySelector('#image');
 const cam=new T.OrthographicCamera();
 const scene=new T.Scene();
 iluminarPieza(T,scene);
-let puerta,instalada,root,renderer,cleanup,box,center,radius,axis,svg;
+let puerta,instalada,root,renderer,cleanup,box,center,radius,axis;
 const nodes=new Map();
 export let indice;
 export let view;
@@ -33,7 +32,7 @@ export function dispose(){
   box?.dispose();
   nodes.clear();
   indice=referencias(nodes,null);
-  instalada=puerta=root=svg=axis=box=null;
+  instalada=puerta=root=axis=box=null;
   image.replaceChildren();
 }
 export async function build(item,mode,data,cat){
@@ -52,24 +51,6 @@ export async function build(item,mode,data,cat){
     const f=structuredClone(item);
     root=identificarPivotes(await mod.modelo(T,f));
     cleanup=()=>liberarPieza(root);
-  }else if(mode==='2D'){
-    const car=cat.coches.get(item.coche);
-    const side=item.zona==='caja'?'alzado_'+item.lado:
-      item.zona==='cubierta'?'planta_cubierta':'planta_bajo_bastidor';
-    const url='/Planos_3D_coches/SVG/livery_color/'+data.cars[car.modelo].folder+'/'+side+'.svg';
-    const xml=await (await fetch(url)).text();
-    svg=new DOMParser().parseFromString(xml,'image/svg+xml').documentElement;
-    if(svg.localName!=='svg'||svg.querySelector('script,foreignObject'))throw Error('Plano no disponible');
-    const zones=proyectar(svg,side,car,cat);
-    const zone=zones.find(z=>z.item.id===item.id);
-    if(!zone)throw Error('Sin proyección individual');
-    const [x,y,w,h]=['x','y','width','height'].map(k=>Number(zone.node.getAttribute(k)));
-    for(const z of zones)z.node.remove();
-    svg.setAttribute('viewBox',[x,y,w,h].join(' '));
-    svg.setAttribute('preserveAspectRatio','xMidYMid meet');
-    image.append(svg);
-    reset();
-    return options;
   }else if(mode==='Coche'){
     const unit=[...cat.unidades.values()].find(u=>u.coches.some(c=>c.id===item.coche));
     const train=montarTren(T,data,cat,unit,item.coche);
@@ -115,10 +96,6 @@ const original=new WeakMap();
 export function draw(selected,cara){
   if(!view)return;
   const {zoom,x,y,yaw,pitch,time}=view;
-  if(svg){
-    svg.style.transform='translate('+x*100+'%,'+y*100+'%) scale('+zoom+')';
-    return;
-  }
   if(!root||!renderer)return;
   const control=puerta||instalada;
   control?.aplicar({cara,apertura:view.apertura/100,pulsacion:view.pulsacion/100});
@@ -178,17 +155,7 @@ export async function capture(rect){
   const ctx=canvas.getContext('2d');
   ctx.fillStyle='#e7edf1';
   ctx.fillRect(0,0,canvas.width,canvas.height);
-  if(svg){
-    const copy=svg.cloneNode(true);
-    copy.style.transform='';
-    copy.setAttribute('width',canvas.width);
-    copy.setAttribute('height',canvas.height);
-    const img=new Image();
-    img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(copy));
-    await img.decode();
-    const {zoom,x,y}=view;
-    ctx.drawImage(img,canvas.width*(x+(1-zoom)/2),canvas.height*(y+(1-zoom)/2),canvas.width*zoom,canvas.height*zoom);
-  }else if(root){
+  if(root){
     renderer.render(scene,cam);
     ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
   }else return null;

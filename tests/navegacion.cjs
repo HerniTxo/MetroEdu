@@ -7,6 +7,7 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     const p=await browser.newPage();
     p.setDefaultTimeout(6000);
     const errores=[];
+    p.on('console',m=>{if(m.type()==='error')console.error(m.text())});
     p.on('pageerror',e=>errores.push(e.message));
     const abrir=q=>p.goto(base.href+q);
     const visorEnPantalla=pagina=>pagina.waitForFunction(()=>{
@@ -50,9 +51,9 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await p.waitForSelector('#aproximar');
     await visorEnPantalla(p);
     await abrir('?elemento=ut500-n4-p2&vista=2d&unidad=ut500-5');
-    await p.waitForSelector('[data-component="ut500-n4-p2"].activo');
+    await p.waitForSelector('[data-id="ut500-n4-p2"][aria-pressed="true"]');
     assert.equal(await p.inputValue('#unidad'),'ut500-5');
-    assert.equal(await p.inputValue('#vista'),'alzado_derecho');
+    assert.equal(await p.inputValue('#camara'),'derecho');
     await abrir('?elemento=ut600-m1-bf-m-panel-b1');
     await p.waitForSelector('#aviso:not([hidden])');
     assert.match(await p.innerText('#aviso'),/Sin proyección/);
@@ -63,12 +64,9 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
       assert.equal(await p.locator('#buscar,#biblioteca,#documentacion').count(),0);
     }
     await abrir('?elemento=ut600-m1-pupitre&vista=2d');
-    await p.waitForSelector('[data-component="ut600-m1-pupitre"].activo');
-    const funcion=await p.innerText('#funcion2d');
-    assert.match(funcion,/control de la conducción/);
-    await p.click('#trenes');
-    await p.waitForSelector('#funcion3d:visible');
-    assert.equal(await p.innerText('#funcion3d'),funcion);
+    await p.waitForSelector('[data-id="ut600-m1-pupitre"][aria-pressed="true"]');
+    assert.match(await p.innerText('#funcion3d'),/control de la conducción/);
+    assert.equal(await p.locator('#dibujos,#vista,#papel svg').count(),0);
     await p.locator('[data-id="ut600-m1-butaca"]').press('Enter');
     assert.equal(await p.textContent('#funcion3d'),'');
     assert.ok(await p.isHidden('#funcion3d'));
@@ -94,13 +92,39 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await movil.waitForSelector('#armario-bt[open]');
     assert.match(await movil.innerText('#seleccion-bt'),/42Q01/);
     const termico=movil.locator('.termico-bt[aria-current="true"]');
+    const frontal=movil.locator('.panel-bt canvas');
+    await frontal.waitFor();
+    assert.equal(await movil.locator('.cuerpo-bt svg').count(),0);
+    const original=await frontal.elementHandle();
     const anterior=await termico.innerHTML();
     await termico.press('Enter');
     await termico.press('Space');
     assert.equal(await termico.innerHTML(),anterior);
     assert.equal(await termico.getAttribute('aria-pressed'),null);
     assert.doesNotMatch(await movil.innerText('#seleccion-bt'),/Encendido|Apagado/);
+    await movil.locator('.termico-bt').first().tap();
+    assert.match(await movil.innerText('#seleccion-bt'),/08Q01/);
+    assert.match(await movil.getAttribute('#enlace-bt','href'),/08q01/);
+    await movil.keyboard.press('Escape');
+    await movil.waitForSelector('#lienzo canvas');
+    assert.ok(await original.evaluate(n=>n===document.querySelector('#lienzo canvas')));
     await movil.close();
+    for(const [id,n] of [['ut500-m1-arm-bt-m-cuadro-termicos',49],['ut550-n2-arm-bt-n-cuadro-termicos',33],['ut600-n2-arm-bt-n-cuadro-termicos',28]]){
+      await abrir('?elemento='+id+'&vista=2d');
+      const frente=p.locator('.panel-bt canvas');
+      await frente.waitFor({timeout:9500});
+      assert.equal(await p.locator('.termico-bt').count(),n);
+      assert.equal(await p.locator('.panel-bt canvas').count(),1);
+      const region=p.locator('#dibujo-bt');
+      const ancho=await frente.evaluate(c=>c.getBoundingClientRect().width);
+      await region.press('+');
+      await p.waitForTimeout(500);
+      assert.ok(await frente.evaluate(c=>c.getBoundingClientRect().width)>ancho);
+      await p.locator('.termico-bt').last().press('Enter');
+      assert.equal(await p.locator('.termico-bt[aria-current="true"]').count(),1);
+      await p.keyboard.press('Escape');
+      await p.waitForSelector('#lienzo canvas');
+    }
     assert.deepEqual(errores,[]);
   }finally{await browser.close();}
 })();

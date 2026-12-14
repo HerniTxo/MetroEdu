@@ -1,6 +1,7 @@
 import {movimiento} from './movimiento.mjs';
 
 export function navegarPanel(marco, panel, {ajustar}){
+  const eventos=new AbortController();
   const transicion=movimiento();
   const puntos=new Map();
   let escala=1, arrastre=false, inicio;
@@ -38,6 +39,8 @@ export function navegarPanel(marco, panel, {ajustar}){
     if(animar) transicion.iniciar(aplicar);
     else aplicar(1);
   }
+  const observador=new ResizeObserver(()=>encajar(false));
+  observador.observe(marco);
   ajustar.onclick=()=>encajar();
   marco.onwheel=e=>{
     e.preventDefault();
@@ -105,7 +108,7 @@ export function navegarPanel(marco, panel, {ajustar}){
       const p=punto(e.touches[0]);
       toque={tipo:1,x:p.x,y:p.y,inicioX:p.x,inicioY:p.y};
     }
-  },{passive:false});
+  },{passive:false,signal:eventos.signal});
   marco.addEventListener('touchmove',e=>{
     e.preventDefault();
     if(e.touches.length===2){
@@ -122,7 +125,7 @@ export function navegarPanel(marco, panel, {ajustar}){
       marco.scrollBy(toque.x-p.x,toque.y-p.y);
       toque.x=p.x; toque.y=p.y;
     }
-  },{passive:false});
+  },{passive:false,signal:eventos.signal});
   const finToque=e=>{
     if(e.touches.length===0){
       multitoque=false;
@@ -131,11 +134,18 @@ export function navegarPanel(marco, panel, {ajustar}){
     }else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1])};
     else toque=null;
   };
-  marco.addEventListener('touchend',finToque,{passive:false});
-  marco.addEventListener('touchcancel',finToque,{passive:false});
+  marco.addEventListener('touchend',finToque,{passive:false,signal:eventos.signal});
+  marco.addEventListener('touchcancel',finToque,{passive:false,signal:eventos.signal});
   return {
     encajar,
-    cancelar:()=>{transicion.cancelar();puntos.clear();arrastre=false;},
+    cancelar:()=>{
+      observador.disconnect();
+      eventos.abort();
+      ajustar.onclick=marco.onwheel=marco.onkeydown=null;
+      marco.onpointerdown=marco.onpointermove=marco.onpointerup=marco.onpointercancel=null;
+      transicion.cancelar();
+      puntos.clear();
+    },
     permiteClic:e=>e.detail===0 || !arrastre,
     centrar:pieza=>{
       const rect=pieza.getBoundingClientRect(), marcoRect=marco.getBoundingClientRect();

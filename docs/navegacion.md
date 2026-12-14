@@ -11,7 +11,7 @@ Cada montaje tendrá un identificador estable y único. Conservarlo al cambiar l
 | Representación concreta | Añadir `&vista=2d` o `&vista=3d` para entrar directamente. |
 | Texto de origen | Conservar el documento, el ancla del apartado y la posición de lectura en el historial. |
 
-La fase 7 admite enlaces como [BF-M en el coche M1 de la UT 600](../planos.html?elemento=ut600-m1-bf-m&vista=3d). El parámetro opcional `unidad=ut500-5` distingue la composición de cinco coches en la serie 500. La selección se carga sin mover la cámara. «Acercarse» inicia la transición. Si falta WebGL se ofrece el plano 2D. Un identificador desconocido muestra un aviso y abre la vista general.
+Trenes admite enlaces como [BF-M en el coche M1 de la UT 600](../planos.html?elemento=ut600-m1-bf-m&vista=3d). El parámetro opcional `unidad=ut500-5` distingue la composición de cinco coches en la serie 500. La selección se carga sin mover la cámara. «Acercarse» inicia la transición. vista=2d se traduce a una cámara del modelo. Si falta WebGL se conserva la información textual. Un identificador desconocido muestra un aviso y abre la vista general.
 
 Al abrir un enlace directo en 3D, la página centra el lienzo y sus mandos en la ventana una vez cargada la escena. El lienzo se ajusta a la altura disponible en pantallas bajas. Los enlaces a térmicos muestran el recorrido del armario antes de abrir el cuadro.
 
@@ -20,7 +20,7 @@ Al abrir un enlace directo en 3D, la página centra el lienzo y sus mandos en la
 1. Resolver el identificador desde una guía, una ficha, la búsqueda o el propio dibujo. Consultar las relaciones de ubicación para localizar el coche, el armario o zona exterior y el panel.
 2. Si se solicita una vista, cargarla directamente. En el recorrido guiado, mostrar el coche, enfocar el equipo, representar su apertura si procede, mostrar el panel completo y resaltar la pieza. Permitir saltar el recorrido.
 3. Mantener sincronizadas la selección del dibujo, la lista y la ficha. Ofrecer enlaces a los apartados documentales de origen. Al volver, restaurar la lectura y el foco. Evitar entradas de historial por cada fotograma o paso interno.
-4. Si falta WebGL, ofrecer el esquema 2D disponible. Si falta la representación, mostrar la ficha y las vistas disponibles. Ante un identificador desconocido, indicar el problema y ofrecer la búsqueda. Evitar redirigir a otro equipo por similitud.
+4. Si falta WebGL, mantener la búsqueda y el contenido textual. Si falta la representación, mostrar la ficha y las vistas disponibles. Ante un identificador desconocido, indicar el problema y ofrecer la búsqueda. Evitar redirigir a otro equipo por similitud.
 
 ## Contrato de integración
 

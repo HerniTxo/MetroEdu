@@ -12,8 +12,8 @@ Rama codex/metroedu-2. Base a4fa90a. Lee [arquitectura](arquitectura.md), [desar
 | 3. Objetos | Completa | [Componentes y montajes](componentes-3d.md), acciones independientes en piezas y lotes, pivotes y perfiles BT identificables. |
 | 4. Estudio | Completa | Controles, [notas y filtros](estudio/comentarios.md), comparación, cámaras por cara y conflictos de escritura en almacén temporal. |
 | 5. Biblioteca | Completa | [22 fichas 3D](biblioteca-3d.md) en el mismo lienzo, inversores integrados y frontales por cámara. |
-| 6. Trenes | En curso | [Trenes 3D](trenes-3d.md) por defecto, cámaras por URL y piezas aisladas sin cotas. Pendientes interiores y retirada del recorrido heredado. |
-| 7. Cuadros | Iniciada | Selección sin conmutación implementada. Sustituir cuerpos SVG por geometría 3D frontal y probar teclado, tacto y enlaces a térmicos. |
+| 6. Trenes | Completa | [Trenes 3D](trenes-3d.md), enlaces antiguos por cámara, puertas del tono de la carrocería y Estudio sin recortes SVG. |
+| 7. Cuadros | Completa | [Cuatro distribuciones BT](cuadros-3d.md), térmicos 3D frontales, selección sin conmutación y enlaces por montaje. |
 | 8. Navegación | Pendiente | Cabecera común, historial y página de originales. Auditar enlaces a imágenes y PDF. |
 | 9. Búsqueda | Pendiente | Generar índices, agrupar montajes y verificar la matriz de relevancia descrita en arquitectura. |
 | 10. Manuales | Pendiente | Resolver referencias estables sin perder la lectura. Validar contenidos existentes y conservar ilustraciones. |
@@ -22,9 +22,15 @@ Rama codex/metroedu-2. Base a4fa90a. Lee [arquitectura](arquitectura.md), [desar
 
 ## Punto de reanudación
 
-Entrega de fases 5 y 6 del 14/12/2026. Seguir por los interiores pendientes de [Trenes](trenes-3d.md). La Biblioteca ya comparte el motor para las 22 fichas. Sin WebGL conserva textos y controles. Las marcas 2D antiguas del Estudio se consultan en la captura original. Se revisaron las fichas en Chromium con ventana móvil y se probó el retorno al tren mediante capturas idénticas. Pasaron npm.cmd test, node tests/estudio.cjs y git diff --check. La primera ejecución agotó el tiempo de espera del SVG en tests/trenes.cjs. Pasaron tanto la repetición aislada como la suite completa. Pendiente móvil físico.
+Entrega de fases 6 y 7 del 14/12/2026. Seguir por la fase 8. Revisar primero el historial y los destinos de entrada.mjs, planos/navegacion.mjs y manual. Trasladar el bloque de láminas A3 de planos/visor.mjs y la descarga de originales a Documentación. Conservar enlaces y el regreso al capítulo, búsqueda o ficha de partida. Mantener el Estudio fuera de la navegación pública.
+
+[Trenes](trenes-3d.md) y [cuadros](cuadros-3d.md) usan una sesión gráfica por turno. El arranque directo reemplaza las mediciones del antiguo plano SVG. Se revisaron visualmente dos distribuciones BT en Chromium. Pasaron npm.cmd test, node tests/estudio.cjs y git diff --check. En dos intentos anteriores se observó un aviso de fallo 3D y un tiempo de espera del lienzo. La repetición de navegación y la suite completa pasaron. Falta aislar la causa si reaparece. La última prueba estimó 234 591 bytes gzip al iniciar Trenes. No se han editado las notas, fotos ni encuadres del usuario. Pendiente móvil físico.
+
 
 ## Historial
+
+Entrega de fases 5 y 6 del 14/12/2026. Seguir por los interiores pendientes de [Trenes](trenes-3d.md). La Biblioteca ya comparte el motor para las 22 fichas. Sin WebGL conserva textos y controles. Las marcas 2D antiguas del Estudio se consultan en la captura original. Se revisaron las fichas en Chromium con ventana móvil y se probó el retorno al tren mediante capturas idénticas. Pasaron npm.cmd test, node tests/estudio.cjs y git diff --check. La primera ejecución agotó el tiempo de espera del SVG en tests/trenes.cjs. Pasaron tanto la repetición aislada como la suite completa. Pendiente móvil físico.
+
 
 Entrega de fases 4 y 5 del 14/12/2026. Pasaron npm.cmd test, node tests/estudio.cjs y git diff --check. El Estudio recuperó selecciones reordenadas, filtros y una aprobación simulada. Se ensayaron dos pestañas con encuadres temporales y un conflicto 409. No se modificaron notas ni encuadres reales. En la Biblioteca se verificó la apertura 3D de las 22 fichas, incluidos los dos documentos incrustados. Se comprobaron los cinco nuevos modelos en el Estudio y se revisaron sus vistas frontales en Chromium. La prueba heredada del tren estimó 48 186 bytes gzip iniciales y 198 887 adicionales para 3D. Pendiente móvil físico.
 
