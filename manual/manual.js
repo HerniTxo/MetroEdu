@@ -1,5 +1,6 @@
+import {leerContenido} from '../datos/contenidos.mjs';
 const find = id => document.getElementById(id);
-const {chapters, edition, index} = await fetch('./guia.json', {cache:'no-cache'}).then(r => r.json());
+const {chapters, edition, index} = await leerContenido('manual',{cache:'no-cache'});
 const query = find('query');
 const series = find('series');
 const results = find('results');

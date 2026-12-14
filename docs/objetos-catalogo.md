@@ -10,7 +10,7 @@ Aplica estas normas al añadir o revisar una ficha de [la galería](../catalogo.
 
 ## Visor y controles
 
-- Abre siempre en 2D, incluso sin WebGL. Prioriza SVG con `viewBox`. Si usas imágenes prerenderizadas, incluye todos los estados y actualízalas al cambiar la geometría. Ofrece 3D cuando aporte información y conserva el estado al alternar las vistas.
+- Para fichas heredadas aún pendientes de migración, abre en 2D, incluso sin WebGL. Para nuevas fichas aplica [MetroEdu 2.0](arquitectura.md). Prioriza SVG con `viewBox`. Si usas imágenes prerenderizadas, incluye todos los estados y actualízalas al cambiar la geometría. Ofrece 3D cuando aporte información y conserva el estado al alternar las vistas.
 - Mantén la imagen despejada. Sobre ella solo aparecen los botones 2D y 3D cuando existen ambas vistas. Coloca las acciones y los ajustes debajo. Mantén el nombre, ubicación y series en la cabecera de la ficha. Omite los botones de restablecimiento.
 - Limita el texto visible a los datos de la ficha, las etiquetas breves de los controles y los estados o avisos que aporten información. Omite las instrucciones sobre dónde tocar, cómo pulsar, arrastrar o girar y las notas de escala, proporciones o recorridos estimados. Registra estas aproximaciones en los datos o la documentación del modelo.
 - Permite actuar sobre las piezas de la imagen siempre que se puedan identificar. Ofrece también botones debajo para las mismas acciones. Sincroniza posición, iluminación, estado pulsado y disponibilidad de los controles desde una sola ficha. Usa un único botón «Pulsar» por pulsador. Respeta las protecciones y el comportamiento momentáneo o enclavado de cada simulación.

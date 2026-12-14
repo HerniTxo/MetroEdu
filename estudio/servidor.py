@@ -30,7 +30,7 @@ def version(files):
 
 
 def sources():
-    for folder in ("models", "planos", "estudio", "Planos_3D_coches/SVG/livery_color"):
+    for folder in ("models", "planos", "estudio", "datos", "Planos_3D_coches/SVG/livery_color"):
         yield from (ROOT / folder).rglob("*.*")
     for name in ("catalogo.js", "catalogo.html", "styles.css", "theme.js",
                  "Planos_3D_coches/cotas_maestras.json"):

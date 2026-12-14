@@ -1,3 +1,4 @@
+import {leerContenido} from './datos/contenidos.mjs';
 import encuadres from './planos/encuadres.json' with {type:'json'};
 let camaraGuardada;
 const el = id => document.getElementById(id);
@@ -805,7 +806,7 @@ async function mostrar(error = '', reutilizarLlave = false) {
     return;
   }
   try {
-    T = await import('./vendor/three/three.module.min.js' + consulta);
+    T = await import('./vendor/three/three.module.min.js');
     if (revision !== turno) return;
     if (!renderer) preparar();
     const nueva = await modulo.modelo(T, ficha);
@@ -986,7 +987,7 @@ function cambiarSonido(direccion, valor) {
 function pararAudio() { turno++; silencio(); }
 
 try {
-  datos = await (await fetch('./models/elementos.json' + consulta)).json();
+  datos = await leerContenido('biblioteca',{version:consulta});
   for (const item of datos) lista.add(new Option(item.nombre, item.id));
   if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
   await cargar();

@@ -65,6 +65,13 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await visorEnPantalla(movil);
     await movil.waitForSelector('#armario-bt[open]');
     assert.match(await movil.innerText('#seleccion-bt'),/42Q01/);
+    const termico=movil.locator('.termico-bt[aria-current="true"]');
+    const anterior=await termico.innerHTML();
+    await termico.press('Enter');
+    await termico.press('Space');
+    assert.equal(await termico.innerHTML(),anterior);
+    assert.equal(await termico.getAttribute('aria-pressed'),null);
+    assert.doesNotMatch(await movil.innerText('#seleccion-bt'),/Encendido|Apagado/);
     await movil.close();
     assert.deepEqual(errores,[]);
   }finally{await browser.close();}

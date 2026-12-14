@@ -1,3 +1,4 @@
+import {leerContenido} from '../datos/contenidos.mjs';
 import { movimiento } from './movimiento.mjs';
 import { compartir } from './navegacion.mjs';
 import { crearCatalogo } from './catalogo.mjs';
@@ -163,8 +164,7 @@ marco.addEventListener('touchend',finToque,{passive:false});
 marco.addEventListener('touchcancel',finToque,{passive:false});
 
 async function iniciar() {
-  const [datos,fichas] = await Promise.all([raiz+'cotas_maestras.json','./models/elementos.json']
-    .map(async url=>(await obtener(url)).json()));
+  const [datos,fichas] = await Promise.all([leerContenido('trenes'),leerContenido('biblioteca')]);
   const catalogo = crearCatalogo(datos,fichas);
   const modelos = Object.values(datos.cars);
   const titulos = ['Resumen y comparativa',...modelos.flatMap(m=>[
@@ -878,6 +878,7 @@ async function iniciar() {
     const carga=elegirUnidad(c.numero);
     if(modo) revelarVisor3D(carga);
   } else {
+    tridimensional=modo && !id;
     elegirUnidad('M1');
     if(id){
       $('aviso').textContent='No se encontró el elemento «'+id+'».';

@@ -1,3 +1,4 @@
+import {leerContenido} from '../datos/contenidos.mjs';
 import {modeloPuerta} from '../planos/modelos-puerta.mjs';
 import {crearCatalogo} from '../planos/catalogo.mjs';
 import {anclaje} from '../planos/generador.mjs';
@@ -8,7 +9,11 @@ const form=document.querySelector('form');
 const stage=$('stage');
 const json=async url=>(await fetch(url,{cache:'no-store'})).json();
 const [initialVersion,initialNotes]=await json('/version');
-const [data,library,notes]=await Promise.all(['/Planos_3D_coches/cotas_maestras.json','/models/elementos.json','/notas'].map(json));
+const [data,library,notes]=await Promise.all([
+  leerContenido('trenes',{cache:'no-store'}),
+  leerContenido('biblioteca',{cache:'no-store'}),
+  json('/notas')
+]);
 let frames=await json('/planos/encuadres.json');
 const cat=crearCatalogo(data,library);
 const objects=new Map(library.map(f=>[f.id,f]));
