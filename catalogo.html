@@ -2,9 +2,10 @@
 <html lang="es">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<script src="./theme.js?v=18"></script>
+<script src="./theme.js?v=19"></script>
 <title>Catálogo de elementos · Aula Técnica</title>
-<link rel="stylesheet" href="./styles.css?v=18">
+<script type="module" src="./barra-version.mjs?v=19"></script>
+<link rel="stylesheet" href="./styles.css?v=19">
 <style>
 main{max-width:850px;margin:auto;padding:24px 16px}
 a,small{color:var(--accent)}
@@ -101,36 +102,11 @@ nav:has(.opciones){align-items:end}
 button{transition:background-color 300ms,color 300ms,box-shadow 300ms}
 button:active:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
 #vista svg[data-inversor]{width:100%;display:block}
-.barra-version{border-bottom:1px solid var(--border);font-size:12px;color:var(--muted);background:var(--bg)}
-.barra-version>div{max-width:850px;margin:auto;padding:4px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-#recargar-web{min-height:28px;padding:2px 9px;font-size:12px;color:var(--muted);background:transparent;border:1px solid var(--border);border-radius:6px}
-#recargar-web:hover{color:var(--text);background:var(--surface)}
 </style>
 <div class="barra-version" role="region" aria-label="Versión de la web">
-<div><span>Última actualización: <time id="fecha-version" datetime="2026-12-14T10:39:03+01:00">14/12/2026 10:39</time></span><button id="recargar-web" type="button" title="Recargar sin caché">Actualizar</button></div>
+<div><span>Última actualización: <time id="fecha-version" datetime="2026-12-14T10:41:59+01:00">14/12/2026 10:41</time></span><button id="recargar-web" type="button" title="Recargar sin caché">Actualizar</button></div>
 </div>
-<script>
-document.getElementById('recargar-web').onclick = async () => {
-  try {
-    if ('caches' in window) {
-      const nombres = await caches.keys();
-      await Promise.all(nombres.map(n => caches.delete(n)));
-    }
-    if (navigator.serviceWorker) {
-      const regs = await navigator.serviceWorker.getRegistrations();
-      await Promise.all(regs.map(r => r.unregister()));
-    }
-    await Promise.all([
-      location.pathname, './catalogo.js?v=18', './styles.css?v=18', './theme.js?v=18',
-      './planos.html', './planos/visor.mjs?v=18', './planos/escena.mjs?v=18',
-      './planos/preview.mjs?v=18', './planos/panel-navegable.mjs', './planos/visor.css?v=18'
-    ].map(u => fetch(u, { cache: 'reload' })));
-  } catch {}
-  const url = new URL(location.href);
-  url.searchParams.set('v', Date.now().toString(36));
-  location.replace(url.href);
-};
-</script>
+
 <main>
 <nav aria-label="Aula Técnica"><strong>Aula Técnica</strong> · <a href="./manual/">Manual de averías</a> · <a href="./planos.html">Planos y trenes</a> · <a href="./revisiones.html">Pendientes de revisión</a></nav>
 <h1>Catálogo de elementos</h1>
@@ -228,5 +204,5 @@ document.getElementById('recargar-web').onclick = async () => {
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=18"></script>
+<script type="module" src="./catalogo.js?v=19"></script>
 </html>

@@ -1,0 +1,4 @@
+.barra-version{border-bottom:1px solid var(--border,#51687c);font:12px system-ui;color:var(--muted,inherit);background:var(--bg,transparent)}
+.barra-version>div{max-width:850px;margin:auto;padding:4px 16px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.barra-version #recargar-web{min-height:28px;padding:2px 9px;margin:0;font:inherit;color:inherit;background:transparent;border:1px solid var(--border,#51687c);border-radius:6px;cursor:pointer}
+.barra-version #recargar-web:hover{background:var(--surface,#51687c33)}

@@ -1,0 +1,39 @@
+const raiz = new URL('.', import.meta.url);
+
+async function actualizar(evento) {
+  const boton = evento.currentTarget;
+  boton.disabled = true;
+  const url = new URL(location.href);
+  const recarga = new URL(url);
+  recarga.hash = '';
+  const recursos = performance.getEntriesByType('resource')
+    .map(entrada => new URL(entrada.name))
+    .filter(recurso => recurso.href.startsWith(raiz.href)
+      && /\.(?:m?js|css|json|html)$/.test(recurso.pathname));
+  const rutas = new Set([recarga.href, new URL('catalogo.html', raiz).href,
+    ...recursos.map(recurso => recurso.href)]);
+  await Promise.allSettled([...rutas].map(ruta => fetch(ruta, {
+    cache: 'reload', signal: AbortSignal.timeout(4000)
+  })));
+  url.searchParams.set('v', Date.now().toString(36));
+  location.replace(url.href);
+}
+
+async function mostrarBarra() {
+  let barra = document.querySelector('.barra-version');
+  if (!barra) {
+    const respuesta = await fetch(new URL('catalogo.html', raiz));
+    if (!respuesta.ok) return;
+    const catalogo = new DOMParser().parseFromString(await respuesta.text(), 'text/html');
+    barra = catalogo.querySelector('.barra-version');
+    if (!barra) return;
+    document.body.prepend(barra);
+  }
+  const hoja = document.createElement('link');
+  hoja.rel = 'stylesheet';
+  hoja.href = new URL('barra-version.css' + new URL(import.meta.url).search, raiz);
+  document.head.append(hoja);
+  barra.querySelector('#recargar-web').addEventListener('click', actualizar);
+}
+
+if (window.self === window.top) mostrarBarra().catch(console.error);
