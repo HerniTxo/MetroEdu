@@ -13,6 +13,8 @@ Cada montaje tendrá un identificador estable y único. Conservarlo al cambiar l
 
 La fase 7 admite enlaces como [BF-M en el coche M1 de la UT 600](../planos.html?elemento=ut600-m1-bf-m&vista=3d). El parámetro opcional `unidad=ut500-5` distingue la composición de cinco coches en la serie 500. La selección se carga sin mover la cámara. «Acercarse» inicia la transición. Si falta WebGL se ofrece el plano 2D. Un identificador desconocido muestra un aviso y abre la vista general.
 
+Al abrir un enlace directo en 3D, la página centra el lienzo y sus mandos en la ventana una vez cargada la escena. El lienzo se ajusta a la altura disponible en pantallas bajas. Los enlaces a térmicos muestran el recorrido del armario antes de abrir el cuadro.
+
 ## Flujo previsto
 
 1. Resolver el identificador desde una guía, una ficha, la búsqueda o el propio dibujo. Consultar las relaciones de ubicación para localizar el coche, el armario o zona exterior y el panel.

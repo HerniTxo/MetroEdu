@@ -1,3 +1,4 @@
+import {modeloPuerta} from '../planos/modelos-puerta.mjs';
 import datos from '../Planos_Interiores_3D/cotas_interiores_maestras.json' with {type:'json'};
 import {
   filasCuadroBT, fotosCuadroBT, filasCuadroBTM, fotosCuadroBTM,
@@ -17,7 +18,7 @@ const nombres={
   cab_esc:'Armario de dotación'
 };
 
-export function equiparInterior(coche,instalar){
+export function equiparInterior(coche,instalar,montajes){
   const modelo=datos.cars[coche.modelo];
   if(modelo.length!==coche.longitud) throw Error('Longitud interior incompatible en '+coche.id);
   const fuente=base+coche.modelo;
@@ -143,12 +144,13 @@ export function equiparInterior(coche,instalar){
     for(const [j,lado] of lados.entries()){
       const puerta='p'+(2*i+j+1);
       // En P1 el viajero mira hacia +Y y su derecha apunta a E1.
-      const derecha=coche.serie!==600;
+      const derecha=modeloPuerta(coche.serie).hoja==='derecha';
       const signo=(j?1:-1)*(derecha?1:-1);
       const boton=agregar('apertura-'+puerta+(signo<0?'-e1':'-e2'),'apertura',
         'Pulsador de apertura de viajeros','paredes',{x:x+signo*100,y:j?-pared:pared,z:1750},5,
         {lado,estado:'Misma hoja y altura confirmadas · separación de la junta estimada'});
       boton.puerta=coche.id+'-'+puerta;
+      montajes.get(boton.puerta).pulsador=boton.id;
       boton.hoja=derecha?'derecha':'izquierda';
       boton.exterior={z:boton.posicion.z,fuente:'Alzado exterior · details'};
       boton.simboloAlzado={x,z:2050,original:true};

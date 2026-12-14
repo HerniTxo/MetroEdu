@@ -1,3 +1,5 @@
+import encuadres from './encuadres.json' with {type:'json'};
+import {anclaje} from './generador.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import { montarTren } from './trenes.mjs';
 import { crearCotas } from './cotas.mjs';
@@ -48,6 +50,15 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     distancia=180;
     pedir();
   }
+  function irAEncuadre(m,box,vista,duracion){
+    const angulo=anclaje(m,datos.shared_geometry).giro+vista.yaw;
+    const escala=box.getBoundingSphere(new T.Sphere()).radius*2.16/
+      Math.min(marco.clientWidth,marco.clientHeight);
+    const pan=new T.Vector2(-vista.x*marco.clientWidth,vista.y*marco.clientHeight);
+    pan.multiplyScalar(escala/vista.zoom);
+    menu.value='libre';
+    transicion(box,angulo,vista.pitch,duracion,vista.zoom,pan,false,escala);
+  }
   function recorrerArmario(id,terminar){
     cancelarRecorrido();
     const m=catalogo.montajes.get(id);
@@ -59,7 +70,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     const capas=(frontal?['frontal','cabina']:[pared]).map(parte=>[parte,tren.capas[parte].visible]);
     recorrido={id,terminar,capas};
     menu.value='libre';
-    transicion(hasta,az,elevacion,1050,1,new T.Vector2(),false,escalaDeEncuadre(hasta,az,elevacion));
+    if(encuadres[id])irAEncuadre(m,tren.limites.get(id),encuadres[id],1050);
+    else transicion(hasta,az,elevacion,1050,1,new T.Vector2(),false,escalaDeEncuadre(hasta,az,elevacion));
     viaje.recorrido=true;
   }
   const girosPuerta=new Map([...tren.puertasArmario.keys()].map(id=>[id,movimiento()]));
@@ -152,6 +164,14 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     if(!box) return vista('libre');
     const m=catalogo.montajes.get(id);
     if(interior && m?.armarioModular) return recorrerArmario(id);
+    if(m?.pulsador){
+      const giro=anclaje(m,datos.shared_geometry).giro;
+      const dentro=Math.cos(azimut-giro)<0;
+      const clave=m.objeto+(dentro?'.interior':'.exterior');
+      const vistaPuerta=encuadres[clave]??{yaw:dentro?Math.PI:0,pitch:0,x:0,y:0,zoom:1};
+      return irAEncuadre(m,box,vistaPuerta,850);
+    }
+    if(m&&encuadres[id])return irAEncuadre(m,box,encuadres[id],850);
     if(interior){
       const hasta=box.clone().expandByScalar(.35);
       const az=m.lado==='izquierdo'?Math.PI:0;
@@ -207,7 +227,9 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam);
     const hit=ray.intersectObject(tren.raiz,true).find(h=>impactoVisible(h) && oclusion.visible(h));
     if(!hit) return;
-    const id=identidadImpacto(hit);
+    const impacto=identidadImpacto(hit);
+    const montaje=catalogo.montajes.get(impacto);
+    const id=montaje?.hoja?montaje.puerta:impacto;
     if(id) elegir(id);
     return id;
   }

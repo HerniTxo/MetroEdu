@@ -1,3 +1,5 @@
+import encuadres from './planos/encuadres.json' with {type:'json'};
+let camaraGuardada;
 const el = id => document.getElementById(id);
 const consulta = new URL(import.meta.url).search;
 const lista = el('lista'), vista = el('vista');
@@ -496,6 +498,17 @@ function animarPiezas(nueva, turno) {
 
 function dibujar() {
   if (!pieza) return;
+  if (camaraGuardada) {
+    const {centro, radio, ortografica} = camaraGuardada;
+    const alto = radio * 1.08 / zoom3D;
+    const ancho = alto * 1.6;
+    Object.assign(ortografica, {left:panX-ancho, right:panX+ancho, top:panY+alto, bottom:panY-alto});
+    ortografica.position.setFromSphericalCoords(radio*5, Math.PI/2-x, -y).add(centro);
+    ortografica.lookAt(centro);
+    ortografica.updateProjectionMatrix();
+    renderer.render(escena, ortografica);
+    return;
+  }
   camara.zoom = zoom3D;
   camara.updateProjectionMatrix();
   camara.position.x = panX;
@@ -525,6 +538,7 @@ function preparar() {
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', 'Girar con las flechas');
   function escalaMundo() {
+    if (camaraGuardada) return 2.16 * camaraGuardada.radio / zoom3D / Math.max(1, canvas.clientHeight);
     return 2 * camara.position.z * Math.tan(29 * Math.PI / 360) / zoom3D / Math.max(1, canvas.clientHeight);
   }
   function medidaToque3D(a, b) {
@@ -764,6 +778,17 @@ async function mostrar(error = '', reutilizarLlave = false) {
     if (pieza) escena.remove(pieza);
     liberar(pieza);
     pieza = nueva;
+    const vistaInicial = encuadres[ficha.id];
+    if (vistaInicial && !camaraGuardada) {
+      const esfera = new T.Box3().setFromObject(pieza).getBoundingSphere(new T.Sphere());
+      const radio = esfera.radius;
+      camaraGuardada = {centro:esfera.center, radio, ortografica:new T.OrthographicCamera(-1,1,1,-1,.001,radio*12)};
+      x = vistaInicial.pitch;
+      y = -vistaInicial.yaw;
+      zoom3D = vistaInicial.zoom;
+      panX = -vistaInicial.x * radio * 2.16 * 1.6 / zoom3D;
+      panY = vistaInicial.y * radio * 2.16 / zoom3D;
+    }
     escena.add(pieza);
     if (!reutilizarLlave && !enMovimiento) animarCambio(renderer.domElement);
     if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
@@ -865,6 +890,7 @@ async function cargar() {
   el('tecla').hidden = !base.tapa;
   x = base.mando ? -.67 : base.selector ? -.68 : base.seta ? -.83 : redondo ? .65 : base.tapa ? -.09 : .27;
   y = base.mando ? -.38 : base.selector ? -.44 : base.seta ? -.44 : redondo ? -.55 : base.tapa ? -.54 : .48;
+  camaraGuardada = null;
   zoom3D = 1;
   panX = 0;
   panY = 0;

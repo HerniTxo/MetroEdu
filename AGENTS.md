@@ -1,5 +1,7 @@
 # MetroEdu · Aula Técnica
 
+Para revisar piezas o aplicar comentarios, lee [estudio/AGENTS.md](estudio/AGENTS.md). El [Estudio de piezas](estudio/README.md) se ejecuta en local y queda fuera de la navegación pública.
+
 El repositorio de referencia es [HerniTxo/MetroEdu](https://github.com/HerniTxo/MetroEdu). En la copia local de Aula Metro, el remoto `origin` apunta a ese repositorio y la rama `main` sigue a `origin/main`.
 
 Cada vez que se suba el proyecto a GitHub (`origin/main`), actualizar la fecha y hora de `<time id="fecha-version">` en la barra superior de [catalogo.html](catalogo.html) con el día y la hora de la subida (formato `DD/MM/AAAA HH:MM` y atributo `datetime` ISO) y subir el parámetro `?v=` de los recursos en [catalogo.html](catalogo.html), [planos.html](planos.html), [manual/index.html](manual/index.html) y [revisiones.html](revisiones.html). Esa misma barra mantiene el botón discreto `#recargar-web` para forzar la recarga sin caché del navegador.

@@ -9,12 +9,18 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     const errores=[];
     p.on('pageerror',e=>errores.push(e.message));
     const abrir=q=>p.goto(base.href+q);
+    const visorEnPantalla=pagina=>pagina.waitForFunction(()=>{
+      const {top,bottom}=document.querySelector('#lienzo canvas').getBoundingClientRect();
+      return top>=0 && bottom<=window.innerHeight;
+    });
     await abrir('?elemento=ut600-m1-bf-m&vista=3d');
     await p.waitForSelector('#aproximar');
+    await visorEnPantalla(p);
     assert.match(await p.innerText('#seleccion3d'),/BF-M/);
     assert.equal(await p.inputValue('#camara'),'libre');
     await p.reload();
     await p.waitForSelector('#aproximar');
+    await visorEnPantalla(p);
     await abrir('?elemento=ut500-n4-p2&vista=2d&unidad=ut500-5');
     await p.waitForSelector('[data-component="ut500-n4-p2"].activo');
     assert.equal(await p.inputValue('#unidad'),'ut500-5');
@@ -50,6 +56,16 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await p.goBack();
     await p.waitForSelector('#reader h2');
     assert.equal(await p.inputValue('#query'),'freno');
+    const movil=await browser.newPage({viewport:{width:640,height:300},isMobile:true,hasTouch:true});
+    movil.setDefaultTimeout(6000);
+    await movil.goto(base.href);
+    await movil.fill('#buscar-termicos','42Q01');
+    await movil.locator('#resultados-termicos a').first().tap();
+    await movil.waitForSelector('#lienzo canvas');
+    await visorEnPantalla(movil);
+    await movil.waitForSelector('#armario-bt[open]');
+    assert.match(await movil.innerText('#seleccion-bt'),/42Q01/);
+    await movil.close();
     assert.deepEqual(errores,[]);
   }finally{await browser.close();}
 })();

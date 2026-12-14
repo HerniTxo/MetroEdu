@@ -130,13 +130,7 @@ function revestir(motor,capas,modelo) {
         muro.caja(0x587282,(x+y)/2,2500,s*(pared-15),y-x,1080,8);
       }
     }
-    for(const x of modelo.doors_x){
-      muro.caja(negro,x,2075,s*(pared-8),1240,2050,18);
-      for(const hoja of [-1,1]){
-        muro.caja(plata,x+hoja*300,2065,s*(pared-20),588,2020,10);
-        muro.caja(vidrio,x+hoja*300,2500,s*(pared-30),440,1000,12);
-      }
-    }
+
   }
   for(const x of modelo.is_m?[l-30]:[30,l-30]){
     const muro=x===30?frontal:caja;
@@ -221,7 +215,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
     const tertulias=[];
     for(const id of [...c.zonas.salon,...c.zonas.paredes,...c.zonas.cabina,...c.zonas.armarios]){
       const m=catalogo.montajes.get(id);
-      if(!aislado && !m.hoja) continue;
+      if(!aislado || m.hoja) continue;
       const parte=m.zona==='paredes'?m.lado:['pupitre','butaca'].includes(m.codigo)?'cabina':'base';
       const soporte=capas?.[parte]??coche;
       const esTertulia=m.objeto==='tren-interior-tertulia';

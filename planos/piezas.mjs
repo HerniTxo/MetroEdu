@@ -1,34 +1,10 @@
+import { puerta } from './puerta.mjs';
 import { construirSalon } from './salon.mjs';
 import { construirCabina } from './cabina.mjs';
 // Geometría local en milímetros. Los detalles sin cota son aproximados.
 const metal=0xc6ced4, claro=0xe9ecef, acero=0x667380, oscuro=0x303b46;
 const negro=0x171f28, vidrio=0x2c4050, naranja=0xea580c;
 const lados=[-1,1];
-
-function puerta({caja,a,m,simple}) {
-  const {largo:l,alto:h}=a;
-  const cabina=m.codigo==='cabina';
-  caja(negro,0,0,5,l,h,16);
-  for (const s of cabina ? [0] : lados) {
-    const x=s*l/4, w=cabina ? l:l/2;
-    const ventana=cabina ? 570:425, alto=cabina ? 1200:1070;
-    const cx=cabina ? 0:s*302.5, cy=cabina ? 365:410;
-    const hoja=caja(claro,x,0,28,w-10,h-10,46);
-    hoja.name=cabina ? 'cabina' : s<0 ? 'hoja-a':'hoja-b';
-    caja(negro,cx,cy,53,ventana+18,alto+18,10);
-    caja(vidrio,cx,cy,59,ventana,alto,6);
-    if (!cabina) caja(naranja,s*37.5,425,54,55,1200,8);
-    if (!simple) {
-      caja(acero,x,-h/2+34,53,w-26,42,6);
-      caja(metal,x,h/2-19,54,w-22,19,7);
-      caja(negro,cx,cy,-5,ventana+18,alto+18,8);
-      caja(vidrio,cx,cy,-11,ventana,alto,6);
-      caja(claro,x,0,-3,w-10,h-10,2);
-      for (const extremo of lados) caja(acero,x+extremo*(w/2-10),0,53,6,h-12,5);
-      if (cabina) caja(oscuro,255,-430,72,32,175,45);
-    }
-  }
-}
 
 function eje({cilindro,g,simple,m}) {
   const r=g.wheel_diameter_new/2;

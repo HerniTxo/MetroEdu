@@ -75,6 +75,19 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     const construir=variante?.construir ?? construirPieza;
     construir({...primitivas(visual),a,m});
     if (!visual.children.length) throw Error('Pieza sin geometría: '+id);
+    if(m.pulsador){
+      const boton=pieza(m.pulsador);
+      ancla.attach(boton);
+    }
+    if(m.pulsador || m.hoja){
+      visual.traverse(n=>{
+        if(!n.isMesh)return;
+        const color=n.material.color;
+        const key='puerta-'+color.getHex();
+        if(!materiales.has(key))materiales.set(key,new T.MeshBasicMaterial({color}));
+        n.material=materiales.get(key);
+      });
+    }
     return ancla;
   }
   function conjunto(id) {

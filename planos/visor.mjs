@@ -241,13 +241,21 @@ async function iniciar() {
     if(!modo3d && ref.objeto==='tren-semipermanente' && ref.lado==='E1') ref=catalogo.montajes.get(c.id+'-fuelle-e1');
     if(modo3d && !ref.posicion && ref.padre) ref=catalogo.montajes.get(ref.padre);
     ocultas.clear();
-    elegirUnidad(c.numero,vistaMontaje(ref),ref.id);
+    const carga=elegirUnidad(c.numero,vistaMontaje(ref),ref.id);
     if(ref!==m) {
       referencia={id:ref.id,original:m};
       $('aviso').hidden=false;
       $('aviso').textContent=catalogo.objetos.get(m.objeto).nombre+' · '+m.codigo+' · Sin proyección individual. Se muestra su referencia '+ref.codigo+'.';
     }
-    $(ref===m?'tren':'aviso').scrollIntoView({behavior:'smooth'});
+    if(modo3d) revelarVisor3D(carga);
+    else $(ref===m?'tren':'aviso').scrollIntoView({behavior:'smooth'});
+  }
+  async function revelarVisor3D(carga){
+    const actual=turno;
+    await carga;
+    if(actual===turno && escenaTren){
+      $('lienzo').closest('.superficie-visor').scrollIntoView({block:'center',behavior:'smooth'});
+    }
   }
   function elegirUnidad(numero, vistaSolicitada, destino=null,orientacion=null) {
     referencia=null;
@@ -275,7 +283,7 @@ async function iniciar() {
       $('vista').add(new Option(nombres[view],view,false,view===vista));
     }
     seleccion=destino;
-    render(orientacion);
+    return render(orientacion);
   }
 
   function ficha() {
@@ -847,7 +855,8 @@ async function iniciar() {
     const c=catalogo.coches.get(id);
     $('unidad').value=[preferida,...catalogo.unidades.values()].find(u=>u?.coches.some(p=>p.id===id)).id;
     tridimensional=modo;
-    elegirUnidad(c.numero);
+    const carga=elegirUnidad(c.numero);
+    if(modo) revelarVisor3D(carga);
   } else {
     elegirUnidad('M1');
     if(id){

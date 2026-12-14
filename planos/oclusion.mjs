@@ -18,7 +18,7 @@ export function prepararOclusion(T,tren,catalogo){
   function pertenece(id,seleccion){
     if(id===seleccion) return true;
     for(let m=catalogo.montajes.get(id);m;m=catalogo.montajes.get(m.padre)){
-      if(m.id===seleccion || m.coche===seleccion) return true;
+      if(m.id===seleccion || m.puerta===seleccion || m.coche===seleccion) return true;
     }
     return false;
   }

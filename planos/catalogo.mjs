@@ -1,3 +1,4 @@
+import {modeloPuerta} from '../planos/modelos-puerta.mjs';
 import {funciones} from './funciones.mjs';
 
 // Coordenadas locales en mm. X parte de E1. Y positivo a la izquierda. Z desde el carril.
@@ -119,7 +120,7 @@ export function crearCatalogo(datos, biblioteca) {
 
     modelo.doors_x.forEach((x,i) => {
       for (const signo of [1,-1]) {
-        const proveedor = serie === 600 ? 'IFE' : 'Faiveley';
+        const {proveedor}=modeloPuerta(serie);
         const w = g.passenger_door_width/2;
         instalar('P' + (2*i + (signo === 1 ? 1 : 2)), 'puerta-' + clave(proveedor),
           'Puerta de viajeros ' + proveedor, 'caja', {
@@ -165,7 +166,7 @@ export function crearCatalogo(datos, biblioteca) {
       });
     }
     coche.exteriores=Object.values(coche.zonas).flat();
-    equiparInterior(coche,instalar);
+    equiparInterior(coche,instalar,montajes);
   }
 
   for (const serie of [500,550,600]) {
