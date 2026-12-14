@@ -22,6 +22,9 @@ Rama codex/metroedu-2. Base a4fa90a. Lee [arquitectura](arquitectura.md), [desar
 
 ## Punto de reanudación
 
+Publicación de MetroEdu 2.0 preparada el 14/12/2026 en la edición web 22. [GitHub Pages](https://hernitxo.github.io/MetroEdu/). La fase 12 sigue pendiente. Se registra [la incidencia de los ceros iniciales](../revisiones.html#ceros-iniciales-termicos). El manual cita 06Q08, registrado como 6Q08 en el catálogo, y hay otros casos por revisar.
+
+
 Entrega de fases 10 y 11 del 14/12/2026. Seguir por la fase 12 de validación. Consultar [manuales interactivos](manuales-interactivos.md), [instalación](instalacion.md) y [desarrollo](desarrollo.md). Verificar memoria, rendimiento y gestos en escritorio y móvil físico. Probar instalación desde el sistema, poco espacio y varias ventanas. Publicar solo cuando lo indique el usuario. Regenerar edicion.js después de modificar los recursos, incluida la fecha de versión.
 
 El responsable confirmó 74Q01 para alumbrado de emergencia en N2 y N4 de UT 600 (posición 17). 74Q02 corresponde a limpieza (18). Se resolvió la revisión y se conservan los enlaces históricos y el esquema original. Las ocho referencias documentales de origen mantienen la guía importada intacta.

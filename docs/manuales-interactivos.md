@@ -14,7 +14,7 @@ El lector conserva [el documento importado](../manual/guia.json), el índice, la
 
 ## Cobertura comprobada
 
-Hay ocho referencias de origen. En la guía 500–550, página 9, y la de 600, página 42, se enlaza el velocímetro. En UT 600 se enlazan 14Q01 (p. 39), 42Q01 (p. 42), 60Q01 (p. 49) y los tres códigos de IKUSI de las cabinas (p. 52). Las posiciones se verifican en el catálogo. No se asigna el voltímetro de línea a una mención del voltímetro de batería. El código 06Q08 del capítulo 600-5 queda en el texto sin destino mientras falte un montaje verificado. Las previsualizaciones incrustadas y el reproductor de animaciones siguen fuera de esta entrega.
+Hay ocho referencias de origen. En la guía 500–550, página 9, y la de 600, página 42, se enlaza el velocímetro. En UT 600 se enlazan 14Q01 (p. 39), 42Q01 (p. 42), 60Q01 (p. 49) y los tres códigos de IKUSI de las cabinas (p. 52). Las posiciones se verifican en el catálogo. No se asigna el voltímetro de línea a una mención del voltímetro de batería. El código 06Q08 del capítulo 600-5 queda en el texto sin destino mientras esté pendiente revisar los códigos con cero inicial. El catálogo lo registra como 6Q08. Las previsualizaciones incrustadas y el reproductor de animaciones siguen fuera de esta entrega.
 
 ## Pruebas
 
