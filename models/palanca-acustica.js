@@ -1,12 +1,3 @@
-function frontal(p=0){
-return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 270 400" aria-label="Palanca: ${p<0?'silbato':p>0?'bocina':'reposo'}">
-<defs><linearGradient id="pomo" x2="1" y2="1"><stop stop-color="#565650"/><stop offset="1" stop-color="#0d0e0d"/></linearGradient></defs>
-<rect x="53" y="13" width="164" height="374" rx="8" fill="#b9a67c"/><rect x="57" y="17" width="156" height="366" rx="5" fill="#24241f" stroke="#d7c59d"/>
-<g fill="#e9dab5" text-anchor="middle" font-family="sans-serif" font-weight="700" font-size="21" letter-spacing="1.25"><text x="135" y="77">SEÑALES</text><text x="135" y="103">ACUSTICAS</text></g>
-<rect x="97" y="145" width="76" height="179" rx="3" fill="#10110f" stroke="#ad9d7c" stroke-width="2"/><path d="M108 169H162M106 296H163" stroke="#6b6656" stroke-width="8" opacity=".58"/>
-<g class="corredera" transform="translate(0 ${23+p*56})"><path d="M117 245L113 206H157L153 245Z" fill="#10110f"/><rect x="107" y="177" width="56" height="69" rx="6" fill="url(#pomo)" stroke="#777469" stroke-width="2"/><path d="M113 183H157M135 188V239" stroke="#a09c8f" stroke-opacity=".44"/></g>
-</svg>`;
-}
 function crear(T){
 const raiz=new T.Group(),palanca=new T.Group();palanca.name = 'accion';
  const centroRanura = -.345;
@@ -31,7 +22,6 @@ const t=new T.Mesh(new T.PlaneGeometry(1.48,.586),new T.MeshBasicMaterial({map,t
 return {raiz,cambiar(p){palanca.rotation.x=p*.68}};
 }
 
-export function svg(ficha) { return frontal(ficha.posicion); }
 export function modelo(T, ficha) {
  const pieza = crear(T);
  pieza.cambiar(ficha.posicion);

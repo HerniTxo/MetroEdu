@@ -10,57 +10,22 @@ const assert = require('node:assert/strict');
     const page = await browser.newPage({viewport: {width: 375, height: 812}});
     page.setDefaultTimeout(6000);
     await page.goto(process.env.CATALOGO_URL || 'http://127.0.0.1:3000/catalogo.html');
-    await page.waitForSelector('#vista svg');
+    await page.waitForSelector('#vista canvas');
     const vista = page.locator('#vista');
-    const gradiente = vista.locator('radialGradient');
-    const apagado = await gradiente.innerHTML();
+    const compartido=await vista.locator('canvas').elementHandle();
     await vista.click();
-    assert.notEqual(await gradiente.innerHTML(), apagado);
+    assert.equal(await vista.getAttribute('aria-pressed'),'true');
     await vista.click();
-    assert.equal(await gradiente.innerHTML(), apagado);
+    assert.equal(await vista.getAttribute('aria-pressed'),'false');
     for (const [id, texto] of [['a','COCHE'], ['b','SIN'], ['c','SERVICIO']]) {
       await page.fill('#' + id, texto);
     }
-    const rotulo = page.locator('#vista text');
-    assert.deepEqual(await rotulo.allTextContents(), ['COCHE','SIN','SERVICIO']);
-    assert.match(await page.getAttribute('meta[name="viewport"]', 'content'), /user-scalable=no/);
+    assert.match(await vista.getAttribute('aria-label'),/COCHE SIN SERVICIO/);
     await page.waitForTimeout(350);
-    const antes2D = await vista.screenshot();
-    await page.evaluate(async () => {
-      const v = document.querySelector('#vista');
-      const r = v.getBoundingClientRect();
-      const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const enviar = (tipo, activos, cambiados = activos) => {
-        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: v, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
-        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
-        v.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
-      };
-      enviar('touchstart', [[1, x - 30, y]]);
-      enviar('touchstart', [[1, x - 30, y], [2, x + 30, y]], [[2, x + 30, y]]);
-      enviar('touchmove', [[1, x - 65, y], [2, x + 65, y]]);
-      enviar('touchmove', [[1, x - 45, y + 15], [2, x + 85, y + 15]]);
-      enviar('touchend', [], [[1, x - 45, y + 15], [2, x + 85, y + 15]]);
-      await new Promise(res => requestAnimationFrame(res));
-    });
-    assert.ok(!(await vista.screenshot()).equals(antes2D), 'El pellizco con dos dedos debe ampliar y mover en 2D');
-    await page.evaluate(async () => {
-      const v = document.querySelector('#vista');
-      const r = v.getBoundingClientRect();
-      const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const enviar = (tipo, activos, cambiados = activos) => {
-        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: v, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
-        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
-        v.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
-      };
-      enviar('touchstart', [[4, x, y]]);
-      enviar('touchend', [], [[4, x, y]]);
-      enviar('touchstart', [[5, x, y]]);
-      enviar('touchend', [], [[5, x, y]]);
-      await new Promise(res => requestAnimationFrame(res));
-    });
-    assert.ok((await vista.screenshot()).equals(antes2D), 'El doble toque en 2D ampliado debe restablecer el encuadre');
+    await page.click('#frente');
+    const frente=await vista.screenshot();
     await page.click('#giro');
-    await page.waitForSelector('canvas');
+    assert.ok(!frente.equals(await vista.screenshot()));
     const oscuro = await vista.screenshot();
     await vista.click();
     await page.waitForFunction(() => document.querySelector('#vista').ariaLabel.includes('Encendido'));
@@ -133,7 +98,7 @@ const assert = require('node:assert/strict');
     });
     assert.ok(!(await vista.screenshot()).equals(antesGiro3D), 'Girar dos dedos debe rotar la pieza en 3D');
     await page.click('#frente');
-    assert.equal(await rotulo.count(), 3);
+    assert.match(await vista.getAttribute('aria-label'),/COCHE SIN SERVICIO/);
     assert.equal(await page.getByRole('button', {name: /restablecer/i}).count(), 0);
     await page.selectOption('#lista', 'seta-emergencia');
     await page.getByRole('button', {name: 'Pulsar', exact: true}).click();
@@ -145,6 +110,7 @@ const assert = require('node:assert/strict');
     assert.equal(await page.inputValue('#tapa'),'cerrada');
     await vista.click();
     assert.equal(await page.inputValue('#tapa'),'abierta');
+    await page.waitForTimeout(420);
     await vista.click();
     await page.click('#luz');
     assert.equal(await page.getAttribute('#vista','aria-pressed'),'true');
@@ -158,7 +124,7 @@ const assert = require('node:assert/strict');
     await page.fill('#a', 'PRUEBA');
     await page.click('#frente');
     assert.equal(await page.inputValue('#tapa'),'sin');
-    assert.deepEqual(await rotulo.allTextContents(), ['PRUEBA']);
+    assert.match(await vista.getAttribute('aria-label'),/PRUEBA/);
     await page.selectOption('#lista', 'pantografo');
     await page.waitForSelector('#estado-seta:visible');
     await vista.hover();
@@ -168,19 +134,42 @@ const assert = require('node:assert/strict');
     assert.equal(await vista.getAttribute('aria-pressed'), 'false');
     assert.equal(await page.evaluate(() => getSelection().toString()), '');
     await page.selectOption('#lista', 'alojamiento-inversor');
+    await page.waitForSelector('canvas[data-modelo=alojamiento-inversor]');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await page.waitForTimeout(320);
+    const vacio=await vista.screenshot();
     await page.click('#insertar');
-    await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.waitForSelector('#vista svg[data-inversor="19"]');
+    await page.waitForTimeout(340);
+    const neutro=await vista.screenshot();
+    assert.ok(!neutro.equals(vacio));
     await page.click('[data-marcha="1"]');
-    await page.waitForFunction(() => {
-      const paso = Number(document.querySelector('[data-inversor]').dataset.inversor);
-      return paso > 19 && paso < 29;
-    });
-    await page.waitForSelector('#vista svg[data-inversor="29"]');
-    await page.click('#giro');
-    await page.frameLocator('#vista iframe').locator('canvas').waitFor();
+    await page.waitForTimeout(350);
+    const adelante=await vista.screenshot();
+    assert.ok(!adelante.equals(neutro));
+    assert.ok(await page.evaluate(async()=>{
+      const T=await import('./vendor/three/three.module.min.js');
+      const {modelo}=await import('./models/inversor.js');
+      const {liberarPieza}=await import('./motor/grafica.mjs');
+      const raiz=modelo(T,{id:'alojamiento-inversor',insertado:true});
+      const mover=raiz.userData.transicion({insertado:true,marcha:1});
+      const pivote=raiz.getObjectByName('pivote');
+      mover(.5);
+      const medio=pivote.rotation.x;
+      const invertir=raiz.userData.transicion({insertado:true,marcha:-1});
+      invertir(0);
+      const continuo=medio===pivote.rotation.x;
+      invertir(1);
+      liberarPieza(raiz);
+      return medio<0&&medio>-.61&&continuo&&pivote.rotation.x===.61;
+    }));
     await page.click('#frente');
-    await page.waitForSelector('#vista svg[data-inversor="29"]');
+    assert.equal(await page.getAttribute('[data-marcha="1"]','aria-pressed'),'true');
+    await page.click('#giro');
+    await page.click('[data-marcha="-1"]');
+    await page.click('#insertar');
+    await page.waitForTimeout(350);
+    assert.ok(await page.isDisabled('[data-marcha="1"]'));
+    assert.ok(vacio.equals(await vista.screenshot()));
     await page.selectOption('#lista', 'termico-modular');
     await page.click('#giro');
     await page.waitForSelector('canvas');
@@ -260,44 +249,26 @@ const assert = require('node:assert/strict');
       const legado=await sinGL.newPage();
       legado.setDefaultTimeout(6000);
       await legado.goto(new URL('#velocimetro',page.url()).href);
-      await legado.waitForSelector('#vista svg');
-      const vistaAntigua=legado.locator('#vista');
-      await legado.waitForTimeout(350);
-      const velBase = await vistaAntigua.screenshot();
-      await legado.evaluate(async () => {
-        const v = document.querySelector('#vista');
-        const r = v.getBoundingClientRect();
-        const x = r.left + r.width / 2, y = r.top + r.height / 2;
-        const enviar = (tipo, activos, cambiados = activos) => {
-          const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: v, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
-          const tAct = activos.map(mk), tCamb = cambiados.map(mk);
-          v.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
-        };
-        enviar('touchstart', [[1, x, y]]);
-        enviar('touchend', [], [[1, x, y]]);
-        enviar('touchstart', [[2, x, y]]);
-        enviar('touchend', [], [[2, x, y]]);
-        await new Promise(res => requestAnimationFrame(res));
-      });
-      assert.ok(!(await vistaAntigua.screenshot()).equals(velBase), 'El doble toque en 2D sin acción debe ampliar a 2.5x');
+      await legado.waitForSelector('#vista:has-text("3D no disponible")');
+      assert.ok(await legado.isVisible('#actual'));
+      assert.equal(await legado.locator('#vista svg').count(),0);
     }finally{await sinGL.close()}
-    // Cada ficha debe llegar a una escena 3D, incluso las que aún abren en SVG.
     await page.setViewportSize({width:1280,height:840});
     for(const f of require('../models/elementos.json')){
       await page.selectOption('#lista',f.id);
-      if(f.presiones||f.medida||f.teclasActivas||f.actual!==undefined){
-        await page.waitForSelector('#vista canvas[data-instrumento="'+f.id+'"]');
-      }else{
-        await page.waitForSelector('#giro:visible');
-        await page.click('#giro');
-        if(f.visor){
-          await page.frameLocator('#vista iframe').locator('canvas').waitFor();
-        }else await page.waitForSelector('#vista canvas');
-      }
+      await page.waitForSelector('#vista canvas[data-modelo="'+f.id+'"]');
+      assert.ok(await compartido.evaluate(n=>n===document.querySelector('#vista canvas')));
+      assert.equal(await vista.locator('iframe,svg').count(),0);
+    }
+    for(const id of ['inversor-individual','alojamiento-inversor']){
+      const enlace=await browser.newPage();
+      await enlace.goto(new URL('models/'+id+'.html',page.url()).href);
+      await enlace.waitForSelector('canvas[data-modelo="'+id+'"]',{timeout:6000});
+      await enlace.close();
     }
     assert.deepEqual(errores,[]);
     await page.selectOption('#lista','piloto-rectangular');
-    await page.waitForSelector('#vista svg');
+    await page.waitForSelector('#vista canvas');
     const fecha = page.locator('#fecha-version');
     await fecha.waitFor({state: 'visible'});
     assert.match(await fecha.innerText(), /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);
@@ -305,7 +276,7 @@ const assert = require('node:assert/strict');
       page.waitForURL(url => new URL(url).searchParams.has('v')),
       page.click('#recargar-web')
     ]);
-    await page.waitForSelector('#vista svg');
+    await page.waitForSelector('#vista canvas');
   } finally {
     await browser.close();
   }

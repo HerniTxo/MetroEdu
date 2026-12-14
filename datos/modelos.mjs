@@ -1,9 +1,8 @@
 // Los datos solo pueden referenciar constructores y visores locales registrados.
 const permitidos = new Set([
-  'alojamiento-inversor.html',
   'botonera-ut500.js',
   'esfuercimetro.js',
-  'inversor-individual.html',
+  'inversor.js',
   'llave-cabina.js',
   'maneta-puertas.js',
   'palanca-acustica.js',

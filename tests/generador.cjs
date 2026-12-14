@@ -9,7 +9,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     p.setDefaultTimeout(7500);
     const errores=[];
     p.on('pageerror',e=>errores.push(e.message));
-    await p.goto(url.href);
+    await p.goto(url.href+'?vista=2d');
     const id='ut500-m1-p1';
     await p.locator('[data-component="'+id+'"]').click();
     assert.ok(!await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.includes('three.module'))));
@@ -17,9 +17,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     await p.click('#ficha button');
     const canvas=p.locator('dialog canvas');
     await canvas.waitFor();
-    await p.check('#cotas-pieza');
-    await p.waitForSelector('.escena svg text');
-    await p.uncheck('#cotas-pieza');
+    assert.equal(await p.locator('#cotas-pieza').count(),0);
     const antes=await canvas.screenshot();
     await canvas.press('ArrowRight');
     assert.ok(!antes.equals(await canvas.screenshot()));

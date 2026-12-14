@@ -16,28 +16,22 @@ export function estado(actual,objetivo){
  actual=limitar(actual);objetivo=limitar(objetivo);
  return {actual,objetivo,aviso:actual>objetivo};
 }
-export function svg(velocidad,limite,soloEscala=false){
+function svg(velocidad,limite){
  const {actual,objetivo,aviso}=estado(velocidad,limite);
- const cifras=String(actual);
- const leds=soloEscala?"":Array.from({length:101},(_,i)=>`<path d="${tramo(i,215,.36)}" stroke="${i<=actual?'#45ef39':'#233c31'}" stroke-width="14"/>`).join('');
- const display=soloEscala?"":[...cifras].map((n,i)=>`<g transform="translate(${207+(3-cifras.length+i)*32} 321)">${trazos.map((p,j)=>digitos[n].includes('abcdefg'[j])?`<polygon points="${p}"/>`:'').join('')}</g>`).join('');
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 490" role="img" aria-label="Velocidad ${actual} km/h. Objetivo ${objetivo} km/h.${aviso?' Sobrevelocidad.':''}">
  <defs><radialGradient id="fondo"><stop stop-color="#292a2b"/><stop offset="1" stop-color="#0e1011"/></radialGradient><filter id="brillo" x="-60%" y="-80%" width="220%" height="260%"><feGaussianBlur stdDeviation="3"/></filter></defs>
  <rect x="4" y="4" width="492" height="482" rx="14" fill="#17191b" stroke="#363c40" stroke-width="4"/>
  <rect x="18" y="18" width="464" height="454" rx="7" fill="url(#fondo)" stroke="#080909"/>
  <path d="${tramo(50,187,50)}" fill="none" stroke="#502326" stroke-width="17"/>
- ${leds}
+
  <path d="${tramo(50,198,50)}" fill="none" stroke="#d7ccb1" stroke-width="5"/>
  <g text-anchor="middle" fill="#e7dcc1" font-family="sans-serif" font-weight="700" font-size="21">${escala}<text x="250" y="302" font-size="22">km/h</text></g>
- ${soloEscala?"":`<path d="${tramo(objetivo,187,.36)}" stroke="#ff2355" stroke-width="21" filter="url(#brillo)"/>
- <path d="${tramo(objetivo,187,.36)}" stroke="#ff647f" stroke-width="18"/>`}
  <rect x="193" y="310" width="114" height="59" rx="4" fill="#340a18" stroke="#4d1929"/>
- <g class="${aviso?'cifras parpadeo':'cifras'}"><g fill="#ff0047" filter="url(#brillo)">${display}</g><g fill="#ff6384">${display}</g></g>
  </svg>`;
 }
 
 export async function modelo(T,ficha){
-  const {raiz,pintar}=await panel(T,500,490,svg(0,0,true));
+  const {raiz,pintar}=await panel(T,500,490,svg(0,0));
   const segmentos=Array.from({length:101},(_,i)=>new Path2D(tramo(i,215,.36)));
   const barras=trazos.map(d=>new Path2D('M'+d+'Z'));
   raiz.userData.actualizar=({actual,objetivo},visible=true)=>{

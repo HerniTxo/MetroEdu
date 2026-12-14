@@ -50,13 +50,6 @@ export async function build(item,mode,data,cat){
   if(item.modulo){
     const mod=await import(recursoModelo(item.modulo));
     const f=structuredClone(item);
-    if(mode==='2D'){
-      const args=f.presiones?[f.presiones.tdp,f.presiones.freno]:f.actual!==undefined?[f.actual,f.objetivo]:[f.medida?.valor??f.teclasActivas??f];
-      image.innerHTML=(mod.vistaFrontal||mod.svg)(...args);
-      svg=image.querySelector('svg');
-      reset();
-      return options;
-    }
     root=identificarPivotes(await mod.modelo(T,f));
     cleanup=()=>liberarPieza(root);
   }else if(mode==='2D'){

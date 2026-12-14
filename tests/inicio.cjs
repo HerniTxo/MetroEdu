@@ -16,7 +16,7 @@ const fichas = require('../models/elementos.json');
         assert.equal(new URL(page.url()).searchParams.get('vista'),'3d');
         continue;
       }
-      await page.waitForSelector('#vista svg');
+      await page.waitForSelector('#vista canvas');
       assert.equal(page.url().split('#')[0], new URL(base).href);
       assert.equal(await page.inputValue('#lista'), url.hash.slice(1) || fichas[0].id);
       assert.deepEqual(await page.locator('#lista option').evaluateAll(opts => opts.map(o => o.value)),
@@ -31,7 +31,7 @@ const fichas = require('../models/elementos.json');
     await page.waitForSelector('#reader h2');
     assert.equal(await page.inputValue('#series'), '600');
     await page.click('a[href="../catalogo.html"]');
-    await page.waitForSelector('#vista svg');
+    await page.waitForSelector('#vista canvas');
   } finally {
     await browser.close();
   }

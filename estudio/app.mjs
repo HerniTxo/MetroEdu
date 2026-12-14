@@ -183,14 +183,14 @@ $('cancel').onclick=cancel;
 function modes(f){
   if(f.coche)return !f.padre&&['caja','cubierta','bajos','bogies'].includes(f.zona)?
     ['3D','2D','Coche']:['3D','Coche'];
-  if(f.visor)return ['Prueba'];
-  return f.presiones||f.medida||f.teclasActivas||f.actual!==undefined?['3D','Prueba']:['2D','3D','Prueba'];
+  return ['3D','Prueba'];
 }
 async function openItem(f,next=modes(f)[0],note){
   if(loading||!form.hidden&&$('text').value&&!confirm('¿Descartar el comentario sin guardar?'))return false;
   loading=true;
   stop();cancel();panel();
-  item=f;mode=next;all=false;
+  const frontalAntiguo=f.modulo&&next==='2D';
+  item=f;mode=frontalAntiguo?'3D':next;all=false;
   $('source').selectedIndex=f.coche?1:0;
   if(f.coche)$('car').value=f.coche;
   $('title').textContent=f.nombre;
@@ -212,7 +212,10 @@ async function openItem(f,next=modes(f)[0],note){
     $('side').hidden=!f.pulsador;
     $('side').value=note?.cara||'exterior';
     if(mode==='3D')restoreFrame();
-    if(note){
+    if(frontalAntiguo){
+      viewer.reset();
+      if(note)status('Frontal anterior. Consulta la captura original · '+note.texto);
+    }else if(note){
       Object.assign(viewer.view,structuredClone(note.vista));
       const {seleccion,falta}=viewer.indice.restaurar(note,viewer.view);
       $('part').value=seleccion;

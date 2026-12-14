@@ -2,16 +2,6 @@ const placa='#181617', roja='#831e20';
 const perfil=[[1.03,.04],[1.025,.14],[.99,.23],[.965,.26],[.735,.26],[.705,.235],[.705,.045]];
 const contorno='M-1.09 -1.6H1.09V0A1.09 1.09 0 0 1 -1.09 0Z';
 const limpiar=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-export function svg(p){
- const fondo=p.placa==='roja'?roja:placa;
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.6 -1.32 3.2 3.15" role="img" aria-label="Pulsador rojo ${p.encendido?'encendido':'apagado'}, ${p.pulsado?'pulsado':'en reposo'}">
- <defs><linearGradient id="aro" x2=".8" y2="1"><stop stop-color="#f0ebdd"/><stop offset=".46" stop-color="#aaa9a1"/><stop offset="1" stop-color="#6c6d69"/></linearGradient><radialGradient id="rojo"><stop stop-color="${p.encendido?'#ff4469':'#ac1124'}"/><stop offset=".85" stop-color="${p.encendido?'#fa0730':'#780c19'}"/><stop offset="1" stop-color="#4f0914"/></radialGradient></defs>
- ${p.placa==='sin'?'':`<path d="${contorno}" transform="scale(1 -1)" fill="${fondo}" stroke="#c3b9ab" stroke-width=".017"/><text x="0" y="1.38" text-anchor="middle" fill="#faf6ee" font-family="sans-serif" font-size="${Math.min(.18,3.3/Math.max(1,p.texto.length))}">${limpiar(p.texto)}</text>`}
- <circle r="1.035" fill="#292827"/><circle r=".996" fill="url(#aro)"/><circle r=".717" fill="#2f2023"/><g data-recorrido transform="scale(${p.pulsado?.91:1})"><circle r=".694" fill="url(#rojo)"/>
- ${p.pulsado?'<circle r=".665" fill="none" stroke="#27090e" stroke-opacity=".62" stroke-width=".11"/>':''}
-</g> <path d="M-.39 -.39Q-.16 -.61 .16 -.55" fill="none" stroke="#ffe0e4" stroke-opacity="${p.encendido?.47:.19}" stroke-width=".034" stroke-linecap="round"/>
- </svg>`;
-}
 function crear(T){
  const raiz=new T.Group();
  function torno(perfil,material){

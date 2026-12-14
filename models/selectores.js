@@ -5,19 +5,6 @@ function angulo(tipo, posicion) {
 }
 const placa='M-1.42 -.99Q0 -1.60 1.42 -.99L.95 1.22H-.95Z';
 export const puntos={limpia:[[0,-.806],[.88,-.47],[.98,.14],[.75,.79]],modo:[[-.91,-.77],[0,-1.03],[.91,-.77]]};
-function frontal(tipo,posicion,pulsado){
- const limpia=tipo==='limpia',a=angulo(tipo,posicion), hundido=limpia&&pulsado,y=limpia?.08:.23;
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.69 -1.55 3.38 3" role="img" aria-label="${limpia?'Limpiaparabrisas':'Selector de conducción'}, ${rotulos[tipo][posicion]}${pulsado?' · Agua':''}">
- <defs><linearGradient id="grip" x2="1" y2=".43"><stop stop-color="#161615"/><stop offset=".43" stop-color="#4f504c"/><stop offset="1" stop-color="#111110"/></linearGradient><radialGradient id="disco"><stop stop-color="#3b3b38"/><stop offset="1" stop-color="#181817"/></radialGradient></defs>
- <path d="${placa}" fill="#151515" stroke="#ada593" stroke-width=".023"/>
- <g fill="#e2d9bf" text-anchor="middle" dominant-baseline="central" font-family="sans-serif" font-weight="700" font-size=".175">
- ${limpia?'<text y="-1.038" font-size=".173">LIMPIAPARABRISAS</text>':''}
- ${rotulos[tipo].map((r,i)=>`<text x="${puntos[tipo][i][0]}" y="${puntos[tipo][i][1]}">${r}</text>`).join('')}</g>
- ${limpia?`<circle cy="${y}" r=".68" fill="#ad8547"/><circle cy="${y}" r=".623" fill="#d7ccaf"/>`:'<rect x="-.694" y="-.45" width="1.388" height="1.36" rx=".041" fill="#b9b8ab"/><rect x="-.624" y="-.38" width="1.248" height="1.22" rx=".03" fill="#c9c8b9"/>'}
- <circle cy="${y}" r=".526" fill="url(#disco)" stroke="#10100f" stroke-width=".022"/>
- ${hundido?`<circle class="borde-hundido" cy="${y}" r=".458" fill="none" stroke="#070809" stroke-width=".12"/><path d="M-.35 ${y+.27}Q0 ${y+.56} .35 ${y+.27}" fill="none" stroke="#7f7b6f" stroke-opacity=".65" stroke-width=".018"/>`:''}
- <g class="mando-frontal" transform="translate(0 ${y}) rotate(${a}) scale(${hundido?.80:1})"><path d="M-.135 .40L-.154 -.395Q0 -.47 .154 -.395L.135 .40Q0 .44 -.135 .40Z" fill="url(#grip)" stroke="#777770" stroke-width=".015"/><path d="M0 -.35V.31" stroke="#97988f" stroke-opacity=".6" stroke-width=".016"/><path d="M-.068 -.347L0 -.405L.068 -.347V-.279H-.068Z" fill="#fffdf3"/></g></svg>`;
-}
 function crear(T,tipo){
  const g=new T.Group(),mando=new T.Group();mando.name = 'accion';
  g.add(mando);
@@ -59,10 +46,6 @@ function crear(T,tipo){
  const map=new T.CanvasTexture(lienzo);map.colorSpace=T.SRGBColorSpace;
  mesh(g,new T.PlaneGeometry(3.38,3.38),new T.MeshBasicMaterial({map,transparent:true,depthWrite:false}),0,0,.063);
  return {raiz:g,mando,cambiar(pos,pulsado){mando.rotation.z=-angulo(tipo,pos)*Math.PI/180;mando.position.z=limpia&&pulsado?-.095:0}};
-}
-
-export function svg(ficha) {
- return frontal(ficha.selector, ficha.posicion, ficha.agua);
 }
 
 export function modelo(T, ficha) {

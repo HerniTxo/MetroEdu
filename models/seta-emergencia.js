@@ -1,13 +1,3 @@
-export function svg({pulsado: pulsada}){
-const luces=Array.from({length:8},(_,i)=>'<circle cx="'+(.91*Math.cos(i*Math.PI/4))+'" cy="'+(.91*Math.sin(i*Math.PI/4))+'" r=".22" fill="url(#led)"/>').join('');
-return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.5 -1.35 3 3.04" role="img" aria-label="Seta ${pulsada?'pulsada con base iluminada':'en reposo'}">
-<defs><radialGradient id="amarillo"><stop stop-color="#ffe836"/><stop offset="1" stop-color="${pulsada?'#f6a20a':'#b29b11'}"/></radialGradient><radialGradient id="cabeza" cx=".28" cy=".21" r=".82"><stop stop-color="#e76142"/><stop offset=".54" stop-color="#ba361e"/><stop offset="1" stop-color="#7f2315"/></radialGradient><radialGradient id="led"><stop offset=".18" stop-color="#ffffdf"/><stop offset=".49" stop-color="#fff54a"/><stop offset="1" stop-color="#ffbf08" stop-opacity="0"/></radialGradient></defs>
-<circle r="1.17" fill="#4a3e15"/><circle r="1.145" fill="url(#amarillo)"/>${pulsada?luces:''}
-<circle r=".735" fill="#c6a324"/><g data-recorrido transform="scale(${pulsada?.91:1})"><circle r=".689" fill="url(#cabeza)" stroke="#823120" stroke-width=".023"/>
-<text y=".09" text-anchor="middle" fill="#efe9e2" font-family="sans-serif" font-weight="800" font-style="italic" font-size=".245">pilz</text>
-</g><rect x="-.67" y="1.3" width="1.34" height=".29" rx=".06" fill="#ad3022" stroke="#dac69d" stroke-width=".018"/>
-<text y="1.488" text-anchor="middle" fill="#fff6e8" font-family="sans-serif" font-weight="700" font-size=".129">EMERGENCIA</text></svg>`;
-}
 function crear(T){
 const raiz=new T.Group(),cabeza=new T.Group();raiz.add(cabeza);
 function torno(parent,perfil,material){

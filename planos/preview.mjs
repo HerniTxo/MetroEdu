@@ -4,9 +4,8 @@ import {ajustarResolucion, orientar, proyectarFrontal, iluminarPieza} from '../m
 import { movimiento } from './movimiento.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import { crearGenerador } from './generador.mjs';
-import { crearCotas } from './cotas.mjs';
 
-export function mostrarPieza(dialogo,datos,catalogo,m) {
+export function mostrarPieza(dialogo,datos,catalogo,m,volver) {
   const contenedor=dialogo.querySelector('.escena');
   const generador=crearGenerador(T,datos,catalogo);
   const pieza=generador.conjunto(m.id);
@@ -15,15 +14,6 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
   canvas.tabIndex=0;
   canvas.setAttribute('aria-label','Vista 3D de '+catalogo.objetos.get(m.objeto).nombre);
   contenedor.replaceChildren(canvas);
-  const control=document.getElementById('cotas');
-  const opcion=document.getElementById('cotas-pieza');
-  opcion.checked=control.checked;
-  const cotas=crearCotas(T,contenedor,datos,catalogo,null,m.coche);
-  opcion.onchange=()=>{
-    control.checked=opcion.checked;
-    control.dispatchEvent(new Event('change'));
-    dibujar();
-  };
   const escena=new T.Scene();
   iluminarPieza(T,escena);
   escena.add(pieza);
@@ -44,7 +34,6 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     orientar(camara,centro,radio*4,azimut,altura);
     proyectarFrontal(camara,k*w,k*h,desplazamiento.x,desplazamiento.y);
     renderer.render(escena,camara);
-    cotas(camara,m.id,opcion.checked);
   }
   const animacion=movimiento();
   let a=azimut,b=altura,c=zoom;
@@ -118,9 +107,9 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     observador.disconnect();
     generador.liberar();
     cerrarSesion();
-    opcion.onchange=null;
     contenedor.replaceChildren();
     dialogo.onclick=dialogo.onclose=null;
+    volver?.();
   };
   dibujar();
   canvas.focus();

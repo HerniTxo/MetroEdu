@@ -1,12 +1,3 @@
-export function svg({pulsado: pulsada}){
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-1.65 -1.32 3.3 3.1" role="img" aria-label="Pulsador de pantógrafo ${pulsada?'pulsado':'en reposo'}">
- <defs><radialGradient id="tapa" cx=".28" cy=".2" r=".8"><stop stop-color="#454747"/><stop offset=".49" stop-color="#202122"/><stop offset="1" stop-color="#080909"/></radialGradient><linearGradient id="placa" x2="0" y2="1"><stop stop-color="#b43722"/><stop offset="1" stop-color="#841a13"/></linearGradient></defs>
- <path d="M-1.08 1.53V-.04A1.08 1.08 0 0 1 1.08 -.04V1.53Z" fill="url(#placa)" stroke="#d4c3a7" stroke-width=".023"/>
- <circle r=".795" fill="#301e1a"/><g data-recorrido transform="scale(${pulsada?.91:1})"><circle r=".739" fill="url(#tapa)" stroke="#151515" stroke-width=".033"/>
- <path d="M-.57 -.34Q-.32 -.63 .03 -.65" fill="none" stroke="#bbc2c0" stroke-opacity="${pulsada?.24:.5}" stroke-width=".045" stroke-linecap="round"/>
- ${pulsada?'<circle r=".67" fill="none" stroke="#050505" stroke-opacity=".6" stroke-width=".08"/>':''}
-</g> <text y="1.25" text-anchor="middle" fill="#fff5e3" font-family="sans-serif" font-weight="700" font-size=".182" letter-spacing=".023">PANTÓGRAFO</text></svg>`;
-}
 function crear(T){
  const raiz=new T.Group(),cabeza=new T.Group();raiz.add(cabeza);
  function torno(parent,perfil,color,roughness){

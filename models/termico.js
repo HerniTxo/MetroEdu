@@ -75,32 +75,3 @@ function print(x,y,z,w,h,paint){
  return group
 }
 }
-
-export function vistaFrontal(ficha, soloCuerpo=false){
-const {polos:n,subido:arriba,superior,inferior}=ficha
-const perspectiva=false
-
-const w=n*80,y=arriba?110:166
-function bloque(x,y,w,h,d,c,l){
-return (perspectiva?'<path d="M'+x+' '+y+'l'+d+' -'+d+'h'+w+'l-'+d+' '+d+'z M'+(x+w)+' '+y+'l'+d+' -'+d+'v'+h+'l-'+d+' '+d+'z" fill="'+l+'" stroke="#49433b" stroke-width="1"/>':'')+'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="'+c+'" stroke="#514b43" stroke-width="1"/>'
-}
-let s=''
-for(let i=n-1;i>=0;i--){
-const x=i*80
-s+=bloque(x,55,79,218,23,'#e1d7be','#b2a68e')
-s+=bloque(x+2,61,75,15,3,'#b73521','#8b281b')
-s+=bloque(x+4,107,71,100,6,'#eee4ce','#b5a992')
-s+=bloque(x+16,116,47,82,3,'#383432','#23211e')
-s+='<g class="corredera" transform="translate(0 '+y+')">'+bloque(x+19,0,42,38,10,'#191a1c','#424348')+'</g>'
-s+=bloque(x+26,220,27,13,2,colorPiloto(arriba),'#65574b')
-for(const a of [246,259])s+=bloque(x+2,a,75,6,3,'#bcb097','#978b78')
-}
-s+='<g class="corredera" transform="translate(0 '+y+')">'+bloque(7,6,w-14,17,11,'#232427','#55565a')+'</g>'
-for(const [a,t] of [[11,superior],[294,inferior]])if(t){
-s+=bloque(0,a,w,27,3,'#15191d','#404549')
-const seguro=t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))
-s+='<text x="'+w/2+'" y="'+(a+18)+'" text-anchor="middle" fill="#faf7ef" font-family="sans-serif" font-weight="700" font-size="'+Math.min(15,(w-8)/Math.max(t.length*.65,1))+'">'+seguro+'</text>'
-}
-const encuadre=soloCuerpo?'0 55 '+w+' 218':'-38 -8 '+(w+85)+' 350'
-return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+encuadre+'">'+s+'</svg>'
-}

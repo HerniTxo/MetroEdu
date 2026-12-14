@@ -1,5 +1,7 @@
 # Estado de AULA
 
+> MetroEdu 2.0. Consultar [migración](migracion.md), [Trenes](trenes-3d.md) y [Biblioteca](biblioteca-3d.md). Las descripciones del inicio en catálogo, las cotas y los selectores 2D corresponden a versiones anteriores.
+
 ## Estado actual
 
 El inicio abre el [catálogo de elementos](../catalogo.html). Se mantienen las 22 fichas, sus enlaces directos y sus vistas 2D y 3D. El [manual de averías](../manual/) conserva sus 27 capítulos, filtros, búsqueda e imágenes. Hay enlaces en ambos sentidos. Se han retirado el cuadro eléctrico y los visores ferroviarios antiguos. Planos y trenes incorpora los cuadros de térmicos del armario BT de los coches M y N de las UT 500 y 550.

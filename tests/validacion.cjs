@@ -15,7 +15,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       if(!r.ok()) errores.push(r.url());
       recursos.push(r);
     });
-    await p.goto(url.href);
+    await p.goto(url.href+'?vista=2d');
     await p.waitForSelector('#papel svg');
     const inicio=recursos.slice();
     assert.ok(!inicio.some(r=>/three.module|\.pdf|\.png|\.webp/.test(r.url())));

@@ -13,6 +13,34 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
       const {top,bottom}=document.querySelector('#lienzo canvas').getBoundingClientRect();
       return top>=0 && bottom<=window.innerHeight;
     });
+    for(const unidad of ['ut500-4','ut500-5','ut550-4','ut600-5']){
+      await abrir('?unidad='+unidad+'&alcance=unidad&camara=arriba');
+      await p.waitForSelector('#lienzo canvas');
+      assert.equal(await p.inputValue('#camara'),'arriba');
+      assert.equal(await p.locator('#lista button').count(),Number(unidad.at(-1)));
+      assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('.svg'))),false);
+    }
+    await abrir('?elemento=ut600-m1&unidad=ut600-5&camara=abajo');
+    await p.waitForSelector('#lienzo canvas');
+    assert.equal(await p.inputValue('#camara'),'abajo');
+    assert.equal(await p.inputValue('#unidad'),'ut600-5');
+    assert.ok(await p.isHidden('#dibujos'));
+    assert.equal(await p.locator('#cotas,#cotas-pieza,#papel svg').count(),0);
+    await p.uncheck('[data-parte="techo"]');
+    await p.click('[data-id="ut600-m1-bf-m"]');
+    await p.waitForTimeout(750);
+    const lienzo=await p.locator('#lienzo canvas').elementHandle();
+    const anteriorTren=await lienzo.screenshot();
+    await p.getByRole('button',{name:'Aislar pieza'}).click();
+    await p.waitForSelector('#pieza canvas');
+    assert.ok(await lienzo.evaluate(c=>c===document.querySelector('#pieza canvas')));
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('#lienzo canvas');
+    assert.ok(await lienzo.evaluate(c=>c===document.querySelector('#lienzo canvas')));
+    assert.equal(await p.isChecked('[data-parte="techo"]'),false);
+    assert.equal(await p.inputValue('#camara'),'abajo');
+    assert.match(await p.innerText('#seleccion3d'),/BF-M/);
+    assert.ok(anteriorTren.equals(await lienzo.screenshot()));
     await abrir('?elemento=ut600-m1-bf-m&vista=3d');
     await p.waitForSelector('#aproximar');
     await visorEnPantalla(p);
@@ -31,7 +59,7 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await p.waitForSelector('#compartir a[href*="ut600-m1-bf-m-panel-b1"]');
     for(const ancla of ['#biblioteca','#documentacion','#interior-4']){
       await abrir(ancla);
-      await p.waitForSelector('#papel svg');
+      await p.waitForSelector('#lienzo canvas');
       assert.equal(await p.locator('#buscar,#biblioteca,#documentacion').count(),0);
     }
     await abrir('?elemento=ut600-m1-pupitre&vista=2d');
@@ -51,7 +79,7 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await p.waitForSelector('#reader h2');
     await p.fill('#query','freno');
     await p.click('#buscar-planos');
-    await p.waitForSelector('#papel svg');
+    await p.waitForSelector('#lienzo canvas');
     assert.equal(new URL(p.url()).search,'');
     await p.goBack();
     await p.waitForSelector('#reader h2');

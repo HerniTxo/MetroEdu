@@ -10,14 +10,7 @@ export const teclas=[
  ['antivaho',850,408,132,77,'ANTIVAHO'],['aceleracion',1072,406,126,77,'ACELERACIÓN|REDUCIDA'],
  ['cabina',852,513,131,78,'CAMBIO|CABINA'],['velocidad',1072,509,127,78,'VELOCIDAD|PREFIJADA']
 ];
-export function svg(activas=[],soloPanel=false){
- const on=new Set(activas);
- const botones=soloPanel?"":teclas.map(([id,x,y,w,h,t])=>{
-   const filas=t.split('|'), tam=Math.min(25,(w-14)/(Math.max(...filas.map(s=>s.length))*.76));
-   return `<g class="tecla" data-id="${id}" tabindex="0" role="button" aria-pressed="${on.has(id)}" aria-label="${filas.join(' ')}">
-   <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${on.has(id)?'url(#luz-botonera)':'#17191a'}" stroke="${on.has(id)?'#fff2d6':'#747470'}" stroke-width="1.6"/>
-   <text x="${x+w/2}" y="${y+h/2}" fill="${on.has(id)?'#29251e':'#dfdccf'}" font-size="${tam}">${filas.map((s,i)=>`<tspan x="${x+w/2}" dy="${i?tam*1.07:filas.length===1?0:-tam*.53}">${s}</tspan>`).join('')}</text></g>`;
- }).join('');
+function svg(){
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 686" aria-label="Botonera plana de cabina">
  <defs>
  <linearGradient id="acabado-panel" x2=".22" y2="1"><stop stop-color="#656562"/><stop offset="1" stop-color="#444744"/></linearGradient>
@@ -31,14 +24,14 @@ export function svg(activas=[],soloPanel=false){
  <g text-anchor="middle" dominant-baseline="central" font-family="DejaVu Sans,sans-serif" font-weight="700">
  <text x="527" y="174" fill="#f3da77" font-size="21">SECUENCIA</text>
  <text x="1013" y="97" fill="#b3b0a7" font-size="57" font-weight="900" font-style="italic" letter-spacing="-6">CAF</text>
- ${botones}
+
  <rect x="373" y="584" width="151" height="60" fill="#191310"/><text x="448.5" y="614" fill="#e1be56" font-size="22">CHEQUEO</text>
  <rect x="536" y="578" width="150" height="64" fill="#151515"/><text x="611" y="596" fill="#dfdccf" font-size="21">UNIDAD<tspan x="611" dy="24">DISPUESTA</tspan></text>
  </g></svg>`;
 }
 
 export async function modelo(T,ficha){
-  const {raiz}=await panel(T,1240,686,svg([],true),{botonera:true});
+  const {raiz}=await panel(T,1240,686,svg(),{botonera:true});
   const pintar=teclas.map(([id,x,y,w,h,t])=>{
     const tecla=componente(raiz,cajaPanel(T,w-4,h-4,9,0x202121,6),'tecla/'+id);
     tecla.position.set(x+w/2-620,343-y-h/2,12);

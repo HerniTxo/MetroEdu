@@ -1,24 +1,7 @@
-export function svg(p){
+function svg(p){
 return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="310" viewBox="0 0 480 310"><rect width="480" height="310" rx="4" fill="#373a3d" stroke="#62666b" stroke-width="8"/><circle cx="240" cy="155" r="20" fill="#101214" stroke="#606368" stroke-width="4"/><circle cx="240" cy="155" r="15" fill="#08090a"/>${p.ondas?marcas:''}</svg>`
 }
 const marcas='<path d="M128 85Q84 155 128 225 M101 64Q40 155 101 246 M352 85Q396 155 352 225 M379 64Q440 155 379 246" fill="none" stroke="#d6d3ca" stroke-width="12" stroke-linecap="round"/>'
-export function frontal(p){
- const abierta=p.tapa==='abierta', k=p.pulsado?.94:1
- return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-145 -210 770 650">
- <rect x="-33" y="-25" width="546" height="360" rx="9" fill="#121419"/>
- <path d="M-30 -22H510L498 -11H-17Z" fill="#606774"/>
- <g transform="translate(240 155) scale(${k}) translate(-240 -155)">${svg(p)}</g>
- ${p.tapa==='sin'?'':`<rect x="-45" y="-90" width="570" height="78" rx="10" fill="#1e222b"/>
- <g transform="translate(0 -57) scale(1 ${abierta?-.31:1})" stroke="#f8fcff">
- <rect x="-45" y="0" width="570" height="407" rx="9" fill="#dbeaff" fill-opacity=".19" stroke-width="8"/>
- <path d="M-35 45H513V397H-35Z" fill="none" stroke="#c3d0db" stroke-width="10"/>
- <path d="M-40 335L300 40H382L-40 404Z" fill="white" opacity=".14"/>
- <path d="M-45 397H525L533 415H-53Z" fill="#d6e5f1" fill-opacity=".38" stroke-width="4"/>
- <circle cx="240" cy="386" r="7" fill="#8a959d" stroke-width="2"/></g>
- <rect x="26" y="-85" width="428" height="62" rx="8" fill="#bfced9" stroke="#fff" stroke-width="4"/>
- <path d="M35 -68H445" stroke="#fff" stroke-width="7"/>`}
- </svg>`
-}
 export function crear(T){
  const root=new T.Group(),key=new T.Group(),guard=new T.Group(),lid=new T.Group()
  root.add(key,guard);guard.add(lid);lid.position.set(0,2.14,1.63)
@@ -68,7 +51,7 @@ export function crear(T){
  return {root,key,guard,lid,pintar}
 }
 
-export { frontal as vistaFrontal };
+
 
 export async function modelo(T, ficha) {
  const zumbador = crear(T);

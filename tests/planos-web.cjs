@@ -10,7 +10,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     const errores=[];
     p.on('pageerror',e=>errores.push(e.message));
     p.on('response',r=>{if (r.status()>=400) errores.push(r.url());});
-    await p.goto(url.href);
+    await p.goto(url.href+'?vista=2d');
     const svg=p.locator('#papel svg');
     await svg.waitFor();
     let total=0;
@@ -141,13 +141,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
         vecino==='R'?['M1','N2','R5','N4','M3']:['M1','N2','N4','M3']);
       await p.click('#solo2d');
     }
-    await p.check('#cotas');
-    for (const vista of ['vista_testero_seccion','alzado_derecho','planta_cubierta','planta_bajo_bastidor']){
-      await p.selectOption('#vista',vista);
-      await p.waitForSelector('.acotacion text');
-      assert.match(await p.locator('.acotacion text').first().textContent(),/mm/);
-    }
-    await p.uncheck('#cotas');
+    assert.equal(await p.locator('#cotas').count(),0);
     await p.selectOption('#unidad','ut550-4');
     assert.equal(await p.locator('#semis button').count(),4);
     await p.selectOption('#unidad','ut600-5');

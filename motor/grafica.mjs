@@ -41,6 +41,7 @@ export function liberarPieza(objeto) {
     for (const material of [nodo.material].flat()) {
       if (!material) continue;
       if (material.map) recursos.add(material.map);
+      if (material.bumpMap) recursos.add(material.bumpMap);
       recursos.add(material);
     }
   });

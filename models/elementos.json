@@ -237,6 +237,6 @@
     "series": [500, 550, 600],
     "escala": "Proporciones aproximadas"
   },
-  {"id": "inversor-individual", "nombre": "Inversor de marcha", "visor": "inversor-individual.html", "ubicacion": "Cabina · Pupitre de control", "series": [500, 550, 600], "escala": "Proporciones y recorrido aproximados"},
-  {"id": "alojamiento-inversor", "nombre": "Alojamiento del inversor", "visor": "alojamiento-inversor.html", "ubicacion": "Cabina · Pupitre de control", "series": [500, 550, 600], "escala": "Proporciones y recorrido aproximados"}
+  {"id": "inversor-individual", "nombre": "Inversor de marcha", "modulo": "inversor.js", "inversor": true, "ubicacion": "Cabina · Pupitre de control", "series": [500, 550, 600], "escala": "Proporciones y recorrido aproximados"},
+  {"id": "alojamiento-inversor", "nombre": "Alojamiento del inversor", "modulo": "inversor.js", "inversor": true, "ubicacion": "Cabina · Pupitre de control", "series": [500, 550, 600], "escala": "Proporciones y recorrido aproximados"}
 ]

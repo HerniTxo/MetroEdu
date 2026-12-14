@@ -17,3 +17,7 @@ Las nuevas notas incluyen formato 2. revision sigue siendo el contador de escrit
 - En Coche el impacto conserva montaje y rutaParte de la instancia. Si esa pareja desaparece, la referencia queda pendiente. Los filtros identifican los lotes por sus miembros ordenados y aceptan también las firmas originales de formato 2. La selección y los filtros visuales del árbol actúan sobre el lote. Para revisar una sola pieza, abrirla aislada. Evitar usar el índice de una instancia como referencia persistente.
 - vista.accion vale pulsar o abrir en puertas. apertura y pulsacion son porcentajes independientes. time conserva el avance de la pista activa. Una nota de puerta anterior sin accion recupera time como pulsación. cara mantiene la orientación elegida.
 - Las notas sin ruta se recuperan por índice si existe y la etiqueta disponible es compatible. Los filtros antiguos solo tienen índices. No se puede garantizar la identidad de dos primitivas antiguas iguales tras reordenarlas. Las rutas ausentes o ambiguas desactivan los filtros y avisan de la reasignación. Revisar la captura, la referencia y el texto. No trasladar una nota a otro componente por aproximación.
+
+## Compatibilidad con Biblioteca 3D
+
+Al recuperar una referencia 2D de Biblioteca se muestra el frontal 3D con un aviso. Consultar la marca en la captura original. Las coordenadas de pantalla antiguas no se reproyectan sobre la nueva geometría. Conservar modo y captura al revisar el historial.

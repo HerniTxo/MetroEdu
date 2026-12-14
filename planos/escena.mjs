@@ -5,17 +5,13 @@ import encuadres from '../datos/encuadres.mjs';
 import {anclaje} from './generador.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import { montarTren } from './trenes.mjs';
-import { crearCotas } from './cotas.mjs';
 import { movimiento } from './movimiento.mjs';
 import { identidadImpacto, impactoVisible, prepararOclusion } from './oclusion.mjs';
 
 export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   const marco=document.getElementById('lienzo'), menu=document.getElementById('camara');
   const tren=montarTren(T,datos,catalogo,unidad,aislado);
-  const {renderer, canvas, eventos, solicitarDibujo, cerrarSesion}=abrirSesion(T);
-  canvas.tabIndex=0;
-  canvas.setAttribute('aria-label',aislado?'Coche en 3D':'Unidad completa en 3D');
-  marco.replaceChildren(canvas);
+  let sesion,canvas,renderer;
   const oclusion=prepararOclusion(T,tren,catalogo);
   const escena=new T.Scene(), cam=new T.OrthographicCamera(-1,1,1,-1,.1,500);
   const luz=new T.DirectionalLight(0xfffaf2,2);
@@ -24,9 +20,6 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   rebote.position.set(3,-4,-6);
   escena.add(tren.raiz,luz,rebote,new T.HemisphereLight(0xffffff,0xcccfd6,1.85));
   const total=new T.Box3().setFromObject(tren.raiz);
-  const cotas=crearCotas(T,marco,datos,catalogo,unidad,aislado);
-  const control=document.getElementById('cotas');
-  control.onchange=pedir;
   let seleccionado, caraPulsada;
   const resalte=new T.Box3Helper(new T.Box3(),0x008574);
   resalte.material.depthTest=false;
@@ -131,9 +124,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     const x=desplazamiento.x,y=desplazamiento.y;
     proyectarFrontal(cam,w*escala/2,h*escala/2,x,y);
     oclusion.dibujar(cam,viaje?.recorrido?null:seleccionado,()=>renderer.render(escena,cam));
-    cotas(cam,seleccionado,control.checked);
   }
-  function pedir(){solicitarDibujo(dibujar);}
+  function pedir(){sesion?.solicitarDibujo(dibujar);}
   function vista(tipo,limites=total) {
     cancelarRecorrido();
     menu.value=tipo;
@@ -257,21 +249,38 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     desplazamiento.y+=my*(escalaAnterior-escala)-mdy*escala;
     pedir();
   }
-  controlarCamara({canvas,eventos},{
-    iniciar(){ cancelarRecorrido(); viaje=null; },
-    pulsar,
-    doble(e){ if(pulsar(e)) acercar?.(); else vista('libre'); },
-    girar(dx,dy){ girar(-dx*.008,dy*.008); },
-    desplazar(dx,dy){
-      desplazamiento.x-=dx*escala;
-      desplazamiento.y+=dy*escala;
-      pedir();
-    },
-    pellizco:aplicarPellizco,
-    paso:1.18,
-    rueda(factor,x,y){ cancelarRecorrido(); ampliar(factor,x,y); },
-    flecha(dx,dy){ cancelarRecorrido(); girar(dx*.16,-dy*.16,true); }
-  });
+  // El diálogo toma el lienzo sin destruir la geometría ni cambiar la cámara del tren.
+  function suspender(){
+    cancelarRecorrido();
+    viaje=null;
+    sesion?.cerrarSesion();
+    sesion=null;
+  }
+  function reanudar(){
+    if(sesion)return;
+    sesion=abrirSesion(T);
+    ({canvas,renderer}=sesion);
+    canvas.tabIndex=0;
+    canvas.setAttribute('aria-label',aislado?'Coche en 3D':'Unidad completa en 3D');
+    marco.replaceChildren(canvas);
+    controlarCamara(sesion,{
+      iniciar(){ cancelarRecorrido(); viaje=null; },
+      pulsar,
+      doble(e){ if(pulsar(e)) acercar?.(); else vista('libre'); },
+      girar(dx,dy){ girar(-dx*.008,dy*.008); },
+      desplazar(dx,dy){
+        desplazamiento.x-=dx*escala;
+        desplazamiento.y+=dy*escala;
+        pedir();
+      },
+      pellizco:aplicarPellizco,
+      paso:1.18,
+      rueda(factor,x,y){ cancelarRecorrido(); ampliar(factor,x,y); },
+      flecha(dx,dy){ cancelarRecorrido(); girar(dx*.16,-dy*.16,true); }
+    });
+    pedir();
+  }
+  reanudar();
   const observador=new ResizeObserver(pedir);
   observador.observe(marco);
   menu.onchange=()=>{cancelarRecorrido();transicion(objetivo,...angulos[menu.value],650,zoom,desplazamiento.clone());};
@@ -279,7 +288,6 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   document.getElementById('alejar').onclick=()=>{cancelarRecorrido();ampliar(1/1.35);};
   vista('libre');
   function cerrar() {
-    control.onchange=null;
     cancelarRecorrido();
     for(const giro of girosPuerta.values()) giro.cancelar();
     observador.disconnect();
@@ -287,7 +295,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     menu.onchange=null;
     resalte.dispose();
     tren.liberar();
-    cerrarSesion();
+    sesion?.cerrarSesion();
   }
   function mostrar(parte,estado){
     cancelarRecorrido();
@@ -308,6 +316,6 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     menu.value='libre';
     transicion(zona,...angulo,850,1,new T.Vector2(),false,escalaDeEncuadre(zona,...angulo));
   }
-  return {cerrar,marcar,enfocar,orientar:vista,limites:tren.limites,mostrar,interior,cabina,abrirArmario,
+  return {cerrar,suspender,reanudar,marcar,enfocar,orientar:vista,limites:tren.limites,mostrar,interior,cabina,abrirArmario,
     recorrerArmario,cancelarRecorrido,visible:tren.visible};
 }

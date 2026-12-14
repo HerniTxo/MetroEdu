@@ -8,7 +8,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     const errores=[];
     p.on('pageerror',e=>errores.push(e.message));
     p.setDefaultTimeout(7500);
-    await p.goto(url.href);
+    await p.goto(url.href+'?vista=2d');
     await p.click('#unidad2d');
     for(const id of ['ut500-4','ut500-5','ut550-4','ut600-5']){
       await p.selectOption('#unidad',id);
@@ -43,7 +43,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await p.waitForTimeout(900);
     await p.evaluate(async()=>{
       const { WebGLRenderer }=await import('./vendor/three/three.module.min.js');
-      // Three.js define render en cada instancia. Leer la proyección desde la capa de cotas.
+      // Three.js define render en cada instancia. Leer la proyección de la cámara ortográfica.
       window.escalas=[];
       const { OrthographicCamera }=await import('./vendor/three/three.module.min.js');
       const actualizar=OrthographicCamera.prototype.updateProjectionMatrix;
@@ -64,8 +64,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await p.waitForTimeout(350);
     assert.ok(fijo.equals(await canvas.screenshot()));
     assert.equal(await p.locator('#lienzo text').count(),0);
-    await p.check('#cotas');
-    await p.waitForSelector('#lienzo text');
+    assert.equal(await p.locator('#cotas').count(),0);
     // Comprobar fotogramas de la cámara incluso si la captura tarda más que la transición.
     await p.evaluate(()=>{window.escalas=[];});
     await p.click('#aproximar');
@@ -76,8 +75,6 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     assert.equal(await p.inputValue('#camara'),'abajo');
     await p.getByText('Localizar en 2D').click();
     await p.waitForSelector('[data-component="ut600-n4-bf-n"].activo');
-    await p.waitForSelector('.acotacion text');
-    await p.uncheck('#cotas');
     assert.equal(await p.locator('.acotacion').count(),0);
     assert.equal(await p.innerText('#seleccion2d'),'Bloque de freno N · BF-N');
     await p.goto(url.href+'?elemento=ut600-r5-bf-r&vista=2d');

@@ -93,6 +93,15 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     assert.equal(await p.inputValue('#part'),legado.parte);
     await p.click('#close');
     assert.equal(await readFile(archivo,'utf8'),original);
+    const anterior2D=JSON.stringify({...legado,modo:'2D',parte:'',marca:null});
+    await writeFile(archivo,anterior2D);
+    await p.reload();
+    await p.click('article button:text("Comparar")');
+    await p.waitForSelector('dialog figure:nth-child(3) img');
+    await p.waitForSelector('#image canvas');
+    assert.match(await p.innerText('#status'),/Frontal anterior/);
+    await p.click('#close');
+    assert.equal(await readFile(archivo,'utf8'),anterior2D);
     await p.selectOption('#source','Trenes');
     await p.fill('#search','ut500-m1-p1');
     await p.click('#items button');
@@ -165,7 +174,7 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     await p.mouse.up();
     await p.waitForSelector('form:visible');
     await p.click('#cancel');
-    for(const id of ['velocimetro','presiones','esfuercimetro','voltimetro','botonera-ut500']){
+    for(const id of ['velocimetro','presiones','esfuercimetro','voltimetro','botonera-ut500','inversor-individual','alojamiento-inversor']){
       await p.goto(p.url().split('#')[0]+'#'+id+'/3D');
       await p.reload();
       await p.waitForSelector('#image canvas');

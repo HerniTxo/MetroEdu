@@ -15,24 +15,16 @@ nav,footer{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
 button,input,select{background:var(--surface);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font:inherit;min-height:44px;max-width:100%}
 button[aria-pressed=true]{color:var(--bg);background:var(--accent)}
 #vista{background:radial-gradient(#fff,#bdcbd9);border-radius:10px;margin:16px 0;display:grid;place-items:center;aspect-ratio:1.6;overflow:hidden;touch-action:none}
-#vista svg{width:63%;height:auto}
 canvas{width:100%;touch-action:none;cursor:grab}
 label{display:grid;gap:4px}p,label{color:var(--muted)}
 [hidden]{display:none!important}
 button:disabled{opacity:.5}
-#vista img{-webkit-user-drag:none}
 #vista.instrumento{aspect-ratio:auto;padding:12px}
-#vista.instrumento svg{width:100%;max-width:470px}
 #controles-velocidad{margin-bottom:12px}
 @keyframes sobrevelocidad{50%{opacity:0}}
 .parpadeo{animation:sobrevelocidad 1s steps(1,end) infinite}
 #vista.botonera{display:block;aspect-ratio:auto;overflow:auto}
-#vista.botonera.ampliada{overflow:hidden}
-#vista.botonera svg{width:100%;min-width:685px;max-width:none;display:block}
-#vista.botonera .tecla{cursor:pointer;touch-action:manipulation}
-#vista.botonera .tecla:focus-visible rect{stroke:#bcecff;stroke-width:4}
 #vista.mando-cabina{aspect-ratio:auto}
-#vista.mando-cabina svg{max-height:420px}
 #pilotos-puertas{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
   max-width:342px;margin:0 auto 16px;font-size:14px
@@ -56,8 +48,6 @@ input[type=text],input:not([type]){user-select:text;-webkit-user-select:text}
 button{cursor:pointer;touch-action:manipulation}
 #vista[role=button]{cursor:pointer;touch-action:none}
 #vista:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
-#vista img,#vista iframe{display:block;width:100%;aspect-ratio:1380/960;border:0}
-#vista:has(iframe),#vista:has(img){aspect-ratio:auto}
 #vistas{justify-content:center;gap:4px}
 #vistas button{min-width:72px}
 nav:not(#vistas),footer{margin-block:12px;justify-content:center}
@@ -95,13 +85,10 @@ nav:has(.opciones){align-items:end}
 #teclas-alternativas summary{cursor:pointer;text-align:center}
 #teclas-alternativas div{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:5px;margin-top:10px}
 #teclas-alternativas button{font-size:13px}
-#vista[data-directo] svg,#vista[data-directo] img{cursor:pointer}
 #vista[data-directo]{touch-action:none}
 #vista[role=button]{touch-action:none}
-#vista img{pointer-events:auto}
 button{transition:background-color 300ms,color 300ms,box-shadow 300ms}
 button:active:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
-#vista svg[data-inversor]{width:100%;display:block}
 </style>
 <div class="barra-version" role="region" aria-label="Versión de la web">
 <div><span>Última actualización: <time id="fecha-version" datetime="2026-12-14T16:40:52+01:00">14/12/2026 16:40</time></span><button id="recargar-web" type="button" title="Recargar sin caché">Actualizar</button></div>
@@ -115,8 +102,8 @@ button:active:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
 <label>Modelo base<select id="lista"></select></label>
 <p id="lugar"></p><p id="series"></p>
 <nav id="vistas" aria-label="Vista del modelo">
-<button id="frente" aria-pressed="true">2D</button>
-<button id="giro" aria-pressed="false">3D</button>
+<button id="frente">Frontal</button>
+<button id="giro">Vista inicial</button>
 </nav>
 <button id="frontal-instrumento" hidden>Vista frontal</button>
 <div id="vista" role="img"></div>
