@@ -18,9 +18,18 @@ Rama codex/metroedu-2. Base a4fa90a. Lee [arquitectura](arquitectura.md), [desar
 | 9. Búsqueda | Completa | [Índice y relevancia](busqueda.md) por sección, serie y coche, con agrupación y enlaces al lector. |
 | 10. Manuales | Completa | [Referencias verificadas](manuales-interactivos.md), selección de coche y vuelta al capítulo. |
 | 11. Instalación | Completa | [Copia local](instalacion.md), originales opcionales y actualización incremental con integridad. |
-| 12. Validación | Pendiente | Ejecutar ambas suites, medir red, memoria y renderizado en escritorio y móvil. Verificar publicación y versión. |
+| 12. Validación | Validación automatizada completa | Edición pública 22 verificada. Pendiente aceptación en móvil físico. |
 
 ## Punto de reanudación
+
+Fase 12 · 14/12/2026. Se validó [GitHub Pages](https://hernitxo.github.io/MetroEdu/) en el commit 7501a4b, edición 5e57c72333490396c2c1. npm.cmd test y node tests/estudio.cjs pasaron. El servidor de pruebas registró una conexión cancelada WinError 10053 durante la ejecución. El proceso terminó con código 0.
+
+- Chromium con SwiftShader, contextos nuevos de 1366 × 840 y 390 × 840 con tacto emulado. La suma de encodedBodySize de recursos distintos de other al aparecer el lienzo fue 234 729 bytes en ambos. El cálculo local gzip dio 235 741 bytes con motor incluido. El máximo fue 38 486 triángulos por coche y 39 028 por composición.
+- Se alternó Unidad completa y Coche seis veces. Tras dos fotogramas y recolección de basura por ciclo, Runtime.getHeapUsage.usedSize en MiB dio 7,4 / 7,7 / 7,8 / 7,9 / 8 / 8 en escritorio y 7,5 / 7,7 / 7,9 / 8 / 8 / 8 en móvil emulado. La medición cubre el heap JS. Queda por medir la memoria GPU real.
+- Se guardó la edición pública en un perfil temporal y se recargó el visor 3D con la red desactivada. tests/instalacion.cjs limita la cuota de Chromium al uso actual más 1 KiB, verifica el catálogo anterior sin red y comprueba el aplazamiento de la activación cuando hay otra pestaña abierta.
+- ADB no detectó dispositivos. Para cerrar la aceptación física, instalar en un teléfono, reiniciar sin red y probar giro, pellizco, selección interior, cuadro BT y regreso al manual. Registrar dispositivo y navegador. Sigue abierta la incidencia de ceros iniciales.
+
+## Entregas anteriores
 
 Publicación de MetroEdu 2.0 preparada el 14/12/2026 en la edición web 22. [GitHub Pages](https://hernitxo.github.io/MetroEdu/). La fase 12 sigue pendiente. Se registra [la incidencia de los ceros iniciales](../revisiones.html#ceros-iniciales-termicos). El manual cita 06Q08, registrado como 6Q08 en el catálogo, y hay otros casos por revisar.
 
