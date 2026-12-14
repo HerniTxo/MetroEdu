@@ -65,7 +65,7 @@ async function saveFrame(remove){
 $('saveFrame').onclick=()=>saveFrame(false);
 $('defaultFrame').onclick=()=>saveFrame(true);
 let item,mode,tool='',rect,hit={},animation,loading=false,all=false;
-const draw=()=>viewer.draw($('part').value);
+const draw=()=>viewer.draw($('part').value,$('side').value);
 const status=text=>$('status').textContent=text;
 const pressed=(button,active)=>button.setAttribute('aria-pressed',active);
 function button(parent,label,action){
@@ -186,7 +186,7 @@ async function openItem(f,next=modes(f)[0],note){
     $('parts').hidden=!options.length;
     $('part').replaceChildren(new Option('Objeto completo',''),...options.map(([k,name])=>new Option(name,k)));
     $('motion').hidden=!viewer.movement();
-    $('track').textContent=viewer.movement()==='metacrilato'?'Tapa':'Puerta';
+    $('track').textContent=viewer.movement()==='pulsador'?'Pulsador':viewer.movement()==='metacrilato'?'Tapa':'Puerta';
     for(const id of ['fit','point','area'])$(id).hidden=mode==='Prueba';
     $('frames').hidden=mode!=='3D';
     $('side').hidden=!f.pulsador;
@@ -194,10 +194,13 @@ async function openItem(f,next=modes(f)[0],note){
     if(mode==='3D')restoreFrame();
     if(note){
       Object.assign(viewer.view,note.vista);
-      $('part').value=note.parte;
+      $('part').value=viewer.resolverParte(note);
       mark(note.marca);
       hit=note.impacto;
-      status(note.texto);
+      if(note.rutaParte&&!$('part').value){
+        Object.assign(viewer.view,{hidden:[],ghost:[],solo:''});
+        status('Componente pendiente de reasignar · '+note.rutaParte+' · '+note.texto);
+      }else status(note.texto);
     }
     time(viewer.view.time);
   history.replaceState(null,'','#'+f.id+'/'+mode);
@@ -320,7 +323,7 @@ form.onsubmit=async e=>{
       bitmap.close();
     }
     await save({id:crypto.randomUUID(),revision:0,fecha:new Date().toISOString(),estado:'Pendiente',
-      objeto:item.id,cara:item.pulsador?$('side').value:null,nombre:item.nombre,modo:mode,parte:$('part').value,componente:$('scope').textContent,
+      objeto:item.id,cara:item.pulsador?$('side').value:null,nombre:item.nombre,modo:mode,parte:$('part').value,rutaParte:viewer.rutaParte($('part').value),componente:$('scope').textContent,
       impacto:hit,marca:rect,vista:viewer.view,ventana:[stage.clientWidth,stage.clientHeight],
       texto:$('text').value,captura:await viewer.capture(rect),foto:photo});
     cancel();status('Comentario guardado');

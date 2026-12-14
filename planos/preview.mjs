@@ -1,4 +1,4 @@
-import {medirDedos, giroDedos} from '../motor/gestos.mjs';
+import {controlarCamara} from '../motor/controles.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
 import {ajustarResolucion, orientar, proyectarFrontal, iluminarPieza} from '../motor/grafica.mjs';
 import { movimiento } from './movimiento.mjs';
@@ -11,7 +11,7 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
   const generador=crearGenerador(T,datos,catalogo);
   const pieza=generador.conjunto(m.id);
   if (!pieza) throw Error('Sin coordenadas');
-  const {renderer, canvas, eventos, cerrarSesion}=abrirSesion();
+  const {renderer, canvas, eventos, cerrarSesion}=abrirSesion(T);
   canvas.tabIndex=0;
   canvas.setAttribute('aria-label','Vista 3D de '+catalogo.objetos.get(m.objeto).nombre);
   contenedor.replaceChildren(canvas);
@@ -58,9 +58,6 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
       dibujar();
     });
   }
-  const puntos=new Map();
-  let multitoque=false, toque=null, ultimoTapTouch=0, ultimoTapPos=null;
-  const medidaToque = (a,b) => medirDedos(canvas,a,b);
   function aplicarPellizco(factor,mx,my,mdx,mdy,giro=0) {
     if(giro){
       azimut-=giro;
@@ -82,100 +79,34 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
       dibujar();
     });
   }
-  canvas.ondblclick=e=>{
-    if(performance.now()-ultimoTapTouch>400) recentrar();
-  };
-  canvas.oncontextmenu=e=>e.preventDefault();
-  canvas.onpointerdown=e=>{
-    if(e.pointerType==='touch') return;
-    animacion.cancelar();
-    a=azimut; b=altura; c=zoom;
-    try{canvas.setPointerCapture(e.pointerId);}catch{}
-    puntos.set(e.pointerId,e);
-    if(puntos.size>1) multitoque=true;
-  };
-  canvas.onpointermove=e=>{
-    if(e.pointerType==='touch') return;
-    const previo=puntos.get(e.pointerId);
-    if (!previo) return;
-    const dx=e.clientX-previo.clientX, dy=e.clientY-previo.clientY;
-    if (puntos.size===2) {
-      const otro=[...puntos.values()].find(p=>p.pointerId!==e.pointerId);
-      const previoM=medidaToque(previo,otro), actualM=medidaToque(e,otro);
-      aplicarPellizco(actualM.dist/previoM.dist,previoM.mx,previoM.my,actualM.mx-previoM.mx,actualM.my-previoM.my);
-    } else if (puntos.size>2 || multitoque) {
-    } else if (e.shiftKey || e.buttons===2) {
-      const s=escalaPx(zoom);
-      desplazamiento.x-=dx*s;
-      desplazamiento.y+=dy*s;
-    } else {
-      azimut+=-dx*.01;
+  function sincronizar(){
+    a=azimut;
+    b=altura;
+    c=zoom;
+  }
+  controlarCamara({canvas,eventos},{
+    iniciar(){ animacion.cancelar(); sincronizar(); },
+    doble:recentrar,
+    girar(dx,dy){
+      azimut-=dx*.01;
       altura=Math.max(-1.565,Math.min(1.565,altura+dy*.01));
-    }
-    a=azimut; b=altura; c=zoom;
-    puntos.set(e.pointerId,e);
-    dibujar();
-  };
-  canvas.onpointerup=canvas.onpointercancel=e=>{
-    if(e.pointerType==='touch') return;
-    puntos.delete(e.pointerId);
-    if(!puntos.size) multitoque=false;
-  };
-  canvas.addEventListener('touchstart',e=>{
-    animacion.cancelar();
-    a=azimut; b=altura; c=zoom;
-    if(e.touches.length>=2){
-      e.preventDefault();
-      multitoque=true;
-      toque={tipo:2,...medidaToque(e.touches[0],e.touches[1]),angAcum:0,girando:false};
-    }else if(e.touches.length===1 && !multitoque){
-      const t=e.touches[0];
-      toque={tipo:1,x:t.clientX,y:t.clientY,inicioX:t.clientX,inicioY:t.clientY,arrastre:false};
-    }
-  },{passive:false,signal:eventos.signal});
-  canvas.addEventListener('touchmove',e=>{
-    e.preventDefault();
-    if(e.touches.length===2){
-      const m=medidaToque(e.touches[0],e.touches[1]);
-      if(!toque || toque.tipo!==2){toque={tipo:2,...m,angAcum:0,girando:false};return;}
-      const giro = giroDedos(toque,m);
-      aplicarPellizco(m.dist/toque.dist,toque.mx,toque.my,m.mx-toque.mx,m.my-toque.my,giro);
-      toque={tipo:2,...m,angAcum:toque.angAcum,girando:toque.girando};
-      c=zoom;
+      sincronizar();
       dibujar();
-    }else if(e.touches.length===1 && !multitoque && toque?.tipo===1){
-      const t=e.touches[0];
-      if(!toque.arrastre && Math.hypot(t.clientX-toque.inicioX,t.clientY-toque.inicioY)<5) return;
-      toque.arrastre=true;
-      azimut+=-(t.clientX-toque.x)*.01;
-      altura=Math.max(-1.565,Math.min(1.565,altura+(t.clientY-toque.y)*.01));
-      a=azimut; b=altura;
-      toque.x=t.clientX; toque.y=t.clientY;
+    },
+    desplazar(dx,dy){
+      const escala=escalaPx();
+      desplazamiento.x-=dx*escala;
+      desplazamiento.y+=dy*escala;
       dibujar();
-    }
-  },{passive:false,signal:eventos.signal});
-  const finToque=e=>{
-    if(e.type==='touchend' && e.touches.length===0 && !multitoque && toque?.tipo===1 && !toque.arrastre){
-      const t=e.changedTouches[0], ahora=performance.now();
-      if(ultimoTapPos && ahora-ultimoTapTouch<320 && Math.hypot(t.clientX-ultimoTapPos.x,t.clientY-ultimoTapPos.y)<36){
-        ultimoTapTouch=0; ultimoTapPos=null;
-        recentrar();
-      }else{
-        ultimoTapTouch=ahora; ultimoTapPos={x:t.clientX,y:t.clientY};
-      }
-    }
-    if(e.touches.length===0){multitoque=false;toque=null;}
-    else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1]),angAcum:0,girando:false};
-    else toque=null;
-  };
-  canvas.addEventListener('touchend',finToque,{passive:false,signal:eventos.signal});
-  canvas.addEventListener('touchcancel',finToque,{passive:false,signal:eventos.signal});
-  canvas.onwheel=e=>{e.preventDefault();mover(0,0,e.deltaY<0?1.12:1/1.12);};
+    },
+    pellizco(...args){ aplicarPellizco(...args); sincronizar(); dibujar(); },
+    paso:1.12,
+    pasoTecla:1.2,
+    rueda:factor=>mover(0,0,factor),
+    flecha:(dx,dy)=>mover(dx*.2,-dy*.2)
+  });
   const teclas={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,.2],ArrowDown:[0,-.2],
     '+':[0,0,1.2],'-':[0,0,1/1.2]};
-  canvas.onkeydown=e=>{
-    if (Object.hasOwn(teclas,e.key)) { e.preventDefault(); mover(...teclas[e.key]); }
-  };
   const observador=new ResizeObserver(dibujar);
   observador.observe(contenedor);
   dialogo.onclick=e=>{

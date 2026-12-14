@@ -1,4 +1,7 @@
-import {crearRenderizador, ajustarResolucion, iluminarPieza, liberarPieza, orientar, proyectarFrontal} from '../motor/grafica.mjs';
+import {accionesPuerta} from '../planos/modelos-puerta.mjs';
+import {componenteImpacto} from '../planos/oclusion.mjs';
+import {abrirSesion} from '../motor/sesion.mjs';
+import {ajustarResolucion, iluminarPieza, liberarPieza, orientar, proyectarFrontal} from '../motor/grafica.mjs';
 import {recursoModelo} from '../datos/modelos.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import {crearGenerador} from '../planos/generador.mjs';
@@ -9,7 +12,7 @@ const image=document.querySelector('#image');
 const cam=new T.OrthographicCamera();
 const scene=new T.Scene();
 iluminarPieza(T,scene);
-let root,renderer,cleanup,box,center,radius,axis,svg;
+let puerta,root,renderer,cleanup,box,center,radius,axis,svg;
 let nodes=new Map();
 export let view;
 export function reset(){
@@ -26,7 +29,7 @@ export function dispose(){
   }
   box?.dispose();
   nodes.clear();
-  root=svg=axis=box=null;
+  puerta=root=svg=axis=box=null;
   image.replaceChildren();
 }
 export async function build(item,mode,data,cat){
@@ -81,7 +84,7 @@ export async function build(item,mode,data,cat){
     root=generator.conjunto(item.id);
   }
   if(!root) throw Error('Sin geometría independiente');
-  renderer??=crearRenderizador(T,Math.min(2,devicePixelRatio));
+  renderer??=abrirSesion(T).renderer;
   image.append(renderer.domElement);
   scene.add(root);
   const bounds=new T.Box3().setFromObject(root);
@@ -95,20 +98,27 @@ export async function build(item,mode,data,cat){
     if(node.isMesh || node.name){
       nodes.set(path,node);
       node.userData.estudio=path;
-      const label=node.userData.id===item.pulsador&&item.pulsador?'Pulsador de apertura':node.name;
+      const label=node.userData.id===item.pulsador&&item.pulsador?'Pulsador de apertura':
+        node.name||node.userData.componente?.replaceAll('/',' ');
       options.push([path,(label||node.geometry.type.replace('Geometry',''))+' · '+path]);
     }
     node.children.forEach((child,i)=>register(child,path+'.'+i));
   }
   register(root,'1');
+  if(item.pulsador&&mode==='3D')puerta=accionesPuerta(root);
   axis=root.getObjectByName('puerta-armario')||root.getObjectByName('metacrilato');
   reset();
   if(mode==='Coche') view.yaw=item.lado==='derecho'?Math.PI:0;
   return options;
 }
-export function movement(){return axis?.name}
+export function movement(){return puerta?'pulsador':axis?.name}
+export function rutaParte(key){return puerta && nodes.get(key)?.userData.componente}
+export function resolverParte(nota){
+  if(!nota.rutaParte)return nota.parte;
+  return puerta?.componentes.get(nota.rutaParte)?.userData.estudio ?? '';
+}
 const original=new WeakMap();
-export function draw(selected){
+export function draw(selected,cara){
   if(!view)return;
   const {zoom,x,y,yaw,pitch,time}=view;
   if(svg){
@@ -116,6 +126,7 @@ export function draw(selected){
     return;
   }
   if(!root||!renderer)return;
+  puerta?.pulsar(cara,time/100);
   if(axis){
     if(axis.name==='metacrilato')axis.rotation.x=-1.89*time/100;
     else axis.rotation.y=axis.userData.anguloAbierto*time/100;
@@ -162,7 +173,7 @@ export function pick(x,y){
     node.getMatrixAt(hit.instanceId,matrix);
     local.applyMatrix4(matrix.invert());
   }
-  return {key:node.userData.estudio,local:local.toArray(),mundo:hit.point.toArray(),
+  return {key:node.userData.estudio,rutaParte:componenteImpacto(hit),local:local.toArray(),mundo:hit.point.toArray(),
     montaje:node.userData.ids?.[hit.instanceId]||parent?.userData.id};
 }
 export async function capture(rect){

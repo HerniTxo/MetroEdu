@@ -120,9 +120,9 @@ export function crearCatalogo(datos, biblioteca) {
 
     modelo.doors_x.forEach((x,i) => {
       for (const signo of [1,-1]) {
-        const {proveedor}=modeloPuerta(serie);
+        const {proveedor,tipo}=modeloPuerta(serie);
         const w = g.passenger_door_width/2;
-        instalar('P' + (2*i + (signo === 1 ? 1 : 2)), 'puerta-' + clave(proveedor),
+        instalar('P' + (2*i + (signo === 1 ? 1 : 2)), tipo,
           'Puerta de viajeros ' + proveedor, 'caja', {
             posicion:{ x:[x-w,x+w], y:signo*g.half_width, z:[g.floor_height_z,g.window_top_z] },
             lado:signo === 1 ? 'izquierdo' : 'derecho', fuente:base + '/doors_x/' + i,

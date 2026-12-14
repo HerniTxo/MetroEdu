@@ -195,6 +195,9 @@ function agrupar(T,raiz) {
   for (const meshes of lotes.values()) {
     if (meshes.length<2) continue;
     const lote=new T.InstancedMesh(meshes[0].geometry,meshes[0].material,meshes.length);
+    if(meshes.some(mesh=>mesh.userData.componente)){
+      lote.userData.componentes=meshes.map(mesh=>mesh.userData.componente);
+    }
     lote.userData.ids=meshes.map((mesh,i)=>{
       lote.setMatrixAt(i,mesh.matrixWorld);
       let padre=mesh;

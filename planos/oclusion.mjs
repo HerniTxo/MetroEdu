@@ -3,6 +3,10 @@ export function impactoVisible({object}){
   return true;
 }
 
+export function componenteImpacto({object,instanceId}){
+  return object.userData.componentes?.[instanceId] ?? object.userData.componente ?? null;
+}
+
 export function identidadImpacto({object,instanceId}){
   if(object.userData.ids?.[instanceId]) return object.userData.ids[instanceId];
   for(let nodo=object;nodo;nodo=nodo.parent) if(nodo.userData.id) return nodo.userData.id;

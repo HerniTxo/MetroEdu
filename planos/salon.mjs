@@ -5,13 +5,14 @@ export function construirSalon({m,a,caja,cilindro,simple,g}){
     const exterior=g.half_width-Math.abs(a.origen[1])+65;
     const y=m.exterior.z-a.origen[2];
     if(simple){
-      cilindro(0x24bd60,0,y,exterior,32,28,'z');
+      cilindro(0x24bd60,0,y,exterior,32,28,'z').userData.componente='pulsador/exterior/tecla';
       return;
     }
     for(const [z,h,s] of [[exterior,y,1],[-38,0,-1]]){
-      cilindro(fondo,0,h,z,43,20,'z');
-      cilindro(metal,0,h,z+s*11,36,6,'z');
-      cilindro(0x16c963,0,h,z+s*16,30,8,'z');
+      const ruta=s>0?'pulsador/exterior/':'pulsador/interior/';
+      cilindro(fondo,0,h,z,43,20,'z').userData.componente=ruta+'base';
+      cilindro(metal,0,h,z+s*11,36,6,'z').userData.componente=ruta+'aro';
+      cilindro(0x16c963,0,h,z+s*16,30,8,'z').userData.componente=ruta+'tecla';
     }
     return;
   }

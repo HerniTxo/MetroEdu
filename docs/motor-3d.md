@@ -5,7 +5,8 @@
 | Módulo | Propiedad y uso |
 | --- | --- |
 | [Gráfica](../motor/grafica.mjs) | Crea el renderizador con Three.js suministrado por el consumidor. Reutiliza orientación, proyección ortográfica, resolución, iluminación de piezas y liberación de recursos exclusivos. |
-| [Sesión](../motor/sesion.mjs) | En planos.html mantiene un renderizador por documento. El visor del tren y la pieza aislada lo ocupan por turnos. |
+| [Sesión](../motor/sesion.mjs) | Mantiene un renderizador por documento. El visor del tren y la pieza aislada lo ocupan por turnos. |
+| [Controles](../motor/controles.mjs) | Gestiona arrastre, Mayús, botón secundario, rueda, teclado, pulsación, doble toque, pellizco, desplazamiento y giro. |
 | [Gestos](../motor/gestos.mjs) | Mide el centro, la distancia y el ángulo para dos dedos en catálogo, tren, pieza e inversores. El consumidor decide la acción de la cámara. |
 | [Materiales](../motor/materiales.mjs) | Agrupa acabados por color dentro de cada generador. El acabado uniforme de puertas y pulsadores conserva el color en ambos costados. |
 
@@ -21,6 +22,10 @@ orientar recibe centro, distancia, azimut y elevación en radianes. proyectarFro
 
 El giro se mide con el ángulo corto entre muestras. Se activa desde 40 píxeles de separación y 0,14 radianes acumulados. Al iniciar otro gesto reiniciar angAcum y girando. Mantener el sentido de a4fa90a y la separación entre arrastre, pulsación y doble toque.
 
-## Continuación
+## Alcance e integración
 
-Consolidar el control de cámara y los adaptadores de entrada específicos. El catálogo, los dos inversores incrustados y el estudio aún tienen contextos propios por documento. El estudio es una aplicación independiente. La continuidad de la sesión entre secciones públicas requiere la navegación persistente de la fase 8. Para probar reutilización ejecutar node tests/generador.cjs. Ejecutar también las suites de catálogo, trenes y estudio ante cambios de controles.
+Abrir con abrirSesion(T, densidad) y pasar la sesión a controlarCamara junto con girar, desplazar, pellizco y doble. El desplazamiento recibe píxeles de pantalla y el pellizco usa Y positiva hacia arriba. El arrastre empieza a 5 px. Al levantar un dedo después de un gesto múltiple, esperar a que se suelten todos. Los manejadores se retiran con el AbortController de la sesión.
+
+El tren y su diálogo de pieza alternan la sesión. Catálogo y cada inversor conservan su sesión durante la vida del documento. El Estudio reutiliza el renderizador y mantiene sus propios gestos de marcado y revisión. La fase 4 aborda esa interfaz. La fase 5 integrará los inversores incrustados. Compartir código entre páginas HTML no conserva un contexto WebGL al navegar. La navegación persistente corresponde a la fase 8.
+
+Ejecutar npm.cmd test para comprobar los controles y la reutilización del lienzo. Ejecutar node tests/estudio.cjs al cambiar la sesión o las piezas.

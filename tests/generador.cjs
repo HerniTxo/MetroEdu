@@ -85,6 +85,18 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const b=motor.pieza('ut500-m1-p2');
       comprobar(a.position.distanceTo(new T.Vector3(3.55,2.075,1.4))<1e-6,'Ejes incorrectos');
       comprobar(b.position.z===-1.4 && b.rotation.y===Math.PI && a.rotation.y===0,'Costados');
+      const {accionesPuerta}=await import('/planos/modelos-puerta.mjs');
+      const primera=accionesPuerta(a),segunda=accionesPuerta(b);
+      const otra=accionesPuerta(motor.pieza('ut600-m1-p1'));
+      const tecla=(obj,cara='exterior')=>obj.componentes.get('pulsador/'+cara+'/tecla').position.z;
+      const z=tecla(primera),otroZ=tecla(segunda),interior=tecla(otra,'interior');
+      comprobar(a.userData.objeto==='tren-puerta-faiveley'&&b.userData.objeto===a.userData.objeto &&
+        motor.pieza('ut600-m1-p1').userData.objeto==='tren-puerta-ife','Familias');
+      primera.pulsar('exterior',1);
+      otra.pulsar('interior',.5);
+      comprobar(tecla(primera)<z&&tecla(segunda)===otroZ&&tecla(otra,'interior')>interior,'Pulsadores independientes');
+      primera.pulsar('exterior',0);
+      comprobar(tecla(primera)===z&&tecla(otra,'interior')>interior,'Restaurar una sola puerta');
       const mesh=a.children[0].children[0];
       comprobar(mesh.geometry===b.children[0].children[0].geometry,'Sin reutilización');
       const construir=({caja})=>caja(0xffffff,0,0,0,50,50,50);

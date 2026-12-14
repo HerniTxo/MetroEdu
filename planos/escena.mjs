@@ -1,4 +1,4 @@
-import {medirDedos, giroDedos} from '../motor/gestos.mjs';
+import {controlarCamara} from '../motor/controles.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
 import {ajustarResolucion, orientar, proyectarFrontal} from '../motor/grafica.mjs';
 import encuadres from '../datos/encuadres.mjs';
@@ -12,7 +12,7 @@ import { identidadImpacto, impactoVisible, prepararOclusion } from './oclusion.m
 export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   const marco=document.getElementById('lienzo'), menu=document.getElementById('camara');
   const tren=montarTren(T,datos,catalogo,unidad,aislado);
-  const {renderer, canvas, eventos, solicitarDibujo, cerrarSesion}=abrirSesion();
+  const {renderer, canvas, eventos, solicitarDibujo, cerrarSesion}=abrirSesion(T);
   canvas.tabIndex=0;
   canvas.setAttribute('aria-label',aislado?'Coche en 3D':'Unidad completa en 3D');
   marco.replaceChildren(canvas);
@@ -236,14 +236,6 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     }
     return id;
   }
-  let ultimoTapTouch=0, ultimoTapPos=null;
-  canvas.ondblclick=e=>{
-    if(arrastre || performance.now()-ultimoTapTouch<=400) return;
-    if(pulsar(e)) acercar?.(); else vista('libre');
-  };
-  const puntos=new Map();
-  let inicio,arrastre,multitoque=false,toque=null;
-  const medidaToque = (a,b) => medirDedos(canvas,a,b);
   function aplicarPellizco(factor,mx,my,mdx,mdy,giro=0) {
     viaje=null;
     if(giro){
@@ -265,103 +257,21 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     desplazamiento.y+=my*(escalaAnterior-escala)-mdy*escala;
     pedir();
   }
-  canvas.onpointerdown=e=>{
-    if(e.pointerType==='touch') return;
-    cancelarRecorrido();
-    viaje=null;
-    try{canvas.setPointerCapture(e.pointerId);}catch{}
-    puntos.set(e.pointerId,e);
-    if(puntos.size===1){inicio=e;arrastre=false;multitoque=false;}
-    else{arrastre=true;multitoque=true;}
-  };
-  canvas.onpointermove=e=>{
-    if(e.pointerType==='touch') return;
-    const previo=puntos.get(e.pointerId);
-    if(!previo) return;
-    if(!arrastre && Math.hypot(e.clientX-inicio.clientX,e.clientY-inicio.clientY)<5) return;
-    arrastre=true;
-    const dx=e.clientX-previo.clientX, dy=e.clientY-previo.clientY;
-    if(puntos.size===2) {
-      const otro=[...puntos.values()].find(p=>p.pointerId!==e.pointerId);
-      const previoM=medidaToque(previo,otro), actualM=medidaToque(e,otro);
-      aplicarPellizco(actualM.dist/previoM.dist,previoM.mx,previoM.my,actualM.mx-previoM.mx,actualM.my-previoM.my);
-    } else if(puntos.size>2 || multitoque) {
-    } else if(e.shiftKey || e.buttons===2) {
+  controlarCamara({canvas,eventos},{
+    iniciar(){ cancelarRecorrido(); viaje=null; },
+    pulsar,
+    doble(e){ if(pulsar(e)) acercar?.(); else vista('libre'); },
+    girar(dx,dy){ girar(-dx*.008,dy*.008); },
+    desplazar(dx,dy){
       desplazamiento.x-=dx*escala;
       desplazamiento.y+=dy*escala;
       pedir();
-    } else girar(-dx*.008,dy*.008);
-    puntos.set(e.pointerId,e);
-  };
-  canvas.onpointerup=e=>{
-    if(e.pointerType==='touch') return;
-    const habia=puntos.delete(e.pointerId);
-    if(!puntos.size) multitoque=false;
-    if(habia && !arrastre && e.button===0) pulsar(e);
-  };
-  canvas.onpointercancel=e=>{
-    if(e.pointerType==='touch') return;
-    puntos.delete(e.pointerId);
-    if(!puntos.size) multitoque=false;
-  };
-  canvas.addEventListener('touchstart',e=>{
-    cancelarRecorrido();
-    viaje=null;
-    if(e.touches.length>=2){
-      e.preventDefault();
-      multitoque=true;
-      toque={tipo:2,...medidaToque(e.touches[0],e.touches[1]),angAcum:0,girando:false};
-    }else if(e.touches.length===1 && !multitoque){
-      const t=e.touches[0];
-      toque={tipo:1,x:t.clientX,y:t.clientY,inicioX:t.clientX,inicioY:t.clientY,arrastre:false};
-    }
-  },{passive:false,signal:eventos.signal});
-  canvas.addEventListener('touchmove',e=>{
-    e.preventDefault();
-    if(e.touches.length===2){
-      const m=medidaToque(e.touches[0],e.touches[1]);
-      if(!toque || toque.tipo!==2){toque={tipo:2,...m,angAcum:0,girando:false};return;}
-      const giro = giroDedos(toque,m);
-      aplicarPellizco(m.dist/toque.dist,toque.mx,toque.my,m.mx-toque.mx,m.my-toque.my,giro);
-      toque={tipo:2,...m,angAcum:toque.angAcum,girando:toque.girando};
-    }else if(e.touches.length===1 && !multitoque && toque?.tipo===1){
-      const t=e.touches[0];
-      if(!toque.arrastre && Math.hypot(t.clientX-toque.inicioX,t.clientY-toque.inicioY)<5) return;
-      toque.arrastre=true;
-      girar(-(t.clientX-toque.x)*.008,(t.clientY-toque.y)*.008);
-      toque.x=t.clientX; toque.y=t.clientY;
-    }
-  },{passive:false,signal:eventos.signal});
-  const finToque=e=>{
-    if(e.type==='touchend' && e.touches.length===0 && !multitoque && toque?.tipo===1 && !toque.arrastre){
-      const t=e.changedTouches[0], ahora=performance.now();
-      const doble=ultimoTapPos && ahora-ultimoTapTouch<320 && Math.hypot(t.clientX-ultimoTapPos.x,t.clientY-ultimoTapPos.y)<36;
-      const id=pulsar(t);
-      if(doble){
-        ultimoTapTouch=0; ultimoTapPos=null;
-        if(id) acercar?.(); else vista('libre');
-      }else{
-        ultimoTapTouch=ahora; ultimoTapPos={x:t.clientX,y:t.clientY};
-      }
-    }
-    if(e.touches.length===0){multitoque=false;toque=null;}
-    else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1]),angAcum:0,girando:false};
-    else toque=null;
-  };
-  canvas.addEventListener('touchend',finToque,{passive:false,signal:eventos.signal});
-  canvas.addEventListener('touchcancel',finToque,{passive:false,signal:eventos.signal});
-  canvas.oncontextmenu=e=>e.preventDefault();
-  canvas.onwheel=e=>{
-    e.preventDefault();
-    cancelarRecorrido();
-    ampliar(e.deltaY<0?1.18:1/1.18,e.offsetX-canvas.clientWidth/2,canvas.clientHeight/2-e.offsetY);
-  };
-  canvas.onkeydown=e=>{
-    const direccion={ArrowLeft:[-.16,0],ArrowRight:[.16,0],ArrowUp:[0,.16],ArrowDown:[0,-.16]}[e.key];
-    if(direccion || e.key==='+' || e.key==='-') cancelarRecorrido();
-    if(direccion) {e.preventDefault();girar(...direccion,true);}
-    if(e.key==='+' || e.key==='-') ampliar(e.key==='+'?1.25:.8);
-  };
+    },
+    pellizco:aplicarPellizco,
+    paso:1.18,
+    rueda(factor,x,y){ cancelarRecorrido(); ampliar(factor,x,y); },
+    flecha(dx,dy){ cancelarRecorrido(); girar(dx*.16,-dy*.16,true); }
+  });
   const observador=new ResizeObserver(pedir);
   observador.observe(marco);
   menu.onchange=()=>{cancelarRecorrido();transicion(objetivo,...angulos[menu.value],650,zoom,desplazamiento.clone());};

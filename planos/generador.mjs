@@ -71,6 +71,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     const construir=variante?.construir ?? construirPieza;
     construir({...primitivas(visual),a,m});
     if (!visual.children.length) throw Error('Pieza sin geometría: '+id);
+    if(m.hoja) ancla.userData.componente='pulsador';
     if(m.pulsador){
       const boton=pieza(m.pulsador);
       ancla.attach(boton);

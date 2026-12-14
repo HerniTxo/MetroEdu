@@ -1,5 +1,6 @@
-import {medirDedos, giroDedos} from './motor/gestos.mjs';
-import {crearRenderizador, orientar, proyectarFrontal, liberarPieza} from './motor/grafica.mjs';
+import {controlarCamara} from './motor/controles.mjs';
+import {abrirSesion} from './motor/sesion.mjs';
+import {orientar, proyectarFrontal, liberarPieza} from './motor/grafica.mjs';
 import {recursoModelo} from './datos/modelos.mjs';
 import {leerContenido} from './datos/contenidos.mjs';
 import encuadres from './datos/encuadres.mjs';
@@ -520,7 +521,8 @@ function dibujar() {
 }
 
 function preparar() {
-  renderer = crearRenderizador(T);
+  const sesion = abrirSesion(T, 1);
+  renderer = sesion.renderer;
   renderer.setSize(1440, 900, false);
   escena = new T.Scene();
   camara = new T.PerspectiveCamera(29, 1.6, .1, 100);
@@ -535,7 +537,6 @@ function preparar() {
     if (camaraGuardada) return 2.16 * camaraGuardada.radio / zoom3D / Math.max(1, canvas.clientHeight);
     return 2 * camara.position.z * Math.tan(29 * Math.PI / 360) / zoom3D / Math.max(1, canvas.clientHeight);
   }
-  const medidaToque3D = (a,b) => medirDedos(canvas,a,b);
   function aplicarPellizco3D(factor, mx, my, mdx, mdy, giro = 0) {
     if (giro) y += giro;
     const escalaAnterior = escalaMundo();
@@ -555,112 +556,24 @@ function preparar() {
     dibujar();
     return true;
   }
-  let ultimoTap3D = 0, ultimoTapPos3D = null;
-  canvas.ondblclick = () => {
-    if (performance.now() - ultimoTap3D > 400 && recentrar3D()) cancelarPulsacion();
-  };
-  canvas.oncontextmenu = e => e.preventDefault();
-  const puntos = new Map();
-  let multitoque = false, toque = null;
-  canvas.onpointerdown = e => {
-    if (e.pointerType === 'touch') return;
-    try { canvas.setPointerCapture(e.pointerId); } catch {}
-    puntos.set(e.pointerId, e);
-    if (puntos.size > 1) multitoque = true;
-  };
-  canvas.onpointermove = e => {
-    if (e.pointerType === 'touch') return;
-    const previo = puntos.get(e.pointerId);
-    if (!previo) return;
-    const dx = e.clientX - previo.clientX, dy = e.clientY - previo.clientY;
-    if (puntos.size === 2) {
-      const otro = [...puntos.values()].find(p => p.pointerId !== e.pointerId);
-      const previoM = medidaToque3D(previo, otro), actualM = medidaToque3D(e, otro);
-      aplicarPellizco3D(actualM.dist / previoM.dist, previoM.mx, previoM.my, actualM.mx - previoM.mx, actualM.my - previoM.my);
-    } else if (puntos.size > 2 || multitoque) {
-    } else if (e.shiftKey || e.buttons === 2) {
-      const s = escalaMundo();
-      panX = Math.max(-8, Math.min(8, panX - dx * s));
-      panY = Math.max(-8, Math.min(8, panY + dy * s));
-    } else {
+  controlarCamara(sesion, {
+    cancelarPulsacion,
+    doble(){ if (recentrar3D()) cancelarPulsacion(); },
+    girar(dx, dy){
+      cancelarPulsacion();
       x += dy * .01;
       y += dx * .01;
-    }
-    puntos.set(e.pointerId, e);
-    dibujar();
-  };
-  canvas.onpointerup = canvas.onpointercancel = e => {
-    if (e.pointerType === 'touch') return;
-    puntos.delete(e.pointerId);
-    if (!puntos.size) multitoque = false;
-  };
-  canvas.addEventListener('touchstart', e => {
-    if (e.touches.length >= 2) {
-      e.preventDefault();
-      cancelarPulsacion();
-      multitoque = true;
-      toque = { tipo: 2, ...medidaToque3D(e.touches[0], e.touches[1]), angAcum: 0, girando: false };
-    } else if (e.touches.length === 1 && !multitoque) {
-      const t = e.touches[0];
-      toque = { tipo: 1, x: t.clientX, y: t.clientY, inicioX: t.clientX, inicioY: t.clientY, arrastre: false };
-    }
-  }, { passive: false });
-  canvas.addEventListener('touchmove', e => {
-    e.preventDefault();
-    if (e.touches.length === 2) {
-      cancelarPulsacion();
-      const m = medidaToque3D(e.touches[0], e.touches[1]);
-      if (!toque || toque.tipo !== 2) { toque = { tipo: 2, ...m, angAcum: 0, girando: false }; return; }
-      const giro = giroDedos(toque,m);
-      aplicarPellizco3D(m.dist / toque.dist, toque.mx, toque.my, m.mx - toque.mx, m.my - toque.my, giro);
-      toque = { tipo: 2, ...m, angAcum: toque.angAcum, girando: toque.girando };
       dibujar();
-    } else if (e.touches.length === 1 && !multitoque && toque?.tipo === 1) {
-      const t = e.touches[0];
-      if (!toque.arrastre && Math.hypot(t.clientX - toque.inicioX, t.clientY - toque.inicioY) < 5) return;
-      toque.arrastre = true;
-      cancelarPulsacion();
-      x += (t.clientY - toque.y) * .01;
-      y += (t.clientX - toque.x) * .01;
-      toque.x = t.clientX; toque.y = t.clientY;
+    },
+    desplazar(dx, dy){
+      aplicarPellizco3D(1, 0, 0, dx, -dy);
+      dibujar();
+    },
+    pellizco(...args){
+      aplicarPellizco3D(...args);
       dibujar();
     }
-  }, { passive: false });
-  const finToque = e => {
-    if (e.type === 'touchend' && e.touches.length === 0 && !multitoque && toque?.tipo === 1 && !toque.arrastre) {
-      const t = e.changedTouches[0], ahora = performance.now();
-      if (ultimoTapPos3D && ahora - ultimoTap3D < 320 && Math.hypot(t.clientX - ultimoTapPos3D.x, t.clientY - ultimoTapPos3D.y) < 36) {
-        ultimoTap3D = 0; ultimoTapPos3D = null;
-        if (recentrar3D()) cancelarPulsacion();
-      } else {
-        ultimoTap3D = ahora; ultimoTapPos3D = { x: t.clientX, y: t.clientY };
-      }
-    }
-    if (e.touches.length === 0) { multitoque = false; toque = null; }
-    else if (e.touches.length === 2) toque = { tipo: 2, ...medidaToque3D(e.touches[0], e.touches[1]), angAcum: 0, girando: false };
-    else toque = null;
-  };
-  canvas.addEventListener('touchend', finToque, { passive: false });
-  canvas.addEventListener('touchcancel', finToque, { passive: false });
-  canvas.onwheel = e => {
-    e.preventDefault();
-    const rect = canvas.getBoundingClientRect();
-    const mx = e.clientX - rect.left - rect.width / 2;
-    const my = rect.height / 2 - (e.clientY - rect.top);
-    const escalaAnterior = escalaMundo();
-    zoom3D = Math.min(4, Math.max(.5, zoom3D * (e.deltaY < 0 ? 1.15 : 1 / 1.15)));
-    const escalaNueva = escalaMundo();
-    panX = Math.max(-8, Math.min(8, panX + mx * (escalaAnterior - escalaNueva)));
-    panY = Math.max(-8, Math.min(8, panY + my * (escalaAnterior - escalaNueva)));
-    dibujar();
-  };
-  canvas.onkeydown = e => {
-    if (!e.key.startsWith('Arrow')) return;
-    e.preventDefault();
-    x += (Number(e.key === 'ArrowDown') - Number(e.key === 'ArrowUp')) * .12;
-    y += (Number(e.key === 'ArrowRight') - Number(e.key === 'ArrowLeft')) * .12;
-    dibujar();
-  };
+  });
 }
 
 async function mostrar(error = '', reutilizarLlave = false) {

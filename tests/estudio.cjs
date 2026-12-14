@@ -45,6 +45,24 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler) as http:
     await p.fill('#search','ut500-m1-p1');
     await p.click('#items button');
     await p.waitForSelector('#image canvas');
+    await p.goto('http://'+host.toString().trim()+'/#ut500-m1-p1/3D');
+    await p.reload();
+    await p.waitForSelector('#track:text("Pulsador")');
+    await p.selectOption('#side','interior');
+    await p.fill('#time','65');
+    const key=await p.locator('#part option').filter({hasText:'pulsador interior tecla'}).getAttribute('value');
+    await p.selectOption('#part',key);
+    await p.click('#general');
+    await p.fill('#text','Revisar tecla interior');
+    await p.click('.primary');
+    await p.waitForSelector('article:has-text("Revisar tecla interior")');
+    await p.reload();
+    await p.click('article:has-text("Revisar tecla interior") button:text("Comparar")');
+    await p.waitForSelector('dialog img');
+    assert.equal(await p.inputValue('#side'),'interior');
+    assert.equal(await p.inputValue('#time'),'65');
+    assert.equal(await p.inputValue('#part'),key);
+    await p.click('#close');
     await p.click('#views button:text("2D")');
     await p.waitForSelector('#image svg');
     await p.click('#views button:text("Coche")');
@@ -55,8 +73,8 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler) as http:
     await mobile.tap('#stage');
     await mobile.fill('#text','Revisar hoja');
     await mobile.tap('.primary');
-    await mobile.waitForSelector('article',{timeout:5000});
-    assert.equal((await readdir(data)).length,2);
+    await mobile.waitForSelector('article:has-text("Revisar hoja")',{timeout:5000});
+    assert.equal((await readdir(data)).length,3);
     assert.deepEqual(errors,[]);
   }finally{
     await browser?.close();
