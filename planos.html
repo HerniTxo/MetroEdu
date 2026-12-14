@@ -11,9 +11,7 @@
 </head>
 <body>
 <main>
-<nav aria-label="Aula Técnica"><strong>Aula Técnica</strong><a href="catalogo.html">Catálogo de elementos</a><a href="manual/">Manual de averías</a><a href="revisiones.html">Pendientes de revisión</a></nav>
-<header><h1>Planos y trenes</h1>
-<button id="dossier" class="enlace-laminas" aria-pressed="false">Láminas A3</button></header>
+<header><h1>Trenes</h1></header>
 <p id="aviso" role="status">Cargando trenes…</p>
 <div id="controles" hidden>
 <section class="card buscar" id="buscador-termicos" aria-label="Buscar térmicos">
@@ -53,18 +51,6 @@
 </div></div>
 <div class="rotulo barra"><span id="seleccion3d" role="status"></span></div>
 <p id="funcion3d" class="funcion" hidden></p></div>
-<div id="visor-plano" hidden>
-<div class="barra" id="paginas" hidden>
-<select id="lamina" aria-label="Lámina A3"></select>
-<div class="grupo"><button id="anterior" aria-label="Lámina anterior">‹</button><button id="siguiente" aria-label="Lámina siguiente">›</button></div>
-</div>
-<div class="superficie-visor"><div id="marco" tabindex="0" aria-label="Plano ampliable"><div id="papel"></div></div>
-<div class="mandos-visor">
-<div class="grupo"><button id="menos" aria-label="Alejar">−</button><button id="ajustar" data-zoom="100 %" class="icono-visor" aria-label="Vista general" title="Vista general"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/><rect x="8" y="9" width="8" height="6" rx="1"/></svg></button><button id="mas" aria-label="Acercar">+</button></div>
-<div class="grupo"><button id="trenes" class="icono-visor" aria-label="Cambiar a 3D" title="Cambiar a 3D">3D</button></div>
-</div></div>
-<div class="barra"><a id="original" target="_blank" rel="noopener"></a></div>
-</div>
 </section>
 <aside class="card"><div id="ficha" aria-live="polite"></div><div id="lista"></div></aside>
 </div>

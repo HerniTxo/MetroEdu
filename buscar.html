@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Buscar · MetroEdu</title>
+<script src="theme.js?v=21"></script>
+<script type="module" src="barra-version.mjs?v=21"></script>
+<link rel="stylesheet" href="styles.css?v=21">
+<link rel="stylesheet" href="buscar.css">
+</head>
+<body>
+<main>
+<h1>Buscar en MetroEdu</h1>
+<form role="search" id="filtros">
+<label>Palabra, referencia o identificador
+<input name="q" id="q" type="search" placeholder="Freno, 42Q01, puerta…" autocomplete="off"></label>
+<label>Sección<select name="tipo" id="tipo"><option value="">Todas</option><option>Trenes</option><option>Biblioteca</option><option>Manual</option><option>Documentación</option></select></label>
+<label>Serie<select name="serie" id="serie"><option value="">Todas</option><option>500</option><option>550</option><option>600</option></select></label>
+<label>Coche<select name="coche" id="coche"><option value="">Todos</option></select></label>
+<button type="reset">Limpiar</button>
+</form>
+<p id="cuenta" role="status">Preparando el índice…</p>
+<div id="resultados"></div>
+<button id="mas" hidden>Mostrar más</button>
+<footer><label><input id="dark-mode" type="checkbox"> Modo oscuro</label></footer>
+</main>
+<script type="module" src="buscar.mjs"></script>
+</body></html>

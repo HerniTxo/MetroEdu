@@ -1,3 +1,4 @@
+import {cabecera} from './navegacion.mjs';
 const raiz = new URL('.', import.meta.url);
 
 async function actualizar(evento) {
@@ -36,4 +37,7 @@ async function mostrarBarra() {
   barra.querySelector('#recargar-web').addEventListener('click', actualizar);
 }
 
-if (window.self === window.top) mostrarBarra().catch(console.error);
+if (window.self === window.top) {
+  cabecera();
+  mostrarBarra().catch(console.error);
+}

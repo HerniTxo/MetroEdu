@@ -4,7 +4,7 @@ Esta guía fija los criterios que deben conservarse al modificar la interfaz, el
 
 ## Planos y trenes
 
-- Mantener una entrada clara a Planos y trenes, al Catálogo de elementos y al Manual de averías. Dentro del visor, el selector de composición y los botones de coche conservan la numeración operativa y la agrupación por semiunidad. Las láminas A3 se abren desde un control de texto en la cabecera.
+- Mantener una entrada clara a Planos y trenes, al Catálogo de elementos y al Manual de averías. Dentro del visor, el selector de composición y los botones de coche conservan la numeración operativa y la agrupación por semiunidad. Las láminas A3 se abren desde Documentación en la cabecera común.
 - Colocar los controles comunes sobre el borde inferior del dibujo. A la izquierda van alejar, vista general y acercar. A la derecha va el acercamiento a la selección. Usar iconos redondos, discretos y con nombre accesible. Dejar libre el espacio entre grupos para mover el dibujo o girar el modelo.
 - Mostrar el nombre de la selección justo debajo del visor y su función cuando exista una fuente. La ficha admite referencias y acciones pertinentes. Usar referencias visuales sin cotas. Mantener el acceso a la selección por lista y teclado.
 - En los coches N y R aislados, las marcas junto al fuelle identifican el coche vecino y apuntan hacia la unión. En una composición completa, identifican el coche que las lleva y se dibujan sin flecha. Mantener la asignación al extremo físico al invertir un coche. Dibujar las marcas sin fondo opaco en 3D.

@@ -1,5 +1,7 @@
 # Enlaces entre documentación y visor
 
+Ver [navegación e historial de MetroEdu 2.0](navegacion-2.md) y [búsqueda global](busqueda.md).
+
 ## Identidad y enlaces
 
 Cada montaje tendrá un identificador estable y único. Conservarlo al cambiar la representación, la referencia visible o el nombre del archivo. Distinguir la definición reutilizable de una pieza de cada instalación concreta. El identificador de una zona SVG o la posición en una lista solo tiene sentido dentro de su vista.
@@ -8,7 +10,7 @@ Cada montaje tendrá un identificador estable y único. Conservarlo al cambiar l
 | --- | --- |
 | Vista existente | Conservar `catalogo.html#<id-ficha>` para la biblioteca. |
 | Montaje o componente | Usar `?elemento=<id-estable>` como enlace permanente. |
-| Representación concreta | Añadir `&vista=2d` o `&vista=3d` para entrar directamente. |
+| Representación concreta | Usar `&camara=arriba` o la cámara correspondiente. `vista=2d` es un alias histórico. |
 | Texto de origen | Conservar el documento, el ancla del apartado y la posición de lectura en el historial. |
 
 Trenes admite enlaces como [BF-M en el coche M1 de la UT 600](../planos.html?elemento=ut600-m1-bf-m&vista=3d). El parámetro opcional `unidad=ut500-5` distingue la composición de cinco coches en la serie 500. La selección se carga sin mover la cámara. «Acercarse» inicia la transición. vista=2d se traduce a una cámara del modelo. Si falta WebGL se conserva la información textual. Un identificador desconocido muestra un aviso y abre la vista general.

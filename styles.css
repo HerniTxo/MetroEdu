@@ -41,3 +41,22 @@ footer { display: flex; justify-content: space-between; gap: 16px; color: var(--
 @media (max-width: 850px) { main { width: calc(100% - 24px); }
 }
 footer { flex-wrap: wrap; align-items: center; }
+
+body #navegacion {
+  display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start;
+  gap:4px 8px; padding:9px max(16px,calc((100% - 1320px)/2)); margin:0;
+  background:var(--panel); border-bottom:1px solid var(--border); font:600 15px/1.3 system-ui;
+}
+#navegacion strong { margin-right:auto; font-size:19px; letter-spacing:-.04em }
+#navegacion a { color:var(--muted); text-decoration:none; padding:10px; border-radius:8px }
+#navegacion a:is([aria-current],:hover,:focus-visible) { color:var(--accent); background:var(--selected) }
+@media(max-width:740px) {
+  body #navegacion {gap:2px; padding:6px; justify-content:center; font-size:14px}
+  #navegacion strong {display:none}
+  #navegacion a {padding:9px 7px}
+}
+
+.archivos {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.archivos a {padding:10px 14px;border:1px solid var(--border);border-radius:8px;text-decoration:none}
+.archivos a:is(:hover,:target) {background:var(--selected)}
+body #navegacion {max-height:none}

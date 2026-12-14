@@ -48,6 +48,11 @@ def revision():
     return digest.hexdigest()
 
 
+class DevServer(ThreadingHTTPServer):
+    # Admitir las ráfagas de módulos ES y el sondeo de varias pestañas.
+    request_queue_size = 128
+
+
 class DevHandler(SimpleHTTPRequestHandler):
     def end_headers(self):
         self.send_header("Cache-Control", "no-store")
@@ -85,6 +90,6 @@ class DevHandler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     handler = partial(DevHandler, directory=ROOT)
-    with ThreadingHTTPServer(("127.0.0.1", 3000), handler) as server:
+    with DevServer(("127.0.0.1", 3000), handler) as server:
         print("MetroEdu en http://127.0.0.1:3000/ (recarga automática)", flush=True)
         server.serve_forever()

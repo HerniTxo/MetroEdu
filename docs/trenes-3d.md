@@ -19,7 +19,7 @@ Los enlaces vista=2d se resuelven en 3D. Una cámara explícita válida tiene pr
 
 Las hojas de viajeros y de cabina usan plataCarroceria de [modelos de puerta](../planos/modelos-puerta.mjs), el mismo 0xd4d8dd que la envolvente. Mantener el color común para el perfil simplificado y el completo. El cristal, las juntas, las bandas y los perfiles conservan sus materiales.
 
-Las 33 láminas A3 siguen disponibles como originales y enlazan con cámaras. La fase 8 debe trasladarlas junto con los PDF a Documentación. Sin WebGL se conservan el aviso, las fichas enlazadas, el buscador y los documentos. Los SVG originales permanecen en disco. No generar una segunda geometría para esta situación.
+Las 33 láminas A3 siguen disponibles como originales y enlazan con cámaras. Las láminas y los PDF se consultan en [Documentación](../documentacion.html). Sin WebGL se conservan el aviso, las fichas enlazadas, el buscador y los documentos. Los SVG originales permanecen en disco. No generar una segunda geometría para esta situación.
 
 ## Validación
 

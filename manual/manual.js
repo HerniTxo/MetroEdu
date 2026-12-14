@@ -1,3 +1,4 @@
+import {memoria,regreso,situar} from '../navegacion.mjs';
 import {leerContenido} from '../datos/contenidos.mjs';
 const find = id => document.getElementById(id);
 const {chapters, edition, index} = await leerContenido('manual',{cache:'no-cache'});
@@ -198,15 +199,18 @@ function search(preferred) {
   });
   for (const chapter of matches) {
     const link = node('a');
+    link.id='cap-'+chapter.id;
     link.href = '#'+chapter.id;
     link.append(node('small',group(chapter)),chapter.title);
     link.onclick = event => {
+      if(event.metaKey||event.ctrlKey||event.shiftKey)return;
       event.preventDefault();
       history.pushState(null,'',link.hash);
       show(chapter);
       if (mobile.matches) toggle(false);
       const target = reader.querySelector('mark') || reader;
       target.scrollIntoView({block:target===reader?'start':'center'});
+      guardar();
     };
     results.append(link);
   }
@@ -224,17 +228,27 @@ function restore() {
   if (chapter && mobile.matches) toggle(false);
 }
 query.oninput = series.onchange = () => search();
-window.onhashchange = restore;
-const lectura=history.state?.lectura;
-if(lectura && performance.getEntriesByType('navigation')[0]?.type==='back_forward'){
+const guardar=memoria(()=>({id:current?.id,serie:series.value,texto:query.value,marcas:words,
+  abierto:!results.hidden,indice:results.scrollTop}));
+function recuperar(lectura){
+  if(!lectura)return restore();
   series.value=lectura.serie;
   query.value=lectura.texto;
   search(chapters.find(c=>c.id===lectura.id));
+  if(lectura.marcas?.length&&!lectura.texto){
+    words=lectura.marcas;
+    show(current);
+  }
   toggle(lectura.abierto);
-  find('buscar-planos').focus({preventScroll:true});
-  requestAnimationFrame(()=>scrollTo(0,lectura.y));
-} else restore();
-find('buscar-planos').addEventListener('click',()=>{
-  history.replaceState({lectura:{id:current?.id,serie:series.value,texto:query.value,
-    abierto:!results.hidden,y:scrollY}},'');
-});
+  results.scrollTop=lectura.indice;
+  situar(lectura);
+}
+window.onpopstate=()=>recuperar(history.state?.regreso);
+const anterior=regreso();
+recuperar(anterior);
+const resaltar=normalize(new URL(location.href).searchParams.get('resaltar')??'').trim();
+if(!anterior&&resaltar&&current){
+  words=[resaltar];
+  show(current);
+  reader.querySelector('mark')?.scrollIntoView({block:'center'});
+}

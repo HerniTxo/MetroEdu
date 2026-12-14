@@ -4,7 +4,7 @@
 
 ## Estructura y desarrollo
 
-El inicio abre el [catálogo](../catalogo.html). Las fichas se definen en `models/elementos.json`. Los módulos de dibujo proporcionan `svg(ficha)` y `modelo(THREE, ficha)`. Three.js se sirve localmente con su [licencia MIT](../vendor/three/LICENSE).
+El inicio abre [Trenes](../planos.html). Consultar [navegación](navegacion-2.md) y [búsqueda](busqueda.md). Las fichas se definen en `models/elementos.json`. Los módulos de dibujo proporcionan `modelo(THREE, ficha)`. Three.js se sirve localmente con su [licencia MIT](../vendor/three/LICENSE).
 
 ## Validación local
 

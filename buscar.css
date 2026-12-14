@@ -1,0 +1,18 @@
+main{max-width:1080px;padding-block:32px}
+h1{font-size:clamp(28px,4vw,36px)}
+form{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-top:24px}
+form label{display:grid;gap:5px;font-weight:600;font-size:14px;min-width:0;flex:1 1 108px}
+form label:first-child{flex:3 1 280px}
+form label:nth-child(2){flex-basis:160px}
+form input,select,main button{border:1px solid var(--border);border-radius:8px;min-height:44px;background:var(--panel);color:var(--text);font:400 16px system-ui;padding:9px 12px;min-width:0}
+main button:hover,summary:hover{background:var(--selected)}
+#cuenta,small{color:var(--muted)}
+#resultados{display:grid;gap:10px}
+article{padding:14px 18px;overflow-wrap:anywhere}
+article a{color:var(--accent);text-decoration:none}
+article a:hover{text-decoration:underline}
+article h2{margin:4px 0;font-size:18px}
+summary{cursor:pointer;color:var(--accent);padding-block:7px}
+details a{display:block;border-top:1px solid var(--border);padding:10px 0}
+#mas{margin-top:16px}
+@media(max-width:640px){main{width:calc(100% - 28px)}form label:first-child{flex-basis:100%}form label:nth-child(2){flex-basis:100%}}

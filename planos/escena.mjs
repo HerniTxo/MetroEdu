@@ -316,6 +316,18 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     menu.value='libre';
     transicion(zona,...angulo,850,1,new T.Vector2(),false,escalaDeEncuadre(zona,...angulo));
   }
-  return {cerrar,suspender,reanudar,marcar,enfocar,orientar:vista,limites:tren.limites,mostrar,interior,cabina,abrirArmario,
+  function guardarVista(){
+    return {tipo:menu.value,azimut,altura,zoom,escalaBase,pan:desplazamiento.toArray(),
+      min:objetivo.min.toArray(),max:objetivo.max.toArray()};
+  }
+  function restaurarVista(v){
+    viaje=null;
+    menu.value=v.tipo;
+    ({azimut,altura,zoom,escalaBase}=v);
+    objetivo=new T.Box3(new T.Vector3().fromArray(v.min),new T.Vector3().fromArray(v.max));
+    desplazamiento.fromArray(v.pan);
+    pedir();
+  }
+  return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,enfocar,orientar:vista,limites:tren.limites,mostrar,interior,cabina,abrirArmario,
     recorrerArmario,cancelarRecorrido,visible:tren.visible};
 }

@@ -915,8 +915,13 @@ try {
     ficha.pulsado = false;
     mostrar();
   };
+  const primeraFicha=datos[0].id;
+  window.addEventListener('popstate',()=>{
+    lista.value=datos.find(d=>d.id===location.hash.slice(1))?.id??primeraFicha;
+    cargar();
+  });
   lista.onchange = () => {
-    history.replaceState(null, '', '#' + lista.value);
+    history.pushState(null, '', '#' + lista.value);
     cargar();
   };
   function moverLlave(destino) {

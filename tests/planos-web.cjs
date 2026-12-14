@@ -30,7 +30,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       await p.locator('#papel img').evaluate(img=>img.decode());
       assert.ok((await p.getAttribute('#original','href')).endsWith('#page='+(i>17?i-17:i)));
     }
-    await p.click('#trenes');
+    await p.click('#buscar-planos');
     await p.waitForSelector('#aviso:not([hidden]):has-text("WebGL")');
     assert.deepEqual(errores,[]);
     console.log(total+' SVG originales y 33 láminas comprobados sin WebGL.');
