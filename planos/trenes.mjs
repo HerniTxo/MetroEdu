@@ -115,7 +115,16 @@ function revestir(motor,capas,modelo) {
   for(const s of lados){
     const muro=motor.primitivas(s>0?capas.izquierdo:capas.derecho);
     const a=modelo.is_m?proa(3350):0;
-    muro.caja(0xe7e6df,(a+l)/2,(3350+piso)/2,s*(pared+35),l-a,3350-piso,70);
+    const huecos=[...modelo.doors_x].sort((x,y)=>x-y);
+    const semiancho=600;
+    let inicio=a;
+    for(const x of huecos){
+      const fin=x-semiancho;
+      muro.caja(0xe7e6df,(inicio+fin)/2,(3350+piso)/2,s*(pared+35),fin-inicio,3350-piso,70);
+      muro.caja(0xe7e6df,x,(3350+3100)/2,s*(pared+35),2*semiancho,3350-3100,70);
+      inicio=x+semiancho;
+    }
+    muro.caja(0xe7e6df,(inicio+l)/2,(3350+piso)/2,s*(pared+35),l-inicio,3350-piso,70);
     muro.caja(0x374855,(a+l)/2,piso+55,s*(pared-5),l-a,110,10);
     if(modelo.is_m){
       if(s>0){

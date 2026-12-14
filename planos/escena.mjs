@@ -26,7 +26,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   const cotas=crearCotas(T,marco,datos,catalogo,unidad,aislado);
   const control=document.getElementById('cotas');
   control.onchange=pedir;
-  let seleccionado;
+  let seleccionado, caraPulsada;
   const resalte=new T.Box3Helper(new T.Box3(),0x008574);
   resalte.material.depthTest=false;
   resalte.renderOrder=10;
@@ -150,6 +150,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     pedir();
   }
   function marcar(id) {
+    caraPulsada=null;
     cancelarRecorrido();
     viaje=null;
     seleccionado=id;
@@ -166,7 +167,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     if(interior && m?.armarioModular) return recorrerArmario(id);
     if(m?.pulsador){
       const giro=anclaje(m,datos.shared_geometry).giro;
-      const dentro=Math.cos(azimut-giro)<0;
+      const dentro=caraPulsada?.id===id?caraPulsada.interior:Math.cos(azimut-giro)<0;
       const clave=m.objeto+(dentro?'.interior':'.exterior');
       const vistaPuerta=encuadres[clave]??{yaw:dentro?Math.PI:0,pitch:0,x:0,y:0,zoom:1};
       return irAEncuadre(m,box,vistaPuerta,850);
@@ -231,6 +232,12 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     const montaje=catalogo.montajes.get(impacto);
     const id=montaje?.hoja?montaje.puerta:impacto;
     if(id) elegir(id);
+    const puerta=catalogo.montajes.get(id);
+    if(aislado && puerta?.pulsador){
+      const signo=puerta.lado==='izquierdo'?1:-1;
+      const vistaDesdeArriba=!tren.capas.techo.visible && altura>Math.PI/3;
+      caraPulsada={id,interior:vistaDesdeArriba || signo*hit.point.z<Math.abs(puerta.posicion.y)/1000};
+    }
     return id;
   }
   let ultimoTapTouch=0;
