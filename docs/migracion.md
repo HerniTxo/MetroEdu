@@ -22,6 +22,9 @@ Rama codex/metroedu-2. Base a4fa90a. Lee [arquitectura](arquitectura.md), [desar
 
 ## Punto de reanudación
 
+Publicación de la edición 23. Incluye la validación automatizada de la fase 12 y el ajuste del visor en 29a9891. Las puertas comparten el material iluminado de la carrocería. El acercamiento comprueba también los bordes de puertas y armarios BT y oculta los detalles de los conjuntos que tapan la vista. Pasaron las pruebas del generador, validación, trenes y navegación. Sigue pendiente la aceptación en un móvil físico.
+
+
 Fase 12 · 14/12/2026. Se validó [GitHub Pages](https://hernitxo.github.io/MetroEdu/) en el commit 7501a4b, edición 5e57c72333490396c2c1. npm.cmd test y node tests/estudio.cjs pasaron. El servidor de pruebas registró una conexión cancelada WinError 10053 durante la ejecución. El proceso terminó con código 0.
 
 - Chromium con SwiftShader, contextos nuevos de 1366 × 840 y 390 × 840 con tacto emulado. La suma de encodedBodySize de recursos distintos de other al aparecer el lienzo fue 234 729 bytes en ambos. El cálculo local gzip dio 235 741 bytes con motor incluido. El máximo fue 38 486 triángulos por coche y 39 028 por composición.
