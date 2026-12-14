@@ -14,7 +14,7 @@ const [data,library,notes]=await Promise.all([
   leerContenido('biblioteca',{cache:'no-store'}),
   json('/notas')
 ]);
-let frames=await json('/planos/encuadres.json');
+let frames=await leerContenido('encuadres',{cache:'no-store'});
 const cat=crearCatalogo(data,library);
 const objects=new Map(library.map(f=>[f.id,f]));
 for(const c of cat.coches.values()) $('car').add(new Option('UT '+c.serie+' · '+c.numero,c.id));

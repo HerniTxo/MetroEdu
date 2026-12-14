@@ -3,7 +3,7 @@ const metal=0xc6ced4, claro=0xe9ecef, acero=0x667380, oscuro=0x303b46;
 const negro=0x171f28, vidrio=0x2c4050, naranja=0xea580c;
 const lados=[-1,1];
 
-import interiores from '../Planos_Interiores_3D/cotas_interiores_maestras.json' with {type:'json'};
+import interiores from '../datos/interiores.mjs';
 
 export function puerta({caja,a,m,simple,g}) {
   const {largo:l,alto:h}=a;

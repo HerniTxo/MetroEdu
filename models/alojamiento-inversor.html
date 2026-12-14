@@ -17,9 +17,11 @@ document.addEventListener('touchmove',e=>{if(e.touches.length>1)e.preventDefault
 <div id="visor"></div>
 <section id="mandos" hidden><button id="poner">Insertar inversor</button><button data-p="-1">Marcha atrás</button><button data-p="0">Neutro</button><button data-p="1">Marcha adelante</button></section>
 <script type=module>
+import {medirDedos, giroDedos} from '../motor/gestos.mjs';
+import {crearRenderizador} from '../motor/grafica.mjs';
 import * as T from '../vendor/three/three.module.min.js'
 const el=id=>document.getElementById(id)
-const renderer=new T.WebGLRenderer({antialias:true,alpha:true})
+const renderer=crearRenderizador(T)
 renderer.setSize(1380,960,false)
 const canvas=renderer.domElement
 el('visor').append(canvas)
@@ -233,15 +235,7 @@ function escalaPx(){
 }
 const puntos=new Map()
 let multitoque=false,toque=null,ultimoTapTouch=0,ultimoTapPos=null
-function medidaToque(a,b){
- const r=canvas.getBoundingClientRect()
- return{
-  mx:(a.clientX+b.clientX)/2-r.left-r.width/2,
-  my:r.height/2-((a.clientY+b.clientY)/2-r.top),
-  dist:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)),
-  ang:Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX)
- }
-}
+const medidaToque = (a,b) => medirDedos(canvas,a,b);
 function aplicarPellizco(factor,mx,my,mdx,mdy,giro=0){
  if(giro)yaw+=giro
  const escalaAnterior=escalaPx()
@@ -303,16 +297,7 @@ canvas.addEventListener('touchmove',e=>{
  if(e.touches.length===2){
   const m=medidaToque(e.touches[0],e.touches[1])
   if(!toque||toque.tipo!==2){toque={tipo:2,...m,angAcum:0,girando:false};return}
-  let dAng=m.ang-toque.ang
-  dAng=Math.atan2(Math.sin(dAng),Math.cos(dAng))
-  let giro=0
-  if(m.dist>=40){
-   if(toque.girando)giro=dAng
-   else{
-    toque.angAcum+=dAng
-    if(Math.abs(toque.angAcum)>=.14){toque.girando=true;giro=dAng}
-   }
-  }
+  const giro = giroDedos(toque,m);
   aplicarPellizco(m.dist/toque.dist,toque.mx,toque.my,m.mx-toque.mx,m.my-toque.my,giro)
   toque={tipo:2,...m,angAcum:toque.angAcum,girando:toque.girando}
   draw()

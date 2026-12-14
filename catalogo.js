@@ -1,5 +1,8 @@
+import {medirDedos, giroDedos} from './motor/gestos.mjs';
+import {crearRenderizador, orientar, proyectarFrontal, liberarPieza} from './motor/grafica.mjs';
+import {recursoModelo} from './datos/modelos.mjs';
 import {leerContenido} from './datos/contenidos.mjs';
-import encuadres from './planos/encuadres.json' with {type:'json'};
+import encuadres from './datos/encuadres.mjs';
 let camaraGuardada;
 const el = id => document.getElementById(id);
 const consulta = new URL(import.meta.url).search;
@@ -412,7 +415,7 @@ function mostrarInversor() {
   }
   if (vista.querySelector('iframe')?.title === ficha.nombre) return;
   const marco = document.createElement('iframe');
-  marco.src = './models/' + ficha.visor + '?catalogo' + (consulta ? '&' + consulta.slice(1) : '');
+  marco.src = recursoModelo(ficha.visor, '?catalogo' + (consulta ? '&' + consulta.slice(1) : ''));
   marco.title = ficha.nombre;
   marco.dataset.insertado = String(Boolean(ficha.insertado));
   marco.dataset.marcha = ficha.marcha;
@@ -503,10 +506,8 @@ function dibujar() {
     const {centro, radio, ortografica} = camaraGuardada;
     const alto = radio * 1.08 / zoom3D;
     const ancho = alto * 1.6;
-    Object.assign(ortografica, {left:panX-ancho, right:panX+ancho, top:panY+alto, bottom:panY-alto});
-    ortografica.position.setFromSphericalCoords(radio*5, Math.PI/2-x, -y).add(centro);
-    ortografica.lookAt(centro);
-    ortografica.updateProjectionMatrix();
+    orientar(ortografica, centro, radio*5, -y, x);
+    proyectarFrontal(ortografica, ancho, alto, panX, panY);
     renderer.render(escena, ortografica);
     return;
   }
@@ -518,16 +519,8 @@ function dibujar() {
   renderer.render(escena, camara);
 }
 
-function liberar(obj) {
-  obj?.traverse(m => {
-    m.geometry?.dispose();
-    m.material?.map?.dispose();
-    m.material?.dispose();
-  });
-}
-
 function preparar() {
-  renderer = new T.WebGLRenderer({alpha:true, antialias:true});
+  renderer = crearRenderizador(T);
   renderer.setSize(1440, 900, false);
   escena = new T.Scene();
   camara = new T.PerspectiveCamera(29, 1.6, .1, 100);
@@ -542,15 +535,7 @@ function preparar() {
     if (camaraGuardada) return 2.16 * camaraGuardada.radio / zoom3D / Math.max(1, canvas.clientHeight);
     return 2 * camara.position.z * Math.tan(29 * Math.PI / 360) / zoom3D / Math.max(1, canvas.clientHeight);
   }
-  function medidaToque3D(a, b) {
-    const r = canvas.getBoundingClientRect();
-    return {
-      mx: (a.clientX + b.clientX) / 2 - r.left - r.width / 2,
-      my: r.height / 2 - ((a.clientY + b.clientY) / 2 - r.top),
-      dist: Math.max(1, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY)),
-      ang: Math.atan2(b.clientY - a.clientY, b.clientX - a.clientX)
-    };
-  }
+  const medidaToque3D = (a,b) => medirDedos(canvas,a,b);
   function aplicarPellizco3D(factor, mx, my, mdx, mdy, giro = 0) {
     if (giro) y += giro;
     const escalaAnterior = escalaMundo();
@@ -626,16 +611,7 @@ function preparar() {
       cancelarPulsacion();
       const m = medidaToque3D(e.touches[0], e.touches[1]);
       if (!toque || toque.tipo !== 2) { toque = { tipo: 2, ...m, angAcum: 0, girando: false }; return; }
-      let dAng = m.ang - toque.ang;
-      dAng = Math.atan2(Math.sin(dAng), Math.cos(dAng));
-      let giro = 0;
-      if (m.dist >= 40) {
-        if (toque.girando) giro = dAng;
-        else {
-          toque.angAcum += dAng;
-          if (Math.abs(toque.angAcum) >= .14) { toque.girando = true; giro = dAng; }
-        }
-      }
+      const giro = giroDedos(toque,m);
       aplicarPellizco3D(m.dist / toque.dist, toque.mx, toque.my, m.mx - toque.mx, m.my - toque.my, giro);
       toque = { tipo: 2, ...m, angAcum: toque.angAcum, girando: toque.girando };
       dibujar();
@@ -810,10 +786,10 @@ async function mostrar(error = '', reutilizarLlave = false) {
     if (revision !== turno) return;
     if (!renderer) preparar();
     const nueva = await modulo.modelo(T, ficha);
-    if (revision !== turno) return liberar(nueva);
+    if (revision !== turno) return liberarPieza(nueva);
     const enMovimiento = animarPiezas(nueva, turno);
     if (pieza) escena.remove(pieza);
-    liberar(pieza);
+    liberarPieza(pieza);
     pieza = nueva;
     const vistaInicial = encuadres[ficha.id];
     if (vistaInicial && !camaraGuardada) {
@@ -846,7 +822,7 @@ async function cargar() {
   cancelarPulsacion();
   const turno = ++revision;
   const base = datos[lista.selectedIndex];
-  const nuevo = base.visor ? null : await import('./models/' + base.modulo + new URL(import.meta.url).search);
+  const nuevo = base.visor ? null : await import(recursoModelo(base.modulo, consulta));
   if (turno !== revision) return;
   modulo = nuevo;
   activo3D = false;

@@ -5,7 +5,7 @@
     "estudio": "python estudio/servidor.py",
     "start": "python tools/dev-server.py",
     "check:content": "node tools/check-content.cjs",
-    "test": "npm run check:content && node tests/planos.mjs && node tests/inicio.cjs && node tests/catalogo.cjs && node tests/planos-web.cjs && node tests/generador.cjs && node tests/trenes.cjs && node tests/navegacion.cjs && node tests/validacion.cjs"
+    "test": "npm run check:content && node tests/datos.mjs && node tests/planos.mjs && node tests/inicio.cjs && node tests/catalogo.cjs && node tests/planos-web.cjs && node tests/generador.cjs && node tests/trenes.cjs && node tests/navegacion.cjs && node tests/validacion.cjs"
   },
   "devDependencies": {
     "playwright": "1.66.0"

@@ -1,4 +1,4 @@
-import datos from '../Planos_Interiores_3D/cotas_interiores_maestras.json' with {type:'json'};
+import datos from '../datos/interiores.mjs';
 import {montarArmario} from './armario.mjs';
 
 const g=datos.interior_envelope;

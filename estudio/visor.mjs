@@ -1,3 +1,5 @@
+import {crearRenderizador, ajustarResolucion, iluminarPieza, liberarPieza, orientar, proyectarFrontal} from '../motor/grafica.mjs';
+import {recursoModelo} from '../datos/modelos.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import {crearGenerador} from '../planos/generador.mjs';
 import {montarTren} from '../planos/trenes.mjs';
@@ -6,9 +8,7 @@ import {proyectar} from '../planos/proyeccion.mjs';
 const image=document.querySelector('#image');
 const cam=new T.OrthographicCamera();
 const scene=new T.Scene();
-const light=new T.DirectionalLight(0xfffaf0,2);
-light.position.set(4,8,6);
-scene.add(light,new T.HemisphereLight(0xffffff,0xb4c5d6,2));
+iluminarPieza(T,scene);
 let root,renderer,cleanup,box,center,radius,axis,svg;
 let nodes=new Map();
 export let view;
@@ -41,7 +41,7 @@ export async function build(item,mode,data,cat){
     return options;
   }
   if(item.modulo){
-    const mod=await import('../models/'+item.modulo);
+    const mod=await import(recursoModelo(item.modulo));
     const f=structuredClone(item);
     if(mode==='2D'){
       const args=f.presiones?[f.presiones.tdp,f.presiones.freno]:f.actual!==undefined?[f.actual,f.objetivo]:[f.medida?.valor??f.teclasActivas??f];
@@ -51,10 +51,7 @@ export async function build(item,mode,data,cat){
       return options;
     }
     root=await mod.modelo(T,f);
-    cleanup=()=>root.traverse(n=>{
-      n.geometry?.dispose();
-      for(const m of [n.material].flat()) {m?.map?.dispose();m?.dispose();}
-    });
+    cleanup=()=>liberarPieza(root);
   }else if(mode==='2D'){
     const car=cat.coches.get(item.coche);
     const side=item.zona==='caja'?'alzado_'+item.lado:
@@ -84,8 +81,7 @@ export async function build(item,mode,data,cat){
     root=generator.conjunto(item.id);
   }
   if(!root) throw Error('Sin geometría independiente');
-  renderer??=new T.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(2,devicePixelRatio));
+  renderer??=crearRenderizador(T,Math.min(2,devicePixelRatio));
   image.append(renderer.domElement);
   scene.add(root);
   const bounds=new T.Box3().setFromObject(root);
@@ -138,13 +134,12 @@ export function draw(selected){
   }
   const w=image.clientWidth,h=image.clientHeight;
   if(!w||!h)return;
-  if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||
-     renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h,false);
+  ajustarResolucion(renderer,w,h);
   const scale=radius*1.08/Math.min(w,h)/zoom;
-  Object.assign(cam,{left:(-1-2*x)*w*scale,right:(1-2*x)*w*scale,top:(1+2*y)*h*scale,bottom:(-1+2*y)*h*scale,near:.001,far:radius*12});
-  cam.position.setFromSphericalCoords(radius*5,Math.PI/2-pitch,yaw).add(center);
-  cam.lookAt(center);
-  cam.updateProjectionMatrix();
+  cam.near=.001;
+  cam.far=radius*12;
+  orientar(cam,center,radius*5,yaw,pitch);
+  proyectarFrontal(cam,w*scale,h*scale,-2*x*w*scale,2*y*h*scale);
   box.visible=nodes.has(selected);
   if(box.visible)box.box.setFromObject(nodes.get(selected));
   renderer.render(scene,cam);

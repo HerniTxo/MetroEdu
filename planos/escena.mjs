@@ -1,4 +1,7 @@
-import encuadres from './encuadres.json' with {type:'json'};
+import {medirDedos, giroDedos} from '../motor/gestos.mjs';
+import {abrirSesion} from '../motor/sesion.mjs';
+import {ajustarResolucion, orientar, proyectarFrontal} from '../motor/grafica.mjs';
+import encuadres from '../datos/encuadres.mjs';
 import {anclaje} from './generador.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import { montarTren } from './trenes.mjs';
@@ -8,13 +11,11 @@ import { identidadImpacto, impactoVisible, prepararOclusion } from './oclusion.m
 
 export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   const marco=document.getElementById('lienzo'), menu=document.getElementById('camara');
-  const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
-  renderer.setPixelRatio(Math.min(2,window.devicePixelRatio));
-  const canvas=renderer.domElement;
+  const tren=montarTren(T,datos,catalogo,unidad,aislado);
+  const {renderer, canvas, eventos, solicitarDibujo, cerrarSesion}=abrirSesion();
   canvas.tabIndex=0;
   canvas.setAttribute('aria-label',aislado?'Coche en 3D':'Unidad completa en 3D');
   marco.replaceChildren(canvas);
-  const tren=montarTren(T,datos,catalogo,unidad,aislado);
   const oclusion=prepararOclusion(T,tren,catalogo);
   const escena=new T.Scene(), cam=new T.OrthographicCamera(-1,1,1,-1,.1,500);
   const luz=new T.DirectionalLight(0xfffaf2,2);
@@ -37,7 +38,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     libre:[aislado?-.63:-.27,aislado?.32:.22],izquierdo:[0,0],derecho:[Math.PI,0],
     arriba:[0,Math.PI/2],abajo:[0,-Math.PI/2],frente:[-Math.PI/2,0],final:[Math.PI/2,0]
   };
-  let objetivo=total, zoom=1, azimut, altura, escalaBase, escala, frame=0;
+  let objetivo=total, zoom=1, azimut, altura, escalaBase, escala;
   let viaje=null;
   let recorrido=null, distancia=180;
   function cancelarRecorrido(){
@@ -94,7 +95,6 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     return Math.max(tam.x/w,tam.y/h,.12/w)*1.12;
   }
   function dibujar(t){
-    frame=0;
     if (viaje) {
       const v=viaje;
       const f=T.MathUtils.clamp((t-v.inicio)/v.duracion,0,1);
@@ -123,21 +123,17 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     }
     const w=marco.clientWidth,h=marco.clientHeight;
     if(!w || !h) return;
-    if(canvas.width!==Math.floor(w*renderer.getPixelRatio()) || canvas.height!==Math.floor(h*renderer.getPixelRatio()))
-      renderer.setSize(w,h,false);
+    ajustarResolucion(renderer,w,h);
     objetivo.getCenter(centro);
-    cam.position.setFromSphericalCoords(distancia,Math.PI/2-altura,azimut).add(centro);
-    cam.lookAt(centro);
-    cam.updateMatrixWorld();
+    orientar(cam,centro,distancia,azimut,altura);
     escalaBase??=escalaDeEncuadre(objetivo,azimut,altura);
     escala=escalaBase/zoom;
     const x=desplazamiento.x,y=desplazamiento.y;
-    Object.assign(cam,{left:x-w*escala/2,right:x+w*escala/2,top:y+h*escala/2,bottom:y-h*escala/2});
-    cam.updateProjectionMatrix();
+    proyectarFrontal(cam,w*escala/2,h*escala/2,x,y);
     oclusion.dibujar(cam,viaje?.recorrido?null:seleccionado,()=>renderer.render(escena,cam));
     cotas(cam,seleccionado,control.checked);
   }
-  function pedir(){if(!frame) frame=requestAnimationFrame(dibujar);}
+  function pedir(){solicitarDibujo(dibujar);}
   function vista(tipo,limites=total) {
     cancelarRecorrido();
     menu.value=tipo;
@@ -247,15 +243,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   };
   const puntos=new Map();
   let inicio,arrastre,multitoque=false,toque=null;
-  function medidaToque(a,b) {
-    const r=canvas.getBoundingClientRect();
-    return {
-      mx:(a.clientX+b.clientX)/2-r.left-r.width/2,
-      my:r.height/2-((a.clientY+b.clientY)/2-r.top),
-      dist:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)),
-      ang:Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX)
-    };
-  }
+  const medidaToque = (a,b) => medirDedos(canvas,a,b);
   function aplicarPellizco(factor,mx,my,mdx,mdy,giro=0) {
     viaje=null;
     if(giro){
@@ -327,22 +315,13 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
       const t=e.touches[0];
       toque={tipo:1,x:t.clientX,y:t.clientY,inicioX:t.clientX,inicioY:t.clientY,arrastre:false};
     }
-  },{passive:false});
+  },{passive:false,signal:eventos.signal});
   canvas.addEventListener('touchmove',e=>{
     e.preventDefault();
     if(e.touches.length===2){
       const m=medidaToque(e.touches[0],e.touches[1]);
       if(!toque || toque.tipo!==2){toque={tipo:2,...m,angAcum:0,girando:false};return;}
-      let dAng=m.ang-toque.ang;
-      dAng=Math.atan2(Math.sin(dAng),Math.cos(dAng));
-      let giro=0;
-      if(m.dist>=40){
-        if(toque.girando) giro=dAng;
-        else{
-          toque.angAcum+=dAng;
-          if(Math.abs(toque.angAcum)>=.14){toque.girando=true;giro=dAng;}
-        }
-      }
+      const giro = giroDedos(toque,m);
       aplicarPellizco(m.dist/toque.dist,toque.mx,toque.my,m.mx-toque.mx,m.my-toque.my,giro);
       toque={tipo:2,...m,angAcum:toque.angAcum,girando:toque.girando};
     }else if(e.touches.length===1 && !multitoque && toque?.tipo===1){
@@ -352,7 +331,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
       girar(-(t.clientX-toque.x)*.008,(t.clientY-toque.y)*.008);
       toque.x=t.clientX; toque.y=t.clientY;
     }
-  },{passive:false});
+  },{passive:false,signal:eventos.signal});
   const finToque=e=>{
     if(e.type==='touchend' && e.touches.length===0 && !multitoque && toque?.tipo===1 && !toque.arrastre){
       const t=e.changedTouches[0], ahora=performance.now();
@@ -369,8 +348,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1]),angAcum:0,girando:false};
     else toque=null;
   };
-  canvas.addEventListener('touchend',finToque,{passive:false});
-  canvas.addEventListener('touchcancel',finToque,{passive:false});
+  canvas.addEventListener('touchend',finToque,{passive:false,signal:eventos.signal});
+  canvas.addEventListener('touchcancel',finToque,{passive:false,signal:eventos.signal});
   canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onwheel=e=>{
     e.preventDefault();
@@ -394,14 +373,11 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     cancelarRecorrido();
     for(const giro of girosPuerta.values()) giro.cancelar();
     observador.disconnect();
-    cancelAnimationFrame(frame);
     for(const id of ['acercar','alejar']) document.getElementById(id).onclick=null;
     menu.onchange=null;
     resalte.dispose();
     tren.liberar();
-    renderer.dispose();
-    renderer.forceContextLoss();
-    canvas.remove();
+    cerrarSesion();
   }
   function mostrar(parte,estado){
     cancelarRecorrido();

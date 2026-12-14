@@ -1,7 +1,7 @@
 import { crearGenerador } from './generador.mjs';
 import { crearMarcas3D, marcasDeCoche } from './marcas.mjs';
 import { revestirPMR } from './senal-pmr.mjs';
-import interiores from '../Planos_Interiores_3D/cotas_interiores_maestras.json' with {type:'json'};
+import interiores from '../datos/interiores.mjs';
 
 const plata=0xd4d8dd, naranja=0xea580c, negro=0x171f28, vidrio=0x344354;
 const lados=[-1,1];

@@ -23,10 +23,23 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     const antes=await canvas.screenshot();
     await canvas.press('ArrowRight');
     assert.ok(!antes.equals(await canvas.screenshot()));
+    const lienzoInicial=await canvas.elementHandle();
     await p.keyboard.press('Escape');
     await p.waitForSelector('dialog canvas',{state:'detached'});
     assert.equal(await p.getAttribute('#ajustar','data-zoom'),'150 %');
     assert.equal(await p.getAttribute('.activo','data-component'),id);
+
+    await p.click('#trenes');
+    await p.waitForSelector('#lienzo canvas');
+    assert.ok(await lienzoInicial.evaluate(n=>n===document.querySelector('#lienzo canvas')));
+    await p.click('#dibujos');
+    await p.waitForSelector('#papel svg');
+    await p.click('#ficha button');
+    await canvas.waitFor();
+    assert.ok(await lienzoInicial.evaluate(n=>n===document.querySelector('dialog canvas')));
+    await p.keyboard.press('Escape');
+    await p.waitForSelector('dialog canvas',{state:'detached'});
+    await lienzoInicial.dispose();
 
     const resultado=await p.evaluate(async()=>{
       const T=await import('./vendor/three/three.module.min.js');

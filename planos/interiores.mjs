@@ -1,5 +1,5 @@
 import {modeloPuerta} from '../planos/modelos-puerta.mjs';
-import datos from '../Planos_Interiores_3D/cotas_interiores_maestras.json' with {type:'json'};
+import datos from '../datos/interiores.mjs';
 import {
   filasCuadroBT, fotosCuadroBT, filasCuadroBTM, fotosCuadroBTM,
   filasCuadroBTN600, fotosCuadroBTN600, fichasCuadroBTN600,

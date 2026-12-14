@@ -1,3 +1,4 @@
+import {crearMateriales} from '../motor/materiales.mjs';
 import { construirPieza } from './piezas.mjs';
 import { variantes3D } from './variantes.mjs';
 
@@ -22,16 +23,11 @@ export function anclaje(m, g) {
 // el grupo visual, separado del anclaje que mantiene la posición y la identidad.
 export function crearGenerador(T, datos, catalogo, {simple=false, variantes=variantes3D}={}) {
   const g=datos.shared_geometry;
-  const materiales=new Map(), formas=new Map();
+  const {material,uniforme,liberarMateriales}=crearMateriales(T);
+  const formas=new Map();
   function forma(id, crear) {
     if (!formas.has(id)) formas.set(id,crear());
     return formas.get(id);
-  }
-  function material(color) {
-    if (!materiales.has(color)) materiales.set(color,new T.MeshStandardMaterial({
-      color,roughness:.55,metalness:.22
-    }));
-    return materiales.get(color);
   }
   function primitivas(raiz) {
     function malla(geo,color,x,y,z,w,h,d) {
@@ -82,10 +78,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     if(m.pulsador || m.hoja){
       visual.traverse(n=>{
         if(!n.isMesh)return;
-        const color=n.material.color;
-        const key='puerta-'+color.getHex();
-        if(!materiales.has(key))materiales.set(key,new T.MeshBasicMaterial({color}));
-        n.material=materiales.get(key);
+        n.material=uniforme(n.material.color);
       });
     }
     return ancla;
@@ -120,9 +113,9 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     return malla;
   }
   function liberar() {
-    for (const recurso of [...formas.values(),...materiales.values()]) recurso.dispose();
+    for (const recurso of formas.values()) recurso.dispose();
     formas.clear();
-    materiales.clear();
+    liberarMateriales();
   }
   return {pieza,conjunto,perfil,primitivas,forma,liberar};
 }
