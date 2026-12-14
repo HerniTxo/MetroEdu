@@ -546,16 +546,33 @@ function preparar() {
     return {
       mx: (a.clientX + b.clientX) / 2 - r.left - r.width / 2,
       my: r.height / 2 - ((a.clientY + b.clientY) / 2 - r.top),
-      dist: Math.max(1, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY))
+      dist: Math.max(1, Math.hypot(b.clientX - a.clientX, b.clientY - a.clientY)),
+      ang: Math.atan2(b.clientY - a.clientY, b.clientX - a.clientX)
     };
   }
-  function aplicarPellizco3D(factor, mx, my, mdx, mdy) {
+  function aplicarPellizco3D(factor, mx, my, mdx, mdy, giro = 0) {
+    if (giro) y -= giro;
     const escalaAnterior = escalaMundo();
     zoom3D = Math.min(4, Math.max(.5, zoom3D * factor));
     const escalaNueva = escalaMundo();
     panX = Math.max(-8, Math.min(8, panX + mx * (escalaAnterior - escalaNueva) - mdx * escalaNueva));
     panY = Math.max(-8, Math.min(8, panY + my * (escalaAnterior - escalaNueva) - mdy * escalaNueva));
   }
+  function recentrar3D() {
+    const z0 = camaraGuardada?.zoomInicial ?? 1;
+    const x0 = camaraGuardada?.panXInicial ?? 0;
+    const y0 = camaraGuardada?.panYInicial ?? 0;
+    if (Math.abs(zoom3D - z0) <= .01 && Math.abs(panX - x0) <= .01 && Math.abs(panY - y0) <= .01) return false;
+    zoom3D = z0;
+    panX = x0;
+    panY = y0;
+    dibujar();
+    return true;
+  }
+  let ultimoTap3D = 0, ultimoTapPos3D = null;
+  canvas.ondblclick = () => {
+    if (performance.now() - ultimoTap3D > 400 && recentrar3D()) cancelarPulsacion();
+  };
   canvas.oncontextmenu = e => e.preventDefault();
   const puntos = new Map();
   let multitoque = false, toque = null;
@@ -596,7 +613,7 @@ function preparar() {
       e.preventDefault();
       cancelarPulsacion();
       multitoque = true;
-      toque = { tipo: 2, ...medidaToque3D(e.touches[0], e.touches[1]) };
+      toque = { tipo: 2, ...medidaToque3D(e.touches[0], e.touches[1]), angAcum: 0, girando: false };
     } else if (e.touches.length === 1 && !multitoque) {
       const t = e.touches[0];
       toque = { tipo: 1, x: t.clientX, y: t.clientY, inicioX: t.clientX, inicioY: t.clientY, arrastre: false };
@@ -607,9 +624,19 @@ function preparar() {
     if (e.touches.length === 2) {
       cancelarPulsacion();
       const m = medidaToque3D(e.touches[0], e.touches[1]);
-      if (!toque || toque.tipo !== 2) { toque = { tipo: 2, ...m }; return; }
-      aplicarPellizco3D(m.dist / toque.dist, toque.mx, toque.my, m.mx - toque.mx, m.my - toque.my);
-      toque = { tipo: 2, ...m };
+      if (!toque || toque.tipo !== 2) { toque = { tipo: 2, ...m, angAcum: 0, girando: false }; return; }
+      let dAng = m.ang - toque.ang;
+      dAng = Math.atan2(Math.sin(dAng), Math.cos(dAng));
+      let giro = 0;
+      if (m.dist >= 40) {
+        if (toque.girando) giro = dAng;
+        else {
+          toque.angAcum += dAng;
+          if (Math.abs(toque.angAcum) >= .14) { toque.girando = true; giro = dAng; }
+        }
+      }
+      aplicarPellizco3D(m.dist / toque.dist, toque.mx, toque.my, m.mx - toque.mx, m.my - toque.my, giro);
+      toque = { tipo: 2, ...m, angAcum: toque.angAcum, girando: toque.girando };
       dibujar();
     } else if (e.touches.length === 1 && !multitoque && toque?.tipo === 1) {
       const t = e.touches[0];
@@ -623,8 +650,17 @@ function preparar() {
     }
   }, { passive: false });
   const finToque = e => {
+    if (e.type === 'touchend' && e.touches.length === 0 && !multitoque && toque?.tipo === 1 && !toque.arrastre) {
+      const t = e.changedTouches[0], ahora = performance.now();
+      if (ultimoTapPos3D && ahora - ultimoTap3D < 320 && Math.hypot(t.clientX - ultimoTapPos3D.x, t.clientY - ultimoTapPos3D.y) < 36) {
+        ultimoTap3D = 0; ultimoTapPos3D = null;
+        if (recentrar3D()) cancelarPulsacion();
+      } else {
+        ultimoTap3D = ahora; ultimoTapPos3D = { x: t.clientX, y: t.clientY };
+      }
+    }
     if (e.touches.length === 0) { multitoque = false; toque = null; }
-    else if (e.touches.length === 2) toque = { tipo: 2, ...medidaToque3D(e.touches[0], e.touches[1]) };
+    else if (e.touches.length === 2) toque = { tipo: 2, ...medidaToque3D(e.touches[0], e.touches[1]), angAcum: 0, girando: false };
     else toque = null;
   };
   canvas.addEventListener('touchend', finToque, { passive: false });
@@ -788,6 +824,9 @@ async function mostrar(error = '', reutilizarLlave = false) {
       zoom3D = vistaInicial.zoom;
       panX = -vistaInicial.x * radio * 2.16 * 1.6 / zoom3D;
       panY = vistaInicial.y * radio * 2.16 / zoom3D;
+      camaraGuardada.zoomInicial = zoom3D;
+      camaraGuardada.panXInicial = panX;
+      camaraGuardada.panYInicial = panY;
     }
     escena.add(pieza);
     if (!reutilizarLlave && !enMovimiento) animarCambio(renderer.domElement);
@@ -1153,7 +1192,24 @@ try {
     ty2D = my + mdy - (my - ty2D) * k;
     aplicarVista2D();
   }
-  let multitoque2D = false, toque2D = null, arrastreRaton2D = null;
+  let multitoque2D = false, toque2D = null, arrastreRaton2D = null, ultimoTap2D = 0, ultimoTapPos2D = null;
+  function dobleToque2D(clientX, clientY) {
+    if (escala2D > 1.05) {
+      cancelarPulsacion();
+      escala2D = 1; tx2D = 0; ty2D = 0;
+      aplicarVista2D();
+      return true;
+    }
+    if (!accionModelo()) {
+      const r = vista.getBoundingClientRect();
+      zoom2D(2.5 / escala2D, clientX - r.left - r.width / 2, clientY - r.top - r.height / 2);
+      return true;
+    }
+    return false;
+  }
+  vista.addEventListener('dblclick', e => {
+    if (!activo3D && performance.now() - ultimoTap2D > 400) dobleToque2D(e.clientX, e.clientY);
+  });
   vista.addEventListener('touchstart', e => {
     if (activo3D) return;
     if (e.touches.length >= 2) {
@@ -1189,6 +1245,15 @@ try {
   }, { passive: false });
   const finToque2D = e => {
     if (activo3D) { multitoque2D = false; toque2D = null; return; }
+    if (e.type === 'touchend' && e.touches.length === 0 && !multitoque2D && toque2D?.tipo === 1 && !toque2D.arrastre) {
+      const t = e.changedTouches[0], ahora = performance.now();
+      if (ultimoTapPos2D && ahora - ultimoTap2D < 320 && Math.hypot(t.clientX - ultimoTapPos2D.x, t.clientY - ultimoTapPos2D.y) < 36) {
+        ultimoTap2D = 0; ultimoTapPos2D = null;
+        dobleToque2D(t.clientX, t.clientY);
+      } else {
+        ultimoTap2D = ahora; ultimoTapPos2D = { x: t.clientX, y: t.clientY };
+      }
+    }
     if (e.touches.length === 0) { multitoque2D = false; toque2D = null; }
     else if (e.touches.length === 2) toque2D = { tipo: 2, ...medida2D(e.touches[0], e.touches[1]) };
     else toque2D = null;

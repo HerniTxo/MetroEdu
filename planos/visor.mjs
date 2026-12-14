@@ -91,7 +91,18 @@ marco.onpointermove = e=>{
   }
 };
 marco.onpointerup = marco.onpointercancel = ()=>{ inicio=null; };
-let toque=null, multitoque=false;
+let toque=null, multitoque=false, ultimoTapMarco=0, ultimoTapPosMarco=null;
+function dobleToqueMarco(clientX, clientY) {
+  if (escala>1.05) ampliar(1);
+  else {
+    const box=marco.getBoundingClientRect();
+    ampliar(2.5,clientX-box.left,clientY-box.top);
+  }
+}
+marco.ondblclick = e=>{
+  if (arrastre || performance.now()-ultimoTapMarco<=400 || e.target.closest('[data-component]')) return;
+  dobleToqueMarco(e.clientX,e.clientY);
+};
 function medidaToque(a,b) {
   const box=marco.getBoundingClientRect();
   return {
@@ -132,6 +143,15 @@ marco.addEventListener('touchmove',e=>{
   }
 },{passive:false});
 const finToque=e=>{
+  if(e.type==='touchend' && e.touches.length===0 && !multitoque && toque?.tipo===1 && !arrastre && !e.target.closest('[data-component]')){
+    const t=e.changedTouches[0], ahora=performance.now();
+    if(ultimoTapPosMarco && ahora-ultimoTapMarco<320 && Math.hypot(t.clientX-ultimoTapPosMarco.x,t.clientY-ultimoTapPosMarco.y)<36){
+      ultimoTapMarco=0; ultimoTapPosMarco=null;
+      dobleToqueMarco(t.clientX,t.clientY);
+    }else{
+      ultimoTapMarco=ahora; ultimoTapPosMarco={x:t.clientX,y:t.clientY};
+    }
+  }
   if(e.touches.length===0){
     multitoque=false;
     toque=null;

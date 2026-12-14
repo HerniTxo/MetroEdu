@@ -24,6 +24,7 @@ const assert = require('node:assert/strict');
     const rotulo = page.locator('#vista text');
     assert.deepEqual(await rotulo.allTextContents(), ['COCHE','SIN','SERVICIO']);
     assert.match(await page.getAttribute('meta[name="viewport"]', 'content'), /user-scalable=no/);
+    await page.waitForTimeout(350);
     const antes2D = await vista.screenshot();
     await page.evaluate(async () => {
       const v = document.querySelector('#vista');
@@ -42,6 +43,22 @@ const assert = require('node:assert/strict');
       await new Promise(res => requestAnimationFrame(res));
     });
     assert.ok(!(await vista.screenshot()).equals(antes2D), 'El pellizco con dos dedos debe ampliar y mover en 2D');
+    await page.evaluate(async () => {
+      const v = document.querySelector('#vista');
+      const r = v.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const enviar = (tipo, activos, cambiados = activos) => {
+        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: v, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+        v.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+      };
+      enviar('touchstart', [[4, x, y]]);
+      enviar('touchend', [], [[4, x, y]]);
+      enviar('touchstart', [[5, x, y]]);
+      enviar('touchend', [], [[5, x, y]]);
+      await new Promise(res => requestAnimationFrame(res));
+    });
+    assert.ok((await vista.screenshot()).equals(antes2D), 'El doble toque en 2D ampliado debe restablecer el encuadre');
     await page.click('#giro');
     await page.waitForSelector('canvas');
     const oscuro = await vista.screenshot();
@@ -97,6 +114,24 @@ const assert = require('node:assert/strict');
       await new Promise(res => requestAnimationFrame(res));
     });
     assert.ok(!(await vista.screenshot()).equals(trasPellizco), 'Un toque nuevo con un dedo debe girar el modelo');
+    const antesGiro3D = await vista.screenshot();
+    await page.evaluate(async () => {
+      const c = document.querySelector('#vista canvas');
+      const r = c.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const enviar = (tipo, activos, cambiados = activos) => {
+        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: c, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+        c.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+      };
+      const a = .55;
+      enviar('touchstart', [[4, x - 50, y]]);
+      enviar('touchstart', [[4, x - 50, y], [5, x + 50, y]], [[5, x + 50, y]]);
+      enviar('touchmove', [[4, x - 50 * Math.cos(a), y - 50 * Math.sin(a)], [5, x + 50 * Math.cos(a), y + 50 * Math.sin(a)]]);
+      enviar('touchend', [], [[4, x - 50 * Math.cos(a), y - 50 * Math.sin(a)], [5, x + 50 * Math.cos(a), y + 50 * Math.sin(a)]]);
+      await new Promise(res => requestAnimationFrame(res));
+    });
+    assert.ok(!(await vista.screenshot()).equals(antesGiro3D), 'Girar dos dedos debe rotar la pieza en 3D');
     await page.click('#frente');
     assert.equal(await rotulo.count(), 3);
     assert.equal(await page.getByRole('button', {name: /restablecer/i}).count(), 0);
@@ -146,6 +181,62 @@ const assert = require('node:assert/strict');
     await page.frameLocator('#vista iframe').locator('canvas').waitFor();
     await page.click('#frente');
     await page.waitForSelector('#vista svg[data-inversor="29"]');
+    await page.selectOption('#lista', 'termico-modular');
+    await page.click('#giro');
+    await page.waitForSelector('canvas');
+    await page.waitForTimeout(350);
+    const termicoBase = await vista.screenshot();
+    await page.evaluate(async () => {
+      const c = document.querySelector('#vista canvas');
+      const r = c.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const enviar = (tipo, activos, cambiados = activos) => {
+        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: c, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+        c.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+      };
+      enviar('touchstart', [[1, x - 30, y]]);
+      enviar('touchstart', [[1, x - 30, y], [2, x + 30, y]], [[2, x + 30, y]]);
+      enviar('touchmove', [[1, x - 70, y], [2, x + 70, y]]);
+      enviar('touchend', [], [[1, x - 70, y], [2, x + 70, y]]);
+      await new Promise(res => requestAnimationFrame(res));
+    });
+    assert.ok(!(await vista.screenshot()).equals(termicoBase));
+    await page.evaluate(async () => {
+      const c = document.querySelector('#vista canvas');
+      const r = c.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const enviar = (tipo, activos, cambiados = activos) => {
+        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: c, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+        c.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+      };
+      enviar('touchstart', [[3, x, y]]);
+      enviar('touchend', [], [[3, x, y]]);
+      enviar('touchstart', [[4, x, y]]);
+      enviar('touchend', [], [[4, x, y]]);
+      await new Promise(res => requestAnimationFrame(res));
+    });
+    assert.ok((await vista.screenshot()).equals(termicoBase), 'El doble toque en 3D debe recentrar el zoom');
+    await page.selectOption('#lista', 'velocimetro');
+    await page.waitForTimeout(350);
+    const velBase = await vista.screenshot();
+    await page.evaluate(async () => {
+      const v = document.querySelector('#vista');
+      const r = v.getBoundingClientRect();
+      const x = r.left + r.width / 2, y = r.top + r.height / 2;
+      const enviar = (tipo, activos, cambiados = activos) => {
+        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: v, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+        v.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+      };
+      enviar('touchstart', [[1, x, y]]);
+      enviar('touchend', [], [[1, x, y]]);
+      enviar('touchstart', [[2, x, y]]);
+      enviar('touchend', [], [[2, x, y]]);
+      await new Promise(res => requestAnimationFrame(res));
+    });
+    assert.ok(!(await vista.screenshot()).equals(velBase), 'El doble toque en 2D sin acción debe ampliar a 2.5x');
     const fecha = page.locator('#fecha-version');
     await fecha.waitFor({state: 'visible'});
     assert.match(await fecha.innerText(), /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);

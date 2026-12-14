@@ -240,8 +240,11 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     }
     return id;
   }
-  let ultimoTapTouch=0;
-  canvas.ondblclick=e=>{if(!arrastre && performance.now()-ultimoTapTouch>400 && pulsar(e)) acercar?.();};
+  let ultimoTapTouch=0, ultimoTapPos=null;
+  canvas.ondblclick=e=>{
+    if(arrastre || performance.now()-ultimoTapTouch<=400) return;
+    if(pulsar(e)) acercar?.(); else vista('libre');
+  };
   const puntos=new Map();
   let inicio,arrastre,multitoque=false,toque=null;
   function medidaToque(a,b) {
@@ -249,11 +252,16 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     return {
       mx:(a.clientX+b.clientX)/2-r.left-r.width/2,
       my:r.height/2-((a.clientY+b.clientY)/2-r.top),
-      dist:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY))
+      dist:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)),
+      ang:Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX)
     };
   }
-  function aplicarPellizco(factor,mx,my,mdx,mdy) {
+  function aplicarPellizco(factor,mx,my,mdx,mdy,giro=0) {
     viaje=null;
+    if(giro){
+      menu.value='libre';
+      azimut+=giro;
+    }
     escalaBase??=escalaDeEncuadre(objetivo,azimut,altura);
     const encuadre=escalaDeEncuadre(total,azimut,altura);
     if(factor<1 && !objetivo.equals(total) && escalaBase/(zoom*factor)>=encuadre){
@@ -314,7 +322,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     if(e.touches.length>=2){
       e.preventDefault();
       multitoque=true;
-      toque={tipo:2,...medidaToque(e.touches[0],e.touches[1])};
+      toque={tipo:2,...medidaToque(e.touches[0],e.touches[1]),angAcum:0,girando:false};
     }else if(e.touches.length===1 && !multitoque){
       const t=e.touches[0];
       toque={tipo:1,x:t.clientX,y:t.clientY,inicioX:t.clientX,inicioY:t.clientY,arrastre:false};
@@ -324,9 +332,19 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     e.preventDefault();
     if(e.touches.length===2){
       const m=medidaToque(e.touches[0],e.touches[1]);
-      if(!toque || toque.tipo!==2){toque={tipo:2,...m};return;}
-      aplicarPellizco(m.dist/toque.dist,toque.mx,toque.my,m.mx-toque.mx,m.my-toque.my);
-      toque={tipo:2,...m};
+      if(!toque || toque.tipo!==2){toque={tipo:2,...m,angAcum:0,girando:false};return;}
+      let dAng=m.ang-toque.ang;
+      dAng=Math.atan2(Math.sin(dAng),Math.cos(dAng));
+      let giro=0;
+      if(m.dist>=40){
+        if(toque.girando) giro=dAng;
+        else{
+          toque.angAcum+=dAng;
+          if(Math.abs(toque.angAcum)>=.14){toque.girando=true;giro=dAng;}
+        }
+      }
+      aplicarPellizco(m.dist/toque.dist,toque.mx,toque.my,m.mx-toque.mx,m.my-toque.my,giro);
+      toque={tipo:2,...m,angAcum:toque.angAcum,girando:toque.girando};
     }else if(e.touches.length===1 && !multitoque && toque?.tipo===1){
       const t=e.touches[0];
       if(!toque.arrastre && Math.hypot(t.clientX-toque.inicioX,t.clientY-toque.inicioY)<5) return;
@@ -337,13 +355,18 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   },{passive:false});
   const finToque=e=>{
     if(e.type==='touchend' && e.touches.length===0 && !multitoque && toque?.tipo===1 && !toque.arrastre){
-      const ahora=performance.now();
-      const id=pulsar(e.changedTouches[0]);
-      if(id && ahora-ultimoTapTouch<320){ultimoTapTouch=0;acercar?.();}
-      else ultimoTapTouch=ahora;
+      const t=e.changedTouches[0], ahora=performance.now();
+      const doble=ultimoTapPos && ahora-ultimoTapTouch<320 && Math.hypot(t.clientX-ultimoTapPos.x,t.clientY-ultimoTapPos.y)<36;
+      const id=pulsar(t);
+      if(doble){
+        ultimoTapTouch=0; ultimoTapPos=null;
+        if(id) acercar?.(); else vista('libre');
+      }else{
+        ultimoTapTouch=ahora; ultimoTapPos={x:t.clientX,y:t.clientY};
+      }
     }
     if(e.touches.length===0){multitoque=false;toque=null;}
-    else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1])};
+    else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1]),angAcum:0,girando:false};
     else toque=null;
   };
   canvas.addEventListener('touchend',finToque,{passive:false});

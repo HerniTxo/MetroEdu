@@ -63,22 +63,40 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     });
   }
   const puntos=new Map();
-  let multitoque=false, toque=null;
+  let multitoque=false, toque=null, ultimoTapTouch=0, ultimoTapPos=null;
   function medidaToque(a,b) {
     const r=canvas.getBoundingClientRect();
     return {
       mx:(a.clientX+b.clientX)/2-r.left-r.width/2,
       my:r.height/2-((a.clientY+b.clientY)/2-r.top),
-      dist:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY))
+      dist:Math.max(1,Math.hypot(b.clientX-a.clientX,b.clientY-a.clientY)),
+      ang:Math.atan2(b.clientY-a.clientY,b.clientX-a.clientX)
     };
   }
-  function aplicarPellizco(factor,mx,my,mdx,mdy) {
+  function aplicarPellizco(factor,mx,my,mdx,mdy,giro=0) {
+    if(giro){
+      azimut+=giro;
+      a=azimut;
+    }
     const escalaAnterior=escalaPx(zoom);
     zoom=Math.min(5,Math.max(.5,zoom*factor));
     const escalaNueva=escalaPx(zoom);
     desplazamiento.x+=mx*(escalaAnterior-escalaNueva)-mdx*escalaNueva;
     desplazamiento.y+=my*(escalaAnterior-escalaNueva)-mdy*escalaNueva;
   }
+  function recentrar() {
+    if(Math.abs(zoom-1)<=.01 && desplazamiento.length()<=.01) return;
+    const origen=[zoom,desplazamiento.x,desplazamiento.y];
+    c=1;
+    animacion.iniciar(k=>{
+      zoom=origen[0]+(1-origen[0])*k;
+      desplazamiento.set(origen[1]*(1-k),origen[2]*(1-k));
+      dibujar();
+    });
+  }
+  canvas.ondblclick=e=>{
+    if(performance.now()-ultimoTapTouch>400) recentrar();
+  };
   canvas.oncontextmenu=e=>e.preventDefault();
   canvas.onpointerdown=e=>{
     if(e.pointerType==='touch') return;
@@ -121,7 +139,7 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     if(e.touches.length>=2){
       e.preventDefault();
       multitoque=true;
-      toque={tipo:2,...medidaToque(e.touches[0],e.touches[1])};
+      toque={tipo:2,...medidaToque(e.touches[0],e.touches[1]),angAcum:0,girando:false};
     }else if(e.touches.length===1 && !multitoque){
       const t=e.touches[0];
       toque={tipo:1,x:t.clientX,y:t.clientY,inicioX:t.clientX,inicioY:t.clientY,arrastre:false};
@@ -131,9 +149,19 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     e.preventDefault();
     if(e.touches.length===2){
       const m=medidaToque(e.touches[0],e.touches[1]);
-      if(!toque || toque.tipo!==2){toque={tipo:2,...m};return;}
-      aplicarPellizco(m.dist/toque.dist,toque.mx,toque.my,m.mx-toque.mx,m.my-toque.my);
-      toque={tipo:2,...m};
+      if(!toque || toque.tipo!==2){toque={tipo:2,...m,angAcum:0,girando:false};return;}
+      let dAng=m.ang-toque.ang;
+      dAng=Math.atan2(Math.sin(dAng),Math.cos(dAng));
+      let giro=0;
+      if(m.dist>=40){
+        if(toque.girando) giro=dAng;
+        else{
+          toque.angAcum+=dAng;
+          if(Math.abs(toque.angAcum)>=.14){toque.girando=true;giro=dAng;}
+        }
+      }
+      aplicarPellizco(m.dist/toque.dist,toque.mx,toque.my,m.mx-toque.mx,m.my-toque.my,giro);
+      toque={tipo:2,...m,angAcum:toque.angAcum,girando:toque.girando};
       c=zoom;
       dibujar();
     }else if(e.touches.length===1 && !multitoque && toque?.tipo===1){
@@ -148,8 +176,17 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
     }
   },{passive:false});
   const finToque=e=>{
+    if(e.type==='touchend' && e.touches.length===0 && !multitoque && toque?.tipo===1 && !toque.arrastre){
+      const t=e.changedTouches[0], ahora=performance.now();
+      if(ultimoTapPos && ahora-ultimoTapTouch<320 && Math.hypot(t.clientX-ultimoTapPos.x,t.clientY-ultimoTapPos.y)<36){
+        ultimoTapTouch=0; ultimoTapPos=null;
+        recentrar();
+      }else{
+        ultimoTapTouch=ahora; ultimoTapPos={x:t.clientX,y:t.clientY};
+      }
+    }
     if(e.touches.length===0){multitoque=false;toque=null;}
-    else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1])};
+    else if(e.touches.length===2) toque={tipo:2,...medidaToque(e.touches[0],e.touches[1]),angAcum:0,girando:false};
     else toque=null;
   };
   canvas.addEventListener('touchend',finToque,{passive:false});

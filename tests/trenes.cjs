@@ -154,6 +154,28 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     assert.ok(parseInt(await p.getAttribute('#ajustar','data-zoom'))>100,'El plano 2D debe ampliarse al instante con pellizco');
     await p.click('#ajustar');
     await p.waitForTimeout(350);
+    await p.evaluate(async()=>{
+      const m=document.querySelector('#marco');
+      const r=m.getBoundingClientRect();
+      const x=r.left+8, y=r.top+8;
+      window.enviarToque(m,'touchstart',[[1,x,y]]);
+      window.enviarToque(m,'touchend',[],[[1,x,y]]);
+      window.enviarToque(m,'touchstart',[[2,x,y]]);
+      window.enviarToque(m,'touchend',[],[[2,x,y]]);
+    });
+    await p.waitForTimeout(350);
+    assert.equal(await p.getAttribute('#ajustar','data-zoom'),'250 %');
+    await p.evaluate(async()=>{
+      const m=document.querySelector('#marco');
+      const r=m.getBoundingClientRect();
+      const x=r.left+8, y=r.top+8;
+      window.enviarToque(m,'touchstart',[[3,x,y]]);
+      window.enviarToque(m,'touchend',[],[[3,x,y]]);
+      window.enviarToque(m,'touchstart',[[4,x,y]]);
+      window.enviarToque(m,'touchend',[],[[4,x,y]]);
+    });
+    await p.waitForTimeout(350);
+    assert.equal(await p.getAttribute('#ajustar','data-zoom'),'100 %');
     await p.locator('[data-component="ut600-m1-bf-m"]').click();
     await p.getByRole('button',{name:'Ver pieza en 3D'}).click();
     const preview=p.locator('dialog#pieza .escena canvas');
@@ -200,6 +222,32 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       await window.esperarFrame();
     });
     assert.ok(!antesSoltarPreview.equals(await preview.screenshot()));
+    const antesGiroPreview=await preview.screenshot();
+    await p.evaluate(async()=>{
+      const c=document.querySelector('dialog#pieza .escena canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      const a=.55;
+      window.enviarToque(c,'touchstart',[[4,x-50,y]]);
+      window.enviarToque(c,'touchstart',[[4,x-50,y],[5,x+50,y]],[[5,x+50,y]]);
+      window.enviarToque(c,'touchmove',[[4,x-50*Math.cos(a),y-50*Math.sin(a)],[5,x+50*Math.cos(a),y+50*Math.sin(a)]]);
+      window.enviarToque(c,'touchend',[],[[4,x-50*Math.cos(a),y-50*Math.sin(a)],[5,x+50*Math.cos(a),y+50*Math.sin(a)]]);
+      await window.esperarFrame();
+    });
+    assert.ok(!antesGiroPreview.equals(await preview.screenshot()),'El giro con dos dedos debe rotar la pieza en 3D');
+    await p.evaluate(async()=>{
+      const c=document.querySelector('dialog#pieza .escena canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      window.camaras=[];
+      window.enviarToque(c,'touchstart',[[6,x,y]]);
+      window.enviarToque(c,'touchend',[],[[6,x,y]]);
+      window.enviarToque(c,'touchstart',[[7,x,y]]);
+      window.enviarToque(c,'touchend',[],[[7,x,y]]);
+    });
+    await p.waitForTimeout(350);
+    const previewRecentrado=await p.evaluate(()=>window.camaras.at(-1));
+    assert.ok(previewRecentrado && Math.abs(previewRecentrado.w-resPreview.a.w)<1e-3 && Math.abs(previewRecentrado.cx)<1e-3);
     await p.click('dialog#pieza form button');
     await p.click('#trenes');
     await canvas.waitFor();
@@ -246,6 +294,43 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       await window.esperarFrame();
     });
     assert.ok(!antesSoltarEscena.equals(await canvas.screenshot()));
+    const antesGiroEscena=await canvas.screenshot();
+    await p.evaluate(async()=>{
+      const c=document.querySelector('#lienzo canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      const a=.05;
+      window.enviarToque(c,'touchstart',[[4,x-60,y]]);
+      window.enviarToque(c,'touchstart',[[4,x-60,y],[5,x+60,y]],[[5,x+60,y]]);
+      window.enviarToque(c,'touchmove',[[4,x-60*Math.cos(a),y-60*Math.sin(a)],[5,x+60*Math.cos(a),y+60*Math.sin(a)]]);
+      await window.esperarFrame();
+    });
+    assert.ok(antesGiroEscena.equals(await canvas.screenshot()),'Un giro mínimo accidental no debe rotar el modelo');
+    await p.evaluate(async()=>{
+      const c=document.querySelector('#lienzo canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      const a=.55;
+      window.camaras=[];
+      window.enviarToque(c,'touchmove',[[4,x-60*Math.cos(a),y-60*Math.sin(a)],[5,x+60*Math.cos(a),y+60*Math.sin(a)]]);
+      window.enviarToque(c,'touchend',[],[[4,x-60*Math.cos(a),y-60*Math.sin(a)],[5,x+60*Math.cos(a),y+60*Math.sin(a)]]);
+      await window.esperarFrame();
+    });
+    assert.ok(!antesGiroEscena.equals(await canvas.screenshot()),'Girar dos dedos debe rotar el modelo 3D');
+    assert.ok(Math.abs((await p.evaluate(()=>window.camaras.at(-1).w))-resEscena.p.w)<1e-3);
+    await p.evaluate(async()=>{
+      const c=document.querySelector('#lienzo canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+8, y=r.top+8;
+      window.camaras=[];
+      window.enviarToque(c,'touchstart',[[6,x,y]]);
+      window.enviarToque(c,'touchend',[],[[6,x,y]]);
+      window.enviarToque(c,'touchstart',[[7,x,y]]);
+      window.enviarToque(c,'touchend',[],[[7,x,y]]);
+    });
+    await p.waitForTimeout(750);
+    const escenaRecentrado=await p.evaluate(()=>window.camaras.at(-1));
+    assert.ok(escenaRecentrado && Math.abs(escenaRecentrado.w-resEscena.a.w)<1e-3 && Math.abs(escenaRecentrado.cx)<1e-3);
     const camDer=await p.evaluate(async()=>{
       const c=document.querySelector('#lienzo canvas');
       const r=c.getBoundingClientRect();
