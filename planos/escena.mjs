@@ -260,7 +260,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     viaje=null;
     if(giro){
       menu.value='libre';
-      azimut+=giro;
+      azimut-=giro;
     }
     escalaBase??=escalaDeEncuadre(objetivo,azimut,altura);
     const encuadre=escalaDeEncuadre(total,azimut,altura);

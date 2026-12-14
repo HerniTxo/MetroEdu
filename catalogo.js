@@ -551,7 +551,7 @@ function preparar() {
     };
   }
   function aplicarPellizco3D(factor, mx, my, mdx, mdy, giro = 0) {
-    if (giro) y -= giro;
+    if (giro) y += giro;
     const escalaAnterior = escalaMundo();
     zoom3D = Math.min(4, Math.max(.5, zoom3D * factor));
     const escalaNueva = escalaMundo();

@@ -161,7 +161,7 @@ function medidaToque(a,b){
  }
 }
 function aplicarPellizco(factor,mx,my,mdx,mdy,giro=0){
- if(giro)yaw-=giro
+ if(giro)yaw+=giro
  const escalaAnterior=escalaPx()
  zoomFactor=Math.min(4,Math.max(.5,zoomFactor*factor))
  const escalaNueva=escalaPx()

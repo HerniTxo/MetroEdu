@@ -75,7 +75,7 @@ export function mostrarPieza(dialogo,datos,catalogo,m) {
   }
   function aplicarPellizco(factor,mx,my,mdx,mdy,giro=0) {
     if(giro){
-      azimut+=giro;
+      azimut-=giro;
       a=azimut;
     }
     const escalaAnterior=escalaPx(zoom);
