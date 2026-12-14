@@ -9,8 +9,8 @@ Rama codex/metroedu-2. Base a4fa90a. Lee [arquitectura](arquitectura.md), [desar
 | 0. Acuerdos | Completa | Arquitectura, reglas, secuencia de trabajo y pruebas documentadas. |
 | 1. Datos | Completa | Cinco tipos de contenido y resolución de constructores y visores locales. Pruebas en tests/datos.mjs. |
 | 2. Motor | Completa por documento | [Motor compartido](motor-3d.md), sesiones, cámara, gestos y recursos. Integración de los documentos de inversores en fase 5 y navegación persistente en fase 8. |
-| 3. Objetos | En curso | [Componentes](componentes-3d.md) de ambas familias de puertas, selección y prueba de pulsación independiente. Pendientes las acciones sobre lotes y el resto de piezas. |
-| 4. Estudio | Pendiente | Adoptar motor compartido y conservar notas, capturas, encuadres y aprobaciones de versiones anteriores. |
+| 3. Objetos | Completa | [Componentes y montajes](componentes-3d.md), acciones independientes en piezas y lotes, pivotes y perfiles BT identificables. |
+| 4. Estudio | En curso | Controles compartidos, apertura y pulsación en 3D y Coche, [referencias y filtros](estudio/comentarios.md). Pendiente la comprobación integral de revisiones históricas y encuadres. |
 | 5. Biblioteca | Pendiente | Convertir velocímetro, voltímetro, esfuercímetro, presiones y botonera. Integrar inversores. Verificar las 22 fichas y retirar frontales duplicados. |
 | 6. Trenes | Iniciada | Entrada principal en 3D. Sustituir SVG interactivos por cámaras y retirar cotas visibles. Verificar cuatro composiciones y destinos antiguos. |
 | 7. Cuadros | Iniciada | Selección sin conmutación implementada. Sustituir cuerpos SVG por geometría 3D frontal y probar teclado, tacto y enlaces a térmicos. |
@@ -22,13 +22,17 @@ Rama codex/metroedu-2. Base a4fa90a. Lee [arquitectura](arquitectura.md), [desar
 
 ## Punto de reanudación
 
+Entrega de fases 3 y 4 del 14/12/2026. Pasaron npm.cmd test, node tests/estudio.cjs y git diff --check. Se validaron 27 capítulos, 22 fichas, 112 SVG, 33 láminas y los seis modelos de coche. Máximos de 38 486 triángulos por coche y 39 028 por composición. Estimación heredada de 52 519 bytes gzip iniciales y 194 535 al cargar 3D. La suite del Estudio simuló una revisión antigua aprobada con foto en una carpeta temporal y verificó que comparar no alterase el archivo. No se modificaron revisiones reales ni encuadres del usuario.
+
+Para continuar la fase 4, probar guardado, restauración y conflictos de encuadre con un archivo temporal aislado del repositorio. Validar notas históricas con geometrías modificadas y revisar los filtros por lote en Coche. Ver [acciones y geometría](componentes-3d.md), [referencias](estudio/comentarios.md) y [pruebas](estudio/validacion.md). Las acciones del Estudio permanecen locales. Los modelos y el motor sí se comparten con el Aula.
+
 Motor y puertas, 14/12/2026. npm.cmd test pasó al repetir la suite tras un timeout en los rótulos de unidad de tests/planos-web.cjs. Se comprobaron 112 SVG, 33 láminas y seis modelos de coche. Máximos de 38 126 triángulos por coche y 37 828 por unidad. La medición heredada estimó 52 007 bytes gzip iniciales y 193 244 adicionales para 3D. Pasaron node tests/estudio.cjs y git diff --check. Pendiente móvil físico.
 
 Entrega de datos y motor del 14/12/2026. Pasaron npm.cmd test, node tests/estudio.cjs y git diff --check. El recorrido pieza → tren → pieza reutilizó el mismo canvas. La visita local directa a planos.html?vista=3d en Chromium registró 43 respuestas, una petición de Three.js y 240 981 bytes gzip estimados. Se sumaron los cuerpos comprimidos hasta 300 ms después de aparecer el lienzo, excluyendo el sondeo del servidor de desarrollo. La prueba de planos heredada midió 47 089 bytes iniciales y 196 923 adicionales al entrar en 3D. Pendiente medir en móvil físico.
 
 Validación inicial del 14/12/2026. Pasaron npm.cmd test, node tests/estudio.cjs y git diff --check. En Node se comprobó el proveedor con respuestas simuladas para subruta /MetroEdu/, versión de recursos, formato incorrecto, HTTP 404 y clave desconocida. Chromium comprobó 27 capítulos, 22 fichas y cuatro composiciones. La prueba heredada de planos estimó 46 672 bytes gzip al abrir el plano y 195 283 adicionales para el 3D. Medir aparte la nueva entrada directa al tren. Falta la comprobación en móvil físico.
 
-Continuar por [componentes](componentes-3d.md). Las pruebas de datos se ejecutan también en npm.cmd test. Los módulos de interiores y encuadres resuelven los datos antes de evaluar sus consumidores. Los constructores siguen siendo síncronos. Para incorporar un archivo de modelo, registrarlo en datos/modelos.mjs y actualizar su ficha. Las notas y la escritura de encuadres pertenecen al estudio local. Las entradas públicas siguen usando entrada.mjs. La visita directa a planos.html conserva el recorrido heredado hasta la fase 6. Preservar los SVG originales.
+Continuar por [validación del Estudio](estudio/validacion.md). Las pruebas de datos se ejecutan también en npm.cmd test. Los módulos de interiores y encuadres resuelven los datos antes de evaluar sus consumidores. Los constructores siguen siendo síncronos. Para incorporar un archivo de modelo, registrarlo en datos/modelos.mjs y actualizar su ficha. Las notas y la escritura de encuadres pertenecen al estudio local. Las entradas públicas siguen usando entrada.mjs. La visita directa a planos.html conserva el recorrido heredado hasta la fase 6. Preservar los SVG originales.
 
 Ejecuta npm.cmd start desde la raíz y, en otra terminal PowerShell con PLAYWRIGHT_BROWSERS_PATH=0, npm.cmd test y node tests/estudio.cjs. El servidor de desarrollo recarga con cada escritura, por lo que hay que terminar las ediciones antes de ejecutar la suite. El estudio de prueba crea su propia carpeta temporal. Para comprobar manualmente el estudio usa npm.cmd run estudio. Ver [validación del estudio](estudio/validacion.md).
 

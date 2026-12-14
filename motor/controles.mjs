@@ -8,7 +8,10 @@ export function controlarCamara({canvas, eventos}, acciones) {
   let multiple = false;
   let ultimoFinTactil = -Infinity;
   const opciones = {signal:eventos.signal, passive:false};
-  const escuchar = (tipo, fn) => canvas.addEventListener(tipo, fn, opciones);
+  const escuchar = (tipo, fn) => canvas.addEventListener(tipo, e=>{
+    if(acciones.habilitada && !acciones.habilitada())return limpiar();
+    fn(e);
+  }, opciones);
 
   function comenzar(punto) {
     inicio = anterior = punto;
@@ -25,6 +28,7 @@ export function controlarCamara({canvas, eventos}, acciones) {
     const dx = punto.clientX-anterior.clientX;
     const dy = punto.clientY-anterior.clientY;
     anterior = punto;
+    if (acciones.arrastrar?.(inicio,punto)) return;
     if (desplazar) acciones.desplazar(dx,dy);
     else acciones.girar(dx,dy);
   }
@@ -66,7 +70,10 @@ export function controlarCamara({canvas, eventos}, acciones) {
   });
   function finPuntero(e) {
     if (!puntos.delete(e.pointerId)) return;
-    if (e.type === 'pointerup' && !multiple && !arrastre && e.button === 0) acciones.pulsar?.(e);
+    if (e.type === 'pointerup' && !multiple && e.button === 0) {
+      if(arrastre)acciones.finArrastre?.();
+      else acciones.pulsar?.(e);
+    }
     if (!puntos.size) limpiar();
   }
   for (const tipo of ['pointerup','pointercancel','lostpointercapture']) escuchar(tipo,finPuntero);
@@ -89,6 +96,7 @@ export function controlarCamara({canvas, eventos}, acciones) {
     if (e.touches.length === 2) comenzarPareja(e.touches[0],e.touches[1]);
     if (e.touches.length) return;
     ultimoFinTactil = performance.now();
+    if(inicio && arrastre && !multiple)acciones.finArrastre?.();
     if (inicio && !arrastre && !multiple) {
       const t = e.changedTouches[0];
       const doble = ultimoTap && ultimoFinTactil-ultimoTap.tiempo < 320 &&

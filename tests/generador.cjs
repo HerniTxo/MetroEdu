@@ -81,6 +81,16 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       comprobar(conteo[1].max<conteo[0].max,'Sin simplificación');
       const variantes=new Map();
       const motor=crearGenerador(T,datos,cat,{variantes});
+      const {indexarComponentes}=await import('/motor/componentes.mjs');
+      for(const m of cat.montajes.values()){
+        if(!m.cuadroBT)continue;
+        const indices=indexarComponentes(motor.pieza(m.id));
+        comprobar(indices.has('puerta-armario/tirador'),m.id);
+        const cuadro=cat.montajes.get(m.cuadroBT);
+        for(const id of cuadro.filas.flat()){
+          comprobar(indices.has('cuadro/'+id.slice(cuadro.id.length+1)+'/palanca'),id);
+        }
+      }
       const a=motor.pieza('ut500-m1-p1');
       const b=motor.pieza('ut500-m1-p2');
       comprobar(a.position.distanceTo(new T.Vector3(3.55,2.075,1.4))<1e-6,'Ejes incorrectos');

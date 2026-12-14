@@ -26,6 +26,6 @@ El giro se mide con el ángulo corto entre muestras. Se activa desde 40 píxeles
 
 Abrir con abrirSesion(T, densidad) y pasar la sesión a controlarCamara junto con girar, desplazar, pellizco y doble. El desplazamiento recibe píxeles de pantalla y el pellizco usa Y positiva hacia arriba. El arrastre empieza a 5 px. Al levantar un dedo después de un gesto múltiple, esperar a que se suelten todos. Los manejadores se retiran con el AbortController de la sesión.
 
-El tren y su diálogo de pieza alternan la sesión. Catálogo y cada inversor conservan su sesión durante la vida del documento. El Estudio reutiliza el renderizador y mantiene sus propios gestos de marcado y revisión. La fase 4 aborda esa interfaz. La fase 5 integrará los inversores incrustados. Compartir código entre páginas HTML no conserva un contexto WebGL al navegar. La navegación persistente corresponde a la fase 8.
+El tren y su diálogo de pieza alternan la sesión. Catálogo y cada inversor conservan su sesión durante la vida del documento. El Estudio reutiliza el renderizador y controlarCamara sobre el contenedor estable. habilitada bloquea los gestos al editar notas. arrastrar y finArrastre reservan el trazado de zonas para la revisión. La fase 5 integrará los inversores incrustados. Compartir código entre páginas HTML no conserva un contexto WebGL al navegar. La navegación persistente corresponde a la fase 8.
 
 Ejecutar npm.cmd test para comprobar los controles y la reutilización del lienzo. Ejecutar node tests/estudio.cjs al cambiar la sesión o las piezas.

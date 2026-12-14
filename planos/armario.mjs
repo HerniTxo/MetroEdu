@@ -2,7 +2,7 @@ import {montarPerfilTermico} from '../models/termico.js';
 
 const grafito=0x293848, metal=0xc6ced4;
 
-function montarCuadro(caja,ancho,fondo,{filas,altura},alto){
+function montarCuadro(caja,ancho,fondo,{filas,altura,claves},alto){
   const base=(altura-.5)*alto;
   const paso=175;
   const unidad=ancho/Math.max(...filas.map(fila=>fila.reduce((s,[,,polos])=>s+2*polos+1,0)));
@@ -11,13 +11,15 @@ function montarCuadro(caja,ancho,fondo,{filas,altura},alto){
     const y=base+((filas.length-1)/2-i)*paso;
     let borde=-ancho/2;
     caja(grafito,0,y,-fondo+101,ancho,106,10);
-    for(const [,,polos,cartel] of fila){
+    for(const [j,[,,polos,cartel]] of fila.entries()){
+      const ruta='cuadro/'+claves[i][j]+'/';
       const hueco=(2*polos+1)*unidad, cuerpo=2*polos*unidad;
       const centro=borde+hueco/2;
-      montarPerfilTermico(caja,centro,y,-fondo+89,cuerpo);
+      const perfil=montarPerfilTermico(caja,centro,y,-fondo+89,cuerpo);
+      for(const [parte,nodo] of Object.entries(perfil))nodo.userData.componente=ruta+parte;
       for(const desplazamiento of [-65,65])
-        caja(0x151518,centro,y+desplazamiento,-fondo+103,hueco-1,18,8);
-      if(cartel) caja(0xa70726,centro,y+93,-fondo+101,hueco-1,21,8);
+        caja(0x151518,centro,y+desplazamiento,-fondo+103,hueco-1,18,8).userData.componente=ruta+(desplazamiento<0?'inferior':'superior');
+      if(cartel) caja(0xa70726,centro,y+93,-fondo+101,hueco-1,21,8).userData.componente=ruta+'cartel';
       borde+=hueco;
     }
   });
@@ -40,10 +42,13 @@ export function montarArmario({T,raiz,caja},color,{ancho,alto,fondo,bisagra,mont
   const lado=bisagra==='izquierda'?1:-1;
   const pivote=new T.Group();
   pivote.name='puerta-armario';
+  pivote.userData.componente='puerta-armario';
   pivote.userData.anguloAbierto=-lado*Math.PI*(desplazamientoX?.5:.56);
   const anchoPuerta=ancho-chaflan;
   pivote.position.set((chaflan/2+lado*(anchoPuerta/2-18))/1000,0,-z/1000);
   pivote.add(caja(color,lado*(18-anchoPuerta/2),0,0,anchoPuerta-36,alto-34,18));
   pivote.add(caja(metal,lado*(82-anchoPuerta),0,-21,22,190,28));
+  pivote.children[0].userData.componente='puerta-armario/panel';
+  pivote.children[1].userData.componente='puerta-armario/tirador';
   raiz.add(pivote);
 }

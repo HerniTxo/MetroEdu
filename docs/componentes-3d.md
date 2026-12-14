@@ -8,12 +8,22 @@
 
 [indexarComponentes](../motor/componentes.mjs) recibe una sola pieza antes de agrupar. Rechaza rutas repetidas. Crear accionesPuerta por cada instancia aislada y llamar a pulsar(cara, progreso) con interior o exterior y un valor de 0 a 1. La posición se calcula desde el reposo. Cambiar de cara restaura la anterior. Es una aproximación visual. Las geometrías y materiales compartidos permanecen intactos. Descartar el controlador al liberar la pieza.
 
-En Coche, agrupar conserva ids y componentes por índice de InstancedMesh. Usar identidadImpacto y componenteImpacto de [oclusión](../planos/oclusion.mjs) con la misma intersección. El identificador de instancia de Three.js solo vale durante ese montaje. Las mallas agrupadas sirven para localizar la parte. La prueba de pulsación funciona en la puerta aislada del Estudio.
+En Coche, agrupar conserva ids y componentes por índice de InstancedMesh. Usar identidadImpacto y componenteImpacto de [oclusión](../planos/oclusion.mjs) con la misma intersección. El identificador de instancia de Three.js solo vale durante ese montaje. Las mallas agrupadas sirven para localizar la parte.
 
-## Continuación
+## Acciones aisladas e instaladas
 
-1. Incorporar acciones de apertura sobre las hojas y el pulsador solidario. Mantener estados por montaje al actualizar las matrices de lotes, la selección y la oclusión. Comprobar ambos costados, las dos familias y las dos representaciones. No duplicar geometría.
-2. Ampliar las rutas estables a armarios, tapas y demás piezas. Registrar las equivalencias de versiones antes de reordenar nodos. La autorización para reutilizar un modelo se decide por objeto.
-3. En fase 4 migrar las referencias numéricas antiguas y los filtros de visibilidad de las notas con equivalencias verificadas. Conservar capturas y originales. Ver [comentarios](estudio/comentarios.md).
+En una pieza aislada, crear accionesPuerta una vez con el objeto cerrado. En un tren ya montado usar tren.puertas.get(idMontaje). Ambos ofrecen abrir(fracción), pulsar(cara, fracción) y aplicar({apertura, pulsacion, cara}). Las fracciones están entre 0 y 1. Los campos omitidos conservan su valor. estado devuelve una copia. El consumidor controla la duración, lee el avance actual para interrumpir y solicita el siguiente dibujo.
 
-Con el servidor del Aula activo, node tests/generador.cjs verifica familias, independencia, restauración y recursos. node tests/estudio.cjs usa almacenamiento temporal y recupera una nota sobre la tecla interior al 65 % tras recargar.
+La apertura es una aproximación visual simétrica. Cada hoja se desplaza según su centro local. El pulsador completo sigue el signo de su posición local. Los marcos son huecos y la envolvente y la banda lateral dejan libre el vano. No modificar el orden de los nodos sin revisar las notas antiguas.
+
+En [trenes](../planos/trenes.mjs), vincularPuerta captura la cadena local antes de agrupar. Un WeakMap relaciona cada malla con su lote e índice. Al variar el estado se recalculan las matrices de esa puerta, se invalidan los límites del lote y se actualizan las cajas de selección de puerta y pulsador en coordenadas mundiales. Esta separación conserva la inversión de coches. No usar la caja del lote como si fuera la de un montaje. Al liberar el tren descartar también las referencias externas a las acciones. La interfaz de prueba está en el Estudio local.
+
+## Otras piezas
+
+[Componentes](../motor/componentes.mjs) reconoce los pivotes accion y metacrilato del catálogo. [Armario](../planos/armario.mjs) declara puerta-armario, panel y tirador. Para los perfiles instalados emplea cuadro/<clave local del térmico>/<parte>. Las claves proceden del ID del montaje, incluidos los códigos repetidos. Los perfiles permanecen estáticos. No crear objetos reutilizables a partir de sus partes sin indicación del usuario.
+
+Al definir una parte seleccionable, asignar userData.componente único dentro del objeto y verificarlo con indexarComponentes. Conservar su ruta entre versiones y niveles de detalle. Las primitivas heredadas sin identificador usan la referencia de inspección descrita en [comentarios](estudio/comentarios.md). Si se modifica su geometría, comprobar primero las notas y proporcionar equivalencias verificadas.
+
+## Pruebas
+
+Con el servidor del Aula activo, node tests/generador.cjs verifica independencia, restauración, recursos y referencias de térmicos. node tests/trenes.cjs comprueba ambas caras laterales en coche y composición, desplazamiento de teclas, reversibilidad y paso libre mediante rayos a dos alturas. node tests/estudio.cjs usa almacenamiento temporal para probar la integración.

@@ -1,3 +1,4 @@
+import {accionesPuerta} from './modelos-puerta.mjs';
 import { crearGenerador } from './generador.mjs';
 import { crearMarcas3D, marcasDeCoche } from './marcas.mjs';
 import { revestirPMR } from './senal-pmr.mjs';
@@ -13,6 +14,16 @@ function proa(z) {
   if (i===0) return puntos[0][1];
   const [a,x]=puntos[i-1], [b,y]=puntos[i];
   return x+(z-a)*(y-x)/(b-a);
+}
+
+function tramosLaterales(modelo,semiancho,inicio,fin){
+  const tramos=[];
+  for(const x of [...modelo.doors_x].sort((a,b)=>a-b)){
+    tramos.push([inicio,x-semiancho]);
+    inicio=x+semiancho;
+  }
+  tramos.push([inicio,fin]);
+  return tramos;
 }
 
 function envolvente(T,modelo,g,capa) {
@@ -37,6 +48,15 @@ function envolvente(T,modelo,g,capa) {
       const k=(j+1)%4;
       const base=niveles[i][1]<=g.floor_height_z;
       const parte=base?'base':j===0?'frontal':niveles[i][1]>3350?'techo':['base','izquierdo','base','derecho'][j];
+      if((j===1||j===3)&&!base&&niveles[i][1]<=g.window_top_z){
+        const tramos=tramosLaterales(modelo,g.passenger_door_width/2,0,modelo.length);
+        for(const [x,y] of tramos){
+          const punto=(fila,t)=>[t===0?fila[1][0]:t,fila[j][1],fila[j][2]];
+          const [a,b]=j===1?[x,y]:[y,x];
+          cara(punto(abajo,a),punto(abajo,b),punto(arriba,b),punto(arriba,a),0,parte);
+        }
+        continue;
+      }
       const testero=j===2 || (j===0 && !modelo.is_m);
       if(testero && !base && niveles[i][1]<=dintel){
         const signo=j===0?-1:1;
@@ -160,7 +180,8 @@ function carroceria(motor,raiz,modelo,serie,capas) {
   const inicio=modelo.is_m?920:100;
   for (const s of lados) {
     const {caja,raiz}=lateral(s);
-    caja(negro,(inicio+l-100)/2,2500,s*1400,l-inicio-100,1200,4);
+    for(const [a,b] of tramosLaterales(modelo,g.passenger_door_width/2,inicio,l-100))
+      caja(negro,(a+b)/2,2500,s*1400,b-a,1200,4);
     for(const tramo of interiores.cars[modelo.code].ext_window_bays) {
       for(const [a,b] of tramo.panes)
         caja(vidrio,(a+b)/2,2500,s*1407,b-a,1080,12);
@@ -183,7 +204,43 @@ function carroceria(motor,raiz,modelo,serie,capas) {
 }
 
 // Agrupar geometrías repetidas sin perder el origen de cada impacto del ratón.
-function agrupar(T,raiz) {
+// Las matrices del lote están en coordenadas del coche. Los nodos originales
+// conservan su transformación local aunque ya no se dibujen por separado.
+function vincularPuerta(T,grupo,indices,limites,m){
+  const piezas=[];
+  grupo.traverse(mesh=>{
+    if(!mesh.isMesh)return;
+    const cadena=[];
+    for(let n=mesh;n!==grupo.parent;n=n.parent)cadena.unshift(n);
+    piezas.push({mesh,cadena,boton:cadena.some(n=>n.userData.id===m.pulsador)});
+  });
+  const matriz=new T.Matrix4(), caja=new T.Box3();
+  return accionesPuerta(grupo,()=>{
+    grupo.parent.updateWorldMatrix(true,false);
+    const total=limites.get(m.id).makeEmpty(), boton=limites.get(m.pulsador).makeEmpty();
+    for(const pieza of piezas){
+      const {mesh,cadena}=pieza;
+      matriz.identity();
+      for(const nodo of cadena){
+        nodo.updateMatrix();
+        matriz.multiply(nodo.matrix);
+      }
+      const instancia=indices.get(mesh);
+      if(instancia){
+        const {lote,i}=instancia;
+        lote.setMatrixAt(i,matriz);
+        lote.instanceMatrix.needsUpdate=true;
+        lote.boundingSphere=lote.boundingBox=null;
+      }
+      if(!mesh.geometry.boundingBox)mesh.geometry.computeBoundingBox();
+      caja.copy(mesh.geometry.boundingBox).applyMatrix4(matriz).applyMatrix4(grupo.parent.matrixWorld);
+      total.union(caja);
+      if(pieza.boton)boton.union(caja);
+    }
+  });
+}
+
+function agrupar(T,raiz,indices) {
   const lotes=new Map();
   raiz.updateMatrixWorld(true);
   raiz.traverse(mesh=>{
@@ -202,6 +259,7 @@ function agrupar(T,raiz) {
       lote.setMatrixAt(i,mesh.matrixWorld);
       let padre=mesh;
       while(padre && !padre.userData.id) padre=padre.parent;
+      if(mesh.userData.componente)indices.set(mesh,{lote,i});
       mesh.removeFromParent();
       return padre?.userData.id;
     });
@@ -216,6 +274,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
   const capas=aislado?{base:new T.Group(),techo:new T.Group(),izquierdo:new T.Group(),derecho:new T.Group(),
     frontal:new T.Group(),cabina:new T.Group()}:null;
   const porId=new Map(), puertasArmario=new Map();
+  const puertas=new Map(),indices=new WeakMap();
   for (const p of unidad.coches) {
     if (aislado && aislado!==p.id) continue;
     const c=catalogo.coches.get(p.id);
@@ -246,6 +305,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
       const parte=m.zona==='cubierta'?'techo':m.zona==='caja'?m.lado:'base';
       const soporte=capas?.[parte]??coche;
       soporte.add(grupo);
+      if(m.pulsador)puertas.set(id,vincularPuerta(T,grupo,indices,limites,m));
       if(capas) grupo.traverse(n=>{if(n.userData.objeto) porId.set(n.name,soporte);});
     }
     coche.updateMatrixWorld(true);
@@ -260,8 +320,8 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
       for(const hijo of m.hijos) box.union(limites.get(hijo));
       limites.set(m.id,box);
     }
-    if(capas) for(const grupo of Object.values(capas)) agrupar(T,grupo);
-    else agrupar(T,coche);
+    if(capas) for(const grupo of Object.values(capas)) agrupar(T,grupo,indices);
+    else agrupar(T,coche,indices);
     for(const marca of marcasDeCoche(unidad,c,!!aislado)){
       for(const lado of [-1,1]){
         const pared=capas?.[lado>0?'izquierdo':'derecho']??coche;
@@ -282,8 +342,9 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
   }
   function liberar() {
     raiz.traverse(n=>{if(n.isInstancedMesh)n.dispose();});
+    puertas.clear();
     motor.liberar();
     marcas.liberar();
   }
-  return {raiz,limites,liberar,capas,puertasArmario,soporte:id=>porId.get(id),visible:id=>porId.get(id)?.visible??true};
+  return {raiz,limites,liberar,capas,puertas,puertasArmario,soporte:id=>porId.get(id),visible:id=>porId.get(id)?.visible??true};
 }

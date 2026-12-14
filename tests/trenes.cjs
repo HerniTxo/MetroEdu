@@ -360,6 +360,38 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
         });
         return n;
       }
+      function probarPuerta(tren,id){
+        const puerta=tren.puertas.get(id),m=cat.montajes.get(id);
+        const tecla=tren.limites.get(m.pulsador);
+        const inicio=tecla.getCenter(new T.Vector3());
+        const centro=tren.limites.get(id).getCenter(new T.Vector3());
+        const signo=Math.sign(inicio.x-centro.x);
+        const matriz=new T.Matrix4();
+        let lote,indice;
+        tren.raiz.traverse(n=>{
+          const i=n.userData.ids?.findIndex((valor,j)=>valor===m.pulsador&&n.userData.componentes?.[j]==='pulsador/exterior/tecla');
+          if(i>=0){lote=n;indice=i}
+        });
+        function posicion(){
+          lote.getMatrixAt(indice,matriz);
+          return new T.Vector3().setFromMatrixPosition(matriz).applyMatrix4(lote.matrixWorld);
+        }
+        const antes=posicion();
+        puerta.abrir(.4);
+        puerta.abrir(1);
+        const lado=Math.sign(centro.z);
+        for(const y of [1.7,2.4]){
+          const rayo=new T.Raycaster(new T.Vector3(centro.x+.15,y,lado*2),new T.Vector3(0,0,-lado),0,.8);
+          if(rayo.intersectObject(tren.raiz,true).length)throw Error('Paso obstruido en '+id);
+        }
+        cerca(tecla.getCenter(new T.Vector3()).x,inicio.x+signo*.6);
+        cerca(posicion().x,antes.x+signo*.6);
+        puerta.pulsar('exterior',1);
+        cerca(Math.abs(posicion().z-antes.z),.004);
+        puerta.abrir(0);
+        puerta.pulsar('exterior',0);
+        cerca(posicion().distanceTo(antes),0);
+      }
       for(const u of cat.unidades.values()){
         const tren=montarTren(T,datos,cat,u);
         maxUnidad=Math.max(maxUnidad,contar(tren));
@@ -389,6 +421,10 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
             if(cabina.dot(izquierda)<=0) throw Error('Acceso de cabina invertido en '+c.id);
           }
           const individual=montarTren(T,datos,cat,u,c.id);
+          for(const lado of ['-p1','-p2']){
+            probarPuerta(tren,c.id+lado);
+            probarPuerta(individual,c.id+lado);
+          }
           if([...individual.limites.keys()].some(id=>/-eje-\d$/.test(id))) throw Error('Eje seleccionable');
           if(c.letra==='M' && individual.limites.has(c.id+'-enganche-e1')) throw Error('Enganche frontal visible');
           individual.raiz.traverse(n=>{

@@ -1,3 +1,4 @@
+import {controlarCamara} from '../motor/controles.mjs';
 import {leerContenido} from '../datos/contenidos.mjs';
 import {modeloPuerta} from '../planos/modelos-puerta.mjs';
 import {crearCatalogo} from '../planos/catalogo.mjs';
@@ -37,6 +38,7 @@ function orientation(){
 }
 function restoreFrame(){
   viewer.reset();
+  viewer.view.accion=$('action').value;
   const saved=frames[frameKey()];
   const inside=item.pulsador&&$('side').value==='interior';
   const angle=saved?.yaw??(inside?Math.PI:0);
@@ -44,7 +46,13 @@ function restoreFrame(){
   mark(null);
   time(0);
 }
-$('side').onchange=restoreFrame;
+$('side').onchange=()=>{
+  stop();
+  const {apertura,pulsacion,time:progreso}=viewer.view;
+  restoreFrame();
+  Object.assign(viewer.view,{apertura,pulsacion});
+  time(progreso);
+};
 async function saveFrame(remove){
   const clave=frameKey();
   const {yaw,pitch,zoom,x,y}=viewer.view;
@@ -128,10 +136,18 @@ function stop(){
 }
 function time(t){
   viewer.view.time=t;
+  if(viewer.movement()==='pulsador'){
+    viewer.view[viewer.view.accion==='abrir'?'apertura':'pulsacion']=t;
+  }
   $('time').value=t;
   $('percent').textContent=Math.round(t)+' %';
   draw();
 }
+$('action').onchange=()=>{
+  stop();
+  viewer.view.accion=$('action').value;
+  time(viewer.view.accion==='abrir'?viewer.view.apertura:viewer.view.pulsacion);
+};
 $('time').oninput=()=>{stop();time(+$('time').value)};
 $('play').onclick=()=>{
   if(animation)return stop();
@@ -186,6 +202,10 @@ async function openItem(f,next=modes(f)[0],note){
     $('parts').hidden=!options.length;
     $('part').replaceChildren(new Option('Objeto completo',''),...options.map(([k,name])=>new Option(name,k)));
     $('motion').hidden=!viewer.movement();
+    $('action').hidden=viewer.movement()!=='pulsador';
+    $('action').value=note?.vista?.accion??'pulsar';
+    $('track').hidden=!$('action').hidden;
+    $('time').setAttribute('aria-label','Progreso de la acción');
     $('track').textContent=viewer.movement()==='pulsador'?'Pulsador':viewer.movement()==='metacrilato'?'Tapa':'Puerta';
     for(const id of ['fit','point','area'])$(id).hidden=mode==='Prueba';
     $('frames').hidden=mode!=='3D';
@@ -193,13 +213,13 @@ async function openItem(f,next=modes(f)[0],note){
     $('side').value=note?.cara||'exterior';
     if(mode==='3D')restoreFrame();
     if(note){
-      Object.assign(viewer.view,note.vista);
-      $('part').value=viewer.resolverParte(note);
+      Object.assign(viewer.view,structuredClone(note.vista));
+      const {seleccion,falta}=viewer.indice.restaurar(note,viewer.view);
+      $('part').value=seleccion;
       mark(note.marca);
       hit=note.impacto;
-      if(note.rutaParte&&!$('part').value){
-        Object.assign(viewer.view,{hidden:[],ghost:[],solo:''});
-        status('Componente pendiente de reasignar · '+note.rutaParte+' · '+note.texto);
+      if(falta){
+        status('Referencia pendiente de reasignar · '+note.componente+' · '+note.texto);
       }else status(note.texto);
     }
     time(viewer.view.time);
@@ -209,7 +229,7 @@ async function openItem(f,next=modes(f)[0],note){
   finally{loading=false}
 }
 $('part').onchange=()=>{mark(null);hit={};draw()};
-$('fit').onclick=()=>{stop();if(mode==='3D')return restoreFrame();viewer.reset();mark(null);time(0)};
+$('fit').onclick=()=>{stop();if(mode==='3D')return restoreFrame();viewer.reset();$('action').value='pulsar';mark(null);time(0)};
 $('reset').onclick=()=>{Object.assign(viewer.view,{hidden:[],ghost:[],solo:''});draw()};
 for(const [id,key] of [['solo','solo'],['hide','hidden'],['ghost','ghost']]){
   $(id).onclick=()=>{
@@ -235,53 +255,60 @@ for(const id of ['point','area'])$(id).onclick=()=>{
   stop();mark(null);tool=id;
   status(id==='point'?'Pulsa en el punto que quieres comentar.':'Arrastra para delimitar la zona.');
 };
-const pointers=new Map();
-const distance=()=>{
-  const [a,b]=pointers.values();
-  return Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY));
-};
 function coords(e){
   const b=stage.getBoundingClientRect();
   return {x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height};
 }
-let start,moved;
-function zoom(factor){viewer.view.zoom=Math.max(.2,Math.min(50,viewer.view.zoom*factor));draw()}
-stage.onwheel=e=>{e.preventDefault();if(form.hidden){mark(null);zoom(Math.exp(-e.deltaY*.001))}};
-stage.onpointerdown=e=>{
-  if(loading||!form.hidden)return;
-  stage.setPointerCapture(e.pointerId);
-  pointers.set(e.pointerId,e);
-  start=e;moved=pointers.size>1;
-};
-stage.onpointermove=e=>{
-  const last=pointers.get(e.pointerId);
-  if(!last)return;
-  const d=pointers.size===2?distance():0;
-  pointers.set(e.pointerId,e);
-  if(d)return zoom(distance()/d);
-  if(!moved&&Math.hypot(e.clientX-start.clientX,e.clientY-start.clientY)<4)return;
-  moved=true;
-  const a=coords(start),b=coords(e);
-  if(tool==='area')return mark({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)});
-  const dx=e.clientX-last.clientX,dy=e.clientY-last.clientY;
-  const v=viewer.view;
-  if(mode==='2D'||e.shiftKey||e.buttons===2){v.x+=dx/stage.clientWidth;v.y+=dy/stage.clientHeight}
-  else {v.yaw-=dx*.008;v.pitch=Math.max(-1.55,Math.min(1.55,v.pitch+dy*.008))}
-  if(item.pulsador&&mode==='3D'){
-    $('side').value=Math.cos(v.yaw-orientation())<0?'interior':'exterior';
+function actualizarCara(){
+  if(item.pulsador&&(mode==='3D'||mode==='Coche')){
+    $('side').value=Math.cos(viewer.view.yaw-orientation())<0?'interior':'exterior';
   }
-  mark(null);draw();
-};
-stage.oncontextmenu=e=>e.preventDefault();
-stage.onpointercancel=e=>pointers.delete(e.pointerId);
-stage.onpointerup=e=>{
-  if(!pointers.delete(e.pointerId)||pointers.size)return;
-  if(tool==='area'&&rect){
+  mark(null);
+  draw();
+}
+function desplazar(dx,dy){
+  viewer.view.x+=dx/stage.clientWidth;
+  viewer.view.y+=dy/stage.clientHeight;
+  mark(null);
+  draw();
+}
+controlarCamara({canvas:stage,eventos:new AbortController()},{
+  habilitada:()=>!loading&&form.hidden&&mode!=='Prueba'&&!!viewer.view,
+  girar(dx,dy){
+    if(mode==='2D')return desplazar(dx,dy);
+    const v=viewer.view;
+    v.yaw-=dx*.008;
+    v.pitch=Math.max(-1.55,Math.min(1.55,v.pitch+dy*.008));
+    actualizarCara();
+  },
+  desplazar,
+  pellizco(factor,mx,my,dx,dy,giro){
+    const v=viewer.view;
+    const antes=v.zoom;
+    v.zoom=Math.max(.2,Math.min(50,v.zoom*factor));
+    const k=1-v.zoom/antes;
+    v.x+=k*(mx/stage.clientWidth-v.x)+dx/stage.clientWidth;
+    v.y+=k*(-my/stage.clientHeight-v.y)-dy/stage.clientHeight;
+    if(mode!=='2D')v.yaw-=giro;
+    actualizarCara();
+  },
+  doble(){if(!tool)$('fit').click()},
+  arrastrar(inicio,punto){
+    if(tool!=='area')return false;
+    const a=coords(inicio),b=coords(punto);
+    mark({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x),h:Math.abs(a.y-b.y)});
+    return true;
+  },
+  finArrastre(){
+    if(tool!=='area'||!rect)return;
     hit=viewer.pick(rect.x+rect.w/2,rect.y+rect.h/2);
     $('part').value=hit.key||'';
-    draw();compose();return
-  }
-  if(moved)return;
+    draw();
+    compose();
+  },
+  pulsar
+});
+function pulsar(e){
   const p=coords(e);
   hit=viewer.pick(p.x,p.y);
   if(mode==='Coche'&&objects.has(hit.montaje)&&!tool){
@@ -322,8 +349,9 @@ form.onsubmit=async e=>{
       photo=canvas.toDataURL('image/jpeg',.9);
       bitmap.close();
     }
-    await save({id:crypto.randomUUID(),revision:0,fecha:new Date().toISOString(),estado:'Pendiente',
-      objeto:item.id,cara:item.pulsador?$('side').value:null,nombre:item.nombre,modo:mode,parte:$('part').value,rutaParte:viewer.rutaParte($('part').value),componente:$('scope').textContent,
+    await save({formato:2,id:crypto.randomUUID(),revision:0,fecha:new Date().toISOString(),estado:'Pendiente',
+      objeto:item.id,cara:item.pulsador?$('side').value:null,nombre:item.nombre,modo:mode,parte:$('part').value,rutaParte:viewer.indice.ruta($('part').value),
+      filtros:viewer.indice.filtros(viewer.view),componente:$('scope').textContent,
       impacto:hit,marca:rect,vista:viewer.view,ventana:[stage.clientWidth,stage.clientHeight],
       texto:$('text').value,captura:await viewer.capture(rect),foto:photo});
     cancel();status('Comentario guardado');

@@ -1,3 +1,4 @@
+import {identificarPivotes} from './motor/componentes.mjs';
 import {controlarCamara} from './motor/controles.mjs';
 import {abrirSesion} from './motor/sesion.mjs';
 import {orientar, proyectarFrontal, liberarPieza} from './motor/grafica.mjs';
@@ -703,7 +704,7 @@ async function mostrar(error = '', reutilizarLlave = false) {
     const enMovimiento = animarPiezas(nueva, turno);
     if (pieza) escena.remove(pieza);
     liberarPieza(pieza);
-    pieza = nueva;
+    pieza = identificarPivotes(nueva);
     const vistaInicial = encuadres[ficha.id];
     if (vistaInicial && !camaraGuardada) {
       const esfera = new T.Box3().setFromObject(pieza).getBoundingSphere(new T.Sphere());

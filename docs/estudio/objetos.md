@@ -8,4 +8,4 @@ Los trenes se generan con crearCatalogo, anclaje y crearGenerador. El inventario
 
 Para extraer una pieza, identifica el constructor y sus consumidores. Separa la función con sus parámetros, materiales y pivotes, conserva la colocación local y conecta el generador al módulo común. Nombra las partes y verifica las variantes simplificadas. La puerta en [puerta.mjs](../../planos/puerta.mjs) comparte constructor con [piezas.mjs](../../planos/piezas.mjs). Inspecciona ambas caras y el montaje en Coche. Incorpora una ficha de biblioteca cuando se solicite y haya referencias suficientes. La extracción e integración se realizan en código por el agente.
 
-En la puerta aislada 3D, elegir interior o exterior y mover la pista Pulsador. El 0 % corresponde al reposo. La prueba afecta solo a la cara elegida. Ver [componentes](../componentes-3d.md).
+En una puerta de viajeros, 3D y Coche permiten probar Apertura y Pulsador con la misma barra. Las acciones conservan avances independientes durante la inspección. En 3D elige Interior o Exterior. Encuadrar devuelve las acciones a reposo. Ver [componentes](../componentes-3d.md).

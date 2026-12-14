@@ -64,7 +64,6 @@ export function equiparInterior(coche,instalar,montajes){
       });
       cuadro.fotos=fotos;
       armario.cuadroBT=cuadro.id;
-      armario.armarioModular.montajes.push({tipo:'cuadro',altura:.5,filas});
       let orden=0;
       cuadro.filas=filas.map((fila,i)=>fila.map(([codigo,rotulo,polos,cartel])=>{
         orden++;
@@ -84,6 +83,8 @@ export function equiparInterior(coche,instalar,montajes){
         if(cartel) termico.cartel=cartel;
         return termico.id;
       }));
+      const claves=cuadro.filas.map(fila=>fila.map(id=>id.slice(cuadro.id.length+1)));
+      armario.armarioModular.montajes.push({tipo:'cuadro',altura:.5,filas,claves});
       if(cabina && serie600)
         cuadro.grupoIndicacion=grupoIndicacionCabina600.map(codigo=>cuadro.id+'-'+codigo.toLowerCase());
     }

@@ -1,9 +1,11 @@
 const colorPiloto = subido => subido ? '#70231d' : '#234731';
 const ivory=0xe6dfce,black=0x202126
 export function montarPerfilTermico(caja,x,y,z,ancho){
- caja(ivory,x,y,z,ancho,90,20)
- caja(0xc8261a,x,y+39,z-11,ancho,8,2)
- caja(black,x,y,z-15,ancho-3,24,12)
+ return {
+  cuerpo:caja(ivory,x,y,z,ancho,90,20),
+  banda:caja(0xc8261a,x,y+39,z-11,ancho,8,2),
+  palanca:caja(black,x,y,z-15,ancho-3,24,12)
+ }
 }
 
 export function modelo(T,ficha){

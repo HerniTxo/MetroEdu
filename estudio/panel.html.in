@@ -22,7 +22,7 @@
 <div id="stage" tabindex="0"><div id="image"></div><div id="marker" hidden></div></div>
 <nav id="actions"><button id="fit">Encuadrar</button><button id="point">Punto</button><button id="area">Zona</button><button id="general">+ Nota</button></nav>
 <nav id="parts"><select id="part" aria-label="Componente"></select><button id="solo">Aislar</button><button id="ghost">Transparentar</button><button id="hide">Ocultar</button><button id="reset">Mostrar todo</button></nav>
-<nav id="motion"><button id="play">▶</button><label id="track" for="time"></label><input id="time" type="range" min="0" max="100" value="0"><output id="percent"></output><select id="speed" aria-label="Velocidad"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></nav>
+<nav id="motion"><button id="play">▶</button><select id="action" aria-label="Acción de puerta" hidden><option value="pulsar">Pulsador</option><option value="abrir">Apertura</option></select><label id="track" for="time"></label><input id="time" type="range" min="0" max="100" value="0"><output id="percent"></output><select id="speed" aria-label="Velocidad"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></nav>
 <p id="status" role="status"></p>
 </section>
 <aside id="review">

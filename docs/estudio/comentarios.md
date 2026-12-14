@@ -9,4 +9,11 @@ Un archivo UUID.json por comentario. GET /notas devuelve la colección. POST /no
 
 La bandeja incluye todo lo pendiente de aprobación. Al reabrir una revisión, añade una nota con las indicaciones nuevas.
 
-En puertas aisladas 3D, rutaParte identifica la selección y tiene prioridad sobre parte, la ruta numérica histórica. impacto.rutaParte identifica la superficie alcanzada cuando existe. Si la ruta seleccionada ha desaparecido, se avisa de la reasignación y se muestra el conjunto sin filtros. Las notas antiguas mantienen su selección numérica. Los filtros hidden, ghost y solo siguen usando índices.
+## Formato 2 del Estudio
+
+Las nuevas notas incluyen formato 2. revision sigue siendo el contador de escrituras. Abrir o comparar una nota no reescribe su archivo. El cambio de estado conserva los demás campos. Mantener los originales y comprobar las referencias antes de modificar un modelo.
+
+- rutaParte y filtros.solo, filtros.hidden y filtros.ghost se resuelven al construir la escena en reposo mediante [referencias](../../estudio/referencias.mjs). Se conservan parte y los filtros numéricos de vista para compatibilidad. La prioridad es el componente declarado, seguido del nombre y de la firma de transformación local para primitivas anónimas. Esta última puede cambiar al editar el modelo.
+- En Coche el impacto conserva montaje y rutaParte de la instancia. La selección y los filtros visuales del árbol actúan sobre el lote. Para revisar una sola pieza, abrirla aislada. Evitar usar el índice de una instancia como referencia persistente.
+- vista.accion vale pulsar o abrir en puertas. apertura y pulsacion son porcentajes independientes. time conserva el avance de la pista activa. Una nota de puerta anterior sin accion recupera time como pulsación. cara mantiene la orientación elegida.
+- Las notas sin ruta se recuperan por índice si existe y la etiqueta disponible es compatible. Los filtros antiguos solo tienen índices. No se puede garantizar la identidad de dos primitivas antiguas iguales tras reordenarlas. Las rutas ausentes o ambiguas desactivan los filtros y avisan de la reasignación. Revisar la captura, la referencia y el texto. No trasladar una nota a otro componente por aproximación.
