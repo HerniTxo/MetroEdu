@@ -1,9 +1,12 @@
 // Construir en reposo. No depender del orden de inserción ni de los UUID de Three.
-function firma(nodo){
+function firma(nodo,anterior=false){
   const datos=[nodo.geometry?.type||nodo.type,...nodo.position.toArray(),
     ...nodo.quaternion.toArray(),...nodo.scale.toArray()];
   if(nodo.isInstancedMesh){
-    datos.push(nodo.count,nodo.material.color?.getHex(),...new Set(nodo.userData.ids));
+    const miembros=nodo.userData.ids.map((id,i)=>[id,nodo.userData.componentes?.[i]]);
+    datos.push(nodo.count,nodo.material.color?.getHex());
+    if(anterior)datos.push(...new Set(nodo.userData.ids));
+    else datos.push(JSON.stringify(miembros.sort()));
   }
   return datos.map(v=>typeof v==='number'?+v.toFixed(6):v).join(',');
 }
@@ -26,6 +29,10 @@ export function referencias(nodos,modo){
     const ruta=partes.join('/');
     claves.set(key,ruta);
     registrar(rutas,ruta,key);
+    // Las primeras notas de formato 2 guardaban los montajes en orden de inserción.
+    if(n.isInstancedMesh&&!n.name&&!n.userData.componente){
+      registrar(rutas,[...partes.slice(0,-1),firma(n,true)].join('/'),key);
+    }
     n.userData.ids?.forEach((id,i)=>{
       const parte=n.userData.componentes?.[i];
       if(id&&parte)registrar(impactos,id+'/'+parte,key);
@@ -37,8 +44,7 @@ export function referencias(nodos,modo){
   function resolver(nota){
     const {montaje,rutaParte}=nota.impacto??{};
     if(modo==='Coche'&&montaje&&rutaParte){
-      const lote=impactos.get(montaje+'/'+rutaParte);
-      if(lote)return lote;
+      return impactos.get(montaje+'/'+rutaParte)||'';
     }
     if(nota.rutaParte)return rutas.get(nota.rutaParte)||'';
     if(!nodos.has(nota.parte))return '';

@@ -184,7 +184,7 @@ function modes(f){
   if(f.coche)return !f.padre&&['caja','cubierta','bajos','bogies'].includes(f.zona)?
     ['3D','2D','Coche']:['3D','Coche'];
   if(f.visor)return ['Prueba'];
-  return f.presiones||f.medida||f.teclasActivas||f.actual!==undefined?['2D','Prueba']:['2D','3D','Prueba'];
+  return f.presiones||f.medida||f.teclasActivas||f.actual!==undefined?['3D','Prueba']:['2D','3D','Prueba'];
 }
 async function openItem(f,next=modes(f)[0],note){
   if(loading||!form.hidden&&$('text').value&&!confirm('¿Descartar el comentario sin guardar?'))return false;
@@ -398,7 +398,8 @@ function renderNotes(){
 $('close').onclick=()=>document.querySelector('dialog').close();
 const [id,requested]=location.hash.slice(1).split('/');
 const initial=objects.get(id)||library[1];
-await openItem(initial,modes(initial).includes(requested)?requested:undefined);
+// Los enlaces históricos 2D siguen siendo válidos para las revisiones anteriores.
+await openItem(initial,modes(initial).includes(requested)||requested==='2D'&&initial.modulo?requested:undefined);
 let notesVersion=initialNotes;
 async function refresh(){
   try{

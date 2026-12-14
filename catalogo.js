@@ -5,7 +5,8 @@ import {orientar, proyectarFrontal, liberarPieza} from './motor/grafica.mjs';
 import {recursoModelo} from './datos/modelos.mjs';
 import {leerContenido} from './datos/contenidos.mjs';
 import encuadres from './datos/encuadres.mjs';
-let camaraGuardada;
+let camaraGuardada, parpadeo;
+const esInstrumento=f=>Boolean(f?.medida||f?.presiones||f?.teclasActivas||typeof f?.actual==='number');
 const el = id => document.getElementById(id);
 const consulta = new URL(import.meta.url).search;
 const lista = el('lista'), vista = el('vista');
@@ -332,7 +333,7 @@ function cancelarPulsacion() {
 }
 vista.addEventListener('pointerdown', e => {
   if (!e.isPrimary) cancelarPulsacion();
-  if (e.button !== 0 || !e.isPrimary || !ficha || ficha.teclasActivas) return;
+  if (e.button !== 0 || !e.isPrimary || !ficha || ficha.teclasActivas || activo3D&&esInstrumento(ficha)) return;
   if (e.pointerType === 'touch' && !activo3D && escala2D > 1) return;
   iniciarPulsacion(e);
   if (pulsacion && !activo3D && e.pointerType !== 'touch') vista.setPointerCapture(e.pointerId);
@@ -558,6 +559,21 @@ function preparar() {
     return true;
   }
   controlarCamara(sesion, {
+    pulsar(e){
+      if(!activo3D||!esInstrumento(ficha)||pieza?.userData.ficha!==ficha.id)return;
+      const rect=canvas.getBoundingClientRect();
+      const ray=new T.Raycaster();
+      ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camaraGuardada.ortografica);
+      const hit=ray.intersectObject(pieza)[0];
+      if(!hit||ray.ray.direction.z>=0)return;
+      if(ficha.teclasActivas){
+        const id=hit.object.userData.tecla;
+        if(id)el('teclas-alternativas').querySelector('[data-id="'+id+'"]')?.click();
+      }else{
+        const [w,h]=pieza.getObjectByName('escala').userData.superficie;
+        controlarEscala(hit.point.x+w/2,h/2-hit.point.y);
+      }
+    },
     cancelarPulsacion,
     doble(){ if (recentrar3D()) cancelarPulsacion(); },
     girar(dx, dy){
@@ -577,6 +593,87 @@ function preparar() {
   });
 }
 
+function alternarTecla(tecla, recuperarFoco) {
+  if (!ficha.teclasActivas || !tecla) return;
+  const id = tecla.dataset.id;
+  const activas = new Set(ficha.teclasActivas);
+  if (activas.has(id)) activas.delete(id);
+  else activas.add(id);
+  ficha.teclasActivas = [...activas];
+  mostrar();
+  if (recuperarFoco) vista.querySelector('[data-id="' + id + '"]').focus({preventScroll:true});
+}
+
+function orientarInstrumento(guardada){
+  const esfera=new T.Box3().setFromObject(pieza).getBoundingSphere(new T.Sphere());
+  const radio=esfera.radius;
+  const [w,h]=pieza.getObjectByName('escala').userData.superficie;
+  const vistaInicial=guardada??{pitch:0,yaw:0,x:0,y:0,zoom:radio*2/Math.max(h,w/1.6)};
+  x=vistaInicial.pitch;
+  y=-vistaInicial.yaw;
+  zoom3D=vistaInicial.zoom;
+  panX=-vistaInicial.x*radio*2.16*1.6/zoom3D;
+  panY=vistaInicial.y*radio*2.16/zoom3D;
+  camaraGuardada={centro:esfera.center,radio,ortografica:new T.OrthographicCamera(-1,1,1,-1,.001,radio*12),
+    zoomInicial:zoom3D,panXInicial:panX,panYInicial:panY};
+}
+
+el('frontal-instrumento').onclick=()=>{
+  if(!activo3D||pieza?.userData.ficha!==ficha.id)return;
+  orientarInstrumento();
+  dibujar();
+};
+
+async function mostrarInstrumento(turno){
+  try{
+    if(!camaraGuardada||pieza?.userData.ficha!==ficha.id){
+      T=await import('./vendor/three/three.module.min.js');
+      if(turno!==revision)return;
+      if(!renderer)preparar();
+      const nueva=await modulo.modelo(T,ficha);
+      if(turno!==revision)return liberarPieza(nueva);
+      if(pieza)escena.remove(pieza);
+      liberarPieza(pieza);
+      pieza=nueva;
+      pieza.userData.ficha=ficha.id;
+      orientarInstrumento(encuadres[ficha.id]);
+      escena.add(pieza);
+      renderer.domElement.dataset.instrumento=ficha.id;
+      vista.replaceChildren(renderer.domElement);
+    }else if(ficha.medida){
+      const aguja=pieza.getObjectByName('aguja');
+      const inicio=performance.now(),desde=aguja.rotation.z;
+      const hasta=-modulo.grados(ficha.medida.valor)*Math.PI/180;
+      function avanzar(t){
+        if(turno!==revision)return;
+        const k=Math.min(1,Math.max(0,(t-inicio)/duracionMovimiento));
+        aguja.rotation.z=hasta+(desde-hasta)*(1-k)**3;
+        dibujar();
+        if(k<1)requestAnimationFrame(avanzar);
+      }
+      requestAnimationFrame(avanzar);
+    }else pieza.userData.actualizar(ficha);
+    dibujar();
+    if(ficha.actual>ficha.objetivo){
+      let visible=true;
+      function alternar(){
+        if(turno!==revision)return;
+        visible=!visible;
+        pieza.userData.actualizar(ficha,visible);
+        dibujar();
+        parpadeo=setTimeout(alternar,500);
+      }
+      parpadeo=setTimeout(alternar,500);
+    }
+  }catch(error){
+    if(turno!==revision)return;
+    console.warn('Instrumento 3D',error);
+    activo3D=false;
+    el('frontal-instrumento').hidden=true;
+    mostrar('3D no disponible.');
+  }
+}
+
 async function mostrar(error = '', reutilizarLlave = false) {
   el('aviso').textContent = error;
   const turno = ++revision;
@@ -584,6 +681,13 @@ async function mostrar(error = '', reutilizarLlave = false) {
   if (ficha.visor) {
     mostrarInversor();
     return;
+  }
+  clearTimeout(parpadeo);
+  if (ficha.teclasActivas && activo3D) {
+    vista.setAttribute('aria-label',ficha.nombre);
+    for(const boton of el('teclas-alternativas').querySelectorAll('button'))
+      boton.ariaPressed=String(ficha.teclasActivas.includes(boton.dataset.id));
+    return mostrarInstrumento(turno);
   }
   if (ficha.teclasActivas) {
     const desplazamiento = vista.scrollLeft;
@@ -604,6 +708,10 @@ async function mostrar(error = '', reutilizarLlave = false) {
     for (const id of ['tdp','freno']) {
       el(id+'-valor').value = ficha.presiones[id].toLocaleString('es-ES') + ' kg/cm²';
     }
+    if(activo3D){
+      vista.setAttribute('aria-label','TDP '+tdp+' y cilindro '+freno+' kg/cm²');
+      return mostrarInstrumento(turno);
+    }
     vista.removeAttribute('aria-label');
     vista.removeAttribute('role');
     pintarSVG(modulo.svg(tdp, freno));
@@ -616,15 +724,17 @@ async function mostrar(error = '', reutilizarLlave = false) {
     const lectura = Math.abs(valor).toLocaleString('es-ES') + ' ' + unidad + sentido;
     el('lectura-medida').value = lectura;
     vista.setAttribute('aria-label', etiqueta + ' · ' + lectura);
+    if(activo3D)return mostrarInstrumento(turno);
     pintarSVG(modulo.svg(valor));
     return;
   }
   if (typeof ficha.actual === 'number') {
     for (const id of ['actual','objetivo']) el(id+'-valor').value = ficha[id] + ' km/h';
     vista.setAttribute('aria-label', 'Velocidad actual ' + ficha.actual + ' km/h. Objetivo ' + ficha.objetivo + ' km/h.');
-    pintarSVG(modulo.svg(ficha.actual, ficha.objetivo));
+    if(!activo3D)pintarSVG(modulo.svg(ficha.actual, ficha.objetivo));
     const aviso = ficha.actual > ficha.objetivo ? 'Sobrevelocidad' : '';
-    if (el('aviso').textContent !== aviso) el('aviso').textContent = aviso;
+    if(!error)el('aviso').textContent=aviso;
+    if(activo3D)return mostrarInstrumento(turno);
     return;
   }
 
@@ -705,6 +815,7 @@ async function mostrar(error = '', reutilizarLlave = false) {
     if (pieza) escena.remove(pieza);
     liberarPieza(pieza);
     pieza = identificarPivotes(nueva);
+    delete renderer.domElement.dataset.instrumento;
     const vistaInicial = encuadres[ficha.id];
     if (vistaInicial && !camaraGuardada) {
       const esfera = new T.Box3().setFromObject(pieza).getBoundingSphere(new T.Sphere());
@@ -739,7 +850,15 @@ async function cargar() {
   const nuevo = base.visor ? null : await import(recursoModelo(base.modulo, consulta));
   if (turno !== revision) return;
   modulo = nuevo;
-  activo3D = false;
+  clearTimeout(parpadeo);
+  if(pieza?.userData.ficha){
+    escena.remove(pieza);
+    liberarPieza(pieza);
+    pieza=null;
+    renderer.domElement.remove();
+    delete renderer.domElement.dataset.instrumento;
+  }
+  activo3D = esInstrumento(base);
   ficha = {...base};
   el('controles-llave').hidden = !base.llave;
   const zumbador = typeof base.ondas === 'boolean';
@@ -756,7 +875,8 @@ async function cargar() {
     for (const [id,,,,,nombre] of modulo.teclas) {
       const boton = document.createElement('button');
       boton.textContent = nombre.replaceAll('|',' ');
-      boton.onclick = () => vista.querySelector('[data-id="' + id + '"]').dispatchEvent(new MouseEvent('click',{bubbles:true}));
+      boton.dataset.id=id;
+      boton.onclick=()=>alternarTecla(boton,false);
       panel.append(boton);
     }
   }
@@ -774,6 +894,7 @@ async function cargar() {
     el('etiqueta-medida').textContent = etiqueta;
   }
   el('vistas').hidden = instrumento;
+  el('frontal-instrumento').hidden=!instrumento;
   el('inversor').hidden = base.id !== 'alojamiento-inversor';
   if (velocimetro) {
     for (const id of ['actual','objetivo']) el(id).value = base[id];
@@ -912,16 +1033,6 @@ try {
     ficha.presiones[id] = Number(el(id).value);
     mostrar();
   };
-  function alternarTecla(tecla, recuperarFoco) {
-    if (!ficha.teclasActivas || !tecla) return;
-    const id = tecla.dataset.id;
-    const activas = new Set(ficha.teclasActivas);
-    if (activas.has(id)) activas.delete(id);
-    else activas.add(id);
-    ficha.teclasActivas = [...activas];
-    mostrar();
-    if (recuperarFoco) vista.querySelector('[data-id="' + id + '"]').focus({preventScroll:true});
-  }
   vista.addEventListener('click', e => alternarTecla(e.target.closest('.tecla[data-id]'), false));
   vista.addEventListener('keydown', e => {
     const tecla = e.target.closest('.tecla[data-id]');

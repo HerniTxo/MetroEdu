@@ -218,25 +218,86 @@ const assert = require('node:assert/strict');
       await new Promise(res => requestAnimationFrame(res));
     });
     assert.ok((await vista.screenshot()).equals(termicoBase), 'El doble toque en 3D debe recentrar el zoom');
-    await page.selectOption('#lista', 'velocimetro');
-    await page.waitForTimeout(350);
-    const velBase = await vista.screenshot();
-    await page.evaluate(async () => {
-      const v = document.querySelector('#vista');
-      const r = v.getBoundingClientRect();
-      const x = r.left + r.width / 2, y = r.top + r.height / 2;
-      const enviar = (tipo, activos, cambiados = activos) => {
-        const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: v, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
-        const tAct = activos.map(mk), tCamb = cambiados.map(mk);
-        v.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
-      };
-      enviar('touchstart', [[1, x, y]]);
-      enviar('touchend', [], [[1, x, y]]);
-      enviar('touchstart', [[2, x, y]]);
-      enviar('touchend', [], [[2, x, y]]);
-      await new Promise(res => requestAnimationFrame(res));
-    });
-    assert.ok(!(await vista.screenshot()).equals(velBase), 'El doble toque en 2D sin acción debe ampliar a 2.5x');
+    const errores=[];
+    page.on('pageerror',e=>errores.push(e.message));
+    const abrir=async id=>{
+      await page.selectOption('#lista',id);
+      await page.waitForSelector('#vista canvas[data-instrumento="'+id+'"]');
+      assert.equal(await vista.locator('svg').count(),0);
+    };
+    await abrir('velocimetro');
+    const canvasInstrumento=await vista.locator('canvas').elementHandle();
+    await page.fill('#actual','90');
+    await page.fill('#objetivo','50');
+    assert.equal(await page.innerText('#aviso'),'Sobrevelocidad');
+    await page.fill('#actual','35');
+    assert.equal(await page.innerText('#aviso'),'');
+    const frontal=await vista.screenshot();
+    await canvasInstrumento.press('ArrowRight');
+    assert.ok(!frontal.equals(await vista.screenshot()));
+    await page.click('#frontal-instrumento');
+    assert.ok(frontal.equals(await vista.screenshot()));
+    for(const [id,control,valor] of [['voltimetro','medida','0'],['esfuercimetro','medida','-100'],['presiones','tdp','1']]){
+      await abrir(id);
+      const antes=await vista.screenshot();
+      await page.fill('#'+control,valor);
+      await page.waitForTimeout(360);
+      assert.ok(!antes.equals(await vista.screenshot()),id);
+      assert.ok(await canvasInstrumento.evaluate(n=>n===document.querySelector('#vista canvas')));
+    }
+    await abrir('botonera-ut500');
+    await page.click('#apagar-botonera');
+    const tecla=page.locator('#teclas-alternativas [data-id=automatico]');
+    const caja=await canvasInstrumento.boundingBox();
+    await page.mouse.click(caja.x+caja.width*.132,caja.y+caja.height*.224);
+    assert.equal(await tecla.getAttribute('aria-pressed'),'true');
+    await page.click('#teclas-alternativas summary');
+    await tecla.press('Enter');
+    assert.equal(await tecla.getAttribute('aria-pressed'),'false');
+    assert.deepEqual(errores,[]);
+    const sinGL=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--disable-webgl']});
+    try{
+      const legado=await sinGL.newPage();
+      legado.setDefaultTimeout(6000);
+      await legado.goto(new URL('#velocimetro',page.url()).href);
+      await legado.waitForSelector('#vista svg');
+      const vistaAntigua=legado.locator('#vista');
+      await legado.waitForTimeout(350);
+      const velBase = await vistaAntigua.screenshot();
+      await legado.evaluate(async () => {
+        const v = document.querySelector('#vista');
+        const r = v.getBoundingClientRect();
+        const x = r.left + r.width / 2, y = r.top + r.height / 2;
+        const enviar = (tipo, activos, cambiados = activos) => {
+          const mk = ([id, cx, cy]) => new Touch({ identifier: id, target: v, clientX: cx, clientY: cy, pageX: cx, pageY: cy });
+          const tAct = activos.map(mk), tCamb = cambiados.map(mk);
+          v.dispatchEvent(new TouchEvent(tipo, { bubbles: true, cancelable: true, touches: tAct, targetTouches: tAct, changedTouches: tCamb }));
+        };
+        enviar('touchstart', [[1, x, y]]);
+        enviar('touchend', [], [[1, x, y]]);
+        enviar('touchstart', [[2, x, y]]);
+        enviar('touchend', [], [[2, x, y]]);
+        await new Promise(res => requestAnimationFrame(res));
+      });
+      assert.ok(!(await vistaAntigua.screenshot()).equals(velBase), 'El doble toque en 2D sin acción debe ampliar a 2.5x');
+    }finally{await sinGL.close()}
+    // Cada ficha debe llegar a una escena 3D, incluso las que aún abren en SVG.
+    await page.setViewportSize({width:1280,height:840});
+    for(const f of require('../models/elementos.json')){
+      await page.selectOption('#lista',f.id);
+      if(f.presiones||f.medida||f.teclasActivas||f.actual!==undefined){
+        await page.waitForSelector('#vista canvas[data-instrumento="'+f.id+'"]');
+      }else{
+        await page.waitForSelector('#giro:visible');
+        await page.click('#giro');
+        if(f.visor){
+          await page.frameLocator('#vista iframe').locator('canvas').waitFor();
+        }else await page.waitForSelector('#vista canvas');
+      }
+    }
+    assert.deepEqual(errores,[]);
+    await page.selectOption('#lista','piloto-rectangular');
+    await page.waitForSelector('#vista svg');
     const fecha = page.locator('#fecha-version');
     await fecha.waitFor({state: 'visible'});
     assert.match(await fecha.innerText(), /^\d{2}\/\d{2}\/\d{4} \d{2}:\d{2}$/);

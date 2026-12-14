@@ -1,3 +1,4 @@
+import {indicador} from './instrumentacion.mjs';
 export const angulo = valor => valor * 120 / 140;
 const marcas = Array.from({length:29},(_,i)=>{
  const v=(i-14)*10;
@@ -12,7 +13,7 @@ export function esfuerzo(valor){
  const n=Number(valor);
  return Number.isFinite(n)?Math.min(140,Math.max(-140,n)):0;
 }
-export function svg(valor=0){
+export function svg(valor=0,soloEscala=false){
  const v=esfuerzo(valor);
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" role="img" aria-label="${v<0?"Frenado":v>0?"Tracción":"Esfuerzo"}: ${Math.abs(v)} kN">
  <defs>
@@ -32,11 +33,16 @@ export function svg(valor=0){
  <text x="250" y="395" font-size="10">4–20 mA</text></g>
  <g fill="#1e1e1c" stroke="#3b3934"><circle cx="209" cy="317" r="7"/><circle cx="294" cy="317" r="7"/></g>
  <path d="M206 321L212 313M290 317H298" stroke="#777168" stroke-width="1.5"/>
- <g id="aguja" transform="rotate(${angulo(v)} 250 267)">
+ ${soloEscala?"":` <g id="aguja" transform="rotate(${angulo(v)} 250 267)">
  <path d="M245 274L246 161L249 153L250 132L251 153L254 161L255 274Z" fill="#f2e8d0" stroke="#645c4b" stroke-width=".7"/>
  <path d="M248 259L248 163L250 155" fill="none" stroke="#fff9eb" stroke-width="1.3"/>
  </g>
  <circle cx="250" cy="267" r="46" fill="url(#cubo)" stroke="#191919"/>
- <rect x="39" y="39" width="422" height="422" rx="4" fill="url(#vidrio)" stroke="#9e9c91" stroke-opacity=".23"/>
+`} <rect x="39" y="39" width="422" height="422" rx="4" fill="url(#vidrio)" stroke="#9e9c91" stroke-opacity=".23"/>
  </svg>`;
+}
+
+export const grados=valor=>angulo(esfuerzo(valor));
+export function modelo(T,{medida:{valor}}){
+  return indicador(T,svg(valor,true),grados(valor));
 }

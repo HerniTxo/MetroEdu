@@ -1,3 +1,4 @@
+import {panel,cajaPanel,componente,superficie} from './instrumentacion.mjs';
 export const teclas=[
  ['automatico',42,63,170,98,'AUTOMÁTICO'],['manual',444,63,167,95,'MANUAL'],
  ['inicio',64,247,134,79,'INICIO|SECUENCIA'],['avance',64,375,135,80,'AVANCE'],['desconexion',65,505,135,78,'DESCONEXIÓN'],
@@ -9,9 +10,9 @@ export const teclas=[
  ['antivaho',850,408,132,77,'ANTIVAHO'],['aceleracion',1072,406,126,77,'ACELERACIÓN|REDUCIDA'],
  ['cabina',852,513,131,78,'CAMBIO|CABINA'],['velocidad',1072,509,127,78,'VELOCIDAD|PREFIJADA']
 ];
-export function svg(activas=[]){
+export function svg(activas=[],soloPanel=false){
  const on=new Set(activas);
- const botones=teclas.map(([id,x,y,w,h,t])=>{
+ const botones=soloPanel?"":teclas.map(([id,x,y,w,h,t])=>{
    const filas=t.split('|'), tam=Math.min(25,(w-14)/(Math.max(...filas.map(s=>s.length))*.76));
    return `<g class="tecla" data-id="${id}" tabindex="0" role="button" aria-pressed="${on.has(id)}" aria-label="${filas.join(' ')}">
    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${on.has(id)?'url(#luz-botonera)':'#17191a'}" stroke="${on.has(id)?'#fff2d6':'#747470'}" stroke-width="1.6"/>
@@ -34,4 +35,41 @@ export function svg(activas=[]){
  <rect x="373" y="584" width="151" height="60" fill="#191310"/><text x="448.5" y="614" fill="#e1be56" font-size="22">CHEQUEO</text>
  <rect x="536" y="578" width="150" height="64" fill="#151515"/><text x="611" y="596" fill="#dfdccf" font-size="21">UNIDAD<tspan x="611" dy="24">DISPUESTA</tspan></text>
  </g></svg>`;
+}
+
+export async function modelo(T,ficha){
+  const {raiz}=await panel(T,1240,686,svg([],true),{botonera:true});
+  const pintar=teclas.map(([id,x,y,w,h,t])=>{
+    const tecla=componente(raiz,cajaPanel(T,w-4,h-4,9,0x202121,6),'tecla/'+id);
+    tecla.position.set(x+w/2-620,343-y-h/2,12);
+    tecla.userData.tecla=id;
+    const {plano,ctx,map}=superficie(T,w,h);
+    componente(tecla,plano,'tecla/'+id+'/rotulo').position.z=1;
+    plano.userData.tecla=id;
+    const filas=t.split('|'), tam=Math.min(25,(w-14)/(Math.max(...filas.map(s=>s.length))*.76));
+    let anterior;
+    return activas=>{
+      const activa=activas.has(id);
+      if(activa===anterior)return;
+      anterior=activa;
+      tecla.position.z=activa?7:12;
+      ctx.clearRect(0,0,w,h);
+      ctx.beginPath();
+      ctx.roundRect(0,0,w,h,7);
+      ctx.fillStyle=activa?'#fff0cc':'#17191a';
+      ctx.fill();
+      ctx.fillStyle=activa?'#29251e':'#dfdccf';
+      ctx.font='bold '+tam+'px sans-serif';
+      ctx.textAlign='center';
+      ctx.textBaseline='middle';
+      filas.forEach((linea,i)=>ctx.fillText(linea,w/2,h/2+(i-(filas.length-1)/2)*tam*1.07));
+      map.needsUpdate=true;
+    };
+  });
+  raiz.userData.actualizar=({teclasActivas})=>{
+    const activas=new Set(teclasActivas);
+    pintar.forEach(fn=>fn(activas));
+  };
+  raiz.userData.actualizar(ficha);
+  return raiz;
 }

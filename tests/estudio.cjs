@@ -18,10 +18,33 @@ const {join}=require('node:path');
   assert.deepEqual(v,{hidden:[],ghost:[],solo:''});
   assert.equal(indice.restaurar({parte:'1.2',componente:'Tapa · 1.2'},v).seleccion,'1.2');
   assert.equal(indice.restaurar({parte:'1.2',componente:'Panel · 1.2'},v).falta,true);
-  const data=await mkdtemp(join(tmpdir(),'metroedu-prueba-'));
+  const lote=(ids,partes)=>({name:'lote',userData:{ids,componentes:partes}});
+  const coche=referencias(new Map([['1.4',lote(['p2','p1'],['hoja','hoja'])]]),'Coche');
+  const impacto={montaje:'p1',rutaParte:'hoja'};
+  assert.equal(coche.restaurar({parte:'1.2',impacto},{}).seleccion,'1.4');
+  assert.equal(coche.restaurar({parte:'1.4',impacto:{...impacto,rutaParte:'antigua'}},{}).falta,true);
+  const loteAnonimo=ids=>({...lote(ids,['hoja','hoja']),name:'',isInstancedMesh:true,count:2,
+    type:'Mesh',material:{},position:{toArray:()=>[]},quaternion:{toArray:()=>[]},scale:{toArray:()=>[]}});
+  const indiceLote=ids=>referencias(new Map([['1.4',loteAnonimo(ids)]]),'Coche');
+  const inicial=indiceLote(['p1','p2']);
+  const nuevo=indiceLote(['p2','p1']);
+  assert.equal(inicial.ruta('1.4'),nuevo.ruta('1.4'));
+  const filtros={solo:'Mesh,2,,p1,p2',hidden:[],ghost:[]};
+  const estadoAnterior={};
+  assert.equal(inicial.restaurar({filtros},estadoAnterior).falta,false);
+  assert.equal(estadoAnterior.solo,'1.4');
+  const carpeta=await mkdtemp(join(tmpdir(),'metroedu-prueba-'));
+  const data=await mkdtemp(join(carpeta,'notas-'));
   const server=spawn('python',['-B','-c',`
 import estudio.servidor as s
-with s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler) as http:
+s.FRAMES=s.DATA.parent/'encuadres.json'
+s.FRAMES.write_text('{}')
+class Prueba(s.Handler):
+    def do_GET(self):
+        if s.urlsplit(self.path).path=='/planos/encuadres.json':
+            return self.reply(s.json.loads(s.FRAMES.read_text()))
+        super().do_GET()
+with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     s.HOST='127.0.0.1:'+str(http.server_port)
     print(s.HOST,flush=True)
     http.serve_forever()
@@ -77,6 +100,27 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler) as http:
     await p.goto('http://'+host.toString().trim()+'/#ut500-m1-p1/3D');
     await p.reload();
     await p.waitForSelector('#action:visible');
+    const otro=await browser.newPage();
+    await otro.goto(p.url());
+    await otro.waitForSelector('#action:visible');
+    await p.locator('#stage').press('+');
+    await p.click('#saveFrame');
+    await p.waitForSelector('#status:has-text("Encuadre guardado")');
+    const conflicto=otro.waitForResponse(r=>r.url().endsWith('/encuadre'));
+    await otro.click('#saveFrame');
+    assert.equal((await conflicto).status(),409);
+    await otro.close();
+    await p.reload();
+    await p.waitForSelector('#action:visible');
+    const zoom=()=>p.evaluate(async()=>(await import('/estudio/visor.mjs')).view.zoom);
+    assert.ok(await zoom()>1);
+    await p.selectOption('#side','interior');
+    assert.equal(await zoom(),1);
+    await p.selectOption('#side','exterior');
+    assert.ok(await zoom()>1);
+    await p.click('#defaultFrame');
+    await p.waitForSelector('#status:has-text("Encuadre original restaurado")');
+    assert.equal(await zoom(),1);
     await p.selectOption('#action','abrir');
     await p.fill('#time','48');
     await p.selectOption('#action','pulsar');
@@ -121,6 +165,13 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler) as http:
     await p.mouse.up();
     await p.waitForSelector('form:visible');
     await p.click('#cancel');
+    for(const id of ['velocimetro','presiones','esfuercimetro','voltimetro','botonera-ut500']){
+      await p.goto(p.url().split('#')[0]+'#'+id+'/3D');
+      await p.reload();
+      await p.waitForSelector('#image canvas');
+      assert.equal(await p.locator('#views button:text("2D")').count(),0);
+      assert.ok(await p.locator('#part option').count()>3);
+    }
     const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     await mobile.goto(p.url().split('#')[0]+'#ut500-m1-p1/3D');
     await mobile.tap('#point',{timeout:5000});
@@ -133,6 +184,6 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),s.Handler) as http:
   }finally{
     await browser?.close();
     server.kill();
-    await rm(data,{recursive:true,force:true});
+    await rm(carpeta,{recursive:true,force:true});
   }
 })();
