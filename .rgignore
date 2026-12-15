@@ -1,0 +1,11 @@
+# Exclusiones de búsqueda rutinaria para evitar archivos pesados o generados
+node_modules/
+vendor/
+edicion.js
+Fotos/
+Planos_3D_coches/SVG/
+Planos_Interiores_3D/SVG_Interior/
+Planos_3D_coches/*.pdf
+Planos_Interiores_3D/*.pdf
+planos/laminas/
+manual/guia.json

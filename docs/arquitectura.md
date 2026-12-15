@@ -1,6 +1,6 @@
 # Arquitectura de MetroEdu
 
-Este documento recoge las decisiones técnicas del visor actual. Los documentos históricos describen versiones anteriores donde todavía se menciona una vista SVG independiente.
+Este documento recoge las decisiones técnicas vigentes del visor 3D actual.
 
 ## Datos y propiedad de los objetos
 

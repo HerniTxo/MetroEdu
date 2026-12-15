@@ -1,31 +1,42 @@
 # MetroEdu · Aula Técnica
 
-Consulta [la arquitectura](docs/arquitectura.md) para las decisiones técnicas generales del proyecto. Solo el usuario declara reutilizable un objeto. Respeta las referencias locales y la separación del estudio respecto al Aula.
+Visor educativo 3D en web estática para explorar trenes CAF de Metro Bilbao (armarios, cuadros técnicos y componentes).
 
-Para revisar piezas o aplicar comentarios, lee [estudio/AGENTS.md](estudio/AGENTS.md). El [Estudio de piezas](estudio/README.md) se ejecuta en local y queda fuera de la navegación pública.
+## Mapa del proyecto
+- `planos/`: visor 3D principal (`planos.html`, `visor.mjs`), puertas, encuadres y láminas.
+- `models/`: catálogo de fichas (`elementos.json`) y constructores 3D de biblioteca.
+- `motor/`: motor gráfico compartido y utilidades Three.js.
+- `datos/`: proveedores de contenidos, búsqueda, interiores y registro local de modelos.
+- `manual/`: lector y guía técnica importada (`guia.json`).
+- `estudio/`: Estudio 3D de piezas y revisiones (local, fuera de la navegación pública).
+- `tests/` y `tools/`: pruebas, comprobación de contenidos y generador de edición sin conexión (`edicion.mjs`).
 
-El repositorio de referencia es [HerniTxo/MetroEdu](https://github.com/HerniTxo/MetroEdu). En la copia local de Aula Metro, el remoto `origin` apunta a ese repositorio y la rama `main` sigue a `origin/main`.
+## Exclusiones de búsqueda y lectura
+- **No buscar ni leer completos** salvo petición explícita: `node_modules/`, `vendor/`, `edicion.js` (autogenerado), `Fotos/`, `Planos_3D_coches/`, `Planos_Interiores_3D/`, `planos/laminas/` y `manual/guia.json`.
+- En archivos largos (`catalogo.js`, `planos/referencia.json`, `estudio/app.mjs`, JSONs grandes), usar búsqueda puntual (`rg`) y lectura por rangos de líneas.
 
-Cada vez que se suba el proyecto a GitHub (`origin/main`), actualizar la fecha y hora de `<time id="fecha-version">` en la barra superior de [catalogo.html](catalogo.html) con el día y la hora de la subida (formato `DD/MM/AAAA HH:MM` y atributo `datetime` ISO) y subir el parámetro `?v=` de los recursos en [catalogo.html](catalogo.html), [planos.html](planos.html), [manual/index.html](manual/index.html) y [revisiones.html](revisiones.html). Esa misma barra mantiene el botón discreto `#recargar-web` para forzar la recarga sin caché del navegador.
+## Documentación bajo demanda (NO leer al inicio)
+Consulta únicamente el archivo que corresponda al área modificada:
+- [docs/arquitectura.md](docs/arquitectura.md): contratos globales, acceso a datos y renderizado.
+- [estudio/AGENTS.md](estudio/AGENTS.md): al revisar piezas o aplicar notas del Estudio 3D.
+- [docs/objetos-catalogo.md](docs/objetos-catalogo.md): al crear o modificar fichas de `catalogo.html` o `models/elementos.json`.
+- [docs/desarrollo.md](docs/desarrollo.md): configuración de entorno, servidor local y pruebas.
+- Docs por módulo en `docs/` (`motor-3d.md`, `componentes-3d.md`, `biblioteca-3d.md`, `trenes-3d.md`, `cuadros-3d.md`, `navegacion-2.md`, `busqueda.md`, `manuales-interactivos.md`, `instalacion.md`): solo si la tarea toca ese módulo.
 
-MetroEdu es un visor educativo para explorar los trenes CAF de Metro Bilbao. El objetivo inicial es localizar y explorar los armarios y cuadros técnicos de cada coche y consultar la función de sus componentes. Las vistas del tren sirven para orientarse. Los salones y la experiencia de viaje quedan fuera de la prioridad inicial.
+## Reglas no evidentes
+- **Propiedad y rigor:** solo el usuario declara reutilizable un objeto. Respeta las fuentes locales y la separación entre el Aula pública y el Estudio. No inventes manuales, referencias técnicas ni relaciones de diagnóstico sin fuentes verificadas.
+- **Animaciones:** mantener activas las animaciones con cualquier ajuste de movimiento reducido del sistema.
+- **Publicación en GitHub (`origin/main` → `HerniTxo/MetroEdu`):** solo cuando el usuario la solicite. Al subir:
+  1. Actualizar `<time id="fecha-version">` en [catalogo.html](catalogo.html) con día y hora de subida (`DD/MM/AAAA HH:MM` y `datetime` ISO).
+  2. Subir el parámetro `?v=` de los recursos en [catalogo.html](catalogo.html), [planos.html](planos.html), [manual/index.html](manual/index.html) y [revisiones.html](revisiones.html) (conservando `#recargar-web`).
+  3. Ejecutar `npm.cmd run edicion` e incluir [edicion.js](edicion.js) en la subida.
 
-Antes de ampliar el visor, consulta la [guía de diseño visual](docs/diseno-visual.md). Úsala como referencia para la interfaz, la interacción 2D y 3D y la conservación de fuentes. Distingue las funciones disponibles de las previstas. Documenta las decisiones de diseño sin crear manuales, referencias técnicas ni relaciones de diagnóstico de ejemplo. Incorpora contenido técnico cuando se disponga de fuentes y se solicite su integración.
+## Validación por niveles
+- **Nivel 1 (por defecto tras cambios puntuales):** `npm.cmd run test:fast` (sin navegador) o el test concreto del módulo modificado.
+- **Nivel 2 (cambios en el Estudio 3D):** `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm.cmd run test:estudio`.
+- **Nivel 3 (cambios transversales, pre-publicación o petición explícita):** `npm.cmd run edicion` + `npm.cmd test` (con servidor local en `127.0.0.1:3000`).
 
-## Plan de trabajo
-
-1. Organizar el catálogo por serie, coche, armario y panel. Registrar los componentes, sus funciones y los fallos asociados.
-2. Enlazar las ubicaciones del exterior 3D con los paneles 2D y resaltar los componentes relacionados al consultar un fallo.
-3. Ampliar el catálogo con referencias verificadas y comprobar que la búsqueda y el visor sigan siendo ligeros y accesibles.
-
-## Documentación
-
-MetroEdu mantendrá activas las animaciones con cualquier ajuste de movimiento del sistema.
-
-- Antes de crear o modificar objetos de la galería, consulta las [normas de los objetos del catálogo](docs/objetos-catalogo.md).
-- [Guía de diseño visual](docs/diseno-visual.md) fija los formatos, la reutilización de módulos, la animación y los criterios de rendimiento.
-- [Enlaces y navegación](docs/navegacion.md) define cómo conectar en el futuro los textos, las fichas y los modelos.
-
-- [Catálogo técnico y diagnóstico](docs/catalogo-tecnico.md) recoge la estructura de datos, la búsqueda y las relaciones entre equipos y fallos.
-- [Visor técnico](docs/visor.md) describe el estado actual y el recorrido del exterior 3D al panel 2D.
-- [Desarrollo y validación](docs/desarrollo.md) explica la estructura del código y cómo ejecutar las pruebas.
+## Ejecución y bloqueos
+- Reutiliza scripts existentes; no repitas comandos ni instalaciones sin cambios en sus entradas.
+- No ocultes fallos ni declares pruebas no ejecutadas. No corrijas fallos preexistentes ajenos salvo autorización.
+- Si un intento falla repetidamente por la misma causa, cambia de hipótesis antes de reintentar.

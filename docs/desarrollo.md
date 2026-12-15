@@ -1,6 +1,6 @@
 # Desarrollo y validación
 
-> Consultar [la arquitectura](arquitectura.md), [Trenes](trenes-3d.md) y [Biblioteca](biblioteca-3d.md). Las descripciones del inicio en catálogo, las cotas y los selectores 2D corresponden a versiones anteriores.
+> Consultar [la arquitectura](arquitectura.md), [Trenes](trenes-3d.md) y [Biblioteca](biblioteca-3d.md).
 
 ## Estructura y desarrollo
 
@@ -27,11 +27,13 @@ El servidor de desarrollo envía los recursos con `Cache-Control: no-store` y re
 
 ```powershell
 $env:PLAYWRIGHT_BROWSERS_PATH = '0'
-npm.cmd test
+npm.cmd run test:fast     # comprobación rápida sin navegador
+npm.cmd run test:estudio  # pruebas específicas del Estudio 3D
+npm.cmd test              # batería completa con Playwright y servidor en :3000
 ```
 
 `npm.cmd run check:content` se ejecuta sin navegador ni servidor. Comprueba los IDs de capítulos y fichas, las referencias de página y la existencia de las imágenes, portadas y archivos del catálogo. La comprobación de página que realiza es de formato. Contrasta cada página y cada relación técnica con el original al editar el contenido.
 
 En Linux o macOS usa `npm` y `npx` sin `.cmd`, y `export PLAYWRIGHT_BROWSERS_PATH=0`. El comando de arranque espera que `python` esté en el PATH. Si solo tienes `python3`, usa `python3 tools/dev-server.py`. Playwright usa su Chromium si no se indica otro ejecutable mediante `CHROMIUM_PATH`. La variable `CATALOGO_URL` permite cambiar la URL de las pruebas. Comprueba los enlaces `catalogo.html#<id-ficha>` al recargar.
 
-La [auditoría de planos](visor.md) se ejecuta por separado con Python 3.10 o posterior.
+La auditoría de planos (`tools/verificar_planos.py`) se ejecuta por separado con Python 3.10 o posterior.

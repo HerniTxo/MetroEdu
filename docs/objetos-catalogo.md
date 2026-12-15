@@ -1,6 +1,6 @@
 # Objetos del catálogo de MetroEdu
 
-Aplica estas normas al añadir o revisar una ficha de [la galería](../catalogo.html). Complementan la [guía visual](diseno-visual.md) y el [diseño de navegación](navegacion.md).
+Aplica estas normas al añadir o revisar una ficha de [la galería](../catalogo.html). Complementan [la arquitectura](arquitectura.md) y [navegación](navegacion-2.md).
 
 ## Identidad y series
 
