@@ -122,6 +122,16 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
       await p.keyboard.press('Escape');
       await p.waitForSelector('#lienzo canvas');
     }
+    await p.route('http://127.0.0.1:3100/**',r=>r.fulfill({status:200,contentType:'text/html',body:'<h1>Estudio</h1>'}));
+    const marca=p.locator('#navegacion strong');
+    await marca.click();
+    assert.notEqual(p.url(),'http://127.0.0.1:3100/');
+    const caja=await marca.boundingBox();
+    await p.mouse.move(caja.x+caja.width/2,caja.y+caja.height/2);
+    await p.mouse.down();
+    await p.waitForTimeout(750);
+    await p.mouse.up();
+    await p.waitForURL('http://127.0.0.1:3100/');
     assert.deepEqual(errores,[]);
   }finally{await browser.close();}
 })();
