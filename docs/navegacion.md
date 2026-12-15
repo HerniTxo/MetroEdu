@@ -1,6 +1,6 @@
 # Enlaces entre documentación y visor
 
-Ver [navegación e historial de MetroEdu 2.0](navegacion-2.md) y [búsqueda global](busqueda.md).
+Ver [navegación e historial](navegacion-2.md) y [búsqueda global](busqueda.md).
 
 ## Identidad y enlaces
 

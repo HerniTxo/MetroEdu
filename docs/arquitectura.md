@@ -1,6 +1,6 @@
-# Arquitectura acordada para MetroEdu 2.0
+# Arquitectura de MetroEdu
 
-Este documento fija el destino de la migración. Consulta [el registro](migracion.md) para conocer lo que funciona hoy. Los documentos históricos describen la versión anterior donde todavía se menciona una vista SVG independiente.
+Este documento recoge las decisiones técnicas del visor actual. Los documentos históricos describen versiones anteriores donde todavía se menciona una vista SVG independiente.
 
 ## Datos y propiedad de los objetos
 

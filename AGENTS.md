@@ -1,8 +1,6 @@
 # MetroEdu · Aula Técnica
 
-## MetroEdu 2.0
-
-En la rama codex/metroedu-2 empieza por [el registro de migración](docs/migracion.md) y [la arquitectura](docs/arquitectura.md). Estas decisiones prevalecen sobre los requisitos históricos de doble representación, inicio en SVG, cotas y paneles 2D. Durante la transición conserva los enlaces y pruebas de las rutas aún activas. Al cerrar cada fase actualiza el registro con los archivos afectados, comprobaciones, límites y siguiente paso. Solo el usuario declara reutilizable un objeto. Respeta las referencias locales y la separación del estudio respecto al Aula.
+Consulta [la arquitectura](docs/arquitectura.md) para las decisiones técnicas generales del proyecto. Solo el usuario declara reutilizable un objeto. Respeta las referencias locales y la separación del estudio respecto al Aula.
 
 Para revisar piezas o aplicar comentarios, lee [estudio/AGENTS.md](estudio/AGENTS.md). El [Estudio de piezas](estudio/README.md) se ejecuta en local y queda fuera de la navegación pública.
 

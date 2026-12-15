@@ -1,6 +1,6 @@
 # Desarrollo y validación
 
-> MetroEdu 2.0. Consultar [migración](migracion.md), [Trenes](trenes-3d.md) y [Biblioteca](biblioteca-3d.md). Las descripciones del inicio en catálogo, las cotas y los selectores 2D corresponden a versiones anteriores.
+> Consultar [la arquitectura](arquitectura.md), [Trenes](trenes-3d.md) y [Biblioteca](biblioteca-3d.md). Las descripciones del inicio en catálogo, las cotas y los selectores 2D corresponden a versiones anteriores.
 
 ## Estructura y desarrollo
 
