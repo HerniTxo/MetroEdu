@@ -5,6 +5,7 @@ import { crearCatalogo } from './catalogo.mjs';
 import { configurarBusquedaTermicos } from './buscar-termicos.mjs';
 
 const $ = id => document.getElementById(id);
+const CAMARAS = new Set(['libre','izquierdo','derecho','arriba','abajo','frente','final']);
 const consulta = new URL(import.meta.url).search;
 function boton(texto, accion, activo) {
   const b = document.createElement('button');
@@ -22,16 +23,34 @@ function texto(tag, valor) {
 async function iniciar() {
   const [datos,fichas] = await Promise.all([leerContenido('trenes'),leerContenido('biblioteca')]);
   const catalogo = crearCatalogo(datos,fichas);
-  for (const u of catalogo.unidades.values())
-    $('unidad').add(new Option(`UT ${u.serie} · ${u.coches.length} coches`,u.id));
   let unidad, coche, seleccion, turno=0;
+  let serie=500, coches500=5, techoVisible=true;
   const params=new URLSearchParams(location.search);
   const legado=params.get('vista')==='2d';
   const pedida=params.get('camara');
-  const camaraInicial=['interior','pared-izquierdo','pared-derecho'].includes(pedida)||[...$('camara').options].some(o=>o.value===pedida)?pedida:null;
+  const camaraInicial=['interior','pared-izquierdo','pared-derecho'].includes(pedida)||CAMARAS.has(pedida)?pedida:null;
   let completa=false, escenaTren, referencia;
   let cuadroPendiente;
   const armariosAbiertos=new Set();
+
+  function resolverUnidad(){
+    if(serie===550) return catalogo.unidades.get('ut550-4');
+    if(serie===600) return catalogo.unidades.get('ut600-5');
+    return catalogo.unidades.get('ut500-'+(completa?coches500:5));
+  }
+  function actualizarControles(){
+    for(const b of $('series').querySelectorAll('button'))
+      b.setAttribute('aria-pressed',Number(b.dataset.serie)===serie);
+    $('individual').setAttribute('aria-pressed',!completa);
+    $('completa').setAttribute('aria-pressed',completa);
+    for(const b of $('composicion').querySelectorAll('button'))
+      b.setAttribute('aria-pressed',Number(b.dataset.coches)===coches500);
+    const verComposicion=completa && serie===500;
+    $('semis').hidden=completa;
+    $('envolvente').hidden=completa;
+    $('composicion').hidden=!verComposicion;
+    $('barra-secundaria').hidden=completa && !verComposicion;
+  }
 
   async function verCuadroBT(armario, destino){
     const actual=turno, contexto=unidad.id, vista='3d';
@@ -58,7 +77,9 @@ async function iniciar() {
   function localizar(m,preferida,orientacion){
     const c=catalogo.coches.get(m.coche);
     const u=[preferida,...catalogo.unidades.values()].find(u=>u?.coches.some(p=>p.id===c.id));
-    $('unidad').value=u.id;
+    serie=u.serie;
+    if(u.serie===500 && preferida?.id==='ut500-4') coches500=4;
+    else if(u.serie===500 && preferida?.id==='ut500-5') coches500=5;
     completa=false;
     let ref=m.objeto==='tren-eje'?catalogo.montajes.get(m.padre):m;
     while(!ref.posicion && ref.padre && !ref.id.endsWith('-panel')) ref=catalogo.montajes.get(ref.padre);
@@ -85,9 +106,10 @@ async function iniciar() {
   }
   function elegirUnidad(numero,destino=null,orientacion=null) {
     referencia=null;
-    unidad = catalogo.unidades.get($('unidad').value);
+    unidad = resolverUnidad();
     const posicion = unidad.coches.find(p=>catalogo.coches.get(p.id).numero===numero) || unidad.coches[0];
     coche = catalogo.coches.get(posicion.id);
+    actualizarControles();
     $('semis').replaceChildren();
     for (const semi of unidad.semiunidades) {
       const grupo = document.createElement('div');
@@ -182,17 +204,15 @@ async function iniciar() {
     seleccion=elegido?.id ?? m?.id;
     $('limpiar-lienzo').hidden=!seleccion;
     if(!seleccion && armariosAbiertos.delete(anterior)) escenaTren.abrirArmario(anterior,false);
-    if(!completa && m?.interior && seleccion!==anterior && !$('envolvente').hidden){
-      const techo=$('envolvente').querySelector('[data-parte="techo"]');
-      techo.checked=false;
-      techo.onchange();
+    if(!completa && m?.interior && seleccion!==anterior){
+      aplicarTecho(false);
     }
     if (!m) actualizar(null);
     const destino=escenaTren.limites.has(seleccion)?seleccion:m?.padre;
     escenaTren.marcar(destino);
     $('aproximar').hidden=!destino;
     $('aproximar').onclick=()=>{
-      const interior=!completa && m?.modelo3d && (!m.hoja || !$('envolvente').querySelector('[data-parte="techo"]').checked);
+      const interior=!completa && m?.modelo3d && (!m.hoja || !techoVisible);
       if(interior) descubrir(m,false);
       escenaTren.enfocar(destino,interior);
     };
@@ -214,59 +234,37 @@ async function iniciar() {
     }
     for (const b of $('lista').children) b.setAttribute('aria-pressed',b.dataset.id===seleccion);
   }
+  function aplicarTecho(visible=techoVisible){
+    techoVisible=visible;
+    $('techo').setAttribute('aria-pressed',techoVisible);
+    if(!escenaTren || completa) return;
+    escenaTren.mostrar('techo',techoVisible);
+    for(const b of $('lista').querySelectorAll('[data-id]')) b.hidden=!escenaTren.visible(b.dataset.id);
+    if(seleccion && !escenaTren.visible(seleccion)) elegir3D(null);
+  }
   function descubrir(m,quitarTecho=true){
-    const opuesta=m.lado==='izquierdo'?'derecho':'izquierdo';
-    const techo=$('envolvente').querySelector('[data-parte="techo"]');
-    if(quitarTecho) techo.checked=false;
-    if(m.zona==='paredes') $('envolvente').querySelector('[data-parte="'+opuesta+'"]').checked=false;
-    techo.onchange();
+    if(quitarTecho) aplicarTecho(false);
   }
-  function configurarEnvolvente(){
-    const checks=[...$('envolvente').querySelectorAll('input')];
-    const abrir=$('abrir-coche');
-    function aplicar(){
-      for(const check of checks) escenaTren.mostrar(check.dataset.parte,check.checked);
-      for(const b of $('lista').querySelectorAll('[data-id]')) b.hidden=!escenaTren.visible(b.dataset.id);
-      if(!escenaTren.visible(seleccion)) elegir3D(null);
-      abrir.textContent=checks.every(c=>c.checked)?'Abrir coche':'Cerrar coche';
-    }
-    for(const check of checks){
-      check.checked=true;
-      check.onchange=aplicar;
-    }
-    abrir.onclick=()=>{
-      const cerrar=checks.some(c=>!c.checked);
-      for(const check of checks) check.checked=cerrar;
-      aplicar();
-    };
-    $('ver-interior').onclick=()=>{
-      checks.find(c=>c.dataset.parte==='techo').checked=false;
-      aplicar();
-      escenaTren.interior();
-    };
-    $('ver-cabina').hidden=coche.letra!=='M';
-    $('ver-cabina').onclick=()=>{
-      elegir3D(null);
-      checks.find(c=>c.dataset.parte==='techo').checked=false;
-      aplicar();
-      escenaTren.cabina();
-    };
-    aplicar();
-    const m=catalogo.montajes.get(seleccion);
-    if(m?.interior) descubrir(m);
-    $('envolvente').hidden=false;
-  }
+  $('techo').onclick=()=>aplicarTecho(!techoVisible);
+  $('ver-interior').onclick=()=>{
+    if(!escenaTren || completa) return;
+    aplicarTecho(false);
+    escenaTren.interior();
+  };
   async function verTren(actual,orientacion) {
-    $('envolvente').hidden=true;
-    $('camara').querySelector('[value="frente"]').textContent=completa?'Cabina M1':'Extremo E1';
-    $('camara').querySelector('[value="final"]').textContent=completa?'Cabina M3':'Extremo E2';
-    $('individual').setAttribute('aria-pressed',!completa);
-    $('completa').setAttribute('aria-pressed',completa);
+    actualizarControles();
     $('lienzo').textContent='Cargando modelo…';
     try {
       const {abrirEscena}=await import('./escena.mjs'+consulta);
       if (turno!==actual) return;
-      escenaTren=abrirEscena({datos,catalogo,unidad,aislado:completa?null:coche.id,elegir:elegir3D,acercar:()=>{if(!$('aproximar').hidden) $('aproximar').click();}});
+      escenaTren=abrirEscena({datos,catalogo,unidad,aislado:completa?null:coche.id,elegir:elegir3D,acercar:()=>{
+        if(completa){
+          const elegido=catalogo.coches.get(seleccion);
+          if(elegido) aislar(elegido.numero);
+          return;
+        }
+        if(!$('aproximar').hidden) $('aproximar').click();
+      }});
       const ids=completa ? unidad.coches.map(p=>p.id) :
         [...escenaTren.limites.keys()].filter(id=>catalogo.montajes.has(id));
       for (const id of ids) {
@@ -278,16 +276,21 @@ async function iniciar() {
         $('lista').append(b);
       }
       elegir3D(completa ? null : seleccion);
-      if(!completa) configurarEnvolvente();
+      if(!completa){
+        techoVisible=true;
+        const m=catalogo.montajes.get(seleccion);
+        if(m?.interior) descubrir(m);
+        else aplicarTecho(true);
+      }
       if(orientacion?.startsWith('pared-')&&!completa){
         const opuesta=orientacion==='pared-izquierdo'?'derecho':'izquierdo';
-        descubrir({zona:'paredes',lado:orientacion.slice(6)});
+        aplicarTecho(false);
         escenaTren.orientar(opuesta);
       }else if(orientacion==='interior'&&!completa){
         if(seleccion&&!cuadroPendiente)escenaTren.enfocar(seleccion,true);
         else $('ver-interior').click();
       }
-      else if(orientacion && [...$('camara').options].some(o=>o.value===orientacion)) escenaTren.orientar(orientacion);
+      else if(orientacion && CAMARAS.has(orientacion)) escenaTren.orientar(orientacion);
       if(cuadroPendiente && cuadroPendiente.armario===seleccion){
         const {destino}=cuadroPendiente;
         const armario=catalogo.montajes.get(seleccion);
@@ -330,9 +333,33 @@ async function iniciar() {
     for(const e of [$('ficha'),$('lista')])e.replaceChildren();
     return verTren(actual,orientacion);
   }
-  $('unidad').onchange=()=>elegirUnidad(coche.numero);
-  $('individual').onclick=()=>aislar(coche.numero);
-  $('completa').onclick=()=>{completa=true;seleccion=null;render();};
+  for(const b of $('series').querySelectorAll('button')){
+    b.onclick=()=>{
+      const nueva=Number(b.dataset.serie);
+      if(nueva===serie) return;
+      if(nueva===500) coches500=serie===550?4:5;
+      serie=nueva;
+      seleccion=null;
+      elegirUnidad(coche?.numero??'M1');
+    };
+  }
+  for(const b of $('composicion').querySelectorAll('button')){
+    b.onclick=()=>{
+      const cantidad=Number(b.dataset.coches);
+      if(cantidad===coches500 && completa) return;
+      coches500=cantidad;
+      elegirUnidad(coche?.numero??'M1');
+    };
+  }
+  $('individual').onclick=()=>{
+    const elegido=completa ? catalogo.coches.get(seleccion) : null;
+    aislar(elegido?.numero??coche.numero);
+  };
+  $('completa').onclick=()=>{
+    completa=true;
+    seleccion=null;
+    elegirUnidad(coche.numero);
+  };
   $('encuadrar').onclick=()=>{if(escenaTren) { elegir3D(null); escenaTren.enfocar(null); }};
   $('limpiar-lienzo').onclick=()=>{if(escenaTren) elegir3D(null);};
   $('controles').hidden=false;
@@ -340,21 +367,20 @@ async function iniciar() {
 
   const anterior=regreso();
   memoria(()=>({
-    unidad:unidad?.id,coche:coche?.numero,completa,seleccion,consulta:$('buscar-termicos').value,
+    unidad:unidad?.id,serie,coches500,coche:coche?.numero,completa,seleccion,consulta:$('buscar-termicos').value,
     lista:$('lista').scrollTop,camara:escenaTren?.guardarVista(),
-    ocultas:[...$('envolvente').querySelectorAll('input:not(:checked)')].map(e=>e.dataset.parte)
+    ocultas:techoVisible?[]:['techo']
   }));
   if(anterior?.coche&&catalogo.unidades.has(anterior.unidad)){
-    $('unidad').value=anterior.unidad;
+    serie=anterior.serie??catalogo.unidades.get(anterior.unidad).serie;
+    coches500=anterior.coches500??(anterior.unidad==='ut500-4'?4:5);
     completa=anterior.completa;
+    const verTecho=!anterior.ocultas?.includes('techo');
     $('buscar-termicos').value=anterior.consulta;
     $('buscar-termicos').dispatchEvent(new Event('input'));
     await elegirUnidad(anterior.coche,anterior.seleccion);
     if(escenaTren){
-      if(!completa){
-        for(const e of $('envolvente').querySelectorAll('input'))e.checked=!anterior.ocultas.includes(e.dataset.parte);
-        $('envolvente').querySelector('input').onchange();
-      }
+      if(!completa) aplicarTecho(verTecho);
       if(anterior.camara)escenaTren.restaurarVista(anterior.camara);
     }
     $('lista').scrollTop=anterior.lista;
@@ -376,11 +402,17 @@ async function iniciar() {
   }
   else if(catalogo.coches.has(id)){
     const c=catalogo.coches.get(id);
-    $('unidad').value=[preferida,...catalogo.unidades.values()].find(u=>u?.coches.some(p=>p.id===id)).id;
+    const u=[preferida,...catalogo.unidades.values()].find(u=>u?.coches.some(p=>p.id===id));
+    serie=u.serie;
+    if(u.serie===500 && preferida?.id==='ut500-4') coches500=4;
+    else if(u.serie===500 && preferida?.id==='ut500-5') coches500=5;
     const carga=elegirUnidad(c.numero,null,camaraInicial);
     revelarVisor3D(carga);
   } else {
-    if(preferida)$('unidad').value=preferida.id;
+    if(preferida){
+      serie=preferida.serie;
+      if(preferida.serie===500) coches500=preferida.coches.length;
+    }
     completa=params.get('alcance')==='unidad';
     elegirUnidad('M1',null,camaraInicial);
     if(id){

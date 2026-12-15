@@ -14,20 +14,20 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
       const {top,bottom}=document.querySelector('#lienzo canvas').getBoundingClientRect();
       return top>=0 && bottom<=window.innerHeight;
     });
-    for(const unidad of ['ut500-4','ut500-5','ut550-4','ut600-5']){
+    for(const [unidad,coches] of [['ut500-4',4],['ut500-5',5],['ut550-4',4],['ut600-5',5]]){
       await abrir('?unidad='+unidad+'&alcance=unidad&camara=arriba');
       await p.waitForSelector('#lienzo canvas');
-      assert.equal(await p.inputValue('#camara'),'arriba');
-      assert.equal(await p.locator('#lista button').count(),Number(unidad.at(-1)));
+      assert.equal(await p.locator('#camara').count(),0);
+      assert.equal(await p.locator('#lista button').count(),coches);
       assert.equal(await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('.svg'))),false);
     }
     await abrir('?elemento=ut600-m1&unidad=ut600-5&camara=abajo');
     await p.waitForSelector('#lienzo canvas');
-    assert.equal(await p.inputValue('#camara'),'abajo');
-    assert.equal(await p.inputValue('#unidad'),'ut600-5');
+    assert.equal(await p.getAttribute('#series [data-serie="600"]','aria-pressed'),'true');
     assert.ok(await p.isHidden('#dibujos'));
     assert.equal(await p.locator('#cotas,#cotas-pieza,#papel svg').count(),0);
-    await p.uncheck('[data-parte="techo"]');
+    await p.click('#techo');
+    assert.equal(await p.getAttribute('#techo','aria-pressed'),'false');
     await p.click('[data-id="ut600-m1-bf-m"]');
     await p.waitForTimeout(750);
     const lienzo=await p.locator('#lienzo canvas').elementHandle();
@@ -38,22 +38,19 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await p.keyboard.press('Escape');
     await p.waitForSelector('#lienzo canvas');
     assert.ok(await lienzo.evaluate(c=>c===document.querySelector('#lienzo canvas')));
-    assert.equal(await p.isChecked('[data-parte="techo"]'),false);
-    assert.equal(await p.inputValue('#camara'),'abajo');
+    assert.equal(await p.getAttribute('#techo','aria-pressed'),'false');
     assert.match(await p.innerText('#seleccion3d'),/BF-M/);
     assert.ok(anteriorTren.equals(await lienzo.screenshot()));
     await abrir('?elemento=ut600-m1-bf-m&vista=3d');
     await p.waitForSelector('#aproximar');
     await visorEnPantalla(p);
     assert.match(await p.innerText('#seleccion3d'),/BF-M/);
-    assert.equal(await p.inputValue('#camara'),'libre');
     await p.reload();
     await p.waitForSelector('#aproximar');
     await visorEnPantalla(p);
     await abrir('?elemento=ut500-n4-p2&vista=2d&unidad=ut500-5');
     await p.waitForSelector('[data-id="ut500-n4-p2"][aria-pressed="true"]');
-    assert.equal(await p.inputValue('#unidad'),'ut500-5');
-    assert.equal(await p.inputValue('#camara'),'derecho');
+    assert.equal(await p.getAttribute('#series [data-serie="500"]','aria-pressed'),'true');
     await abrir('?elemento=ut600-m1-bf-m-panel-b1');
     await p.waitForSelector('#aviso:not([hidden])');
     assert.match(await p.innerText('#aviso'),/Sin proyección/);

@@ -64,11 +64,12 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       await p.waitForTimeout(360);
       assert.ok(!antes.equals(await canvas.screenshot()));
     }
-    for(const valor of ['ut500-4','ut500-5','ut550-4','ut600-5']){
-      await p.selectOption('#unidad',valor);
+    for(const [serie,coches] of [[500,5],[500,4],[550,4],[600,5]]){
+      await p.click('#series [data-serie="'+serie+'"]');
       await p.click('#completa');
+      if(serie===500) await p.click('#composicion [data-coches="'+coches+'"]');
       await canvas.waitFor();
-      assert.equal(await p.locator('#lista button').count(),Number(valor.at(-1)));
+      assert.equal(await p.locator('#lista button').count(),coches);
       await p.click('#individual');
       await canvas.waitFor();
     }

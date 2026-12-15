@@ -22,6 +22,15 @@ Rama codex/metroedu-2. Base a4fa90a. Lee [arquitectura](arquitectura.md), [desar
 
 ## Punto de reanudación
 
+Publicación de la edición 24. Se simplificaron los controles del visor 3D en [planos.html](../planos.html), [visor.mjs](../planos/visor.mjs), [escena.mjs](../planos/escena.mjs) y [visor.css](../planos/visor.css) a dos filas compactas adaptadas también al ancho móvil (`360 px` y `375 px`):
+
+- Se retiraron el selector desplegable de cámara (siempre cámara libre), el desplegable de unidad y los controles de abrir coche, ver cabina, pared izquierda y pared derecha.
+- La primera fila muestra las series `500`, `550` y `600` y el cambio `Coche` / `Unidad`. La segunda fila muestra en vista `Coche` las dos semiunidades (`5` coches en `500` y `600`, `4` en `550`) junto a `Techo` e `Interior`; en vista `Unidad`, la `500` muestra `4 coches` / `5 coches` (arranca en `5` y recuerda `4` al venir de `550` o `5` al venir de `600`) y se oculta la segunda fila en `550` y `600`.
+- En `Unidad`, un doble toque o doble clic sobre un coche abre su vista individual. El botón `Techo` oculta o muestra la cubierta sin mover la cámara, e `Interior` oculta el techo y sitúa la cámara en la vista interior.
+- Archivos afectados: `planos.html`, `planos/visor.mjs`, `planos/escena.mjs`, `planos/visor.css`, `tests/trenes.cjs`, `tests/planos-web.cjs`, `tests/navegacion.cjs`, `tests/validacion.cjs`, `tests/busqueda-web.cjs`, `buscar.html`, `catalogo.html`, `documentacion.html`, `revisiones.html`, `manual/index.html`, `edicion.js` y `docs/migracion.md`. Sigue pendiente la aceptación en un móvil físico.
+
+## Entregas anteriores
+
 Publicación de la edición 23. Incluye la validación automatizada de la fase 12 y el ajuste del visor en 29a9891. Las puertas comparten el material iluminado de la carrocería. El acercamiento comprueba también los bordes de puertas y armarios BT y oculta los detalles de los conjuntos que tapan la vista. Pasaron las pruebas del generador, validación, trenes y navegación. Sigue pendiente la aceptación en un móvil físico.
 
 
@@ -31,8 +40,6 @@ Fase 12 · 14/12/2026. Se validó [GitHub Pages](https://hernitxo.github.io/Metr
 - Se alternó Unidad completa y Coche seis veces. Tras dos fotogramas y recolección de basura por ciclo, Runtime.getHeapUsage.usedSize en MiB dio 7,4 / 7,7 / 7,8 / 7,9 / 8 / 8 en escritorio y 7,5 / 7,7 / 7,9 / 8 / 8 / 8 en móvil emulado. La medición cubre el heap JS. Queda por medir la memoria GPU real.
 - Se guardó la edición pública en un perfil temporal y se recargó el visor 3D con la red desactivada. tests/instalacion.cjs limita la cuota de Chromium al uso actual más 1 KiB, verifica el catálogo anterior sin red y comprueba el aplazamiento de la activación cuando hay otra pestaña abierta.
 - ADB no detectó dispositivos. Para cerrar la aceptación física, instalar en un teléfono, reiniciar sin red y probar giro, pellizco, selección interior, cuadro BT y regreso al manual. Registrar dispositivo y navegador. Sigue abierta la incidencia de ceros iniciales.
-
-## Entregas anteriores
 
 Publicación de MetroEdu 2.0 preparada el 14/12/2026 en la edición web 22. [GitHub Pages](https://hernitxo.github.io/MetroEdu/). La fase 12 sigue pendiente. Se registra [la incidencia de los ceros iniciales](../revisiones.html#ceros-iniciales-termicos). El manual cita 06Q08, registrado como 6Q08 en el catálogo, y hay otros casos por revisar.
 

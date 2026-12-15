@@ -47,19 +47,15 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     await p.selectOption('#lamina','7');
     await p.getByRole('button',{name:'Abrir tren en 3D'}).tap();
     await p.waitForSelector('#lienzo canvas');
-    assert.equal(await p.inputValue('#camara'),'arriba');
+    assert.equal(await p.locator('#camara').count(),0);
     for(const modelo of Object.values(datos.cars)){
       const serie=modelo.is_600?600:500;
-      await p.selectOption('#unidad','ut'+serie+'-5');
+      await p.locator('#series [data-serie="'+serie+'"]').tap();
       const numero={M:'M1',N:'N2',R:'R5'}[modelo.car_type];
       await p.getByRole('button',{name:numero,exact:true}).tap();
       const id='ut'+serie+'-'+numero.toLowerCase();
       await p.locator('[data-id="'+id+'-p1"]').tap();
       assert.match(await p.innerText('#ficha'),new RegExp(numero+' · Semiunidad'));
-      for(const camara of ['izquierdo','derecho','arriba','abajo','frente','final']){
-        await p.selectOption('#camara',camara);
-        assert.equal(await p.inputValue('#camara'),camara);
-      }
       if(numero==='R5'){
         await p.locator('[data-id="'+id+'-bf-r"]').tap();
         assert.match(await p.innerText('#ficha'),/Bloque de freno R/);

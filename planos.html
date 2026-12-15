@@ -6,10 +6,10 @@
 <link rel="apple-touch-icon" href="./metro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Planos y trenes · Aula Técnica</title>
-<script type="module" src="./barra-version.mjs?v=23"></script>
-<script src="theme.js?v=23"></script>
-<link rel="stylesheet" href="styles.css?v=23">
-<link rel="stylesheet" href="planos/visor.css?v=23">
+<script type="module" src="./barra-version.mjs?v=24"></script>
+<script src="theme.js?v=24"></script>
+<link rel="stylesheet" href="styles.css?v=24">
+<link rel="stylesheet" href="planos/visor.css?v=24">
 </head>
 <body>
 <main>
@@ -22,28 +22,18 @@
 <p id="cuenta-termicos" role="status" hidden></p>
 <ul id="resultados-termicos" hidden></ul>
 </section>
-<section class="card tren" id="tren" aria-label="Composición">
-<label>Unidad<select id="unidad"></select></label>
-<div id="semis"></div>
-</section>
-<div class="espacio">
 <section class="card plano" aria-label="Visor de planos">
 <div id="visor-tren" hidden>
-<div class="barra">
-<div class="grupo"><button id="individual">Coche</button><button id="completa">Unidad completa</button></div>
-<select id="camara" aria-label="Cámara 3D">
-<option value="libre">Vista libre</option><option value="izquierdo">Lado izquierdo</option>
-<option value="derecho">Lado derecho</option><option value="arriba">Cubierta</option>
-<option value="abajo">Bajos</option><option value="frente">Extremo E1</option>
-<option value="final">Extremo E2</option>
-</select></div>
-<div id="envolvente" class="barra" role="group" aria-label="Partes visibles del coche" hidden>
-<button id="abrir-coche">Abrir coche</button>
-<label><input type="checkbox" data-parte="techo" checked> Techo</label>
-<label><input type="checkbox" data-parte="izquierdo" checked> Pared izquierda</label>
-<label><input type="checkbox" data-parte="derecho" checked> Pared derecha</label>
-<button id="ver-interior">Vista interior</button>
-<button id="ver-cabina" hidden>Ver cabina</button>
+<div class="controles-visor">
+<div id="barra-principal" class="barra-fila">
+<div id="series" class="grupo" role="group" aria-label="Serie"><button type="button" data-serie="500">500</button><button type="button" data-serie="550">550</button><button type="button" data-serie="600">600</button></div>
+<div id="alcance" class="grupo" role="group" aria-label="Vista"><button id="individual" type="button">Coche</button><button id="completa" type="button" aria-label="Unidad completa" title="Unidad completa">Unidad</button></div>
+</div>
+<div id="barra-secundaria" class="barra-fila">
+<div id="semis" role="group" aria-label="Coches"></div>
+<div id="envolvente" class="grupo" role="group" aria-label="Interior del coche"><button id="techo" type="button" data-parte="techo" aria-pressed="true" aria-label="Techo" title="Mostrar u ocultar techo"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9c3-3 13-3 16 0"/><rect x="4" y="13" width="16" height="6" rx="1.5"/></svg><span>Techo</span></button><button id="ver-interior" type="button" aria-label="Vista interior" title="Vista interior"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.8"/></svg><span>Interior</span></button></div>
+<div id="composicion" class="grupo" role="group" aria-label="Composición UT 500" hidden><button type="button" data-coches="4">4 coches</button><button type="button" data-coches="5">5 coches</button></div>
+</div>
 </div>
 <div class="superficie-visor"><div id="lienzo"></div>
 <button id="limpiar-lienzo" class="limpiar-seleccion" type="button" aria-label="Quitar selección" title="Quitar selección" hidden>×</button>
@@ -90,5 +80,5 @@
 <a id="enlace-bt">Enlace al cuadro</a>
 </section>
 </dialog>
-<script type="module" src="planos/visor.mjs?v=23"></script>
+<script type="module" src="planos/visor.mjs?v=24"></script>
 </body></html>

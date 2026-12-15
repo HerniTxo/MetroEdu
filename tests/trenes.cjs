@@ -12,21 +12,25 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     const canvas=p.locator('#lienzo canvas');
     await canvas.waitFor();
     await p.waitForFunction(()=>document.querySelector('#lienzo canvas').width>300);
-    await p.click('[data-id="ut600-n4-p1"]');
-    await p.uncheck('[data-parte="derecho"]');
+    assert.equal(await p.locator('#camara,#abrir-coche,#ver-cabina,[data-parte="izquierdo"],[data-parte="derecho"],#unidad').count(),0);
+    assert.deepEqual(await p.locator('#series button').allInnerTexts(),['500','550','600']);
+    await p.click('[data-id="ut600-n4-71a02"]');
     assert.ok(await p.isVisible('#aproximar'));
-    assert.ok(await p.isHidden('[data-id="ut600-n4-p2"]'));
-    await p.uncheck('[data-parte="izquierdo"]');
+    const antesTecho=await canvas.screenshot();
+    await p.click('#techo');
+    assert.equal(await p.getAttribute('#techo','aria-pressed'),'false');
+    assert.ok(await p.isHidden('[data-id="ut600-n4-71a02"]'));
     assert.ok(await p.isHidden('#aproximar'));
-    await p.click('#abrir-coche');
+    assert.ok(!antesTecho.equals(await canvas.screenshot()));
+    await p.click('#techo');
+    assert.equal(await p.getAttribute('#techo','aria-pressed'),'true');
+    assert.ok(await p.isVisible('[data-id="ut600-n4-71a02"]'));
     await p.click('#ver-interior');
-    assert.ok(!await p.isChecked('[data-parte="techo"]'));
-    assert.ok(await p.isChecked('[data-parte="izquierdo"]'));
-    await p.click('#abrir-coche');
+    assert.equal(await p.getAttribute('#techo','aria-pressed'),'false');
+    await p.click('#techo');
     await p.click('#encuadrar');
     await p.waitForTimeout(900);
     await p.evaluate(async()=>{
-      const { WebGLRenderer }=await import('./vendor/three/three.module.min.js');
       // Three.js define render en cada instancia. Leer la proyección de la cámara ortográfica.
       window.escalas=[];
       const { OrthographicCamera }=await import('./vendor/three/three.module.min.js');
@@ -38,8 +42,6 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     });
     await canvas.press('ArrowRight');
     await p.waitForTimeout(300);
-    await p.selectOption('#camara','frente');
-    await p.waitForTimeout(700);
     const escalas=await p.evaluate(()=>window.escalas);
     assert.ok(escalas.length>2 && escalas.every(v=>Math.abs(v-escalas[0])<1e-8));
     await p.locator('[data-id="ut600-n4-bf-n"]').click();
@@ -56,12 +58,10 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     const zoom=await p.evaluate(()=>window.escalas);
     assert.ok(zoom.some(v=>v<escalas[0] && v>zoom.at(-1)));
     assert.ok(!fijo.equals(await canvas.screenshot()));
-    assert.equal(await p.inputValue('#camara'),'abajo');
     assert.equal(await p.innerText('#seleccion3d'),'Bloque de freno N · BF-N');
     await p.goto(url.href+'?elemento=ut600-r5-bf-r&vista=2d');
     await p.waitForSelector('[data-id="ut600-r5-bf-r"][aria-pressed="true"]');
     assert.match(await p.innerText('#seleccion3d'),/Bloque de freno R/);
-    assert.equal(await p.inputValue('#camara'),'abajo');
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.click('[data-id="ut600-r5-p1"]');
     await p.click('#aproximar');
@@ -73,27 +73,65 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await p.click('[data-id="ut600-r5-bf-r"]');
     await p.click('#aproximar');
     await canvas.press('ArrowLeft');
-    assert.equal(await p.inputValue('#camara'),'libre');
+    // Reglas de serie, coches visibles y memoria entre 550, 600 y 500.
+    for(const [serie,coches] of [[500,['M1','N2','R5','N4','M3']],[550,['M1','N2','N4','M3']],[600,['M1','N2','R5','N4','M3']]]){
+      await p.click('#series [data-serie="'+serie+'"]');
+      await canvas.waitFor();
+      assert.deepEqual(await p.locator('#semis .semi span').allInnerTexts(),['Semiunidad 1','Semiunidad 2']);
+      assert.deepEqual(await p.locator('#semis button').allInnerTexts(),coches);
+    }
     await p.click('#completa');
     await canvas.waitFor();
-    await canvas.click();
-    await p.getByText('Aislar coche').click();
-    await p.waitForSelector('[data-id="ut600-r5-bf-r"]');
-    assert.match(await p.innerText('#ficha'),/Coche R5/);
-    await p.selectOption('#camara','arriba');
+    assert.ok(await p.isHidden('#barra-secundaria'));
+    await p.click('#series [data-serie="500"]');
+    await canvas.waitFor();
+    assert.equal(await p.locator('#lista button').count(),5);
+    assert.ok(await p.isVisible('#composicion'));
+    await p.click('#series [data-serie="550"]');
+    await canvas.waitFor();
+    assert.ok(await p.isHidden('#barra-secundaria'));
+    await p.click('#series [data-serie="500"]');
+    await canvas.waitFor();
+    assert.equal(await p.locator('#lista button').count(),4);
+    await p.click('#individual');
+    await canvas.waitFor();
+    assert.deepEqual(await p.locator('#semis button').allInnerTexts(),['M1','N2','R5','N4','M3']);
+    await p.click('#completa');
+    await canvas.waitFor();
+    assert.equal(await p.locator('#lista button').count(),4);
+    // Doble clic en unidad completa abre la vista individual del coche pulsado.
+    await canvas.dblclick();
+    await p.waitForSelector('#individual[aria-pressed="true"]');
+    await p.waitForSelector('#ficha h2');
+    assert.match(await p.innerText('#ficha'),/Coche /);
     const antes=await canvas.screenshot();
     await canvas.press('ArrowDown');
     assert.ok(!antes.equals(await canvas.screenshot()));
-    await p.setViewportSize({width:375,height:812});
-    await p.click('#completa');
-    await canvas.waitFor();
-    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    // Comprobar las dos filas compactas en móvil sin desbordamiento ni saltos de línea.
+    for(const ancho of [360,375]){
+      await p.setViewportSize({width:ancho,height:812});
+      await p.click('#series [data-serie="500"]');
+      await p.click('#individual');
+      await canvas.waitFor();
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      for(const fila of ['#barra-principal','#barra-secundaria']){
+        const ok=await p.locator(fila+' button:visible').evaluateAll(btns=>{
+          const tops=btns.map(b=>b.getBoundingClientRect().top);
+          const rights=btns.map(b=>b.getBoundingClientRect().right);
+          const card=btns[0].closest('.controles-visor').getBoundingClientRect();
+          return btns.length>0 && Math.max(...tops)-Math.min(...tops)<=6 && Math.max(...rights)<=card.right+1;
+        });
+        assert.ok(ok,'La fila '+fila+' debe caber en una línea en ancho '+ancho);
+      }
+      await p.click('#completa');
+      await canvas.waitFor();
+      assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    }
     for(const [serie,hoja] of [[500,'e1'],[550,'e1'],[600,'e2']]){
       const id='ut'+serie+'-m1-apertura-p1-'+hoja;
       await p.goto(url.href+'?elemento='+id+'&vista=2d');
       await p.waitForSelector('[data-id="'+id+'"][aria-pressed="true"]');
-      assert.equal(await p.isChecked('[data-parte="derecho"]'),false);
-      await p.click('#ver-cabina');
+      assert.equal(await p.getAttribute('#techo','aria-pressed'),'false');
       await p.click('[data-id="ut'+serie+'-m1-pupitre"]');
       await p.click('[data-id="'+id+'"]');
       assert.equal(await p.getAttribute('[data-id="'+id+'"]','aria-pressed'),'true');
@@ -281,6 +319,32 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     });
     assert.ok(camDer.despues.cx<camDer.antes.cx || camDer.despues.cx<resEscena.pan.cx);
     assert.ok(camDer.despues.cy>resEscena.pan.cy);
+    const camTechoAntes=await p.evaluate(()=>{
+      const ultima=window.camaras.at(-1);
+      window.camaras=[];
+      return ultima;
+    });
+    await p.click('#techo');
+    await p.waitForTimeout(150);
+    const camTechoDespues=await p.evaluate(()=>window.camaras.at(-1));
+    assert.ok(camTechoDespues && Math.abs(camTechoDespues.w-camTechoAntes.w)<1e-6 &&
+      Math.abs(camTechoDespues.cx-camTechoAntes.cx)<1e-6 && Math.abs(camTechoDespues.cy-camTechoAntes.cy)<1e-6,
+      'Techo no debe mover la cámara');
+    await p.click('#completa');
+    await canvas.waitFor();
+    await p.evaluate(()=>window.esperarFrame());
+    await p.evaluate(async()=>{
+      const c=document.querySelector('#lienzo canvas');
+      const r=c.getBoundingClientRect();
+      const x=r.left+r.width/2, y=r.top+r.height/2;
+      window.enviarToque(c,'touchstart',[[8,x,y]]);
+      window.enviarToque(c,'touchend',[],[[8,x,y]]);
+      window.enviarToque(c,'touchstart',[[9,x,y]]);
+      window.enviarToque(c,'touchend',[],[[9,x,y]]);
+    });
+    await p.waitForSelector('#individual[aria-pressed="true"]');
+    await p.waitForSelector('#ficha h2');
+    assert.match(await p.innerText('#ficha'),/Coche /);
     const medidas=await p.evaluate(async()=>{
       const T=await import('./vendor/three/three.module.min.js');
       const {crearCatalogo}=await import('./planos/catalogo.mjs');
