@@ -7,6 +7,7 @@ body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.45 system-ui}
 header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 header{height:60px;background:var(--panel);padding:0 18px;border-bottom:1px solid var(--line);gap:14px}
 strong{font-size:19px;color:var(--accent)}
+#home{text-decoration:none}
 #pending,#notes{margin-left:auto}
 main{display:grid;grid-template-columns:244px minmax(0,1fr) 294px;height:calc(100dvh - 60px)}
 aside,section{padding:16px;min-width:0;overflow:auto}

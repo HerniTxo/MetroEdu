@@ -4,18 +4,43 @@ import {modeloPuerta} from '../planos/modelos-puerta.mjs';
 import {crearCatalogo} from '../planos/catalogo.mjs';
 import {anclaje} from '../planos/generador.mjs';
 import * as viewer from './visor.mjs';
+import {
+  cargarEncuadresLocales, cargarNotasNavegador, escribirNotaCarpeta,
+  guardarCarpeta, guardarEncuadreLocal, guardarNotaNavegador,
+  leerCarpetaGuardada, leerNotasCarpeta
+} from './almacen.mjs';
 
 const $=id=>document.getElementById(id);
 const form=document.querySelector('form');
 const stage=$('stage');
 const json=async url=>(await fetch(url,{cache:'no-store'})).json();
-const [initialVersion,initialNotes]=await json('/version');
-const [data,library,notes]=await Promise.all([
-  leerContenido('trenes',{cache:'no-store'}),
-  leerContenido('biblioteca',{cache:'no-store'}),
-  json('/notas')
+async function detectarServidor(){
+  try{
+    const r=await fetch('/version',{cache:'no-store'});
+    if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return await r.json();
+  }catch{}
+  return null;
+}
+const versionServidor=await detectarServidor();
+const servidor=!!versionServidor;
+const [initialVersion,initialNotes]=versionServidor??[null,null];
+const [data,library]=await Promise.all([
+  leerContenido('trenes',{cache:servidor?'no-store':'default'}),
+  leerContenido('biblioteca',{cache:servidor?'no-store':'default'})
 ]);
-let frames=await leerContenido('encuadres',{cache:'no-store'});
+const baseFrames=await leerContenido('encuadres',{cache:servidor?'no-store':'default'});
+let frames=servidor?baseFrames:cargarEncuadresLocales(baseFrames);
+let carpeta=null;
+const notes=servidor?await json('/notas'):await (async()=>{
+  if('showDirectoryPicker' in window){
+    const guardada=await leerCarpetaGuardada();
+    if(guardada&&await guardada.queryPermission({mode:'readwrite'})==='granted'){
+      carpeta=guardada;
+      return await leerNotasCarpeta(carpeta);
+    }
+  }
+  return await cargarNotasNavegador();
+})();
 const cat=crearCatalogo(data,library);
 const objects=new Map(library.map(f=>[f.id,f]));
 for(const c of cat.coches.values()) $('car').add(new Option('UT '+c.serie+' · '+c.numero,c.id));
@@ -62,6 +87,12 @@ async function saveFrame(remove){
     return status('Elige la cara que estás viendo antes de guardar.');
   }
   try{
+    if(!servidor){
+      frames=guardarEncuadreLocal(baseFrames,clave,vista);
+      restoreFrame();
+      status(remove?'Encuadre original restaurado':'Encuadre guardado en este navegador');
+      return;
+    }
     const response=await fetch('/encuadre',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({clave,vista,anterior:frames[clave]??null})});
     if(!response.ok)throw Error('Revisa el encuadre y recarga para comprobar la versión guardada.');
@@ -326,9 +357,16 @@ document.onkeydown=e=>{
   if(e.key==='Escape'&&form.hidden){panel();tool='';mark(null)}
 };
 async function save(note){
-  const res=await fetch('/notas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(note)});
-  if(!res.ok)throw Error(res.status===409?'Revisión modificada. Recarga para ver los cambios.':'No se pudo guardar. Comprueba el tamaño de la imagen.');
-  const saved=await res.json();
+  let saved;
+  if(servidor){
+    const res=await fetch('/notas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(note)});
+    if(!res.ok)throw Error(res.status===409?'Revisión modificada. Recarga para ver los cambios.':'No se pudo guardar. Comprueba el tamaño de la imagen.');
+    saved=await res.json();
+  }else{
+    saved={...note,revision:(note.revision??0)+1};
+    await guardarNotaNavegador(saved);
+    if(carpeta) await escribirNotaCarpeta(carpeta,saved);
+  }
   const index=notes.findIndex(n=>n.id===saved.id);
   if(index<0)notes.push(saved);else notes[index]=saved;
   renderNotes();
@@ -400,9 +438,44 @@ $('close').onclick=()=>document.querySelector('dialog').close();
 const [id,requested]=location.hash.slice(1).split('/');
 const initial=objects.get(id)||library[1];
 // Los enlaces históricos 2D siguen siendo válidos para las revisiones anteriores.
+async function activarCarpeta(elegirNueva=false){
+  try{
+    let handle=elegirNueva?null:await leerCarpetaGuardada();
+    if(handle){
+      const perm=await handle.requestPermission({mode:'readwrite'});
+      if(perm!=='granted')handle=null;
+    }
+    if(!handle){
+      handle=await window.showDirectoryPicker({id:'metroedu-estudio',mode:'readwrite'});
+      await guardarCarpeta(handle);
+    }
+    carpeta=handle;
+    const leidas=await leerNotasCarpeta(carpeta);
+    notes.splice(0,notes.length,...leidas);
+    for(const n of leidas)await guardarNotaNavegador(n);
+    $('folder').textContent='Carpeta conectada';
+    pressed($('folder'),true);
+    renderNotes();
+    status('Carpeta local conectada ('+leidas.length+' notas)');
+  }catch(error){
+    if(error?.name!=='AbortError')status('No se pudo abrir la carpeta local.');
+  }
+}
+if(!servidor&&'showDirectoryPicker' in window){
+  const btn=$('folder');
+  btn.hidden=false;
+  if(carpeta){
+    btn.textContent='Carpeta conectada';
+    pressed(btn,true);
+  }else if(await leerCarpetaGuardada()){
+    btn.textContent='Reconectar carpeta';
+  }
+  btn.onclick=()=>activarCarpeta(!!carpeta);
+}
 await openItem(initial,modes(initial).includes(requested)||requested==='2D'?requested:undefined);
 let notesVersion=initialNotes;
 async function refresh(){
+  if(!servidor)return;
   try{
     const [current,changes]=await json('/version');
     if(current!==initialVersion){
@@ -424,4 +497,4 @@ async function refresh(){
   setTimeout(refresh,1200);
 }
 window.addEventListener('pageshow',event=>{if(event.persisted&&form.hidden)location.reload()});
-setTimeout(refresh,1200);
+if(servidor)setTimeout(refresh,1200);

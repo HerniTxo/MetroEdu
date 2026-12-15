@@ -15,6 +15,9 @@ export function cabecera(){
   marca.textContent='MetroEdu';
   marca.style.userSelect='none';
   marca.style.webkitUserSelect='none';
+  const raiz=new URL('.',import.meta.url);
+  const actual=location.pathname.replace(/index\.html$/,'');
+  const prefijo=actual===raiz.pathname+'manual/'?'../':'./';
   let espera;
   const cancelar=()=>{clearTimeout(espera);espera=null;};
   marca.addEventListener('pointerdown',e=>{
@@ -22,15 +25,12 @@ export function cabecera(){
     cancelar();
     espera=setTimeout(()=>{
       espera=null;
-      location.href='http://127.0.0.1:3100/';
+      location.href=prefijo+'estudio/';
     },650);
   });
   for(const tipo of ['pointerup','pointercancel','pointerleave'])marca.addEventListener(tipo,cancelar);
   marca.addEventListener('contextmenu',e=>e.preventDefault());
   nav.append(marca);
-  const raiz=new URL('.',import.meta.url);
-  const actual=location.pathname.replace(/index\.html$/,'');
-  const prefijo=actual===raiz.pathname+'manual/'?'../':'./';
   for(const [ruta,nombre,id] of destinos){
     const enlace=document.createElement('a');
     enlace.id=id;
