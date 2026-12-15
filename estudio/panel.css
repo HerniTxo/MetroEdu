@@ -8,8 +8,10 @@ header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 header{height:60px;background:var(--panel);padding:0 18px;border-bottom:1px solid var(--line);gap:14px}
 strong{font-size:19px;color:var(--accent)}
 #home{text-decoration:none}
-#pending,#notes{margin-left:auto}
-main{display:grid;grid-template-columns:244px minmax(0,1fr) 294px;height:calc(100dvh - 60px)}
+#editMode,#notes{margin-left:auto}
+#pending{margin-left:0}
+main{display:grid;grid-template-columns:244px minmax(0,1fr);height:calc(100dvh - 60px)}
+body.editing main{grid-template-columns:244px minmax(0,1fr) 294px}
 aside,section{padding:16px;min-width:0;overflow:auto}
 aside{background:var(--panel);border-inline:1px solid var(--line)}
 section{display:flex;flex-direction:column;gap:9px}
@@ -37,9 +39,10 @@ dialog{background:var(--panel);color:inherit;width:94vw;border:0;border-radius:1
 figure{margin:0;flex:1;min-width:230px}
 img{width:100%;max-height:76vh;object-fit:contain}
 [hidden],#browse,#notes{display:none!important}
+body:not(.editing) :is(#review,#pending,#notes,#point,#area,#general,#saveFrame,#defaultFrame){display:none!important}
 @media(max-width:1000px){
-main{display:block}section{height:100%;padding:9px}
-#browse,#notes{display:block!important}
+main,body.editing main{display:block}section{height:100%;padding:9px}
+#browse,body.editing #notes{display:block!important}
 aside{display:none;position:fixed;inset:60px 0 0;z-index:3}
 aside.open{display:block}
 header span{display:none}

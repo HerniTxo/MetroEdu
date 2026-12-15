@@ -4,10 +4,11 @@
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="apple-touch-icon" href="./metro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
-<script src="./theme.js?v=26"></script>
+<script>if(window.self!==window.top||location.search.includes('embed=1'))document.documentElement.classList.add('embed')</script>
+<script src="./theme.js?v=27"></script>
 <title>Catálogo de elementos · Aula Técnica</title>
-<script type="module" src="./barra-version.mjs?v=26"></script>
-<link rel="stylesheet" href="./styles.css?v=26">
+<script type="module" src="./barra-version.mjs?v=27"></script>
+<link rel="stylesheet" href="./styles.css?v=27">
 <style>
 main{max-width:850px;margin:auto;padding:24px 16px}
 a,small{color:var(--accent)}
@@ -91,9 +92,11 @@ nav:has(.opciones){align-items:end}
 #vista[role=button]{touch-action:none}
 button{transition:background-color 300ms,color 300ms,box-shadow 300ms}
 button:active:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
+html.embed h1,html.embed label:has(#lista),html.embed main>label{display:none}
+html.embed main{padding:8px}
 </style>
 <div class="barra-version" role="region" aria-label="Versión de la web">
-<div><span>Última actualización: <time id="fecha-version" datetime="2026-12-15T09:04:00+01:00">15/12/2026 09:04</time></span><button id="recargar-web" type="button" title="Recargar sin caché">Actualizar</button></div>
+<div><span>Última actualización: <time id="fecha-version" datetime="2026-12-15T09:26:00+01:00">15/12/2026 09:26</time></span><button id="recargar-web" type="button" title="Recargar sin caché">Actualizar</button></div>
 </div>
 
 <main>
@@ -192,5 +195,5 @@ button:active:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=26"></script>
+<script type="module" src="./catalogo.js?v=27"></script>
 </html>

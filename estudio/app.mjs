@@ -4,11 +4,6 @@ import {modeloPuerta} from '../planos/modelos-puerta.mjs';
 import {crearCatalogo} from '../planos/catalogo.mjs';
 import {anclaje} from '../planos/generador.mjs';
 import * as viewer from './visor.mjs';
-import {
-  cargarEncuadresLocales, cargarNotasNavegador, escribirNotaCarpeta,
-  guardarCarpeta, guardarEncuadreLocal, guardarNotaNavegador,
-  leerCarpetaGuardada, leerNotasCarpeta
-} from './almacen.mjs';
 
 const $=id=>document.getElementById(id);
 const form=document.querySelector('form');
@@ -28,19 +23,9 @@ const [data,library]=await Promise.all([
   leerContenido('trenes',{cache:servidor?'no-store':'default'}),
   leerContenido('biblioteca',{cache:servidor?'no-store':'default'})
 ]);
-const baseFrames=await leerContenido('encuadres',{cache:servidor?'no-store':'default'});
-let frames=servidor?baseFrames:cargarEncuadresLocales(baseFrames);
-let carpeta=null;
-const notes=servidor?await json('/notas'):await (async()=>{
-  if('showDirectoryPicker' in window){
-    const guardada=await leerCarpetaGuardada();
-    if(guardada&&await guardada.queryPermission({mode:'readwrite'})==='granted'){
-      carpeta=guardada;
-      return await leerNotasCarpeta(carpeta);
-    }
-  }
-  return await cargarNotasNavegador();
-})();
+let frames=await leerContenido('encuadres',{cache:servidor?'no-store':'default'});
+const notes=[];
+let editing=false;
 const cat=crearCatalogo(data,library);
 const objects=new Map(library.map(f=>[f.id,f]));
 for(const c of cat.coches.values()) $('car').add(new Option('UT '+c.serie+' · '+c.numero,c.id));
@@ -79,6 +64,7 @@ $('side').onchange=()=>{
   time(progreso);
 };
 async function saveFrame(remove){
+  if(!servidor||!editing)return;
   const clave=frameKey();
   const {yaw,pitch,zoom,x,y}=viewer.view;
   const angle=yaw-orientation();
@@ -87,12 +73,6 @@ async function saveFrame(remove){
     return status('Elige la cara que estás viendo antes de guardar.');
   }
   try{
-    if(!servidor){
-      frames=guardarEncuadreLocal(baseFrames,clave,vista);
-      restoreFrame();
-      status(remove?'Encuadre original restaurado':'Encuadre guardado en este navegador');
-      return;
-    }
     const response=await fetch('/encuadre',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({clave,vista,anterior:frames[clave]??null})});
     if(!response.ok)throw Error('Revisa el encuadre y recarga para comprobar la versión guardada.');
@@ -238,7 +218,7 @@ async function openItem(f,next=modes(f)[0],note){
     $('time').setAttribute('aria-label','Progreso de la acción');
     $('track').textContent=viewer.movement()==='pulsador'?'Pulsador':viewer.movement()==='metacrilato'?'Tapa':'Puerta';
     for(const id of ['fit','point','area'])$(id).hidden=mode==='Prueba';
-    $('frames').hidden=mode!=='3D';
+    $('frames').hidden=mode!=='3D'||(!editing&&!f.pulsador);
     $('side').hidden=!f.pulsador;
     $('side').value=note?.cara||'exterior';
     if(mode==='3D')restoreFrame();
@@ -357,16 +337,10 @@ document.onkeydown=e=>{
   if(e.key==='Escape'&&form.hidden){panel();tool='';mark(null)}
 };
 async function save(note){
-  let saved;
-  if(servidor){
-    const res=await fetch('/notas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(note)});
-    if(!res.ok)throw Error(res.status===409?'Revisión modificada. Recarga para ver los cambios.':'No se pudo guardar. Comprueba el tamaño de la imagen.');
-    saved=await res.json();
-  }else{
-    saved={...note,revision:(note.revision??0)+1};
-    await guardarNotaNavegador(saved);
-    if(carpeta) await escribirNotaCarpeta(carpeta,saved);
-  }
+  if(!servidor)return;
+  const res=await fetch('/notas',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(note)});
+  if(!res.ok)throw Error(res.status===409?'Revisión modificada. Recarga para ver los cambios.':'No se pudo guardar. Comprueba el tamaño de la imagen.');
+  const saved=await res.json();
   const index=notes.findIndex(n=>n.id===saved.id);
   if(index<0)notes.push(saved);else notes[index]=saved;
   renderNotes();
@@ -438,39 +412,31 @@ $('close').onclick=()=>document.querySelector('dialog').close();
 const [id,requested]=location.hash.slice(1).split('/');
 const initial=objects.get(id)||library[1];
 // Los enlaces históricos 2D siguen siendo válidos para las revisiones anteriores.
-async function activarCarpeta(elegirNueva=false){
-  try{
-    let handle=elegirNueva?null:await leerCarpetaGuardada();
-    if(handle){
-      const perm=await handle.requestPermission({mode:'readwrite'});
-      if(perm!=='granted')handle=null;
-    }
-    if(!handle){
-      handle=await window.showDirectoryPicker({id:'metroedu-estudio',mode:'readwrite'});
-      await guardarCarpeta(handle);
-    }
-    carpeta=handle;
-    const leidas=await leerNotasCarpeta(carpeta);
-    notes.splice(0,notes.length,...leidas);
-    for(const n of leidas)await guardarNotaNavegador(n);
-    $('folder').textContent='Carpeta conectada';
-    pressed($('folder'),true);
+async function setEditing(active){
+  if(!servidor)return;
+  if(active){
+    const updated=await json('/notas');
+    notes.splice(0,notes.length,...updated);
+    editing=true;
+    document.body.classList.add('editing');
+    $('pending').hidden=false;
+    pressed($('editMode'),true);
+    if(item)$('frames').hidden=mode!=='3D';
     renderNotes();
-    status('Carpeta local conectada ('+leidas.length+' notas)');
-  }catch(error){
-    if(error?.name!=='AbortError')status('No se pudo abrir la carpeta local.');
+    return;
   }
+  if(!form.hidden&&$('text').value&&!confirm('¿Descartar el comentario sin guardar?'))return;
+  cancel();panel();
+  editing=false;
+  document.body.classList.remove('editing');
+  $('pending').hidden=true;
+  pressed($('editMode'),false);
+  if(item)$('frames').hidden=mode!=='3D'||!item.pulsador;
 }
-if(!servidor&&'showDirectoryPicker' in window){
-  const btn=$('folder');
-  btn.hidden=false;
-  if(carpeta){
-    btn.textContent='Carpeta conectada';
-    pressed(btn,true);
-  }else if(await leerCarpetaGuardada()){
-    btn.textContent='Reconectar carpeta';
-  }
-  btn.onclick=()=>activarCarpeta(!!carpeta);
+if(servidor){
+  $('editMode').hidden=false;
+  pressed($('editMode'),false);
+  $('editMode').onclick=()=>setEditing(!editing);
 }
 await openItem(initial,modes(initial).includes(requested)||requested==='2D'?requested:undefined);
 let notesVersion=initialNotes;

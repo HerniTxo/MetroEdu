@@ -1,6 +1,6 @@
 # Estudio de piezas · MetroEdu
 
-Desde la raíz, ejecuta `npm.cmd run estudio` en Windows o `npm run estudio` en Linux y abre [el estudio](http://127.0.0.1:3100/). Requiere Python 3.11 y navegador con WebGL para 3D. Ctrl+C detiene el servidor. El servidor escucha exclusivamente en la máquina local. En pantalla táctil se usa en el mismo dispositivo o mediante emulación.
+Desde la raíz, ejecuta `npm.cmd start` en Windows o `npm start` en Linux y abre [el estudio](http://127.0.0.1:3000/estudio/) (o mantén pulsado «MetroEdu» en la barra superior). En GitHub Pages funciona en modo consulta (sin edición en disco). Requiere Python 3.11 y navegador con WebGL para 3D. Ctrl+C detiene el servidor. En pantalla táctil se usa en el mismo dispositivo o mediante emulación.
 
 1. Elige Biblioteca o Trenes, coche y pieza. El buscador filtra por nombre o identificador dentro del origen elegido. Puedes guardar la URL con el identificador de pieza.
 2. En 3D arrastra para girar, usa la rueda o pellizca para ampliar. Mayús y arrastre desplazan la imagen. Encuadrar recupera el estado inicial.

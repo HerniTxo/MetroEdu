@@ -36,28 +36,42 @@ const {join}=require('node:path');
   const carpeta=await mkdtemp(join(tmpdir(),'metroedu-prueba-'));
   const data=await mkdtemp(join(carpeta,'notas-'));
   const server=spawn('python',['-B','-c',`
-import estudio.servidor as s
+import importlib.util, json
+from functools import partial
+spec=importlib.util.spec_from_file_location('dev_server','tools/dev-server.py')
+s=importlib.util.module_from_spec(spec)
+spec.loader.exec_module(s)
 s.FRAMES=s.DATA.parent/'encuadres.json'
 s.FRAMES.write_text('{}')
-class Prueba(s.Handler):
+class Prueba(s.DevHandler):
     def do_GET(self):
         if s.urlsplit(self.path).path=='/planos/encuadres.json':
-            return self.reply(s.json.loads(s.FRAMES.read_text()))
+            return self.reply_json(json.loads(s.FRAMES.read_text()))
         super().do_GET()
-with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
-    s.HOST='127.0.0.1:'+str(http.server_port)
-    print(s.HOST,flush=True)
+with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
+    print('127.0.0.1:'+str(http.server_port),flush=True)
     http.serve_forever()
 `],{env:{...process.env,METROEDU_ESTUDIO:data}});
   let browser;
   try{
     const [host]=await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Servidor no disponible')})]);
+    const base='http://'+host.toString().trim()+'/estudio/';
     browser=await chromium.launch({args:['--enable-unsafe-swiftshader']});
     const p=await browser.newPage();
     p.setDefaultTimeout(5000);
     const errors=[];
     p.on('pageerror',e=>errors.push(e.message));
-    await p.goto('http://'+host.toString().trim());
+    await p.goto(base);
+    await p.waitForSelector('#editMode:visible');
+    assert.ok(await p.isHidden('#review'));
+    assert.ok(await p.isHidden('#point'));
+    await p.click('#views button:text("Prueba")');
+    await p.waitForSelector('#image iframe');
+    await p.frameLocator('#image iframe').locator('#vista canvas').waitFor();
+    assert.ok(await p.frameLocator('#image iframe').locator('h1').isHidden());
+    assert.ok(await p.frameLocator('#image iframe').locator('#lista').isHidden());
+    await p.click('#editMode');
+    await p.waitForSelector('#review:visible');
     await p.click('#views button:text("3D")');
     await p.waitForSelector('#motion:visible');
     await p.fill('#time','42');
@@ -68,6 +82,7 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     await p.waitForSelector('article');
     assert.equal((await readdir(data)).length,1);
     await p.reload();
+    await p.click('#editMode');
     await p.click('article button:text("Comparar")');
     await p.waitForSelector('dialog img');
     assert.equal(await p.locator('dialog img').count(),2);
@@ -85,6 +100,7 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     const original=JSON.stringify(legado);
     await writeFile(archivo,original);
     await p.reload();
+    await p.click('#editMode');
     await p.waitForSelector('#pending:text("Pendientes · 0")');
     assert.equal(await p.inputValue('article select'),'Aprobado');
     await p.click('article button:text("Comparar")');
@@ -96,6 +112,7 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     const anterior2D=JSON.stringify({...legado,modo:'2D',parte:'',marca:null});
     await writeFile(archivo,anterior2D);
     await p.reload();
+    await p.click('#editMode');
     await p.click('article button:text("Comparar")');
     await p.waitForSelector('dialog figure:nth-child(3) img');
     await p.waitForSelector('#image canvas');
@@ -106,11 +123,13 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     await p.fill('#search','ut500-m1-p1');
     await p.click('#items button');
     await p.waitForSelector('#image canvas');
-    await p.goto('http://'+host.toString().trim()+'/#ut500-m1-p1/3D');
+    await p.goto(base+'#ut500-m1-p1/3D');
     await p.reload();
+    await p.click('#editMode');
     await p.waitForSelector('#action:visible');
     const otro=await browser.newPage();
     await otro.goto(p.url());
+    await otro.click('#editMode');
     await otro.waitForSelector('#action:visible');
     await p.locator('#stage').press('+');
     await p.click('#saveFrame');
@@ -120,6 +139,7 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     assert.equal((await conflicto).status(),409);
     await otro.close();
     await p.reload();
+    await p.click('#editMode');
     await p.waitForSelector('#action:visible');
     const zoom=()=>p.evaluate(async()=>(await import('/estudio/visor.mjs')).view.zoom);
     assert.ok(await zoom()>1);
@@ -147,6 +167,7 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     await p.click('.primary');
     await p.waitForSelector('article:has-text("Revisar tecla interior")');
     await p.reload();
+    await p.click('#editMode');
     await p.click('article:has-text("Revisar tecla interior") button:text("Comparar")');
     await p.waitForSelector('dialog img');
     assert.equal(await p.inputValue('#side'),'interior');
@@ -182,12 +203,24 @@ with s.ThreadingHTTPServer(('127.0.0.1',0),Prueba) as http:
     }
     const mobile=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
     await mobile.goto(p.url().split('#')[0]+'#ut500-m1-p1/3D');
+    await mobile.tap('#editMode');
     await mobile.tap('#point',{timeout:5000});
     await mobile.tap('#stage');
     await mobile.fill('#text','Revisar hoja');
     await mobile.tap('.primary');
     await mobile.waitForSelector('article:has-text("Revisar hoja")',{timeout:5000});
     assert.equal((await readdir(data)).length,3);
+    // Simular host estático (GitHub Pages): sin botón de edición ni errores.
+    const estatico=await browser.newPage();
+    estatico.on('pageerror',e=>errors.push(e.message));
+    await estatico.route('**/version',r=>r.fulfill({status:404}));
+    await estatico.goto(base);
+    await estatico.waitForSelector('#image canvas');
+    assert.ok(await estatico.isHidden('#editMode'));
+    assert.ok(await estatico.isHidden('#review'));
+    await estatico.click('#views button:text("Prueba")');
+    await estatico.frameLocator('#image iframe').locator('#vista canvas').waitFor();
+    await estatico.close();
     assert.deepEqual(errors,[]);
   }finally{
     await browser?.close();

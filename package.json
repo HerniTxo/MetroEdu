@@ -2,7 +2,6 @@
   "name": "metroedu",
   "private": true,
   "scripts": {
-    "estudio": "python estudio/servidor.py",
     "edicion": "node tools/edicion.mjs",
     "preview": "node tools/preview.mjs",
     "test:offline": "node tools/edicion.mjs --check && node tests/instalacion.cjs",

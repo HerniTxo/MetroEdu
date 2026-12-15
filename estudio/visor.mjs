@@ -40,7 +40,7 @@ export async function build(item,mode,data,cat){
   const options=[];
   if(mode==='Prueba'){
     const frame=document.createElement('iframe');
-    frame.src='/catalogo.html#'+item.id;
+    frame.src='../catalogo.html?embed=1#'+item.id;
     frame.title=item.nombre;
     image.append(frame);
     reset();
