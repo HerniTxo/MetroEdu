@@ -51,10 +51,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
           comprobar(Math.abs(tam.x-c.longitud/1000)<1e-5 && Math.abs(tam.z-2.8)<1e-5,c.id);
           for(const id of c.exteriores) {
             const grupo=motor.conjunto(id);
-            if (!grupo) {
-              comprobar(id.includes('pna-z') || cat.montajes.get(id).objeto==='tren-scharfenberg',id);
-              continue;
-            }
+            comprobar(Boolean(grupo),id);
             grupo.traverse(o=>{
               if (!o.isMesh) return;
               triangulos+=(o.geometry.index?.count ?? o.geometry.attributes.position.count)/3;
@@ -72,14 +69,27 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const variantes=new Map();
       const motor=crearGenerador(T,datos,cat,{variantes});
       const {indexarComponentes}=await import('/motor/componentes.mjs');
+      const {conmutarTermico}=await import('/planos/panel-bt-3d.mjs');
       for(const m of cat.montajes.values()){
         if(!m.cuadroBT)continue;
-        const indices=indexarComponentes(motor.pieza(m.id));
+        const armario=motor.pieza(m.id);
+        const indices=indexarComponentes(armario);
         comprobar(indices.has('puerta-armario/tirador'),m.id);
         const cuadro=cat.montajes.get(m.cuadroBT);
+        const panel=armario.getObjectByName(cuadro.id);
+        comprobar(panel && indices.has('cuadro/soporte'),cuadro.id);
+        comprobar(motor.conjunto(cuadro.id)!==null,cuadro.id);
         for(const id of cuadro.filas.flat()){
           comprobar(indices.has('cuadro/'+id.slice(cuadro.id.length+1)+'/palanca'),id);
         }
+        const id=cuadro.filas[0][0];
+        const termico=cat.montajes.get(id);
+        const palanca=indices.get('cuadro/'+id.slice(cuadro.id.length+1)+'/palanca');
+        const pose=palanca.rotation.x;
+        conmutarTermico(termico);
+        motor.actualizarPaneles();
+        comprobar(palanca.rotation.x===-pose,id);
+        conmutarTermico(termico);
       }
       const a=motor.pieza('ut500-m1-p1');
       const b=motor.pieza('ut500-m1-p2');

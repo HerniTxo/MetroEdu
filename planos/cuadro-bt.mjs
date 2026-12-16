@@ -1,5 +1,5 @@
 import * as T from '../vendor/three/three.module.min.js';
-import {modelo} from '../models/termico.js';
+import {altoFila, conmutarTermico, distribuirPanel, estaSubido, montarPanelBT} from './panel-bt-3d.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
 import {iluminarPieza,liberarPieza,ajustarResolucion} from '../motor/grafica.mjs';
 import {destino} from './navegacion.mjs';
@@ -14,36 +14,31 @@ function crear(tag, texto, clase){
   return nodo;
 }
 
-// Una unidad de escena por píxel lógico. Las placas HTML gobiernan la distribución.
-function montarFrente(panel){
+function montarFrente(panel,distribucion){
   const sesion=abrirSesion(T);
   const {canvas,renderer}=sesion;
-  const escena=new T.Scene(), tipos=new Map();
+  const escena=new T.Scene();
   function liberar(){
     liberarPieza(escena);
     sesion.cerrarSesion();
   }
   try{
     iluminarPieza(T,escena);
-    const ancho=panel.offsetWidth, alto=panel.offsetHeight;
+    const {ancho,alto}=distribucion;
     const camara=new T.OrthographicCamera(0,ancho,alto,0,1,300);
     camara.position.z=150;
-    for(const hueco of panel.querySelectorAll('.cuerpo-bt')){
-      const polos=Number(hueco.dataset.polos);
-      if(!tipos.has(polos)){
-        tipos.set(polos,modelo(T,{polos,subido:true,superior:'',inferior:''}));
-      }
-      const pieza=tipos.get(polos).clone();
-      pieza.scale.setScalar(28);
-      pieza.position.set(hueco.offsetLeft+hueco.offsetWidth/2,alto-hueco.offsetTop-hueco.offsetHeight/2,0);
-      escena.add(pieza);
-    }
+    const {grupo,actualizar}=montarPanelBT(T,distribucion,{detalle:true});
+    escena.add(grupo);
     canvas.tabIndex=-1;
     canvas.setAttribute('aria-label','Cuadro de térmicos en 3D · frontal fijo');
     panel.append(canvas);
     ajustarResolucion(renderer,ancho,alto);
-    renderer.render(escena,camara);
-    return liberar;
+    function dibujar(){
+      actualizar();
+      renderer.render(escena,camara);
+    }
+    dibujar();
+    return {liberar,dibujar};
   }catch(error){
     liberar();
     throw error;
@@ -52,16 +47,30 @@ function montarFrente(panel){
 
 export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, volver){
   const cuadro=catalogo.montajes.get(armario.cuadroBT);
+  const distribucion=distribuirPanel(cuadro,catalogo);
   const dialogo=$('armario-bt');
   const dibujo=$('dibujo-bt');
   const rotulo=$('seleccion-bt'), enlace=$('enlace-bt');
   const ficha=$('ficha-termico-bt');
+  const mando=$('mando-termico-bt');
   const entradas=new Map();
-  let parpadeo;
+  let parpadeo, escena, elegido;
   const panel=crear('div',null,'panel-bt');
+  panel.style.width=distribucion.ancho+'px';
+  panel.style.height=distribucion.alto+'px';
   dibujo.replaceChildren(panel);
   const navegador=navegarPanel(dibujo,panel,{ajustar:$('ajustar-bt')});
   $('nombre-armario-bt').textContent=cuadro.nombre ?? 'Cuadro de térmicos · UT '+armario.serie+' · '+catalogo.coches.get(armario.coche).numero;
+  function actualizarMando(){
+    mando.hidden=!elegido;
+    mando.textContent=elegido&&estaSubido(elegido)?'Bajar palanca':'Subir palanca';
+  }
+  mando.onclick=()=>{
+    if(!elegido)return;
+    conmutarTermico(elegido);
+    actualizarMando();
+    escena?.dibujar();
+  };
   function seleccionar(id, desplazar=false){
     for(const [clave,{pieza}] of entradas){
       const activo=clave===id;
@@ -69,6 +78,8 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
       pieza.setAttribute('aria-current',String(activo));
     }
     const termico=catalogo.montajes.get(id);
+    elegido=termico;
+    actualizarMando();
     rotulo.textContent=termico ? termico.codigo+' · '+termico.detalle+
       (termico.orden?' · Posición '+termico.orden:'')+
       (termico.cartel?' · Cartel «'+termico.cartel+'»':'') : '';
@@ -113,20 +124,21 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
       ],{duration:480,iterations:3});
     }
   }
-  cuadro.filas.forEach((ids,i)=>{
+  distribucion.filas.forEach((huecos,i)=>{
     const fila=crear('div',null,'fila-bt');
+    fila.style.height=altoFila+'px';
     fila.setAttribute('role','group');
     fila.setAttribute('aria-label','Fila '+(i+1));
-    for(const id of ids){
-      const {codigo,detalle,polos,cartel}=catalogo.montajes.get(id);
+    for(const {termico,ancho} of huecos){
+      const {id,codigo,detalle,polos,cartel}=termico;
       const nombre=codigo+' · '+detalle;
       const pieza=crear('button',null,'termico-bt');
       pieza.type='button';
+      pieza.style.width=ancho+'px';
       pieza.style.setProperty('--polos',polos);
       pieza.setAttribute('aria-label',nombre+(cartel?' · '+cartel:''));
       const dibujo=crear('span',null,'cuerpo-bt');
       dibujo.setAttribute('aria-hidden','true');
-      dibujo.dataset.polos=polos;
       pieza.append(crear('span',cartel,'cartel-bt'),crear('span',codigo,'placa-bt'),
         dibujo,crear('span',detalle.replace(/^ALIMENTACION /,'ALIMENTA-\nCION ')
           .replace(/^(LIMPIA-|LAVA-)/,'$1\n'),'placa-bt'));
@@ -141,18 +153,18 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
     panel.append(fila);
   });
 
-  let liberar;
   dialogo.onclose=()=>{
     dialogo.onclose=null;
     navegador.cancelar();
     parpadeo?.cancel();
-    liberar?.();
+    mando.onclick=null;
+    escena?.liberar();
     panel.remove();
     volver();
   };
 
   if(!dialogo.open) dialogo.showModal();
-  try{liberar=montarFrente(panel);}
+  try{escena=montarFrente(panel,distribucion);}
   catch(error){
     console.error(error);
     $('nombre-armario-bt').textContent+=' · Vista 3D no disponible';

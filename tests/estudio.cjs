@@ -236,11 +236,19 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await estatico.goto(base+'#revisiones');
     await estatico.reload();
     await estatico.waitForSelector('#backlog:visible');
-    assert.equal(await estatico.locator('#proposals article').count(),16);
+    assert.equal(await estatico.locator('#proposals article').count(),13);
+    assert.equal(await estatico.locator('#proposals #R03').count(),0);
+    assert.equal(await estatico.locator('#proposals #R05').count(),0);
     assert.ok(await estatico.isHidden('#general'));
-    await estatico.fill('#findReview','banco');
-    await estatico.click('#R05 button');
+    assert.equal(await estatico.locator('#proposals #R08').count(),0);
+    assert.equal(await estatico.locator('#R14 button,#R14 a').count(),0);
+    await estatico.goto(base+'#ut500-m1-tertulia-1-izq-banco-e1/3D');
+    await estatico.reload();
+    await estatico.waitForURL(/banco-.*\/3D$/);
+    await estatico.fill('#upholsteryColor','#b91c1c');
     await estatico.click('#views button:text("Coche")');
+    await estatico.waitForURL(/banco-.*\/Coche$/);
+    assert.equal(await estatico.inputValue('#upholsteryColor'),'#b91c1c');
     assert.match(await estatico.innerText('#selectedName'),/Banco/);
     await estatico.click('#clearPart');
     assert.ok(await estatico.isHidden('#openPart'));
@@ -303,7 +311,7 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
       const sinLimites=[];
       for(const id of cat.coches.keys()){
         const unidad=[...cat.unidades.values()].find(u=>u.coches.some(c=>c.id===id));
-        const tren=montarTren(T,d,cat,unidad,id,{separarEjes:true});
+        const tren=montarTren(T,d,cat,unidad,id);
         for(const m of montajes.filter(m=>m.coche===id)){
           if(!tren.limites.has(m.id)||tren.limites.get(m.id).isEmpty())sinLimites.push(m.id);
         }
@@ -312,6 +320,30 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
       return sinLimites;
     });
     assert.deepEqual(faltan,[]);
+    await estatico.goto(base+'#ut500-n2-bf-n/3D');
+    await estatico.reload();
+    const encuadre=()=>estatico.evaluate(async()=>{
+      const {view}=await import('/estudio/visor.mjs');
+      return [view.yaw,view.pitch];
+    });
+    await estatico.waitForSelector('#views button:text-is("Panel Neumático")');
+    await estatico.waitForSelector('#image canvas');
+    assert.match(await estatico.locator('#installation option:checked').innerText(),/Con bomba/);
+    assert.equal(await estatico.inputValue('#motorVariant'),'con');
+    await estatico.selectOption('#motorVariant','sin');
+    await estatico.waitForURL(/ut500-.*-bf-[mr]\/3D$/);
+    assert.equal(await estatico.inputValue('#motorVariant'),'sin');
+    await estatico.selectOption('#motorVariant','con');
+    await estatico.waitForURL(/ut500-n2-bf-n\/3D$/);
+    const bloque=await encuadre();
+    assert.ok(bloque[1]<0);
+    await estatico.click('#views button:text-is("Panel Neumático")');
+    await estatico.waitForURL(/bf-n-panel\/3D$/);
+    const panel=await encuadre();
+    assert.equal(panel[1],0);
+    assert.ok(Math.abs(bloque[0]-panel[0]-.22)<1e-8);
+    await estatico.click('#views button:text-is("Bloque neumático")');
+    await estatico.waitForURL(/bf-n\/3D$/);
     await estatico.close();
     assert.deepEqual(errors,[]);
   }finally{

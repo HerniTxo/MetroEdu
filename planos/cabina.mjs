@@ -20,7 +20,7 @@ function extruir({T,raiz,forma,material},perfil,altura,centro,color){
 function armario(ctx){
   const {m,a,caja}=ctx;
   const x=a.largo/2,y=a.ancho/2,h=a.alto;
-  const color=colores[m.objeto.slice('tren-interior-'.length)];
+  const color=colores[m.armarioModular?.tipo ?? m.objeto.slice('tren-interior-'.length)];
   if(m.armarioModular) return montarArmario(ctx,color,m.armarioModular,
     (perfil,altura,centro)=>extruir(ctx,perfil,altura,centro,color));
   if(m.chaflan){

@@ -1,5 +1,5 @@
 // Milímetros relativos al centro del montaje. +Z local mira hacia el exterior.
-export function construirSalon({m,a,caja,cilindro,simple,g}){
+export function construirSalon({m,a,caja,cilindro,simple,g,material}){
   const fondo=0x293b4a, metal=0xbecad1;
   if(m.hoja){
     const exterior=g.half_width-Math.abs(a.origen[1])+65;
@@ -19,11 +19,15 @@ export function construirSalon({m,a,caja,cilindro,simple,g}){
   if(m.objeto==='tren-interior-banco'){
     const sentido=m.sentido*(m.lado==='derecho'?-1:1);
     const suelo=-a.alto/2;
+    const asiento=material(0x3b82f6,'banco-asiento');
+    const respaldo=material(0x1d4ed8,'banco-respaldo');
+    asiento.userData.tapiceria='asiento';
+    respaldo.userData.tapiceria='respaldo';
     caja(fondo,0,suelo+410,0,a.largo-40,80,a.ancho-36);
     for(const s of [-1,1]){
       const z=s*a.ancho/4;
-      caja(0x3b82f6,0,suelo+475,z,a.largo,50,a.ancho/2-6);
-      caja(0x1d4ed8,-sentido*(a.largo-110)/2,suelo+690,z,110,380,a.ancho/2-6);
+      caja(0x3b82f6,0,suelo+475,z,a.largo,50,a.ancho/2-6).material=asiento;
+      caja(0x1d4ed8,-sentido*(a.largo-110)/2,suelo+690,z,110,380,a.ancho/2-6).material=respaldo;
       caja(metal,0,suelo+185,z,110,370,60);
     }
     return;

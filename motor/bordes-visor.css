@@ -1,0 +1,34 @@
+.bordes-visor {
+  position: relative;
+  --ancho-borde-visor: 12px;
+}
+
+.bordes-visor::before,
+.bordes-visor::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: var(--ancho-borde-visor);
+  z-index: 1;
+  touch-action: pan-y;
+  cursor: default;
+}
+
+.bordes-visor::before {
+  left: 0;
+  background: linear-gradient(to right, #627b9140, #627b9110);
+}
+
+.bordes-visor::after {
+  right: 0;
+  background: linear-gradient(to left, #627b9140, #627b9110);
+}
+
+.bordes-visor:has(> .gestos-visor:active, > canvas:active)::before,
+.bordes-visor:has(> .gestos-visor:active, > canvas:active)::after {
+  opacity: 0;
+}
+
+@media (pointer: coarse) {
+  .bordes-visor { --ancho-borde-visor: 18px; }
+}

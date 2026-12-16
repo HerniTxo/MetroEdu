@@ -33,7 +33,7 @@ for(const c of coches.values()){
     assert.equal(bt.armarioModular.bisagra,'derecha');
     assert.equal(bt.armarioModular.ancho,bt.posicion.y[1]-bt.posicion.y[0]);
     assert.equal(bt.armarioModular.fondo,bt.posicion.x[1]-bt.posicion.x[0]);
-    assert.equal(bt.armarioModular.montajes[0].tipo,'cuadro');
+    assert.equal(montajes.get(bt.cuadroBT).padre,bt.id);
   }
   const cuadros=dentro.filter(m=>m.filas);
   assert.equal(cuadros.length,['N','M'].includes(c.letra)?1:0);
@@ -129,9 +129,9 @@ for (const {serie,orden,longitud} of ref.composiciones) {
     inicio += modelo.longitud + 640;
     const tomar = codigo => montajes.get(p.id+'-'+codigo.toLowerCase().replaceAll('/','-'));
     for (const zona of ['cubierta','bajos']) {
-      for (const {codigo,x,y,z} of modelo[zona]) {
+      for (const {codigo,tipo,x,y,z} of modelo[zona]) {
         assert.equal(tomar(codigo).zona,zona);
-        assert.deepEqual(tomar(codigo).posicion,{x,y,z});
+        assert.deepEqual(tomar(codigo).posicion,{x,y:tipo.startsWith('brake_block')?[y[0],y[1]+250]:y,z});
       }
     }
     for (const {codigo,centroX,lado} of modelo.puertas) {
@@ -144,22 +144,36 @@ for (const {serie,orden,longitud} of ref.composiciones) {
     modelo.bogies.forEach(({centroX,bastidor},i)=>{
       const bogie = tomar('b'+(i+1));
       assert.deepEqual(bogie.posicion.x,[centroX-bastidor/2,centroX+bastidor/2]);
-      assert.deepEqual(bogie.hijos.map(id=>montajes.get(id).posicion.x),[centroX-1100,centroX+1100]);
-      assert.equal(tomar('pna-z-'+(i+1)).posicion.referencia,tomar(i ? 'p5':'p2').id);
+      assert.equal(bogie.objeto,'tren-bogie');
+      assert.equal(bogie.motorizado,coche.letra!=='R');
+      assert.deepEqual(bogie.hijos,[]);
+      assert.equal(tomar('pna-z-'+(i+1)),undefined);
     });
+    const bloque = tomar('bf-'+coche.letra);
     const panel = tomar('bf-'+coche.letra+'-panel');
+    assert.equal(bloque.objeto,'tren-bloque-neumatico');
+    assert.equal(bloque.bomba,coche.letra==='N');
+    assert.deepEqual(bloque.hijos,[panel.id]);
+    assert.equal(panel.objeto,'tren-panel-neumatico');
     assert.equal(panel.lado,'derecho');
-    assert.equal(panel.posicion,null);
-    assert.equal(Boolean(tomar('bf-'+coche.letra+'-panel-areneros')),coche.letra !== 'R');
-    assert.equal(tomar('enganche-e2').posicion.x,modelo.longitud);
-    assert.equal(tomar('enganche-e1').posicion.x,0);
+    assert.ok(panel.posicion);
+    const [yMin,yMax]=modelo.bajos.find(fila=>fila.codigo===bloque.codigo).y;
+    assert.deepEqual(panel.posicion.y,[yMin,yMin+(yMax-yMin)/3]);
+    assert.deepEqual(panel.hijos,[]);
+    for (const extremo of ['e1','e2']) {
+      assert.equal(tomar('enganche-'+extremo),undefined);
+      assert.equal(tomar('fuelle-'+extremo),undefined);
+    }
   }
   assert.equal(inicio-640,longitud);
 }
-assert.equal(montajes.get('ut600-m1-bf-m').objeto,'tren-bloque-m');
 assert.notEqual(montajes.get('ut500-m1-ond').objeto,montajes.get('ut550-m1-ond').objeto);
-assert.equal(montajes.get('ut600-m1-01y01').objeto,'tren-panto-bay-schunk');
-assert.equal(montajes.get('ut500-m1-01y01').objeto,'tren-panto-bay-abb');
+for (const serie of [500,550,600]) {
+  const pantografo=montajes.get('ut'+serie+'-m1-01y01');
+  assert.equal(pantografo.objeto,'tren-pantografo');
+  assert.deepEqual(pantografo.hijos,[]);
+}
+assert.equal(objetos.get('tren-pantografo').nombre,'Pantógrafo');
 assert.ok(!coches.has('ut550-r5'));
 assert.throws(()=>crearCatalogo(datos,[...fichas,fichas[0]]),/repetida/);
 console.log(objetos.size,'definiciones,',montajes.size,'registros de montaje,',coches.size,'coches por serie y posición,',unidades.size,'composiciones.');

@@ -38,7 +38,7 @@ function envolvente(T,modelo,g,capa) {
     return [[inicio,z,-y],[inicio,z,y],[modelo.length,z,y],[modelo.length,z,-y]];
   });
   function cara(a,b,c,d,material,parte) {
-    if(capa && parte!==capa) return;
+    if(capa==='sin-techo' ? parte==='techo' : capa && parte!==capa) return;
     geo.addGroup(vertices.length/3,6,material);
     for(const v of [a,b,c,a,c,d]) vertices.push(...v.map(n=>n/1000));
   }
@@ -168,14 +168,39 @@ function revestir(motor,capas,modelo) {
   }
 }
 
-function carroceria(motor,raiz,modelo,serie,capas) {
+function montarUniones({caja,cilindro,g,simple},modelo) {
+  const fondo=g.semi_gangway_depth;
+  const ancho=g.gangway_outer_width;
+  const alto=g.gangway_z_max-g.gangway_z_min;
+  const altura=(g.gangway_z_max+g.gangway_z_min)/2;
+  const enganche=g.inter_car_gap/2;
+  const pliegues=simple?3:8;
+  const oscuro=0x303b46;
+  for(const extremo of modelo.is_m?[modelo.length]:[0,modelo.length]){
+    const sentido=extremo===0?-1:1;
+    const x=extremo+sentido*fondo/2;
+    for(const lado of lados){
+      caja(negro,x,altura,lado*(ancho/2-100),fondo,alto,200);
+      caja(negro,x,altura+lado*(alto/2-100),0,fondo,200,ancho);
+      for(let i=0;i<pliegues;i++){
+        caja(oscuro,x+fondo*((i+.5)/pliegues-.5),altura,lado*(ancho/2-5),22,alto,55);
+      }
+    }
+    const centro=extremo+sentido*enganche/2;
+    cilindro(0x667380,centro,g.coupler_z,0,110,enganche,'x');
+    caja(oscuro,centro,g.coupler_z-146,0,enganche-60,85,420);
+  }
+}
+
+function carroceria(motor,raiz,modelo,serie,capas,techo) {
   const ctx=motor.primitivas(raiz);
   const {T,caja,material,g}=ctx, l=modelo.length;
-  for(const [parte,grupo] of Object.entries(capas??{'':raiz})){
+  for(const [parte,grupo] of Object.entries(capas??{'sin-techo':raiz,techo})){
     const geo=motor.forma('caja-'+modelo.car_type+parte,()=>envolvente(T,modelo,g,parte));
     grupo.add(new T.Mesh(geo,[material(plata),material(naranja),material(negro)]));
   }
   if(capas) revestir(motor,capas,modelo);
+  montarUniones(ctx,modelo);
   const lateral=s=>capas?motor.primitivas(s>0?capas.izquierdo:capas.derecho):ctx;
   const inicio=modelo.is_m?920:100;
   for (const s of lados) {
@@ -244,7 +269,8 @@ function agrupar(T,raiz,indices) {
   const lotes=new Map();
   raiz.updateMatrixWorld(true);
   raiz.traverse(mesh=>{
-    if (!mesh.isMesh || Array.isArray(mesh.material) || mesh.parent.name==='puerta-armario') return;
+    if (!mesh.isMesh || Array.isArray(mesh.material) || mesh.userData.palancaBT ||
+        mesh.userData.componente?.startsWith('puerta-armario/')) return;
     const key=mesh.geometry.uuid+mesh.material.uuid;
     if (!lotes.has(key)) lotes.set(key,[]);
     lotes.get(key).push(mesh);
@@ -267,7 +293,7 @@ function agrupar(T,raiz,indices) {
   }
 }
 
-export function montarTren(T,datos,catalogo,unidad,aislado=null,{separarEjes=false}={}) {
+export function montarTren(T,datos,catalogo,unidad,aislado=null) {
   const motor=crearGenerador(T,datos,catalogo,{simple:!aislado});
   const marcas=crearMarcas3D(T);
   const raiz=new T.Group(), limites=new Map();
@@ -275,6 +301,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null,{separarEjes=fal
     frontal:new T.Group(),cabina:new T.Group()}:null;
   const porId=new Map(), puertasArmario=new Map();
   const puertas=new Map(),indices=new WeakMap();
+  const techos=[];
   for (const p of unidad.coches) {
     if (aislado && aislado!==p.id) continue;
     const c=catalogo.coches.get(p.id);
@@ -282,28 +309,27 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null,{separarEjes=fal
     coche.name=c.id;
     coche.userData.id=c.id;
     if(capas) coche.add(...Object.values(capas));
-    carroceria(motor,capas?.base??coche,datos.cars[c.modelo],c.serie,capas);
-    const tertulias=[];
+    const techo=capas?.techo??new T.Group();
+    if(!capas) coche.add(techo);
+    techos.push(techo);
+    carroceria(motor,capas?.base??coche,datos.cars[c.modelo],c.serie,capas,techo);
     for(const id of [...c.zonas.salon,...c.zonas.paredes,...c.zonas.cabina,...c.zonas.armarios]){
       const m=catalogo.montajes.get(id);
       if(!aislado || m.hoja) continue;
       const parte=m.zona==='paredes'?m.lado:['pupitre','butaca'].includes(m.codigo)?'cabina':'base';
       const soporte=capas?.[parte]??coche;
-      const esTertulia=m.objeto==='tren-interior-tertulia';
-      if(esTertulia) tertulias.push(m);
-      for(const pieza of esTertulia?m.hijos:[id]){
-        const grupo=motor.pieza(pieza);
-        soporte.add(grupo);
-        if(m.armarioModular) puertasArmario.set(id,grupo.getObjectByName('puerta-armario'));
-        porId.set(pieza,soporte);
-      }
+      const grupo=motor.pieza(id);
+      soporte.add(grupo);
+      if(m.armarioModular) puertasArmario.set(id,grupo.getObjectByName('puerta-armario'));
+      if(m.cuadroBT) porId.set(m.cuadroBT,soporte);
+      porId.set(id,soporte);
     }
     for (const id of c.exteriores) {
-      const grupo=motor.conjunto(id,{separarEjes});
+      const grupo=motor.conjunto(id);
       if (!grupo) continue;
       const m=catalogo.montajes.get(id);
       const parte=m.zona==='cubierta'?'techo':m.zona==='caja'?m.lado:'base';
-      const soporte=capas?.[parte]??coche;
+      const soporte=parte==='techo'?techo:capas?.[parte]??coche;
       soporte.add(grupo);
       if(m.pulsador)puertas.set(id,vincularPuerta(T,grupo,indices,limites,m));
       if(capas) grupo.traverse(n=>{if(n.userData.objeto) porId.set(n.name,soporte);});
@@ -315,13 +341,13 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null,{separarEjes=fal
     coche.traverse(n=>{
       if(n.userData.bogie) limites.set(n.userData.id,new T.Box3().setFromObject(n,true));
     });
-    for(const m of tertulias){
-      const box=new T.Box3();
-      for(const hijo of m.hijos) box.union(limites.get(hijo));
-      limites.set(m.id,box);
-    }
     if(capas) for(const grupo of Object.values(capas)) agrupar(T,grupo,indices);
-    else agrupar(T,coche,indices);
+    else {
+      coche.remove(techo);
+      agrupar(T,coche,indices);
+      agrupar(T,techo,indices);
+      coche.add(techo);
+    }
     for(const marca of marcasDeCoche(unidad,c,!!aislado)){
       for(const lado of [-1,1]){
         const pared=capas?.[lado>0?'izquierdo':'derecho']??coche;
@@ -346,5 +372,6 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null,{separarEjes=fal
     motor.liberar();
     marcas.liberar();
   }
-  return {raiz,limites,liberar,capas,puertas,puertasArmario,soporte:id=>porId.get(id),visible:id=>porId.get(id)?.visible??true};
+  return {raiz,limites,liberar,capas,techos,puertas,puertasArmario,actualizarPaneles:motor.actualizarPaneles,
+    soporte:id=>porId.get(id),visible:id=>porId.get(id)?.visible??true};
 }

@@ -50,7 +50,8 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     assert.equal(await p.locator('#camara').count(),0);
     for(const modelo of Object.values(datos.cars)){
       const serie=modelo.is_600?600:500;
-      await p.locator('#series [data-serie="'+serie+'"]').tap();
+      const cambioSerie=p.locator('#series [data-serie="'+serie+'"]');
+      if(await cambioSerie.isVisible()) await cambioSerie.tap();
       const numero={M:'M1',N:'N2',R:'R5'}[modelo.car_type];
       await p.getByRole('button',{name:numero,exact:true}).tap();
       const id='ut'+serie+'-'+numero.toLowerCase();
@@ -58,7 +59,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       assert.match(await p.innerText('#ficha'),new RegExp(numero+' · Semiunidad'));
       if(numero==='R5'){
         await p.locator('[data-id="'+id+'-bf-r"]').tap();
-        assert.match(await p.innerText('#ficha'),/Bloque de freno R/);
+        assert.match(await p.innerText('#ficha'),/Bloque neumático/);
       }
     }
     await p.check('#dark-mode');

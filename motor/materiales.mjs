@@ -2,11 +2,11 @@
 export function crearMateriales(T) {
   const materiales = new Map();
 
-  function material(color) {
-    if (!materiales.has(color)) {
-      materiales.set(color, new T.MeshStandardMaterial({color, roughness:.55, metalness:.22}));
+  function material(color, clave=color) {
+    if (!materiales.has(clave)) {
+      materiales.set(clave, new T.MeshStandardMaterial({color, roughness:.55, metalness:.22}));
     }
-    return materiales.get(color);
+    return materiales.get(clave);
   }
 
   function uniforme(color) {

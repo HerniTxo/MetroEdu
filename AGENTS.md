@@ -24,6 +24,7 @@ Consulta únicamente el archivo que corresponda al área modificada:
 - Docs por módulo en `docs/` (`motor-3d.md`, `componentes-3d.md`, `biblioteca-3d.md`, `trenes-3d.md`, `cuadros-3d.md`, `navegacion-2.md`, `busqueda.md`, `manuales-interactivos.md`, `instalacion.md`): solo si la tarea toca ese módulo.
 
 ## Reglas no evidentes
+- **Composiciones de objetos:** si un objeto tiene varias composiciones, su ficha debe permitir elegir cada una directamente.
 - **Propiedad y rigor:** solo el usuario declara reutilizable un objeto. Respeta las fuentes locales y la separación entre el Aula pública y el Estudio. No inventes manuales, referencias técnicas ni relaciones de diagnóstico sin fuentes verificadas.
 - **Animaciones:** mantener activas las animaciones con cualquier ajuste de movimiento reducido del sistema.
 - **Publicación en GitHub (`origin/main` → `HerniTxo/MetroEdu`):** solo cuando el usuario la solicite. Al subir:

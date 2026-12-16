@@ -1,7 +1,7 @@
 #vista{width:100%;height:100%;display:grid;place-items:center;touch-action:none}
 #vista{container-type:size}
 #vista canvas{width:min(100cqw,160cqh);height:auto;aspect-ratio:1.6;touch-action:none}
-#stage:has(#vista:not([hidden])){flex:1 0 260px;max-height:64vh}
+.marco-estudio:has(#vista:not([hidden])){flex:1 0 260px;max-height:64vh}
 #simulador{--text:var(--ink);--surface:var(--panel);--border:var(--line);--muted:var(--ink);margin:6px auto;width:100%;max-width:760px}
 #simulador footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #simulador label{display:grid;gap:4px}

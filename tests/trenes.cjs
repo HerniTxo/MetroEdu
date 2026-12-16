@@ -1,6 +1,20 @@
 const assert=require('node:assert/strict');
 const {chromium}=require('playwright');
 const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3000/');
+async function registrarMarcha(){
+  const {Scene}=await import('./vendor/three/three.module.min.js');
+  window.desfiles=[];
+  const actualizarEscena=Scene.prototype.updateMatrixWorld;
+  Scene.prototype.updateMatrixWorld=function(...args){
+    const trenes=this.children.filter(g=>g.isGroup && g.children[0]?.name.startsWith('ut'));
+    if(trenes.length===2){
+      const fotograma=trenes.map(g=>({coches:g.children.length,x:g.position.x,z:g.position.z}));
+      window.desfiles.push([...fotograma,window.escalas?.at(-1)]);
+    }
+    return actualizarEscena.apply(this,args);
+  };
+}
+
 (async()=>{
   const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,args:['--enable-unsafe-swiftshader']});
   try {
@@ -13,7 +27,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await canvas.waitFor();
     await p.waitForFunction(()=>document.querySelector('#lienzo canvas').width>300);
     assert.equal(await p.locator('#camara,#abrir-coche,#ver-cabina,[data-parte="izquierdo"],[data-parte="derecho"],#unidad').count(),0);
-    assert.deepEqual(await p.locator('#series button').allInnerTexts(),['500','550','600']);
+    assert.deepEqual(await p.locator('#series button:visible').allInnerTexts(),['500','550']);
     await p.click('[data-id="ut600-n4-71a02"]');
     assert.ok(await p.isVisible('#aproximar'));
     const antesTecho=await canvas.screenshot();
@@ -25,9 +39,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await p.click('#techo');
     assert.equal(await p.getAttribute('#techo','aria-pressed'),'true');
     assert.ok(await p.isVisible('[data-id="ut600-n4-71a02"]'));
-    await p.click('#ver-interior');
-    assert.equal(await p.getAttribute('#techo','aria-pressed'),'false');
-    await p.click('#techo');
+    assert.equal(await p.locator('#ver-interior').count(),0);
     await p.click('#encuadrar');
     await p.waitForTimeout(900);
     await p.evaluate(async()=>{
@@ -45,7 +57,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     const escalas=await p.evaluate(()=>window.escalas);
     assert.ok(escalas.length>2 && escalas.every(v=>Math.abs(v-escalas[0])<1e-8));
     await p.locator('[data-id="ut600-n4-bf-n"]').click();
-    assert.match(await p.innerText('#seleccion3d'),/Bloque de freno N · BF-N/);
+    assert.match(await p.innerText('#seleccion3d'),/Bloque neumático · BF-N/);
     const fijo=await canvas.screenshot();
     await p.waitForTimeout(350);
     assert.ok(fijo.equals(await canvas.screenshot()));
@@ -58,10 +70,33 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     const zoom=await p.evaluate(()=>window.escalas);
     assert.ok(zoom.some(v=>v<escalas[0] && v>zoom.at(-1)));
     assert.ok(!fijo.equals(await canvas.screenshot()));
-    assert.equal(await p.innerText('#seleccion3d'),'Bloque de freno N · BF-N');
+    assert.equal(await p.innerText('#seleccion3d'),'Bloque neumático · BF-N');
+    await p.evaluate(registrarMarcha);
+    await p.click('[data-id="ut600-n4-p1"]');
+    await p.click('#aproximar');
+    await p.waitForTimeout(1000);
+    const lienzoInicial=await canvas.elementHandle();
+    const escalaCoche=await p.evaluate(()=>{const zoom=window.escalas.at(-1); window.escalas=[]; return zoom;});
+    await p.getByRole('button',{name:'N2',exact:true}).click();
+    await p.waitForSelector('[data-id="ut600-n2-p1"][aria-pressed="true"]');
+    assert.ok(await lienzoInicial.evaluate(c=>c===document.querySelector('#lienzo canvas')));
+    await p.waitForTimeout(750);
+    const cambioCoche=await p.evaluate(()=>window.escalas);
+    assert.ok(cambioCoche.length>3 && cambioCoche.every(v=>Math.abs(v-escalaCoche)<1e-8));
+    const desfileCoche=await p.evaluate(()=>window.desfiles.splice(0));
+    assert.ok(desfileCoche.some(([sale,entra])=>sale.coches===1 && entra.coches===1 &&
+      sale.x<0 && entra.x>0 && sale.z===0 && entra.z===0));
+    await p.click('#completa');
+    await p.waitForTimeout(750);
+    const anchuraUnidad=await p.evaluate(()=>window.escalas.at(-1));
+    assert.ok(anchuraUnidad>escalaCoche);
+    const cambioModo=await p.evaluate(()=>window.desfiles.splice(0));
+    assert.ok(cambioModo.some(([sale,entra,anchura])=>sale.coches===1 && entra.coches===5 &&
+      sale.x<0 && entra.x>0 && anchura>escalaCoche && anchura<anchuraUnidad));
+    assert.ok(await lienzoInicial.evaluate(c=>c===document.querySelector('#lienzo canvas')));
     await p.goto(url.href+'?elemento=ut600-r5-bf-r&vista=2d');
     await p.waitForSelector('[data-id="ut600-r5-bf-r"][aria-pressed="true"]');
-    assert.match(await p.innerText('#seleccion3d'),/Bloque de freno R/);
+    assert.match(await p.innerText('#seleccion3d'),/Bloque neumático/);
     await p.emulateMedia({reducedMotion:'reduce'});
     await p.click('[data-id="ut600-r5-p1"]');
     await p.click('#aproximar');
@@ -77,19 +112,35 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     for(const [serie,coches] of [[500,['M1','N2','R5','N4','M3']],[550,['M1','N2','N4','M3']],[600,['M1','N2','R5','N4','M3']]]){
       await p.click('#series [data-serie="'+serie+'"]');
       await canvas.waitFor();
-      assert.deepEqual(await p.locator('#semis .semi span').allInnerTexts(),['Semiunidad 1','Semiunidad 2']);
       assert.deepEqual(await p.locator('#semis button').allInnerTexts(),coches);
     }
     await p.click('#completa');
     await canvas.waitFor();
-    assert.ok(await p.isHidden('#barra-secundaria'));
+    assert.ok(await p.isHidden('#semis'));
+    const lienzoUnidad=await canvas.elementHandle();
+    await p.evaluate(registrarMarcha);
     await p.click('#series [data-serie="500"]');
-    await canvas.waitFor();
+    await p.waitForFunction(()=>window.desfiles.some(([sale,entra])=>sale.coches===5 && entra.coches===5 && sale.x<0 && entra.x>0));
     assert.equal(await p.locator('#lista button').count(),5);
     assert.ok(await p.isVisible('#composicion'));
+    assert.equal(await p.locator('#composicion button:visible').getAttribute('data-coches'),'4');
+    for(const cantidad of [4,5]){
+      await p.click('#composicion [data-coches="'+cantidad+'"]');
+      assert.equal(await p.locator('#lista button').count(),cantidad);
+      assert.ok(await lienzoUnidad.evaluate(c=>c===document.querySelector('#lienzo canvas')));
+      await p.waitForTimeout(750);
+    }
+    const desfileUnidad=await p.evaluate(()=>window.desfiles);
+    for(const cantidad of [4,5]){
+      assert.ok(desfileUnidad.some(([sale,entra])=>sale.coches===9-cantidad && entra.coches===cantidad &&
+        sale.x<0 && entra.x>0 && sale.z===0 && entra.z===0));
+    }
+    await p.click('#techo');
+    assert.equal(await p.getAttribute('#techo','aria-pressed'),'false');
+    await p.click('#techo');
     await p.click('#series [data-serie="550"]');
     await canvas.waitFor();
-    assert.ok(await p.isHidden('#barra-secundaria'));
+    assert.ok(await p.isHidden('#semis'));
     await p.click('#series [data-serie="500"]');
     await canvas.waitFor();
     assert.equal(await p.locator('#lista button').count(),4);
@@ -100,29 +151,32 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await canvas.waitFor();
     assert.equal(await p.locator('#lista button').count(),4);
     // Doble clic en unidad completa abre la vista individual del coche pulsado.
+    await p.waitForTimeout(750);
     await canvas.dblclick();
-    await p.waitForSelector('#individual[aria-pressed="true"]');
+    await p.waitForSelector('#completa:visible');
     await p.waitForSelector('#ficha h2');
     assert.match(await p.innerText('#ficha'),/Coche /);
     const antes=await canvas.screenshot();
     await canvas.press('ArrowDown');
     assert.ok(!antes.equals(await canvas.screenshot()));
-    // Comprobar las dos filas compactas en móvil sin desbordamiento ni saltos de línea.
+    // Comprobar la fila compacta en móvil sin desbordamiento ni saltos de línea.
     for(const ancho of [360,375]){
       await p.setViewportSize({width:ancho,height:812});
-      await p.click('#series [data-serie="500"]');
-      await p.click('#individual');
+      if(await p.isVisible('#individual')) await p.click('#individual');
       await canvas.waitFor();
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      for(const fila of ['#barra-principal','#barra-secundaria']){
-        const ok=await p.locator(fila+' button:visible').evaluateAll(btns=>{
-          const tops=btns.map(b=>b.getBoundingClientRect().top);
-          const rights=btns.map(b=>b.getBoundingClientRect().right);
-          const card=btns[0].closest('.controles-visor').getBoundingClientRect();
-          return btns.length>0 && Math.max(...tops)-Math.min(...tops)<=6 && Math.max(...rights)<=card.right+1;
-        });
-        assert.ok(ok,'La fila '+fila+' debe caber en una línea en ancho '+ancho);
-      }
+      const [modo,techo]=await Promise.all([p.locator('#completa').boundingBox(),p.locator('#techo').boundingBox()]);
+      assert.equal(modo.x,techo.x);
+      assert.ok(modo.y<techo.y);
+      assert.deepEqual(await p.locator('#semis [role="group"]').evaluateAll(gs=>gs.map(g=>g.getAttribute('aria-label'))),
+        ['Semiunidad 1','Semiunidad 2']);
+      const ok=await p.locator('#barra-principal button:visible').evaluateAll(btns=>{
+        const tops=btns.map(b=>b.getBoundingClientRect().top);
+        const rights=btns.map(b=>b.getBoundingClientRect().right);
+        const card=btns[0].closest('.controles-visor').getBoundingClientRect();
+        return btns.length>0 && Math.max(...tops)-Math.min(...tops)<=6 && Math.max(...rights)<=card.right+1;
+      });
+      assert.ok(ok,'La barra debe caber en una línea en ancho '+ancho);
       await p.click('#completa');
       await canvas.waitFor();
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -332,6 +386,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       'Techo no debe mover la cámara');
     await p.click('#completa');
     await canvas.waitFor();
+    await p.waitForTimeout(750);
     await p.evaluate(()=>window.esperarFrame());
     await p.evaluate(async()=>{
       const c=document.querySelector('#lienzo canvas');
@@ -342,13 +397,14 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       window.enviarToque(c,'touchstart',[[9,x,y]]);
       window.enviarToque(c,'touchend',[],[[9,x,y]]);
     });
-    await p.waitForSelector('#individual[aria-pressed="true"]');
+    await p.waitForSelector('#completa:visible');
     await p.waitForSelector('#ficha h2');
     assert.match(await p.innerText('#ficha'),/Coche /);
     const medidas=await p.evaluate(async()=>{
       const T=await import('./vendor/three/three.module.min.js');
       const {crearCatalogo}=await import('./planos/catalogo.mjs');
       const {montarTren}=await import('./planos/trenes.mjs');
+      const {girarPuertaArmario}=await import('./planos/armario.mjs');
       const datos=await (await fetch('./Planos_3D_coches/cotas_maestras.json')).json();
       const cat=crearCatalogo(datos,[]);
       let maxCoche=0,maxUnidad=0;
@@ -405,13 +461,13 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
           cerca(Math.min(x,x2),i?fin+.64:0);
           cerca(Math.sign(x2-x),pos.sentido);
           if(i) {
-            const lado=pos.sentido===1?'e1':'e2';
-            const previo=u.coches[i-1];
-            const anterior=previo.sentido===1?'e2':'e1';
-            const a=tren.limites.get(previo.id+'-fuelle-'+anterior);
-            const b=tren.limites.get(c.id+'-fuelle-'+lado);
-            cerca(a.max.x,fin+.32);
-            cerca(a.max.x,b.min.x);
+            const {gangway_z_min,gangway_z_max,inter_car_gap}=datos.shared_geometry;
+            const altura=(gangway_z_min+gangway_z_max)/2000;
+            const junta=fin+inter_car_gap/2000;
+            for(const x of [junta-.001,junta+.001]){
+              const haciaFuelle=new T.Raycaster(new T.Vector3(x,altura,0),new T.Vector3(0,0,1),0,2);
+              if(!haciaFuelle.intersectObject(tren.raiz,true).length) throw Error('Discontinuidad del fuelle en '+c.id);
+            }
           }
           fin=Math.max(x,x2);
           const puerta=tren.limites.get(c.id+'-p1').getCenter(new T.Vector3());
@@ -427,7 +483,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
             probarPuerta(individual,c.id+lado);
           }
           if([...individual.limites.keys()].some(id=>/-eje-\d$/.test(id))) throw Error('Eje seleccionable');
-          if(c.letra==='M' && individual.limites.has(c.id+'-enganche-e1')) throw Error('Enganche frontal visible');
+          if([...individual.limites.keys()].some(id=>/-(enganche|fuelle)-e[12]$/.test(id))) throw Error('Unión seleccionable');
           individual.raiz.traverse(n=>{
             if(n.isMesh) for(const material of [n.material].flat()) material.side=T.DoubleSide;
           });
@@ -479,13 +535,25 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
               const derecha=m.codigo==='ARM-BT-M';
               cerca(eje.z,(derecha?m.posicion.y[1]-18:m.posicion.y[0]+18)/1000);
               if((puerta.userData.anguloAbierto>0)!==derecha) throw Error('Apertura incorrecta: '+id);
+              if(!derecha){
+                const lateral=puerta.getObjectByName('hoja-lateral');
+                if(!lateral?.children[0]?.isMesh) throw Error('Falta la hoja articulada: '+id);
+                for(const avance of [0,.5,1,.5,0]){
+                  girarPuertaArmario(puerta,puerta.userData.anguloAbierto*avance);
+                  cerca(lateral.rotation.y,Math.PI/2*avance);
+                }
+              }
               cerca(box.min.x,(m.posicion.x[0]-35)/1000); // Saliente del tirador.
             }else{
               cerca(box.min.x,(m.posicion.x[0]+desplazamiento)/1000);
               const puerta=individual.puertasArmario.get(id);
               const eje=puerta.getWorldPosition(new T.Vector3());
-              const borde=m.extremo==='E1'?m.posicion.x[0]:m.posicion.x[1];
-              cerca(eje.x,(borde+desplazamiento+(m.extremo==='E1'?18:-18))/1000);
+              const derecha=['cab_bt','cab_esc'].includes(m.armarioModular.tipo);
+              const lado=derecha?-1:1;
+              const signo=m.lado==='derecho'?-1:1;
+              const {ancho,chaflan}=m.armarioModular;
+              const centro=(m.posicion.x[0]+m.posicion.x[1])/2;
+              cerca(eje.x,(centro+desplazamiento+signo*(chaflan/2+lado*((ancho-chaflan)/2-18)))/1000);
               for(let paso=0;paso<=10;paso++){
                 puerta.rotation.y=puerta.userData.anguloAbierto*paso/10;
                 const giro=new T.Box3().setFromObject(puerta,true);

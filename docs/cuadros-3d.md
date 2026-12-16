@@ -4,6 +4,8 @@
 
 La búsqueda y los enlaces directos aceptan el ID de cuadro o de térmico. [Trenes](../planos/visor.mjs) localiza el armario y completa su recorrido antes de abrir el diálogo. Se puede seleccionar por placa, cuerpo, teclado o toque. Enlace al térmico conserva el montaje concreto incluso si el código se repite. La ficha y los enlaces relacionados proceden del catálogo. Mantener los rótulos existentes y sus fuentes.
 
+El doble clic en un armario lo encuadra ligeramente desde arriba y abre la puerta. El doble clic sobre un panel con visor propio abre **Ver panel** directamente. En los paneles sin visor propio, el doble clic encuadra la pieza. **Acercarse** encuadra de frente el panel montado. La puerta se mantiene abierta mientras se selecciona el armario o su panel y se cierra al salir de ambos.
+
 | Familia | Filas por cuadro | Total |
 | --- | --- | --- |
 | M 500 y 550 | 20, 20, 9 | 49 |
@@ -17,9 +19,9 @@ En N2 y N4 la posición 17 corresponde a 74Q01, alumbrado de emergencia, y la 18
 
 ## Construcción
 
-[Cuadro BT](../planos/cuadro-bt.mjs) suspende la interacción del tren mediante el controlador del visor. Usa una sesión del mismo renderizador y una cámara ortográfica frontal. Se construye una plantilla por número de polos con [el modelo de Biblioteca](../models/termico.js). Las copias comparten geometrías y materiales. La escena mide un píxel lógico por unidad y escala el modelo a 28 por polo. El centro de cada hueco HTML fija su posición antes del ajuste de zoom. Mantener panel-bt como contenedor posicionado y los huecos sin ancestros posicionados intermedios.
+[El panel BT](../planos/panel-bt-3d.mjs) calcula una sola distribución a partir de las filas y los montajes del catálogo. El armario monta esa distribución con el perfil simplificado del térmico sobre una pared blanca cerca de la puerta. **Ver panel** usa la misma distribución en una cámara ortográfica frontal, con plantillas del [modelo de Biblioteca](../models/termico.js) por número de polos. Las instancias detalladas comparten geometrías y materiales. Aplicar este contrato a los próximos paneles que se incorporen al coche.
 
-El lienzo se dibuja una vez por apertura. Los botones HTML conservan códigos, carteles, foco y aria-current. El lienzo deja pasar los eventos. [Navegación frontal](../planos/panel-navegable.mjs) aplica zoom y desplazamiento al conjunto, reencaja al redimensionar y desconecta los eventos al cerrar. La palanca tiene una pose ilustrativa fija. Solo el modelo aislado de Biblioteca admite conmutación. El armario visto desde el coche conserva el perfil simplificado montarPerfilTermico.
+Los botones HTML conservan códigos, carteles, foco y aria-current. El lienzo deja pasar los eventos. [Navegación frontal](../planos/panel-navegable.mjs) aplica zoom y desplazamiento al conjunto, reencaja al redimensionar y desconecta los eventos al cerrar. Tras seleccionar un térmico, su mando cambia la posición de la palanca. El estado se conserva por montaje durante la sesión y actualiza la palanca simplificada al volver al tren.
 
 Al cerrar, liberar la escena y la sesión antes de reanudar el tren. Sin WebGL mantener la lista de botones y los textos consultables. No escribir estados en el catálogo ni en el Estudio.
 

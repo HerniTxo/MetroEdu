@@ -35,21 +35,25 @@ export function equiparInterior(coche,instalar,montajes){
     return m;
   }
   modelo.cabinets.forEach(([a,b,c,d,tipo,codigo,detalle,chaflan],i)=>{
-    const armario=agregar(codigo,tipo,nombres[tipo],'armarios',
+    const haciaE1=a<coche.longitud/2;
+    const frontal=coche.letra==='M' && haciaE1;
+    const tieneVariante=tipo==='cab_bt' || tipo==='cab_aux';
+    const variante=tieneVariante && !frontal?tipo+'-coche':tipo;
+    const nombre=tieneVariante?nombres[tipo]+(frontal?' de cabina':' de coche'):nombres[tipo];
+    const armario=agregar(codigo,variante,nombre,'armarios',
       {x:[a,b],y:[c,d],z:[suelo,g.cabinet_top_z]},4,{
         fuente:fuente+'/cabinets/'+i,detalle,lado:c>0?'izquierdo':'derecho'
       });
-    armario.extremo=a<coche.longitud/2?'E1':'E2';
+    armario.extremo=haciaE1?'E1':'E2';
     armario.chaflan=chaflan?160:0;
-    const frontal=coche.letra==='M' && armario.extremo==='E1';
-    const haciaE1=armario.extremo==='E1';
     armario.armarioModular={
       ancho:frontal?d-c:b-a,alto:g.cabinet_top_z-suelo,fondo:frontal?b-a:d-c,
       frente:frontal?'E1':undefined,
       desplazamientoX:frontal?0:haciaE1?100:-100,
-      bisagra:frontal?(tipo==='cab_bt'?'derecha':'izquierda'):
-        ((armario.lado==='izquierdo')===haciaE1?'derecha':'izquierda'),
-      chaflan:armario.chaflan,montajes:[]
+      tipo,
+      bisagra:tipo==='cab_bt' || tipo==='cab_esc'?'derecha':'izquierda',
+      plegable:frontal && tipo==='cab_aux',
+      chaflan:armario.chaflan
     };
     const serie600=coche.serie===600;
     if(tipo==='cab_bt' && ['M','N'].includes(coche.letra)){
@@ -87,8 +91,6 @@ export function equiparInterior(coche,instalar,montajes){
         if(cartel) termico.cartel=cartel;
         return termico.id;
       }));
-      const claves=cuadro.filas.map(fila=>fila.map(id=>id.slice(cuadro.id.length+1)));
-      armario.armarioModular.montajes.push({tipo:'cuadro',altura:.5,filas,claves});
       if(cabina && serie600)
         cuadro.grupoIndicacion=grupoIndicacionCabina600.map(codigo=>cuadro.id+'-'+codigo.toLowerCase());
     }
@@ -120,13 +122,14 @@ export function equiparInterior(coche,instalar,montajes){
     for(const lado of lados){
       const izq=lado==='izquierdo';
       const y=izq?[borde,borde+g.seat_bench_width]:[-borde-g.seat_bench_width,-borde];
-      const codigo='tertulia-'+(i+1)+'-'+(izq?'izq':'der');
-      const grupo=agregar(codigo,'tertulia','Tertulia de cuatro plazas','salon',
-        {x:[a,b],y,z:[suelo,g.seat_back_top_z]},3,{lado,fuente:fuente+'/tertulias/'+i});
       for(const sentido of [1,-1]){
         const x=sentido===1?[a,a+g.seat_bench_depth]:[b-g.seat_bench_depth,b];
-        const banco=agregar(sentido===1?'banco-e1':'banco-e2','banco','Banco de dos plazas',
-          'salon',{x,y,z:[suelo,g.seat_back_top_z]},3,{padre:grupo,lado,fuente:grupo.fuente});
+        const extremo=sentido===1?'e1':'e2';
+        const costado=izq?'izq':'der';
+        // Conserva los enlaces y comentarios de los bancos instalados.
+        const claveMontaje='tertulia-'+(i+1)+'-'+costado+'-banco-'+extremo;
+        const banco=agregar('banco-'+(i+1)+'-'+costado+'-'+extremo,'banco','Banco de dos plazas',
+          'salon',{x,y,z:[suelo,g.seat_back_top_z]},3,{claveMontaje,lado,fuente:fuente+'/tertulias/'+i});
         banco.sentido=sentido;
         banco.plazas=2;
       }

@@ -6,11 +6,11 @@ const alias={
   'tren-interior-banco':'asientos viajeros banco',
   'tren-interior-butaca':'asiento conductor',
   'tren-interior-cab_bt':'armario baja tensión',
+  'tren-interior-cab_bt-coche':'armario baja tensión',
   'tren-interior-cab_aa':'armario aire acondicionado'
 };
 export function aislable(m,datos){
-  return m.objeto!=='tren-scharfenberg'&&
-    (m.modelo3d||['armarios','cabina','caja','cubierta','bajos','bogies','uniones'].includes(m.zona))&&
+  return m.objeto==='tren-cuadro-termicos-bt'||(m.modelo3d||['armarios','cabina','caja','cubierta','bajos','bogies'].includes(m.zona))&&
     Boolean(anclaje(m,datos.shared_geometry));
 }
 function acciones(o,m){
@@ -28,7 +28,7 @@ function categoria(o,m){
     if(o.id==='termico-modular')return 'Protecciones eléctricas';
     return o.categoria;
   }
-  if(o.id.startsWith('tren-panto-bay'))return 'Captación de corriente';
+  if(o.id==='tren-pantografo')return 'Captación de corriente';
   if(m.pulsador||m.hoja||m.zona==='caja'||o.id==='tren-interior-paso')return 'Puertas y accesos';
   if(o.id.startsWith('tren-hvac'))return 'Climatización';
   if(m.zona==='salon')return 'Mobiliario interior';

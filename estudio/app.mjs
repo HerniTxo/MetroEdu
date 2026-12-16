@@ -45,9 +45,23 @@ function installations(f){
   const model=cat.objetos.get(f.objeto);
   const uses=(model?.instalaciones??[]).map(id=>objects.get(id)).filter(Boolean);
   $('installation').hidden=uses.length<2;
-  $('installation').replaceChildren(...uses.map(m=>new Option('UT '+m.serie+' · '+cat.coches.get(m.coche).numero+' · '+m.codigo,m.id)));
+  $('installation').replaceChildren(...uses.map(m=>{
+    const variante=m.objeto==='tren-bloque-neumatico'?(m.bomba?' · Con bomba':' · Sin bomba'):'';
+    return new Option('UT '+m.serie+' · '+cat.coches.get(m.coche).numero+' · '+m.codigo+variante,m.id);
+  }));
   $('installation').value=f.id;
 }
+const motorizacion=f=>(f.bomba??f.motorizado)?'con':'sin';
+$('motorVariant').onchange=async()=>{
+  const actual=item;
+  const tipo=$('motorVariant').value;
+  const candidatos=cat.objetos.get(actual.objeto).instalaciones
+    .map(id=>objects.get(id)).filter(f=>motorizacion(f)===tipo);
+  const destino=candidatos.find(f=>f.serie===actual.serie && f.codigo===actual.codigo)
+    ?? candidatos.find(f=>f.serie===actual.serie)
+    ?? candidatos.find(f=>f.codigo===actual.codigo) ?? candidatos[0];
+  if(!destino || !await openItem(destino,mode))$('motorVariant').value=motorizacion(item);
+};
 $('installation').onchange=async()=>{
   if(!await openItem(objects.get($('installation').value)))$('installation').value=item.id;
 };
@@ -56,15 +70,16 @@ function frameKey(){
   return item.id;
 }
 function orientation(){
-  return item.coche?anclaje(item,data.shared_geometry).giro:0;
+  return item.coche?(anclaje(item,data.shared_geometry)?.giro??0):0;
 }
 function restoreFrame(){
   viewer.reset();
   viewer.view.accion=$('action').value;
   const saved=frames[frameKey()];
   const inside=item.pulsador&&$('side').value==='interior';
-  const angle=saved?.yaw??(inside?Math.PI:0);
-  Object.assign(viewer.view,saved,{yaw:orientation()+angle});
+  const bloque=item.objeto==='tren-bloque-neumatico';
+  const angle=saved?.yaw??(bloque ? .22 : inside?Math.PI:0);
+  Object.assign(viewer.view,{pitch:bloque?-.22:0},saved,{yaw:orientation()+angle});
   mark(null);
   time(0);
 }
@@ -100,6 +115,10 @@ const layers=[...document.querySelectorAll('[data-layer]')];
 const draw=()=>{
   viewer.draw($('part').value,$('side').value);
   if(mode==='Coche'&&viewer.view)for(const b of layers)pressed(b,!viewer.view.capasOcultas.includes(b.dataset.layer));
+};
+$('upholsteryColor').oninput=()=>{
+  viewer.colorearTapiceria($('upholsteryColor').value);
+  draw();
 };
 function limpiarSeleccion(){
   mark(null);hit={};$('part').value='';
@@ -283,6 +302,8 @@ async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
   stop();cancel();panel();
   const frontalAntiguo=next==='2D';
   item=f;mode=frontalAntiguo?'3D':next;all=false;
+  $('variants').hidden=f.objeto!=='tren-bogie'&&f.objeto!=='tren-bloque-neumatico';
+  $('motorVariant').value=motorizacion(f);
   installations(f);
   if($('source').selectedIndex===(f.coche?2:1))$('source').selectedIndex=0;
   if(f.coche)$('car').value=f.coche;
@@ -292,11 +313,18 @@ async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
     const cambiar=()=>v==='Coche'?openItem(f,v):openItem(f,v,null,retorno);
     pressed(button($('views'),v,cambiar),mode===v);
   }
+  if(f.objeto==='tren-bloque-neumatico'){
+    button($('views'),'Panel Neumático',()=>openItem(objects.get(f.hijos[0]),'3D'));
+  }else if(f.objeto==='tren-panel-neumatico'){
+    button($('views'),'Bloque neumático',()=>openItem(objects.get(f.padre),'3D'));
+  }
   $('layers').hidden=mode!=='Coche';
   if(retorno)button($('views'),'Volver al coche',()=>openItem(retorno.item,'Coche',retorno));
   list();renderNotes();
   try{
     const options=await viewer.build(f,mode,data,cat);
+    $('upholstery').hidden=f.objeto!=='tren-interior-banco';
+    viewer.colorearTapiceria($('upholsteryColor').value);
     $('metrics').hidden=mode==='Prueba';
     const costes=viewer.coste();
     const modelo=cat.objetos.get(f.objeto??f.id);

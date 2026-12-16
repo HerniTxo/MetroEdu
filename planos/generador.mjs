@@ -2,6 +2,7 @@ import {plataCarroceria} from './modelos-puerta.mjs';
 import {crearMateriales} from '../motor/materiales.mjs';
 import { construirPieza } from './piezas.mjs';
 import { variantes3D } from './variantes.mjs';
+import { distribuirPanel, montarPanelBT } from './panel-bt-3d.mjs';
 
 // Mirando hacia E1 (−X), la izquierda del maquinista corresponde a +Z.
 export const metros = ([x,y,z]) => [x/1000,z/1000,y/1000];
@@ -26,6 +27,17 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   const g=datos.shared_geometry;
   const {material,uniforme,liberarMateriales}=crearMateriales(T);
   const formas=new Map();
+  const paneles=new Set();
+  function panelBT(id){
+    const cuadro=catalogo.montajes.get(id);
+    const {ancho,chaflan}=catalogo.montajes.get(cuadro.padre).armarioModular;
+    const distribucion=distribuirPanel(cuadro,catalogo);
+    const {grupo,actualizar}=montarPanelBT(T,distribucion,{primitivas,ancho:ancho-chaflan-68,alto:575,id});
+    grupo.name=id;
+    grupo.userData={id,objeto:cuadro.objeto,fuente:cuadro.fuente,estado:cuadro.estado};
+    paneles.add(actualizar);
+    return grupo;
+  }
   function forma(id, crear) {
     if (!formas.has(id)) formas.set(id,crear());
     return formas.get(id);
@@ -59,6 +71,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   function pieza(id) {
     const m=catalogo.montajes.get(id);
     if (!m) throw Error('Montaje desconocido: '+id);
+    if(m.objeto==='tren-cuadro-termicos-bt')return panelBT(id);
     const a=anclaje(m,g);
     if (!a) return null;
     const ancla=new T.Group(), visual=new T.Group();
@@ -70,7 +83,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     ancla.userData={id,objeto:m.objeto,fuente:m.fuente,estado:m.estado,
       geometria:variante?.estado ?? 'Aproximada', referencias:variante?.referencias ?? []};
     const construir=variante?.construir ?? construirPieza;
-    construir({...primitivas(visual),a,m});
+    construir({...primitivas(visual),a,m,panelBT});
     if (!visual.children.length) throw Error('Pieza sin geometría: '+id);
     if(m.hoja) ancla.userData.componente='pulsador';
     if(m.pulsador){
@@ -85,17 +98,16 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     }
     return ancla;
   }
-  function conjunto(id,{separarEjes=false}={}) {
+  function conjunto(id) {
     const montaje=catalogo.montajes.get(id);
-    if(montaje.objeto==='tren-scharfenberg') return null;
     const principal=pieza(id);
     if (!principal) return null;
     const grupo=new T.Group();
     grupo.add(principal);
     grupo.userData.id=id;
     for (const hijo of montaje.hijos) {
+      if(hijo===montaje.cuadroBT)continue;
       const sub=pieza(hijo);
-      if(sub && !separarEjes && catalogo.montajes.get(hijo).objeto==='tren-eje') sub.userData={};
       if (sub) grupo.add(sub);
     }
     if(montaje.zona==='bogies') grupo.userData.bogie=true;
@@ -117,7 +129,9 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   function liberar() {
     for (const recurso of formas.values()) recurso.dispose();
     formas.clear();
+    paneles.clear();
     liberarMateriales();
   }
-  return {pieza,conjunto,perfil,primitivas,forma,liberar};
+  return {pieza,conjunto,perfil,primitivas,forma,liberar,
+    actualizarPaneles:()=>{for(const actualizar of paneles)actualizar()}};
 }

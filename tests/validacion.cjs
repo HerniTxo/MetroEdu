@@ -65,9 +65,13 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       assert.ok(!antes.equals(await canvas.screenshot()));
     }
     for(const [serie,coches] of [[500,5],[500,4],[550,4],[600,5]]){
-      await p.click('#series [data-serie="'+serie+'"]');
+      const cambioSerie=p.locator('#series [data-serie="'+serie+'"]');
+      if(await cambioSerie.isVisible()) await cambioSerie.click();
       await p.click('#completa');
-      if(serie===500) await p.click('#composicion [data-coches="'+coches+'"]');
+      if(serie===500){
+        const cambioComposicion=p.locator('#composicion [data-coches="'+coches+'"]');
+        if(await cambioComposicion.isVisible()) await cambioComposicion.click();
+      }
       await canvas.waitFor();
       assert.equal(await p.locator('#lista button').count(),coches);
       await p.click('#individual');

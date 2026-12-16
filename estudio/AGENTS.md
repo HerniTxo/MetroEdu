@@ -2,6 +2,20 @@
 
 Trabaja por referencias visuales y proporciones aproximadas, sin herramientas de cotas ni requisitos de medición. La geometría base compartida aporta la forma y ubicación de las piezas. Actúa únicamente cuando el usuario solicite aplicar comentarios desde el chat; el estudio nunca invoca a un agente.
 
+## Modelado de biblioteca
+Mantén los objetos limpios y fáciles de reutilizar. Cuando el usuario confirme que varias instalaciones comparten una pieza, conserva una sola geometría común y monta por separado los elementos que cambian según la ubicación.
+
+Todas las series de UT comparten los siguientes tipos de armario. El BT de coche actual es la referencia exterior. Al modelarlos, valora qué geometría del chasis pueden compartir.
+
+| Armario | Apertura | Elementos que pueden variar |
+|---|---|---|
+| BT de coche | A derechas, como el actual | El panel interior es un objeto independiente elegido según la ubicación. |
+| BT de cabina | Como el BT de coche | Admite también elementos en la puerta. |
+| Auxiliar de coche | A izquierdas, con el mismo exterior que el BT de coche | Puede llevar un panel interior propio. |
+| Auxiliar de cabina | A izquierdas, con el chasis del auxiliar de coche. El frontal y el lateral derecho son dos hojas articuladas. Al abrir, se pliegan entre sí para ocupar menos espacio y dejan ambos lados abiertos. Al cerrar, se despliegan hasta formar la L. | |
+| Dotación | Mismo chasis y apertura que el BT de coche | Un único modelo para todos los coches, con contenido variable y posibles pegatinas exteriores en la puerta. |
+| Aire de viajeros | Como el auxiliar de coche, a izquierdas | Un único modelo para todos los coches, con contenido variable y posibles pegatinas exteriores. |
+
 ## Lectura bajo demanda
 - No leas toda la documentación del estudio al iniciar. Consulta [uso](README.md), [comentarios](../docs/estudio/comentarios.md), [objetos](../docs/estudio/objetos.md) o [validación](../docs/estudio/validacion.md) solo si necesitas aclarar un contrato, estructura de nota o prueba.
 

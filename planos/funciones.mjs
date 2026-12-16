@@ -11,14 +11,8 @@ export const funciones={
   '14u01':'Suministra alimentación eléctrica a los servicios auxiliares.',
   inv2:'Alimenta el alumbrado y la ventilación de emergencia si falla el convertidor principal.',
   battery:'Alimenta los circuitos de control, mando, puertas y emergencia.',
-  'bloque-m':'Agrupa los paneles de freno y transductores, las llaves de aislamiento y purga y los depósitos de aire.',
-  'bloque-n':'Agrupa los equipos de freno y de producción y tratamiento de aire comprimido.',
-  'bloque-r':'Agrupa el panel de freno, los transductores, las llaves de aislamiento y purga y los depósitos auxiliares.',
-  transductores:'Detecta presiones y anomalías en el sistema de freno.',
-  'llave-cilindros':'Permite anular los cilindros de freno.',
-  'llave-estacionamiento':'Controla el paso del aire del freno de estacionamiento.',
+  'bloque-neumatico':'Agrupa el panel neumático y los depósitos de aire. Los coches N incorporan la bomba con su motor.',
   'aux-panel':'Agrupa los mandos neumáticos de las bocinas, el silbato y el enganche.',
-  'pna-z':'Alimenta y permite aislar las zapatas limpiadoras de la banda de rodadura.',
   'interior-apertura':'Solicita la apertura de la puerta de viajeros.',
   'interior-desbloqueo':'Permite desbloquear la puerta de viajeros desde el interior.',
   'interior-interfono':'Reúne el tirador de alarma y el interfono.',
@@ -27,5 +21,6 @@ export const funciones={
   'interior-pupitre-600':'Reúne los mandos y la instrumentación de control de la conducción.',
   'interior-paso':'Comunica la cabina con el salón.',
   'interior-cab_esc':'Guarda la dotación de evacuación de la unidad.',
-  'interior-cab_bt':'Aloja equipos de control y protecciones de baja tensión.'
+  'interior-cab_bt':'Aloja equipos de control y protecciones de baja tensión.',
+  'interior-cab_bt-coche':'Aloja equipos de control y protecciones de baja tensión.'
 };

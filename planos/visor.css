@@ -32,19 +32,22 @@ button:hover:not(:disabled){background:var(--selected)}
 button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
 button:disabled{opacity:.45}
 .grupo{gap:4px;flex-wrap:nowrap}
-.controles-visor{display:grid;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
-.barra-fila{gap:10px;flex-wrap:nowrap}
-#barra-secundaria{align-items:flex-end}
-.semi{display:grid;gap:4px}
-label,summary,small,#ficha p,.semi span{font-size:13px;color:var(--muted)}
-#semis{gap:16px;flex-wrap:nowrap;min-width:0}
-.semi span{border-bottom:2px solid var(--border);padding-bottom:3px;white-space:nowrap}
-.semi:has([aria-pressed=true]) span{border-color:var(--accent);color:var(--accent);font-weight:600}
-.controles-visor button{min-height:38px;padding:6px 11px;font-size:14px}
-#series button{min-width:52px}
-.semi button{min-width:48px}
-#envolvente button{display:inline-flex;align-items:center;gap:5px}
-#envolvente button svg{width:16px;height:16px;flex:none}
+.controles-visor{display:grid;gap:6px;padding:8px 10px;border-bottom:1px solid var(--border)}
+.titulo-visor{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#vista-actual{margin:0;font-size:14px;font-weight:650}
+.barra-fila{gap:6px;flex-wrap:nowrap}
+#barra-principal{justify-content:flex-start;align-items:flex-end;overflow-x:auto}
+#barra-principal .grupo{gap:2px;flex:none}
+#series{padding-inline-end:8px;border-inline-end:1px solid var(--border)}
+#barra-principal #semis{gap:6px;flex-wrap:nowrap}
+.semiunidades-coche{display:grid;gap:2px}
+.semiunidades-coche>span{font-size:10px;line-height:1.15;color:var(--muted);white-space:nowrap}
+.controles-visor button{flex:none;min-width:34px;min-height:36px;padding:4px 6px;font-size:13px;white-space:nowrap}
+.controles-visor button:has(svg){display:inline-flex;align-items:center;justify-content:center;gap:3px}
+.controles-visor svg{width:18px;height:18px;flex:none}
+#alcance button,#techo{width:36px}
+#techo{margin-inline-start:auto}
+label,summary,small,#ficha p{font-size:13px;color:var(--muted)}
 .espacio{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:16px;align-items:start}
 .barra{padding:12px 16px}
 .enlace-laminas{border:0;background:transparent;color:var(--accent);text-decoration:underline;padding-inline:0}
@@ -76,21 +79,9 @@ input{accent-color:var(--accent);width:18px;height:18px}
 @media(max-width:640px){
  nav{gap:10px;font-size:14px}nav strong{width:100%}
  header{margin:16px 0}.barra{padding:12px}
- .controles-visor{padding:6px 8px;gap:6px}
- .barra-fila{gap:6px}
- .controles-visor .grupo{gap:2px}
- .controles-visor button{min-height:38px;padding:4px 8px;font-size:13px}
- #series button{min-width:44px}
- #alcance button{padding-inline:10px}
- #semis{gap:6px}
- .semi{gap:2px;min-width:0}
- .semi span{font-size:10px;line-height:1.1;padding-bottom:2px}
- .semi button{min-width:34px;padding:4px 5px;font-size:12.5px}
- #envolvente{gap:3px;flex-shrink:0}
- #envolvente button{flex-direction:column;justify-content:center;gap:1px;min-width:42px;padding:3px 5px;line-height:1}
- #envolvente button svg{width:15px;height:15px}
- #envolvente button span{font-size:9.5px;font-weight:650}
- #composicion button{padding:4px 12px}
+ .controles-visor{padding-inline:6px}
+ #barra-principal{gap:4px}
+ .controles-visor button{min-width:28px;padding-inline:3px;font-size:12px}
  .barra select{width:100%}
  #marco{height:250px}body.a3 #marco{height:45vh}
  .barra a{font-size:14px}footer{align-items:center}
@@ -108,18 +99,23 @@ input{accent-color:var(--accent);width:18px;height:18px}
 #armario-bt{width:min(1110px,96vw);max-height:92dvh}
 #armario-bt>form{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--border)}
 #nombre-armario-bt{margin:0;font-size:clamp(1rem,3vw,1.35rem)}
-#interior-bt{padding:0 16px}
+#interior-bt{--margen-bt:16px;padding:0 var(--margen-bt)}
+#interior-bt>.bordes-visor{
+  --ancho-borde-visor:var(--margen-bt);
+  margin-inline:calc(-1 * var(--margen-bt));
+  padding-inline:var(--margen-bt);
+}
 #dibujo-bt{
   scrollbar-width:none;
   overflow:auto;height:min(60dvh,600px);overscroll-behavior:contain;
   touch-action:none;user-select:none;cursor:grab;background:#83919d;
   border:3px solid #536474;border-radius:4px;
 }
-.panel-bt{position:relative;width:max-content}
-.fila-bt{display:flex;gap:3px;padding:5px 8px 8px}
+.panel-bt{position:relative;background:#f5f5f2}
+.fila-bt{display:flex;align-items:flex-start;box-sizing:border-box;gap:3px;padding:5px 8px 8px}
 #dibujo-bt .termico-bt{
-  flex:none;width:max(66px,calc(var(--polos) * 28px + 18px));min-width:0;
-  display:grid;grid-template-rows:24px 24px 76.3px 44px;
+  flex:none;box-sizing:border-box;min-width:0;
+  display:grid;grid-template-rows:24px 24px 76px 44px;
   min-height:0;gap:2px;padding:2px;border:2px solid transparent;border-radius:3px;
   background:transparent;color:#faf7ef;font:700 10px/1.08 system-ui,sans-serif;cursor:pointer;
 }

@@ -1,8 +1,9 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudio de piezas · MetroEdu</title>
-<link rel="stylesheet" href="./panel.css?v=30">
-<link rel="stylesheet" href="./prueba.css?v=30">
+<link rel="stylesheet" href="./panel.css?v=31">
+<link rel="stylesheet" href="./prueba.css?v=31">
+<link rel="stylesheet" href="../motor/bordes-visor.css?v=31">
 <header><a id="home" href="../planos.html"><strong>MetroEdu</strong></a><span>Estudio de piezas</span><button id="editMode" type="button" hidden>Modo edición</button><button id="pending" hidden>Pendientes</button><button id="theme" aria-label="Modo oscuro">☾</button></header>
 <main>
 <aside id="library">
@@ -23,6 +24,8 @@
 <section>
 <nav><button id="browse">☰ Piezas</button><b id="title"></b><button id="notes">Notas</button></nav>
 <nav id="tools"><div id="views"></div><button id="queue">Revisiones pendientes</button></nav>
+<nav id="variants" hidden><label>Motorización <select id="motorVariant"><option value="con">Con motor</option><option value="sin">Sin motor</option></select></label></nav>
+<nav id="upholstery" hidden><label>Color de la tapicería <input type="color" id="upholsteryColor" value="#3b82f6"></label></nav>
 <nav id="layers" hidden>
 <button id="inside">Vista interior</button>
 <button data-layer="techo">Techo</button>
@@ -37,7 +40,9 @@
 <button id="saveFrame">Guardar encuadre 3D</button>
 <button id="defaultFrame">Restaurar original</button>
 </nav>
-<div id="stage" tabindex="0"><div id="image"></div><div id="vista" hidden></div><div id="locator" aria-hidden="true" hidden></div><div id="marker" hidden></div></div>
+<div class="bordes-visor marco-estudio">
+<div id="stage" class="gestos-visor" tabindex="0"><div id="image"></div><div id="vista" hidden></div><div id="locator" aria-hidden="true" hidden></div><div id="marker" hidden></div></div>
+</div>
 <div id="simulador" hidden>
 <nav id="vistas" aria-label="Vista del modelo">
 <button id="frente">Frontal</button>
@@ -153,4 +158,4 @@
 <nav><input id="findReview" type="search" aria-label="Buscar revisión" placeholder="Buscar revisión"><select id="groupReview" aria-label="Motivo"><option value="">Todos los motivos</option></select></nav>
 <p id="countReview" aria-live="polite"></p><div id="proposals"></div>
 </dialog>
-<script type="module" src="./app.mjs?v=30"></script></html>
+<script type="module" src="./app.mjs?v=31"></script></html>

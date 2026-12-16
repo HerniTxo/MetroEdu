@@ -29,8 +29,6 @@ function segmentos(g,cat,unidad,aislado,id) {
         fin[i]=v[1];
         linea(base,fin);
       });
-      if(m.objeto==='tren-eje') linea([p.x,0,0],[p.x,0,g.wheel_diameter_new]);
-      if(m.objeto==='tren-scharfenberg') linea(base,[-g.scharfenberg_extended_protrusion,0,p.z]);
     }
   }
   return resultado;

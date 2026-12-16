@@ -1,43 +1,33 @@
-import {montarPerfilTermico} from '../models/termico.js';
+const metal=0xc6ced4;
 
-const grafito=0x293848, metal=0xc6ced4;
-
-function montarCuadro(caja,ancho,fondo,{filas,altura,claves},alto){
-  const base=(altura-.5)*alto;
-  const paso=175;
-  const unidad=ancho/Math.max(...filas.map(fila=>fila.reduce((s,[,,polos])=>s+2*polos+1,0)));
-  caja(0x8795a1,0,base,-fondo+115,ancho+18,575,18);
-  filas.forEach((fila,i)=>{
-    const y=base+((filas.length-1)/2-i)*paso;
-    let borde=-ancho/2;
-    caja(grafito,0,y,-fondo+101,ancho,106,10);
-    for(const [j,[,,polos,cartel]] of fila.entries()){
-      const ruta='cuadro/'+claves[i][j]+'/';
-      const hueco=(2*polos+1)*unidad, cuerpo=2*polos*unidad;
-      const centro=borde+hueco/2;
-      const perfil=montarPerfilTermico(caja,centro,y,-fondo+89,cuerpo);
-      for(const [parte,nodo] of Object.entries(perfil))nodo.userData.componente=ruta+parte;
-      for(const desplazamiento of [-65,65])
-        caja(0x151518,centro,y+desplazamiento,-fondo+103,hueco-1,18,8).userData.componente=ruta+(desplazamiento<0?'inferior':'superior');
-      if(cartel) caja(0xa70726,centro,y+93,-fondo+101,hueco-1,21,8).userData.componente=ruta+'cartel';
-      borde+=hueco;
-    }
-  });
+export function encuadreArmario({armarioModular,lado},panel=false){
+  const frontal=armarioModular.frente==='E1'?-Math.PI/2:lado==='izquierdo'?Math.PI:0;
+  const giro=armarioModular.bisagra==='derecha' ? -.2 : .2;
+  return panel?[frontal,0]:[frontal+giro,.17];
 }
 
-export function montarArmario({T,raiz,caja},color,{ancho,alto,fondo,bisagra,montajes,frente,desplazamientoX,chaflan=0},tapa){
+export function girarPuertaArmario(puerta,angulo){
+  puerta.rotation.y=angulo;
+  const lateral=puerta.getObjectByName('hoja-lateral');
+  if(lateral) lateral.rotation.y=Math.PI/2*angulo/puerta.userData.anguloAbierto;
+}
+
+export function montarArmario({T,raiz,caja,m,panelBT},color,{ancho,alto,fondo,bisagra,frente,desplazamientoX,chaflan=0,plegable=false},tapa){
   if(frente==='E1') raiz.rotation.y=Math.PI/2;
   const x=ancho/2,z=fondo/2;
   caja(color,0,0,z-9,ancho,alto,18);
   for(const signo of [-1,1]){
     const recorte=signo<0?chaflan:0;
-    caja(color,signo*(x-9),0,recorte/2,18,alto,fondo-recorte);
+    if(!plegable || signo>0) caja(color,signo*(x-9),0,recorte/2,18,alto,fondo-recorte);
     if(chaflan) tapa([[-x,-z+chaflan],[-x+chaflan,-z],[x,-z],[x,z],[-x,z]],18,signo*(alto/2-9));
     else caja(color,0,signo*(alto/2-9),0,ancho,18,fondo);
   }
   if(chaflan) caja(color,-x+chaflan/2+7,0,-z+chaflan/2+7,Math.SQRT2*chaflan,alto,18).rotation.y=Math.PI/4;
-  for(const montaje of montajes){
-    if(montaje.tipo==='cuadro') montarCuadro(caja,ancho-68,z,montaje,alto);
+  if(m.cuadroBT){
+    const panel=panelBT(m.cuadroBT);
+    panel.rotation.y=Math.PI;
+    panel.position.set(chaflan/2000,0,(-z+115)/1000);
+    raiz.add(panel);
   }
   const lado=bisagra==='izquierda'?1:-1;
   const pivote=new T.Group();
@@ -50,5 +40,15 @@ export function montarArmario({T,raiz,caja},color,{ancho,alto,fondo,bisagra,mont
   pivote.add(caja(metal,lado*(82-anchoPuerta),0,-21,22,190,28));
   pivote.children[0].userData.componente='puerta-armario/panel';
   pivote.children[1].userData.componente='puerta-armario/tirador';
+  if(plegable){
+    const lateral=new T.Group();
+    lateral.name='hoja-lateral';
+    lateral.position.set((-x+9)/1000-pivote.position.x,0,.018);
+    const largo=fondo-36;
+    const hoja=caja(color,0,0,largo/2,18,alto-34,largo);
+    hoja.userData.componente='puerta-armario/lateral';
+    lateral.add(hoja);
+    pivote.add(lateral);
+  }
   raiz.add(pivote);
 }

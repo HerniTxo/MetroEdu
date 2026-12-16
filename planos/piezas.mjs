@@ -6,23 +6,20 @@ const metal=0xc6ced4, claro=0xe9ecef, acero=0x667380, oscuro=0x303b46;
 const negro=0x171f28, vidrio=0x2c4050, naranja=0xea580c;
 const lados=[-1,1];
 
-function eje({cilindro,g,simple,m}) {
+function montarEje(cilindro,g,simple,x) {
   const r=g.wheel_diameter_new/2;
-  const remolque=m.coche.endsWith('-r5');
-  cilindro(acero,0,0,0,72,1720,'z');
+  cilindro(acero,x,r,0,72,1720,'z');
   for (const s of lados) {
     const z=s*(g.track_gauge/2+56);
-    cilindro(oscuro,0,0,z,r,112,'z');
-    cilindro(acero,0,0,z-s*55,r+18,22,'z');
-    cilindro(metal,0,0,z+s*59,r-42,14,'z');
-    cilindro(oscuro,0,0,z+s*70,r-80,14,'z');
-    cilindro(acero,0,0,z+s*95,143,90,'z');
-    if (!simple) cilindro(metal,0,0,z+s*225,92,155,'z');
+    cilindro(oscuro,x,r,z,r,112,'z');
+    cilindro(acero,x,r,z-s*55,r+18,22,'z');
+    cilindro(metal,x,r,z+s*59,r-42,14,'z');
+    cilindro(oscuro,x,r,z+s*70,r-80,14,'z');
+    cilindro(acero,x,r,z+s*95,143,90,'z');
+    if (!simple) cilindro(metal,x,r,z+s*225,92,155,'z');
   }
-  for (const z of remolque ? [-300,300] : [0]) {
-    cilindro(acero,0,0,z,g.brake_disc_diameter/2,68,'z');
-    if (!simple) for (const s of lados) cilindro(metal,0,0,z+s*36,187,10,'z');
-  }
+  cilindro(acero,x,r,0,g.brake_disc_diameter/2,68,'z');
+  if (!simple) for (const s of lados) cilindro(metal,x,r,s*36,187,10,'z');
 }
 
 function bogie({caja,cilindro,g,a,m,simple}) {
@@ -31,7 +28,7 @@ function bogie({caja,cilindro,g,a,m,simple}) {
     cilindro(negro,0,720,s*g.secondary_suspension_bellows_spacing/2,225,230);
     cilindro(acero,0,850,s*g.secondary_suspension_bellows_spacing/2,235,38);
     caja(acero,s*540,520,0,210,220,1500);
-    if (m.objeto!=='tren-trailer-r') cilindro(acero,s*720,415,s*180,175,580,'x');
+    if (m.motorizado) cilindro(acero,s*720,415,s*180,175,580,'x');
     for (const t of lados) {
       const x=t*g.bogie_wheelbase/2;
       caja(acero,x,425,s*810,380,325,255);
@@ -42,7 +39,7 @@ function bogie({caja,cilindro,g,a,m,simple}) {
       }
     }
   }
-  if (m.objeto==='tren-motor-b1') caja(oscuro,-a.largo/2+55,218,0,110,220,1530);
+  for (const s of lados) montarEje(cilindro,g,simple,s*g.bogie_wheelbase/2);
 }
 
 function techo({caja,cilindro,barra,a,m,simple,g}) {
@@ -54,7 +51,7 @@ function techo({caja,cilindro,barra,a,m,simple,g}) {
     cilindro(negro,0,175,0,22,220);
     return;
   }
-  if (tipo.startsWith('tren-panto-bay')) {
+  if (tipo==='tren-pantografo') {
     caja(acero,0,32,0,l,64,w);
     for (const s of lados) {
       cilindro(oscuro,400,142,s*410,85,155);
@@ -64,7 +61,6 @@ function techo({caja,cilindro,barra,a,m,simple,g}) {
       caja(negro,300+s*115,935,0,60,30,1360);
     }
     cilindro(acero,300,900,0,25,1200,'z');
-    cilindro(oscuro,-l/2+180,225,0,85,350);
     return;
   }
   caja(metal,0,h/2,0,l,h,w);
@@ -87,12 +83,22 @@ function techo({caja,cilindro,barra,a,m,simple,g}) {
 
 function bajos({caja,cilindro,a,m,simple}) {
   const {largo:l,alto:h,ancho:w}=a;
-  if (m.objeto.startsWith('tren-bloque-')) {
-    caja(oscuro,0,h*.36,0,l,h*.28,w);
-    for (const s of lados) caja(acero,s*(l/2-40),0,0,80,h,w);
-    for (const z of [w*.12,w*.31]) cilindro(metal,0,0,z,h*.42,l*.79,'x');
-    caja(acero,0,-h*.1,-w*.26,l*.86,h*.8,w*.46);
-    caja(oscuro,0,-h*.1,-w*.49,l*.78,h*.69,20);
+  if (m.objeto==='tren-panel-neumatico') {
+    caja(acero,0,0,0,l,h,w).userData.componente='Panel Neumático';
+    return;
+  }
+  if (m.objeto==='tren-bloque-neumatico') {
+    const integrar=mesh=>{mesh.userData.integrado=true};
+    integrar(caja(oscuro,0,h*.39,0,l,h*.22,w));
+    for (const s of lados) integrar(caja(acero,s*l*.48,0,0,l*.04,h,w*.85));
+    // El panel queda en el lado exterior (+Z). Las filas interiores recorren el ancho.
+    for (const z of m.bomba?[-w*7/18]:[-w*7/18,-w/6,w/18]){
+      integrar(cilindro(metal,0,-h*.04,z,Math.min(h*.42,w*.10),l*.88,'x'));
+    }
+    if(m.bomba){
+      integrar(cilindro(oscuro,0,-h*.02,-w/18,h*.48,l*.76,'x'));
+      integrar(caja(acero,0,h*.12,-w/18,l*.21,h*.27,h*.64));
+    }
     return;
   }
   caja(acero,0,0,0,l,h,w);
@@ -108,31 +114,10 @@ function bajos({caja,cilindro,a,m,simple}) {
   }
 }
 
-function union({caja,cilindro,a,m,simple,g}) {
-  if (a.largo) {
-    const n=simple?3:8;
-    for (const s of lados) {
-      caja(negro,s*(a.ancho/2-100),0,0,200,a.alto,a.largo);
-      caja(negro,0,s*(a.alto/2-100),0,a.ancho,200,a.largo);
-      for (let i=0;i<n;i++) caja(oscuro,s*(a.ancho/2-5),0,a.largo*((i+.5)/n-.5),55,a.alto,22);
-    }
-  } else if (m.objeto==='tren-scharfenberg') {
-    const l=g.scharfenberg_extended_protrusion;
-    cilindro(oscuro,0,0,(l-120)/2,102,l-120,'z');
-    caja(acero,0,0,l-106,420,290,160);
-    cilindro(oscuro,95,0,l-14,80,24,'z');
-    cilindro(metal,-95,0,l-16,64,32,'z');
-  } else {
-    const l=g.inter_car_gap/2;
-    cilindro(acero,0,0,l/2,110,l,'z');
-    caja(oscuro,0,-146,l/2,420,85,l-60);
-  }
-}
-
 export function construirPieza(ctx) {
   if(ctx.m.zona==='armarios' || ctx.m.zona==='cabina') return construirCabina(ctx);
   if(ctx.m.modelo3d) return construirSalon(ctx);
-  const {zona,padre}=ctx.m;
-  const construir={caja:puerta,cubierta:techo,bajos,bogies:padre?eje:bogie,uniones:union}[zona];
+  const {zona}=ctx.m;
+  const construir={caja:puerta,cubierta:techo,bajos,bogies:bogie}[zona];
   construir(ctx);
 }

@@ -1,4 +1,5 @@
 import {controlarCamara} from '../motor/controles.mjs';
+import {encuadreArmario,girarPuertaArmario} from './armario.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
 import {ajustarResolucion, orientar, proyectarFrontal} from '../motor/grafica.mjs';
 import encuadres from '../datos/encuadres.mjs';
@@ -10,16 +11,17 @@ import { identidadImpacto, impactoVisible, prepararOclusion } from './oclusion.m
 
 export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   const marco=document.getElementById('lienzo');
-  const tren=montarTren(T,datos,catalogo,unidad,aislado);
+  const duracionCambio=650;
+  let tren=montarTren(T,datos,catalogo,unidad,aislado);
   let sesion,canvas,renderer;
-  const oclusion=prepararOclusion(T,tren,catalogo);
+  let oclusion=prepararOclusion(T,tren,catalogo);
   const escena=new T.Scene(), cam=new T.OrthographicCamera(-1,1,1,-1,.1,500);
   const luz=new T.DirectionalLight(0xfffaf2,2);
   luz.position.set(-5,9,5);
   const rebote=new T.DirectionalLight(0xe4f1ff,1.3);
   rebote.position.set(3,-4,-6);
   escena.add(tren.raiz,luz,rebote,new T.HemisphereLight(0xffffff,0xcccfd6,1.85));
-  const total=new T.Box3().setFromObject(tren.raiz);
+  let total=new T.Box3().setFromObject(tren.raiz);
   let seleccionado, caraPulsada;
   const resalte=new T.Box3Helper(new T.Box3(),0x008574);
   resalte.material.depthTest=false;
@@ -32,7 +34,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     arriba:[0,Math.PI/2],abajo:[0,-Math.PI/2],frente:[-Math.PI/2,0],final:[Math.PI/2,0]
   };
   let objetivo=total, zoom=1, azimut, altura, escalaBase, escala;
-  let viaje=null;
+  let viaje=null, cambio=null;
   let recorrido=null, distancia=180;
   function cancelarRecorrido(){
     if(!recorrido) return;
@@ -58,21 +60,24 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     const hasta=tren.limites.get(id).clone().expandByScalar(.5);
     const frontal=m.armarioModular.frente==='E1';
     const pared=m.lado==='izquierdo'?'derecho':'izquierdo';
-    const az=frontal?-Math.PI/2:pared==='derecho'?Math.PI:0;
-    const elevacion=0;
+    const [az,elevacion]=encuadreArmario(m);
     const capas=(frontal?['frontal','cabina']:[pared]).map(parte=>[parte,tren.capas[parte].visible]);
     recorrido={id,terminar,capas};
-    if(encuadres[id])irAEncuadre(m,tren.limites.get(id),encuadres[id],1050);
-    else transicion(hasta,az,elevacion,1050,1,new T.Vector2(),false,escalaDeEncuadre(hasta,az,elevacion));
+    transicion(hasta,az,elevacion,1050,1,new T.Vector2(),false,escalaDeEncuadre(hasta,az,elevacion));
     viaje.recorrido=true;
   }
-  const girosPuerta=new Map([...tren.puertasArmario.keys()].map(id=>[id,movimiento()]));
+  const girosPuerta=new Map();
+  function cancelarGiros(){
+    for(const giro of girosPuerta.values()) giro.cancelar();
+    girosPuerta.clear();
+  }
   function abrirArmario(id,abierto){
     const bisagra=tren.puertasArmario.get(id);
     if(!bisagra) return;
     const desde=bisagra.rotation.y, hasta=abierto?bisagra.userData.anguloAbierto:0;
+    if(!girosPuerta.has(id)) girosPuerta.set(id,movimiento());
     girosPuerta.get(id).iniciar(k=>{
-      bisagra.rotation.y=T.MathUtils.lerp(desde,hasta,k);
+      girarPuertaArmario(bisagra,T.MathUtils.lerp(desde,hasta,k));
       pedir();
     },500);
   }
@@ -115,19 +120,41 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     const w=marco.clientWidth,h=marco.clientHeight;
     if(!w || !h) return;
     ajustarResolucion(renderer,w,h);
+    if(cambio){
+      const f=T.MathUtils.clamp((t-cambio.inicio)/duracionCambio,0,1);
+      if(f===1) finalizarCambio();
+      else {
+        const k=f*f*(3-2*f);
+        cambio.saliente.raiz.position.x=cambio.paso*k;
+        tren.raiz.position.x=cambio.paso*(k-1);
+        if(cambio.encuadre===objetivo){
+          objetivo.min.copy(cambio.desde.min).lerp(total.min,k);
+          objetivo.max.copy(cambio.desde.max).lerp(total.max,k);
+        }
+      }
+    }
     objetivo.getCenter(centro);
     orientar(cam,centro,distancia,azimut,altura);
     escalaBase??=escalaDeEncuadre(objetivo,azimut,altura);
     escala=escalaBase/zoom;
     const x=desplazamiento.x,y=desplazamiento.y;
     proyectarFrontal(cam,w*escala/2,h*escala/2,x,y);
+    if(cambio){
+      resalte.visible=false;
+      renderer.render(escena,cam);
+      pedir();
+      return;
+    }
     oclusion.dibujar(cam,recorrido?.id??seleccionado,()=>renderer.render(escena,cam));
   }
   function pedir(){sesion?.solicitarDibujo(dibujar);}
-  function vista(tipo,limites=total) {
+  function vista(tipo,limites=total,inicio) {
     cancelarRecorrido();
-    if(azimut!==undefined)
-      return transicion(limites,...angulos[tipo],650,1,new T.Vector2(),false,escalaDeEncuadre(limites,...angulos[tipo]));
+    if(azimut!==undefined){
+      transicion(limites,...angulos[tipo],duracionCambio,1,new T.Vector2(),false,escalaDeEncuadre(limites,...angulos[tipo]));
+      if(inicio!==undefined) viaje.inicio=inicio;
+      return;
+    }
     [azimut,altura]=angulos[tipo];
     objetivo=limites;
     zoom=1;
@@ -136,8 +163,11 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   }
   function marcar(id) {
     caraPulsada=null;
-    cancelarRecorrido();
-    viaje=null;
+    if(id!==seleccionado){
+      const m=catalogo.montajes.get(id);
+      if(recorrido && id!==recorrido.id && m?.padre!==recorrido.id)cancelarRecorrido();
+      viaje=null;
+    }
     seleccionado=id;
     const box=tren.limites.get(id);
     resalte.visible=!!box;
@@ -145,11 +175,16 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     pedir();
   }
   function enfocar(id,interior=false) {
-    cancelarRecorrido();
     const box=tren.limites.get(id);
     if(!box) return vista('libre');
     const m=catalogo.montajes.get(id);
-    if(interior && m?.armarioModular) return recorrerArmario(id);
+    if(m?.filas){
+      const orientacion=encuadreArmario(catalogo.montajes.get(m.padre),true);
+      const hasta=box.clone().expandByScalar(.12);
+      return transicion(hasta,...orientacion,850,1,new T.Vector2(),false,escalaDeEncuadre(hasta,...orientacion));
+    }
+    cancelarRecorrido();
+    if(m?.armarioModular) return recorrerArmario(id);
     if(m?.pulsador){
       const giro=anclaje(m,datos.shared_geometry).giro;
       const dentro=caraPulsada?.id===id?caraPulsada.interior:Math.cos(azimut-giro)<0;
@@ -206,10 +241,11 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   }
   const ray=new T.Raycaster();
   function pulsar(e) {
+    if(cambio) return;
     const r=canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam);
     const hit=ray.intersectObject(tren.raiz,true).find(h=>impactoVisible(h) && oclusion.visible(h));
-    if(!hit) return;
+    if(!hit){elegir(null);return;}
     const impacto=identidadImpacto(hit);
     const montaje=catalogo.montajes.get(impacto);
     const id=montaje?.hoja?montaje.puerta:impacto;
@@ -242,20 +278,25 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   }
   // El diálogo toma el lienzo sin destruir la geometría ni cambiar la cámara del tren.
   function suspender(){
-    cancelarRecorrido();
+    finalizarCambio();
+    if(viaje?.recorrido || recorrido?.espera)cancelarRecorrido();
     viaje=null;
     sesion?.cerrarSesion();
     sesion=null;
   }
   function reanudar(){
     if(sesion)return;
+    tren.actualizarPaneles();
     sesion=abrirSesion(T);
     ({canvas,renderer}=sesion);
     canvas.tabIndex=0;
-    canvas.setAttribute('aria-label',aislado?'Coche en 3D':'Unidad completa en 3D');
+    rotularLienzo();
     marco.replaceChildren(canvas);
     controlarCamara(sesion,{
-      iniciar(){ cancelarRecorrido(); viaje=null; },
+      iniciar(){
+        if(viaje?.recorrido || recorrido?.espera)cancelarRecorrido();
+        viaje=null;
+      },
       pulsar,
       doble(e){ if(pulsar(e)) acercar?.(); else vista('libre'); },
       girar(dx,dy){ girar(-dx*.008,dy*.008); },
@@ -271,6 +312,9 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     });
     pedir();
   }
+  function rotularLienzo(){
+    canvas.setAttribute('aria-label',aislado?'Coche en 3D':'Unidad completa en 3D');
+  }
   reanudar();
   const observador=new ResizeObserver(pedir);
   observador.observe(marco);
@@ -279,7 +323,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   vista('libre');
   function cerrar() {
     cancelarRecorrido();
-    for(const giro of girosPuerta.values()) giro.cancelar();
+    finalizarCambio();
+    cancelarGiros();
     observador.disconnect();
     for(const id of ['acercar','alejar']) document.getElementById(id).onclick=null;
     resalte.dispose();
@@ -288,14 +333,66 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   }
   function mostrar(parte,estado){
     cancelarRecorrido();
-    tren.capas[parte].visible=estado;
+    if(parte==='techo') for(const techo of tren.techos) techo.visible=estado;
+    else tren.capas[parte].visible=estado;
     pedir();
   }
-  function interior(){
-    const c=catalogo.coches.get(aislado);
-    const zona=new T.Box3(new T.Vector3(0,1.05,-1.3),new T.Vector3(c.longitud/1000,3.35,1.3));
-    const angulo=[-.12,1.45];
-    transicion(zona,...angulo,850,1,new T.Vector2(),false,escalaDeEncuadre(zona,...angulo));
+  function finalizarCambio(){
+    if(!cambio) return;
+    cambio.saliente.raiz.removeFromParent();
+    cambio.saliente.liberar();
+    tren.raiz.position.set(0,0,0);
+    resalte.visible=tren.limites.has(seleccionado);
+    if(cambio.encuadre===objetivo) objetivo=total;
+    cambio=null;
+  }
+  function sentidoDeMarcha(){
+    if(!aislado){
+      const m1=unidad.coches.find(({id})=>catalogo.coches.get(id).numero==='M1');
+      return -m1.sentido;
+    }
+    const modelo=datos.cars[catalogo.coches.get(aislado).modelo];
+    // La cabina se modela en el extremo X inicial. En los demás coches manda P1.
+    return modelo.is_m || modelo.doors_x[0]<modelo.length/2 ? -1 : 1;
+  }
+  function cambiarComposicion(unidadNueva,id,destino){
+    const entrante=montarTren(T,datos,catalogo,unidadNueva,id);
+    cancelarRecorrido();
+    finalizarCambio();
+    cancelarGiros();
+    viaje=null;
+    caraPulsada=null;
+    const saliente=tren, limites=new T.Box3().setFromObject(entrante.raiz);
+    const cambiaModo=Boolean(aislado)!==Boolean(id);
+    const desde=!cambiaModo && !id && objetivo.equals(total)?total:null;
+    const encuadre=desde?.clone();
+    if(encuadre) objetivo=encuadre;
+    const piezaAnterior=saliente.limites.get(seleccionado);
+    const piezaNueva=entrante.limites.get(destino);
+    if(piezaAnterior && piezaNueva && !objetivo.equals(total)){
+      const punto=piezaAnterior.getCenter(new T.Vector3());
+      if(objetivo.containsPoint(punto)){
+        objetivo=objetivo.clone().translate(piezaNueva.getCenter(new T.Vector3()).sub(punto));
+      }
+    }
+    const sentido=sentidoDeMarcha();
+    const recorridoX=sentido<0?total.max.x-limites.min.x:limites.max.x-total.min.x;
+    const ancho=marco.clientWidth*(escala??escalaDeEncuadre(total,azimut,altura));
+    const paso=sentido*(recorridoX+Math.min(recorridoX*.12,ancho*.1));
+    tren=entrante;
+    unidad=unidadNueva;
+    aislado=id;
+    angulos.libre=id?[-.63,.32]:[-.27,.22];
+    rotularLienzo();
+    total=limites;
+    entrante.raiz.position.x=-paso;
+    escena.add(entrante.raiz);
+    oclusion=prepararOclusion(T,tren,catalogo);
+    cambio={saliente,paso,desde,encuadre,inicio:performance.now()};
+    pedir();
+  }
+  function encuadrarCambio(){
+    vista('libre',total,cambio?.inicio);
   }
   function cabina(){
     const zona=tren.limites.get(aislado+'-pupitre').clone();
@@ -314,6 +411,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     desplazamiento.fromArray(v.pan);
     pedir();
   }
-  return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,enfocar,orientar:vista,limites:tren.limites,mostrar,interior,cabina,abrirArmario,
-    recorrerArmario,cancelarRecorrido,visible:tren.visible};
+  return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,enfocar,orientar:vista,cambiarComposicion,encuadrarCambio,
+    get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,recorrerArmario,cancelarRecorrido,
+    visible:id=>tren.visible(id)};
 }

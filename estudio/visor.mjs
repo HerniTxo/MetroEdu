@@ -1,4 +1,5 @@
 import {identificarPivotes} from '../motor/componentes.mjs';
+import {girarPuertaArmario} from '../planos/armario.mjs';
 import {referencias} from './referencias.mjs';
 import {accionesPuerta} from '../planos/modelos-puerta.mjs';
 import {probar,cerrarPrueba} from './prueba.mjs';
@@ -18,6 +19,7 @@ iluminarPieza(T,scene);
 let tren,oclusion,sesion;
 let capas,puerta,instalada,root,renderer,cleanup,box,center,radius,axis;
 const nodes=new Map();
+const tapiceria=new Set();
 export let indice;
 export let view;
 export function reset(){
@@ -37,6 +39,7 @@ export function dispose(){
   }
   box?.dispose();
   nodes.clear();
+  tapiceria.clear();
   indice=referencias(nodes,null);
   instalada=puerta=root=axis=box=null;
   image.replaceChildren();
@@ -60,12 +63,13 @@ export async function build(item,mode,data,cat){
     cleanup=()=>liberarPieza(root);
   }else if(mode==='Coche'){
     const unit=[...cat.unidades.values()].find(u=>u.coches.some(c=>c.id===item.coche));
-    const train=montarTren(T,data,cat,unit,item.coche,{separarEjes:true});
+    const train=montarTren(T,data,cat,unit,item.coche);
     tren=train;
     oclusion=prepararOclusion(T,train,cat);
     capas=train.capas;
     root=train.raiz;
     instalada=train.puertas.get(item.id);
+    axis=train.puertasArmario.get(item.id);
     cleanup=train.liberar;
   }else{
     const generator=crearGenerador(T,data,cat);
@@ -86,7 +90,8 @@ export async function build(item,mode,data,cat){
   box.renderOrder=100;
   scene.add(box);
   function register(node,path){
-    if(node.isMesh || node.name){
+    if(node.material?.userData?.tapiceria)tapiceria.add(node.material);
+    if(!node.userData.integrado&&(node.isMesh || node.name)){
       nodes.set(path,node);
       node.userData.estudio=path;
       const label=node.userData.id===item.pulsador&&item.pulsador?'Pulsador de apertura':
@@ -103,6 +108,13 @@ export async function build(item,mode,data,cat){
   if(mode==='Coche') view.yaw=item.lado==='derecho'?Math.PI:0;
   return options;
 }
+export function colorearTapiceria(color){
+  for(const material of tapiceria){
+    const respaldo=material.userData.tapiceria==='respaldo';
+    material.color.set(respaldo&&color==='#3b82f6'?'#1d4ed8':color);
+    if(respaldo&&color!=='#3b82f6')material.color.multiplyScalar(.72);
+  }
+}
 export function seleccionOculta(){
   const grupo=tren?.soporte(view.seleccion);
   return grupo&&view.capasOcultas.some(k=>capas[k]===grupo);
@@ -114,11 +126,12 @@ export function localizar(m,cerca=false){
   const techo=m.zona==='cubierta';
   const bajo=['bajos','bogies'].includes(m.zona);
   const lado=m.lado==='derecho'?Math.PI:0;
+  const bloque=m.objeto==='tren-bloque-neumatico', panel=m.objeto==='tren-panel-neumatico';
   Object.assign(view,{
     seleccion:m.id,solo:'',hidden:[],ghost:[],x:0,y:0,
     capasOcultas:interior||m.zona==='paredes'?['techo']:[],
-    yaw:interior||m.zona==='paredes'?lado+Math.PI:lado,
-    pitch:interior?1.12:techo?1.4:bajo?-.85:.12,
+    yaw:interior||m.zona==='paredes'?lado+Math.PI:lado+(bloque ? .22 : 0),
+    pitch:interior?1.12:techo?1.4:panel?0:bloque?-.22:bajo?-.85:.12,
     foco:cerca?limites.getCenter(new T.Vector3()).toArray():null,
     zoom:cerca?Math.min(50,radius/Math.max(.35,limites.getBoundingSphere(new T.Sphere()).radius*1.35)):1
   });
@@ -134,7 +147,7 @@ export function draw(selected,cara){
   control?.aplicar({cara,apertura:view.apertura/100,pulsacion:view.pulsacion/100});
   if(axis){
     if(axis.name==='metacrilato')axis.rotation.x=-1.89*time/100;
-    else axis.rotation.y=axis.userData.anguloAbierto*time/100;
+    else girarPuertaArmario(axis,axis.userData.anguloAbierto*time/100);
   }
   for(const [key,node] of nodes){
     if(!original.has(node))original.set(node,{visible:node.visible,material:node.material});
@@ -144,6 +157,7 @@ export function draw(selected,cara){
     if(node.isMesh && !Array.isArray(base.material)){
       if(view.ghost.some(g=>key===g||key.startsWith(g+'.'))){
         base.faded??=Object.assign(base.material.clone(),{transparent:true,opacity:.18,depthWrite:false});
+        if(base.material.userData.tapiceria)base.faded.color.copy(base.material.color);
         node.material=base.faded;
       }else node.material=base.material;
     }
