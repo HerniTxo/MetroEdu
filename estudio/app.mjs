@@ -1,8 +1,9 @@
 import {controlarCamara} from '../motor/controles.mjs';
 import {leerContenido} from '../datos/contenidos.mjs';
-import {modeloPuerta} from '../planos/modelos-puerta.mjs';
+import {coleccion,buscar} from '../datos/coleccion.mjs';
 import {crearCatalogo} from '../planos/catalogo.mjs';
 import {anclaje} from '../planos/generador.mjs';
+import {revisiones} from './revisiones.mjs';
 import * as viewer from './visor.mjs';
 
 const $=id=>document.getElementById(id);
@@ -10,6 +11,7 @@ const form=document.querySelector('form');
 const stage=$('stage');
 const json=async url=>(await fetch(url,{cache:'no-store'})).json();
 async function detectarServidor(){
+  if(!['127.0.0.1','localhost','[::1]'].includes(location.hostname))return null;
   try{
     const r=await fetch('/version',{cache:'no-store'});
     if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return await r.json();
@@ -29,16 +31,23 @@ let editing=false;
 const cat=crearCatalogo(data,library);
 const objects=new Map(library.map(f=>[f.id,f]));
 for(const c of cat.coches.values()) $('car').add(new Option('UT '+c.serie+' · '+c.numero,c.id));
-for(const m of cat.montajes.values()){
-  if(anclaje(m,data.shared_geometry)&&m.objeto!=='tren-scharfenberg'&&
-    (m.modelo3d||['armarios','cabina','caja','cubierta','bajos','bogies','uniones'].includes(m.zona))){
-    objects.set(m.id,{...m,nombre:m.codigo+' · '+cat.objetos.get(m.objeto).nombre});
-  }
+const models=coleccion(cat,data);
+for(const category of [...new Set(models.filter(f=>f.modulo||f.montajes.length).map(f=>f.grupo))].sort()){
+  $('category').add(new Option(category,category));
 }
-const doors=new Map();
-for(const f of objects.values()){
-  if(f.pulsador&&!doors.has(f.objeto))doors.set(f.objeto,f);
+for(const f of models)for(const m of f.montajes){
+  objects.set(m.id,{...m,nombre:m.codigo+' · '+f.nombre});
 }
+function installations(f){
+  const model=cat.objetos.get(f.objeto);
+  const uses=(model?.instalaciones??[]).map(id=>objects.get(id)).filter(Boolean);
+  $('installation').hidden=uses.length<2;
+  $('installation').replaceChildren(...uses.map(m=>new Option('UT '+m.serie+' · '+cat.coches.get(m.coche).numero+' · '+m.codigo,m.id)));
+  $('installation').value=f.id;
+}
+$('installation').onchange=async()=>{
+  if(!await openItem(objects.get($('installation').value)))$('installation').value=item.id;
+};
 function frameKey(){
   if(item.pulsador)return item.objeto+'.'+$('side').value;
   return item.id;
@@ -84,7 +93,30 @@ async function saveFrame(remove){
 $('saveFrame').onclick=()=>saveFrame(false);
 $('defaultFrame').onclick=()=>saveFrame(true);
 let item,mode,tool='',rect,hit={},animation,loading=false,all=false;
-const draw=()=>viewer.draw($('part').value,$('side').value);
+const layers=[...document.querySelectorAll('[data-layer]')];
+const draw=()=>{
+  viewer.draw($('part').value,$('side').value);
+  if(mode==='Coche'&&viewer.view)for(const b of layers)pressed(b,!viewer.view.capasOcultas.includes(b.dataset.layer));
+};
+function limpiarSeleccion(){
+  mark(null);hit={};$('part').value='';
+}
+for(const b of layers)b.onclick=()=>{
+  const ocultas=new Set(viewer.view.capasOcultas);
+  const nombre=b.dataset.layer;
+  if(ocultas.has(nombre))ocultas.delete(nombre);else ocultas.add(nombre);
+  viewer.view.capasOcultas=[...ocultas];
+  limpiarSeleccion();draw();
+};
+$('inside').onclick=()=>{
+  limpiarSeleccion();
+  Object.assign(viewer.view,{pitch:1.52,yaw:0,x:0,y:0,zoom:1,capasOcultas:['techo'],solo:'',hidden:[],ghost:[]});
+  draw();
+};
+let propuesta='';
+const inicioRevisiones=location.hash==='#revisiones';
+let retorno;
+
 const status=text=>$('status').textContent=text;
 const pressed=(button,active)=>button.setAttribute('aria-pressed',active);
 function button(parent,label,action){
@@ -118,28 +150,25 @@ function theme(dark){
 theme(localStorage.estudioTema==='oscuro');
 $('theme').onclick=()=>theme(localStorage.estudioTema!=='oscuro');
 function list(){
-  const trains=$('source').selectedIndex===1;
-  $('car').hidden=!trains;
+  const source=$('source').selectedIndex;
+  $('openCar').hidden=$('car').hidden=source!==1;
   $('items').replaceChildren();
-  if(trains){
-    for(const door of doors.values()){
-      const label=door.nombre.split(' · ').at(-1)+' · '+modeloPuerta(door.serie).series;
-      const matches=[...objects.values()].filter(f=>f.objeto===door.objeto);
-      const query=$('search').value.toLowerCase();
-      const match=matches.find(f=>f.id.includes(query));
-      if(!label.toLowerCase().includes(query)&&!match)continue;
-      const target=query&&match?match:matches.find(f=>f.coche===$('car').value)||door;
-      pressed(button($('items'),label,()=>openItem(target)),item?.objeto===door.objeto);
-    }
+  const results=buscar(models,{q:$('search').value,grupo:$('category').value,coche:source===1?$('car').value:''});
+  for(const {f,usos} of results){
+    if(source===2&&!f.modulo)continue;
+    const matches=usos.filter(m=>objects.has(m.id));
+    const target=objects.get(f.id)??objects.get(matches.find(m=>m.id===item?.id)?.id??matches[0]?.id);
+    if(!target)continue;
+    const label=f.nombre+(matches.length>1?' · '+matches.length:'');
+    pressed(button($('items'),label,()=>openItem(target)),item===target);
   }
-  for(const f of objects.values()){
-    if(f.pulsador||f.hoja)continue;
-    if(trains?f.coche!==$('car').value:f.coche)continue;
-    if(!(f.id+' '+f.nombre).toLowerCase().includes($('search').value.toLowerCase()))continue;
-    pressed(button($('items'),f.nombre,()=>openItem(f)),item===f);
-  }
+  if(!$('items').childElementCount)$('items').textContent='Sin modelos para estos filtros.';
 }
-$('source').onchange=$('car').onchange=$('search').oninput=list;
+$('openCar').onclick=()=>{
+  const inicio=[...objects.values()].find(f=>f.coche===$('car').value&&f.pulsador);
+  if(inicio)openItem(inicio,'Coche');
+};
+$('category').onchange=$('source').onchange=$('car').onchange=$('search').oninput=list;
 function stop(){
   cancelAnimationFrame(animation);
   animation=null;
@@ -182,7 +211,7 @@ function mark(r){
   Object.assign(marker.style,{left:r.x*100+'%',top:r.y*100+'%',width:r.w?r.w*100+'%':'20px',height:r.h?r.h*100+'%':'20px'});
 }
 function cancel(){
-  for(const id of ['actions','parts','motion','frames'])$(id).inert=false;
+  for(const id of ['actions','parts','motion','frames','layers'])$(id).inert=false;
   form.reset();
   form.hidden=true;
   mark(null);
@@ -195,20 +224,31 @@ function modes(f){
   if(f.coche)return ['3D','Coche'];
   return ['3D','Prueba'];
 }
-async function openItem(f,next=modes(f)[0],note){
+async function openItem(f,next=modes(f)[0],note,volver){
   if(loading||!form.hidden&&$('text').value&&!confirm('¿Descartar el comentario sin guardar?'))return false;
   loading=true;
+  if(item?.id!==f.id)propuesta='';
+  if(note?.revisionPieza)propuesta=note.revisionPieza.propuesta??'';
+  retorno=volver;
   stop();cancel();panel();
   const frontalAntiguo=next==='2D';
   item=f;mode=frontalAntiguo?'3D':next;all=false;
-  $('source').selectedIndex=f.coche?1:0;
+  installations(f);
+  if($('source').selectedIndex===(f.coche?2:1))$('source').selectedIndex=0;
   if(f.coche)$('car').value=f.coche;
-  $('title').textContent=f.nombre;
+  $('title').textContent=mode==='Coche'?f.coche.toUpperCase()+' · '+f.nombre:f.nombre;
   $('views').replaceChildren();
   for(const v of modes(f))pressed(button($('views'),v,()=>openItem(f,v)),mode===v);
+  $('layers').hidden=mode!=='Coche';
+  if(retorno)button($('views'),'Volver al coche',()=>openItem(retorno.item,'Coche',retorno));
   list();renderNotes();
   try{
     const options=await viewer.build(f,mode,data,cat);
+    $('metrics').hidden=mode==='Prueba';
+    const costes=viewer.coste();
+    const modelo=cat.objetos.get(f.objeto??f.id);
+    $('cost').textContent=(mode==='Coche'?'Coche completo, con capas ocultas incluidas':modelo.nombre+' · '+modelo.instalaciones.length+' instalaciones registradas')+
+      ' · '+costes+'. Recuento de la escena, sin estimar el tiempo de dibujo.';
     $('parts').hidden=!options.length;
     $('part').replaceChildren(new Option('Objeto completo',''),...options.map(([k,name])=>new Option(name,k)));
     $('motion').hidden=!viewer.movement();
@@ -236,14 +276,14 @@ async function openItem(f,next=modes(f)[0],note){
       }else status(note.texto);
     }
     time(viewer.view.time);
-  history.replaceState(null,'','#'+f.id+'/'+mode);
+    history.replaceState(null,'','#'+f.id+'/'+mode);
     return true;
   }catch(e){status('Error al abrir la pieza · '+e.message);console.error(e);return false}
   finally{loading=false}
 }
 $('part').onchange=()=>{mark(null);hit={};draw()};
 $('fit').onclick=()=>{stop();if(mode==='3D')return restoreFrame();viewer.reset();$('action').value='pulsar';mark(null);time(0)};
-$('reset').onclick=()=>{Object.assign(viewer.view,{hidden:[],ghost:[],solo:''});draw()};
+$('reset').onclick=()=>{Object.assign(viewer.view,{hidden:[],ghost:[],solo:'',capasOcultas:[]});limpiarSeleccion();draw()};
 for(const [id,key] of [['solo','solo'],['hide','hidden'],['ghost','ghost']]){
   $(id).onclick=()=>{
     const k=$('part').value;
@@ -253,12 +293,43 @@ for(const [id,key] of [['solo','solo'],['hide','hidden'],['ghost','ghost']]){
     draw();
   };
 }
+for(const k of ['Corregir forma','Simplificar','Añadir función','Revisar catálogo','Revisar posible duplicado','Otra consulta'])$('kind').add(new Option(k,k));
+function objetivo(){
+  if(mode==='Coche'&&!objects.has(hit?.montaje))return {id:item.coche};
+  return objects.get(hit?.montaje)??item;
+}
+function alcance(){
+  const destino=objetivo();
+  if(cat.coches.has(destino.id))return {tipo:$('kind').value,alcance:'coche',propuesta:$('proposal').value,destino:destino.id,modelo:destino.id,instalaciones:[]};
+  const modelo=cat.objetos.get(destino.objeto??destino.id);
+  const rango=$('range').value;
+  const usos=modelo.instalaciones.filter(id=>rango==='modelo'||rango==='serie'&&cat.montajes.get(id).serie===destino.serie||rango==='montaje'&&id===destino.id);
+  return {propuesta:$('proposal').value,tipo:$('kind').value,alcance:rango,modelo:modelo.id,destino:destino.id,serie:destino.serie,instalaciones:usos};
+}
+function impacto(){
+  const a=alcance();
+  if(a.alcance==='coche'){
+    $('impact').textContent='Sin pieza identificada. Describe su ubicación en el coche.';
+    return;
+  }
+  $('impact').textContent=a.modelo+' · '+(a.alcance==='consulta'?'Sin alcance confirmado':
+    a.instalaciones.length+' instalaciones previstas'+(a.instalaciones.length?' · '+a.instalaciones.slice(0,3).join(', ')+(a.instalaciones.length>3?'…':''):''));
+}
+$('range').onchange=impacto;
 function compose(){
   stop();
-  for(const id of ['actions','parts','motion','frames'])$(id).inert=true;
+  for(const id of ['actions','parts','motion','frames','layers'])$(id).inert=true;
   tool='';
   all=false;renderNotes();
   $('scope').textContent=$('part').value?$('part').selectedOptions[0].textContent:item.nombre;
+  const destino=objetivo();
+  $('range').replaceChildren(new Option('Por decidir','consulta'));
+  if(destino.coche)$('range').add(new Option('Solo '+destino.id,'montaje'));
+  if(destino.serie)$('range').add(new Option('Modelo en UT '+destino.serie,'serie'));
+  $('range').add(new Option('Modelo completo','modelo'));
+  $('proposal').value=propuesta;
+  if(cat.coches.has(destino.id))$('range').replaceChildren(new Option('Este coche · '+destino.id,'coche'));
+  impacto();
   form.hidden=false;
   panel('review');
   $('text').focus();
@@ -325,7 +396,8 @@ function pulsar(e){
   hit=viewer.pick(p.x,p.y);
   if(mode==='Coche'&&objects.has(hit.montaje)&&!tool){
     const target=objects.get(hit.montaje);
-    return openItem(target.hoja?objects.get(target.puerta):target);
+    const origen={item,vista:structuredClone(viewer.view),cara:$('side').value,impacto:{}};
+    return openItem(target.hoja?objects.get(target.puerta):target,'3D',null,origen);
   }
   $('part').value=hit.key||'';
   draw();
@@ -362,7 +434,7 @@ form.onsubmit=async e=>{
       photo=canvas.toDataURL('image/jpeg',.9);
       bitmap.close();
     }
-    await save({formato:2,id:crypto.randomUUID(),revision:0,fecha:new Date().toISOString(),estado:'Pendiente',
+    await save({formato:2,revisionPieza:alcance(),id:crypto.randomUUID(),revision:0,fecha:new Date().toISOString(),estado:'Pendiente',
       objeto:item.id,cara:item.pulsador?$('side').value:null,nombre:item.nombre,modo:mode,parte:$('part').value,rutaParte:viewer.indice.ruta($('part').value),
       filtros:viewer.indice.filtros(viewer.view),componente:$('scope').textContent,
       impacto:hit,marca:rect,vista:viewer.view,ventana:[stage.clientWidth,stage.clientHeight],
@@ -377,12 +449,13 @@ function renderNotes(){
   $('heading').firstChild.textContent=all?'Pendientes':'Comentarios';
   const list=$('list');
   list.replaceChildren();
-  const visible=all?pending:notes.filter(n=>n.objeto===item.id||(item.pulsador&&objects.get(n.objeto)?.objeto===item.objeto));
+  const visible=all?pending:notes.filter(n=>n.objeto===item.id||n.revisionPieza?.destino===item.id||n.revisionPieza?.instalaciones?.includes(item.id)||(item.pulsador&&objects.get(n.objeto)?.objeto===item.objeto));
   if(!visible.length)list.textContent=all?'Todo revisado.':'Selecciona un punto, una zona o añade una nota.';
   for(const n of visible.sort((a,b)=>b.fecha.localeCompare(a.fecha))){
     const article=document.createElement('article');
     const label=document.createElement('small');
-    label.textContent=n.nombre+' · '+n.componente+' · '+n.modo;
+    const a=n.revisionPieza;
+    label.textContent=(a?[a.propuesta,a.tipo].filter(Boolean).join(' · ')+' · '+a.alcance+' · '+a.destino+' · ':'')+n.nombre+' · '+n.componente+' · '+n.modo;
     const text=document.createElement('p');
     text.textContent=n.texto;
     const state=document.createElement('select');
@@ -410,7 +483,7 @@ function renderNotes(){
 }
 $('close').onclick=()=>document.querySelector('dialog').close();
 const [id,requested]=location.hash.slice(1).split('/');
-const initial=objects.get(id)||library[1];
+const initial=objects.get(id)||objects.get(models.find(f=>f.id===id)?.montajes[0]?.id)||library[1];
 // Los enlaces históricos 2D siguen siendo válidos para las revisiones anteriores.
 async function setEditing(active){
   if(!servidor)return;
@@ -439,13 +512,14 @@ if(servidor){
   $('editMode').onclick=()=>setEditing(!editing);
 }
 await openItem(initial,modes(initial).includes(requested)||requested==='2D'?requested:undefined);
+revisiones(models,(key,id)=>openItem(objects.get(key)).then(ok=>{if(ok)propuesta=id}),inicioRevisiones);
 let notesVersion=initialNotes;
 async function refresh(){
   if(!servidor)return;
   try{
     const [current,changes]=await json('/version');
     if(current!==initialVersion){
-      if(form.hidden&&!tool&&!loading&&!document.querySelector('dialog').open){
+      if(form.hidden&&!tool&&!loading&&!document.querySelector('dialog[open]')){
         location.reload();
         return;
       }

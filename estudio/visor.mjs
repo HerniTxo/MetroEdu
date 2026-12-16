@@ -13,16 +13,16 @@ const image=document.querySelector('#image');
 const cam=new T.OrthographicCamera();
 const scene=new T.Scene();
 iluminarPieza(T,scene);
-let puerta,instalada,root,renderer,cleanup,box,center,radius,axis;
+let capas,puerta,instalada,root,renderer,cleanup,box,center,radius,axis;
 const nodes=new Map();
 export let indice;
 export let view;
 export function reset(){
-  view={yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,accion:'pulsar',apertura:0,pulsacion:0,hidden:[],ghost:[],solo:''};
+  view={capasOcultas:[],yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,accion:'pulsar',apertura:0,pulsacion:0,hidden:[],ghost:[],solo:''};
 }
 export function dispose(){
   cleanup?.();
-  cleanup=null;
+  cleanup=capas=null;
   if(root)scene.remove(root);
   if(box)scene.remove(box);
   for(const node of nodes.values()){
@@ -54,6 +54,7 @@ export async function build(item,mode,data,cat){
   }else if(mode==='Coche'){
     const unit=[...cat.unidades.values()].find(u=>u.coches.some(c=>c.id===item.coche));
     const train=montarTren(T,data,cat,unit,item.coche);
+    capas=train.capas;
     root=train.raiz;
     instalada=train.puertas.get(item.id);
     cleanup=train.liberar;
@@ -115,6 +116,9 @@ export function draw(selected,cara){
       }else node.material=base.material;
     }
   }
+  if(capas)for(const nombre of ['techo','izquierdo','derecho','frontal','cabina']){
+    capas[nombre].visible=!view.capasOcultas.includes(nombre);
+  }
   const w=image.clientWidth,h=image.clientHeight;
   if(!w||!h)return;
   ajustarResolucion(renderer,w,h);
@@ -126,6 +130,20 @@ export function draw(selected,cara){
   box.visible=nodes.has(selected);
   if(box.visible)box.box.setFromObject(nodes.get(selected));
   renderer.render(scene,cam);
+}
+export function coste(){
+  if(!root)return '';
+  let mallas=0,triangulos=0;
+  const formas=new Set(),materiales=new Set();
+  root.traverse(n=>{
+    if(!n.isMesh)return;
+    mallas++;
+    formas.add(n.geometry);
+    for(const mat of [n.material].flat())materiales.add(mat);
+    triangulos+=(n.geometry.index??n.geometry.attributes.position).count/3*(n.isInstancedMesh?n.count:1);
+  });
+  return [mallas+' mallas',formas.size+' geometrías',materiales.size+' materiales',
+    triangulos.toLocaleString('es-ES')+' triángulos'].join(' · ');
 }
 export function pick(x,y){
   if(!root)return {};

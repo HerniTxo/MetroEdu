@@ -5,10 +5,10 @@
 <link rel="apple-touch-icon" href="./metro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <script>if(window.self!==window.top||location.search.includes('embed=1'))document.documentElement.classList.add('embed')</script>
-<script src="./theme.js?v=28"></script>
+<script src="./theme.js?v=29"></script>
 <title>Catálogo de elementos · Aula Técnica</title>
-<script type="module" src="./barra-version.mjs?v=28"></script>
-<link rel="stylesheet" href="./styles.css?v=28">
+<script type="module" src="./barra-version.mjs?v=29"></script>
+<link rel="stylesheet" href="./styles.css?v=29">
 <style>
 main{max-width:850px;margin:auto;padding:24px 16px}
 a,small{color:var(--accent)}
@@ -94,15 +94,36 @@ button{transition:background-color 300ms,color 300ms,box-shadow 300ms}
 button:active:not(:disabled){box-shadow:inset 0 0 0 2px var(--accent)}
 html.embed h1,html.embed label:has(#lista),html.embed main>label{display:none}
 html.embed main{padding:8px}
+html.embed #explorador,html.embed #ubicaciones{display:none}
+#explorador{display:grid;gap:10px;margin-bottom:12px}
+#explorador>div,#ubicaciones{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#explorador input,#ubicaciones select{flex:1;min-width:0}
+#filtros{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));margin-top:8px}
+#explorador select{width:100%;min-width:0}
+#ubicaciones a{font-weight:bold}
+#total{font-size:.9em;color:var(--muted)}
 </style>
 <div class="barra-version" role="region" aria-label="Versión de la web">
-<div><span>Última actualización: <time id="fecha-version" datetime="2026-12-15T18:21:00+01:00">15/12/2026 18:21</time></span><button id="recargar-web" type="button" title="Recargar sin caché">Actualizar</button></div>
+<div><span>Última actualización: <time id="fecha-version" datetime="2026-12-16T03:21:00+01:00">16/12/2026 03:21</time></span><button id="recargar-web" type="button" title="Recargar sin caché">Actualizar</button></div>
 </div>
 
 <main>
 <h1>Catálogo de elementos</h1>
 <section class="card">
-<label>Modelo base<select id="lista"></select></label>
+<div id="explorador">
+<div><input type="search" id="buscar" placeholder="Buscar modelo, código o coche" aria-label="Buscar modelo, código o coche"><button id="limpiar">Limpiar</button></div>
+<details><summary>Filtros de la colección</summary><div id="filtros">
+<label>Categoría<select id="grupo"></select></label>
+<label>Serie<select id="serie"></select></label>
+<label>Coche<select id="coche"></select></label>
+<label>Zona<select id="zona"></select></label>
+<label>Acción<select id="accion"></select></label>
+<label>Disponibilidad<select id="tipo"></select></label>
+</div></details>
+<label><span id="total" aria-live="polite">Modelos</span><select id="lista" aria-label="Modelo base"></select></label>
+</div>
+<div id="detalle">
+<div id="ubicaciones" hidden><select id="montaje" aria-label="Instalación"></select><a id="localizar">Ver en el tren</a></div>
 <p id="lugar"></p><p id="series"></p>
 <nav id="vistas" aria-label="Vista del modelo">
 <button id="frente">Frontal</button>
@@ -110,6 +131,8 @@ html.embed main{padding:8px}
 </nav>
 <button id="frontal-instrumento" hidden>Vista frontal</button>
 <div id="vista" role="img"></div>
+<nav id="maniobra" hidden><button id="abrir-pieza">Abrir</button><button id="pulsar-pieza">Pulsar</button></nav>
+<div id="mandos-ficha">
 <nav id="acciones" aria-label="Acciones del modelo" hidden>
 <button id="pulsar" style="touch-action:none">Pulsar</button>
 <button id="palanca">Bajar palanca</button>
@@ -192,8 +215,10 @@ html.embed main{padding:8px}
 <label>Segunda línea<input id="b" maxlength="20" size="14"></label>
 <label>Tercera línea<input id="c" maxlength="20" size="14"></label>
 </footer>
+</div>
+</div>
 </section>
 <label style="display:flex;align-items:center"><input type="checkbox" id="dark-mode"> Modo oscuro</label>
 </main>
-<script type="module" src="./catalogo.js?v=28"></script>
+<script type="module" src="./catalogo.js?v=29"></script>
 </html>

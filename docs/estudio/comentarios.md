@@ -18,6 +18,14 @@ Las nuevas notas incluyen formato 2. revision sigue siendo el contador de escrit
 - vista.accion vale pulsar o abrir en puertas. apertura y pulsacion son porcentajes independientes. time conserva el avance de la pista activa. Una nota de puerta anterior sin accion recupera time como pulsación. cara mantiene la orientación elegida.
 - Las notas sin ruta se recuperan por índice si existe y la etiqueta disponible es compatible. Los filtros antiguos solo tienen índices. No se puede garantizar la identidad de dos primitivas antiguas iguales tras reordenarlas. Las rutas ausentes o ambiguas desactivan los filtros y avisan de la reasignación. Revisar la captura, la referencia y el texto. No trasladar una nota a otro componente por aproximación.
 
+## Alcance e inspección del coche
+
+El bloque opcional `revisionPieza` de formato 2 guarda propuesta (R01, R02… o vacío), tipo, alcance, modelo, destino, serie cuando existe e instalaciones previstas. Los alcances son consulta, montaje, serie, modelo y coche. Consulta deja la decisión abierta. Coche se utiliza cuando no hay un montaje identificado. El objeto de apertura conserva el contexto para reconstruir la vista y puede diferir del destino real del impacto. Comprobar ambos antes de editar. Una nota compartida aparece también en los montajes afectados.
+
+Las capas ocultas se conservan en `vista.capasOcultas`. Si el campo falta, se parte de todas las capas visibles. La cámara y el avance de las acciones se restauran al volver desde una pieza aislada. El identificador de propuesta solo enlaza la nota con la lista de consulta. No cambia su estado ni publica datos locales.
+
+Antes de aplicar una nota, contrastar las instalaciones previstas con las actuales y pedir aclaración si cambia el alcance. Una nota antigua sin este bloque sigue siendo válida. No deducir una autorización global a partir de su ausencia.
+
 ## Compatibilidad con notas antiguas
 
 Al recuperar una referencia 2D de Biblioteca o Trenes se muestra la pieza 3D con un aviso. Consultar la marca en la captura original. Las coordenadas de pantalla antiguas no se reproyectan sobre la nueva geometría. Conservar modo y captura al revisar el historial.

@@ -1,3 +1,4 @@
+import {coleccion,buscar} from '../datos/coleccion.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
@@ -8,6 +9,13 @@ const ref = leer('planos/referencia.json');
 const datos = leer('Planos_3D_coches/cotas_maestras.json');
 const fichas = leer('models/elementos.json');
 const { objetos, montajes, coches, unidades } = crearCatalogo(datos, fichas);
+const modelos=coleccion({objetos,montajes},datos);
+assert.equal(modelos.length,objetos.size);
+assert.equal(buscar(modelos,{q:'UT500-M1-P1'})[0].usos.length,1);
+assert.equal(buscar(modelos,{q:'asientos',serie:500,coche:'ut600-m1'}).length,0);
+assert.ok(buscar(modelos,{q:'termico modular'}).length>=2);
+assert.ok(buscar(modelos,{q:'puerta viajeros',accion:'Abrir',serie:600}).some(r=>r.f.id==='tren-puerta-ife'));
+assert.ok(buscar(modelos,{q:'voltimetro'}).some(r=>r.f.id==='voltimetro'&&!r.usos.length));
 assert.deepEqual(datos.shared_geometry, ref.geometria);
 assert.equal(coches.size, 14);
 assert.equal(unidades.size, 4);

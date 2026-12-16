@@ -33,6 +33,36 @@ article{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
 article p{white-space:pre-wrap}
 small,#status{color:var(--accent)}
 #status{margin:0}
+#openCar{width:100%;margin-bottom:8px;background:var(--tint)}
+#tools,#layers{justify-content:center}
+#queue{font-weight:600;color:var(--accent);background:var(--tint)}
+#metrics{font-size:13px;color:var(--accent);text-align:center}
+#metrics summary{cursor:pointer;padding:5px}
+#cost{margin:0 auto 6px;max-width:62ch}
+#backlog{max-width:760px;max-height:90dvh;padding:0 18px 16px}
+#backlog::backdrop{background:#10233299}
+#backlog nav:first-child{position:sticky;top:0;background:var(--panel);justify-content:space-between;padding:10px 0}
+#backlog h2{margin:0}
+#backlog h3{margin:4px 0;font-size:17px}
+#backlog p{margin:6px 0 12px}
+#backlog button,#backlog a{margin:2px;white-space:normal;text-align:left}
+#backlog a{display:inline-block;color:var(--accent);padding:10px}
+#findReview{flex:1;min-width:130px}
+#impact{display:block;overflow-wrap:anywhere;margin-bottom:8px}
+section{overflow:auto}
+#layers button{font-size:13px}
+#title{overflow-wrap:anywhere}
+@media(max-width:600px){
+header{gap:4px;padding:4px 6px;height:auto;min-height:60px}
+header strong{font-size:15px}
+header button{font-size:12px}
+#backlog{padding-inline:10px}
+#backlog h2{font-size:16px}
+#title{min-width:0}
+#layers{flex-wrap:nowrap;overflow-x:auto;justify-content:start}
+#layers button{flex:none}
+#part{flex-basis:100%}
+}
 textarea{min-height:115px;resize:vertical}
 dialog{background:var(--panel);color:inherit;width:94vw;border:0;border-radius:12px}
 #compare{display:flex;flex-wrap:wrap;gap:8px}

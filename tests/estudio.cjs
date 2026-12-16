@@ -119,7 +119,17 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     assert.match(await p.innerText('#status'),/Frontal anterior/);
     await p.click('#close');
     assert.equal(await readFile(archivo,'utf8'),anterior2D);
+    await p.selectOption('#source','Todos los modelos');
+    await p.fill('#search','asientos');
+    assert.equal(await p.locator('#items button').count(),1);
+    await p.click('#items button');
+    await p.waitForSelector('#installation:visible');
+    assert.equal(await p.locator('#installation option').count(),200);
+    const segundo=await p.locator('#installation option').nth(1).getAttribute('value');
+    await p.selectOption('#installation',segundo);
+    await p.waitForURL(u=>u.hash==='#'+segundo+'/3D');
     await p.selectOption('#source','Trenes');
+    await p.selectOption('#car','ut500-m1');
     await p.fill('#search','ut500-m1-p1');
     await p.click('#items button');
     await p.waitForSelector('#image canvas');
@@ -163,6 +173,10 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await p.selectOption('#part',key);
     await p.click('#solo');
     await p.click('#general');
+    await p.selectOption('#proposal','R09');
+    await p.selectOption('#range','modelo');
+    await p.selectOption('#kind','Simplificar');
+    assert.match(await p.innerText('#impact'),/54 instalaciones/);
     await p.fill('#text','Revisar tecla interior');
     await p.click('.primary');
     await p.waitForSelector('article:has-text("Revisar tecla interior")');
@@ -220,6 +234,34 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     assert.ok(await estatico.isHidden('#review'));
     await estatico.click('#views button:text("Prueba")');
     await estatico.frameLocator('#image iframe').locator('#vista canvas').waitFor();
+    await estatico.setViewportSize({width:375,height:812});
+    await estatico.goto(base+'#revisiones');
+    await estatico.reload();
+    await estatico.waitForSelector('#backlog:visible');
+    assert.equal(await estatico.locator('#proposals article').count(),16);
+    assert.ok(await estatico.isHidden('#general'));
+    await estatico.fill('#findReview','banco');
+    await estatico.click('#R05 button');
+    await estatico.click('#views button:text("Coche")');
+    await estatico.click('#inside');
+    assert.equal(await estatico.getAttribute('[data-layer=techo]','aria-pressed'),'false');
+    assert.match(await estatico.textContent('#cost'),/triángulos/);
+    const banco=await estatico.evaluate(async()=>{
+      const v=await import('/estudio/visor.mjs');
+      for(let y=44;y<56;y++)for(let x=28;x<70;x++){
+        const id=v.pick(x/100,y/100).montaje;
+        if(id?.includes('banco'))return {id,x,y};
+      }
+    });
+    assert.ok(banco);
+    const stage=await estatico.locator('#stage').boundingBox();
+    await estatico.mouse.click(stage.x+stage.width*banco.x/100,stage.y+stage.height*banco.y/100);
+    await estatico.waitForURL(u=>u.hash==='#'+banco.id+'/3D');
+    await estatico.click('#views button:text("Volver al coche")');
+    assert.equal(await estatico.getAttribute('[data-layer=techo]','aria-pressed'),'false');
+    await estatico.click('#reset');
+    assert.equal(await estatico.getAttribute('[data-layer=techo]','aria-pressed'),'true');
+    assert.ok(await estatico.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     await estatico.close();
     assert.deepEqual(errors,[]);
   }finally{

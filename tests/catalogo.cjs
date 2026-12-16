@@ -260,6 +260,28 @@ const assert = require('node:assert/strict');
       assert.ok(await compartido.evaluate(n=>n===document.querySelector('#vista canvas')));
       assert.equal(await vista.locator('iframe,svg').count(),0);
     }
+    await page.fill('#buscar','ut500-m1-p1');
+    await page.waitForSelector('canvas[data-modelo="tren-puerta-faiveley"]');
+    assert.equal(await page.inputValue('#montaje'),'ut500-m1-p1');
+    await page.click('#abrir-pieza');
+    assert.equal(await page.innerText('#abrir-pieza'),'Cerrar');
+    await page.click('#pulsar-pieza');
+    await page.fill('#buscar','armario bt');
+    await page.waitForSelector('canvas[data-modelo="tren-interior-cab_bt"]');
+    await page.click('#abrir-pieza');
+    await page.fill('#buscar','asientos');
+    await page.waitForSelector('canvas[data-modelo="tren-interior-banco"]');
+    assert.equal(await page.locator('#montaje option').count(),200);
+    await page.selectOption('#montaje',{index:1});
+    assert.equal(new URL(page.url()).hash,'#'+await page.inputValue('#montaje'));
+    await page.fill('#buscar','no-existe-esta-pieza');
+    assert.ok(await page.isHidden('#detalle'));
+    await page.click('#limpiar');
+    await page.selectOption('#lista','tren-termico-bt');
+    assert.ok(await page.isHidden('#vista'));
+    await page.selectOption('#lista','tren-puerta-ife');
+    await page.waitForSelector('canvas[data-modelo="tren-puerta-ife"]');
+    assert.ok(await compartido.evaluate(n=>n===document.querySelector('#vista canvas')));
     for(const id of ['inversor-individual','alojamiento-inversor']){
       const enlace=await browser.newPage();
       await enlace.goto(new URL('models/'+id+'.html',page.url()).href);

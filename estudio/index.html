@@ -1,19 +1,32 @@
 <!doctype html>
 <html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Estudio de piezas · MetroEdu</title>
-<link rel="stylesheet" href="./panel.css">
+<link rel="stylesheet" href="./panel.css?v=29">
 <header><a id="home" href="../planos.html"><strong>MetroEdu</strong></a><span>Estudio de piezas</span><button id="editMode" type="button" hidden>Modo edición</button><button id="pending" hidden>Pendientes</button><button id="theme" aria-label="Modo oscuro">☾</button></header>
 <main>
 <aside id="library">
 <h2>Explorador</h2>
 <input type="search" id="search" placeholder="Buscar pieza o código" aria-label="Buscar pieza o código">
-<select id="source" aria-label="Origen"><option>Biblioteca</option><option>Trenes</option></select>
+<select id="source" aria-label="Origen"><option>Todos los modelos</option><option>Trenes</option><option>Biblioteca</option></select>
+<select id="category" aria-label="Categoría"><option value="">Todas las categorías</option></select>
+<select id="installation" aria-label="Instalación" hidden></select>
 <select id="car" aria-label="Coche" hidden></select>
+<button id="openCar" hidden>Explorar coche</button>
 <div id="items"></div>
 </aside>
 <section>
 <nav><button id="browse">☰ Piezas</button><b id="title"></b><button id="notes">Notas</button></nav>
+<nav id="tools"><button id="queue">Revisiones pendientes</button></nav>
 <nav id="views"></nav>
+<nav id="layers" hidden>
+<button id="inside">Vista interior</button>
+<button data-layer="techo">Techo</button>
+<button data-layer="izquierdo">Lateral izquierdo</button>
+<button data-layer="derecho">Lateral derecho</button>
+<button data-layer="frontal">Frontal</button>
+<button data-layer="cabina">Cabina</button>
+</nav>
+<details id="metrics"><summary>Información del modelo</summary><p id="cost"></p></details>
 <nav id="frames" hidden>
 <select id="side" aria-label="Cara de la puerta"><option value="exterior">Exterior</option><option value="interior">Interior</option></select>
 <button id="saveFrame">Guardar encuadre 3D</button>
@@ -27,10 +40,19 @@
 </section>
 <aside id="review">
 <h2 id="heading">Comentarios</h2>
-<form hidden><label for="text" id="scope"></label><textarea id="text" required maxlength="5000" placeholder="¿Qué quieres cambiar?"></textarea>
+<form hidden><label for="text" id="scope"></label><label>Revisión relacionada<select id="proposal"><option value="">Otra indicación</option></select></label>
+<label>Tipo de revisión<select id="kind"></select></label>
+<label>Alcance<select id="range"></select></label><small id="impact"></small>
+<textarea id="text" required maxlength="5000" placeholder="¿Qué quieres cambiar?"></textarea>
 <label>Referencia fotográfica<input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
 <nav><button type="button" id="cancel">Cancelar</button><button class="primary">Guardar</button></nav></form>
 <div id="list"></div></aside>
 </main>
 <dialog><button id="close">Cerrar</button><div id="compare"></div></dialog>
-<script type="module" src="./app.mjs"></script></html>
+<dialog id="backlog" aria-labelledby="queueTitle">
+<nav><h2 id="queueTitle">Revisiones pendientes</h2><button id="exitQueue">Cerrar</button></nav>
+<p>Propuestas para decidir contigo. No se modificará ninguna pieza desde esta lista.</p>
+<nav><input id="findReview" type="search" aria-label="Buscar revisión" placeholder="Buscar revisión"><select id="groupReview" aria-label="Motivo"><option value="">Todos los motivos</option></select></nav>
+<p id="countReview" aria-live="polite"></p><div id="proposals"></div>
+</dialog>
+<script type="module" src="./app.mjs?v=29"></script></html>

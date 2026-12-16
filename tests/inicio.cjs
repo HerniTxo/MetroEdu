@@ -19,8 +19,10 @@ const fichas = require('../models/elementos.json');
       await page.waitForSelector('#vista canvas');
       assert.equal(page.url().split('#')[0], new URL(base).href);
       assert.equal(await page.inputValue('#lista'), url.hash.slice(1) || fichas[0].id);
-      assert.deepEqual(await page.locator('#lista option').evaluateAll(opts => opts.map(o => o.value)),
-        fichas.map(f => f.id));
+      const {crearCatalogo}=await import('../planos/catalogo.mjs');
+      const cat=crearCatalogo(require('../Planos_3D_coches/cotas_maestras.json'),fichas);
+      const opciones=await page.locator('#lista option').evaluateAll(opts=>opts.map(o=>o.value));
+      assert.deepEqual(opciones.sort(),[...cat.objetos.keys()].sort());
     }
     await page.click('a[href="./manual/"]');
     await page.waitForSelector('#results a');

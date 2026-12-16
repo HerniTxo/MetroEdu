@@ -11,7 +11,7 @@ Trabaja por referencias visuales y proporciones aproximadas, sin herramientas de
 - Decodifica en carpeta temporal y abre únicamente las imágenes de las notas que vayas a aplicar en el turno actual (trabaja en lotes pequeños para no acumular imágenes en el historial).
 
 ## Flujo de aplicación
-1. Agrupa por objeto, variante y módulo compartido. Contrasta marca, captura, nombre, coordenadas y código vigente; resuelve primero dependencias comunes y consulta al usuario si hay indicaciones incompatibles o alcance incierto.
+1. Agrupa por objeto, variante y módulo compartido. Si existe `revisionPieza`, comprueba el destino, la propuesta y los montajes afectados según [comentarios](../docs/estudio/comentarios.md). Una propuesta pública no autoriza cambios ni sustituye una nota local. Contrasta marca, captura, nombre, coordenadas y código vigente; resuelve primero dependencias comunes y consulta al usuario si hay indicaciones incompatibles o alcance incierto.
 2. Pasa las notas abordadas de `Pendiente` a `En curso` conservando todo su contenido (`POST /notas` con `Origin: http://127.0.0.1:3000` y la `revision` vigente; ante `409`, vuelve a leer antes de escribir).
 3. Edita el constructor real conservando fuentes originales, identificadores, unidades, anclajes y variantes; revisa las instalaciones compatibles.
 4. Valida con `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm.cmd run test:estudio` (reserva `npm.cmd test` completo para cambios transversales o pre-publicación). Marca `Aplicado` solo lo completado y probado; devuelve a `Pendiente` lo bloqueado indicando el motivo. El usuario decide `Aprobado`.

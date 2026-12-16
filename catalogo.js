@@ -4,12 +4,17 @@ import {abrirSesion} from './motor/sesion.mjs';
 import {orientar, proyectarFrontal, liberarPieza} from './motor/grafica.mjs';
 import {recursoModelo} from './datos/modelos.mjs';
 import {leerContenido} from './datos/contenidos.mjs';
+import {explorar} from './datos/explorador.mjs';
+import {aislable} from './datos/coleccion.mjs';
+import {crearGenerador} from './planos/generador.mjs';
+import {accionesPuerta} from './planos/modelos-puerta.mjs';
+import {movimiento} from './planos/movimiento.mjs';
 import encuadres from './datos/encuadres.mjs';
 let camaraGuardada, parpadeo, inicial;
 const esInstrumento=f=>Boolean(f?.medida||f?.presiones||f?.teclasActivas||typeof f?.actual==='number');
 const el = id => document.getElementById(id);
 const consulta = new URL(import.meta.url).search;
-const lista = el('lista'), vista = el('vista');
+const vista = el('vista');
 let datos, ficha, modulo, revision = 0;
 let T, renderer, escena, pieza, x, y, zoom3D = 1, panX = 0, panY = 0;
 const duracionMovimiento = 300;
@@ -116,7 +121,7 @@ function destinoImagen(evento) {
 
 const grupos = new Map();
 function prepararOpciones() {
-  for (const select of document.querySelectorAll('select:not(#lista)')) {
+  for (const select of document.querySelectorAll('#mandos-ficha select')) {
     let grupo = grupos.get(select);
     if (!grupo) {
       grupo = document.createElement('div');
@@ -636,24 +641,98 @@ async function mostrar(error = '', reutilizarLlave = false) {
   }
 }
 
-async function cargar() {
+const apertura=movimiento(),pulsoPuerta=movimiento();
+let generador;
+function maniobra(m){
+  const puerta=m.pulsador&&accionesPuerta(pieza);
+  const eje=pieza.getObjectByName('puerta-armario')||pieza.getObjectByName('metacrilato');
+  if(!puerta&&!eje)return;
+  el('maniobra').hidden=false;
+  el('pulsar-pieza').hidden=!puerta;
+  const boton=el('abrir-pieza');
+  boton.textContent='Abrir';
+  let actual=0,destino=0;
+  boton.onclick=()=>{
+    const desde=actual;
+    destino=1-destino;
+    boton.textContent=destino?'Cerrar':'Abrir';
+    apertura.iniciar(t=>{
+      actual=desde+(destino-desde)*t;
+      if(puerta)puerta.abrir(actual);
+      else if(eje.name==='metacrilato')eje.rotation.x=-1.89*actual;
+      else eje.rotation.y=eje.userData.anguloAbierto*actual;
+      dibujar();
+    });
+  };
+  el('pulsar-pieza').onclick=()=>pulsoPuerta.iniciar(t=>{
+    puerta.pulsar('exterior',Math.sin(Math.PI*t));
+    dibujar();
+  });
+}
+
+async function cargar(base,m,trenes,cat) {
   pararAudio();
   cancelarPulsacion();
   const turno = ++revision;
-  const base = datos[lista.selectedIndex];
-  const nuevo = await import(recursoModelo(base.modulo, consulta));
-  if (turno !== revision) return;
-  modulo = nuevo;
+  apertura.cancelar();
+  pulsoPuerta.cancelar();
+  el('maniobra').hidden=true;
+  el('abrir-pieza').onclick=el('pulsar-pieza').onclick=null;
   clearTimeout(parpadeo);
   if(pieza){
     escena.remove(pieza);
-    liberarPieza(pieza);
+    if(generador)generador.liberar();
+    else liberarPieza(pieza);
+    generador=null;
     pieza=null;
     renderer.domElement.remove();
     delete renderer.domElement.dataset.instrumento;
   }
   vista.replaceChildren();
+  if(!base)return;
   ficha = {...base};
+  el('mandos-ficha').hidden=Boolean(m);
+  vista.hidden=false;
+  if(m){
+    el('localizar').href='planos.html?elemento='+encodeURIComponent(m.id);
+    el('lugar').textContent=base.nombre+' · '+m.codigo;
+    el('series').textContent=base.series.map(s=>'UT '+s).join(' · ');
+    el('frontal-instrumento').hidden=true;
+    vista.classList.remove('botonera','mando-cabina','instrumento');
+    vista.removeAttribute('data-directo');
+    vista.setAttribute('role','img');
+    vista.removeAttribute('aria-pressed');
+    vista.setAttribute('aria-label',base.nombre);
+    camaraGuardada=null;
+    el('vistas').hidden=vista.hidden=!aislable(m,trenes);
+    if(vista.hidden){
+      el('lugar').textContent+=' · Sin vista 3D independiente';
+      return;
+    }
+    try{
+      T=await import('./vendor/three/three.module.min.js');
+      if(turno!==revision)return;
+      if(!renderer)preparar();
+      generador=crearGenerador(T,trenes,cat);
+      pieza=generador.conjunto(m.id);
+      escena.add(pieza);
+      inicial={pitch:m.zona==='cubierta'?.8:.25,yaw:pieza.children[0].rotation.y+.48,zoom:1};
+      vistaEnlazada(inicial);
+      delete renderer.domElement.dataset.instrumento;
+      renderer.domElement.dataset.modelo=base.id;
+      vista.replaceChildren(renderer.domElement);
+      maniobra(m);
+      dibujar();
+    }catch(error){
+      generador?.liberar();
+      generador=null;
+      sinWebGL(error);
+    }
+    return;
+  }
+  const nuevo=await import(recursoModelo(base.modulo,consulta));
+  if(turno!==revision)return;
+  modulo=nuevo;
   el('controles-llave').hidden = !base.llave;
   const zumbador = typeof base.ondas === 'boolean';
   const velocimetro = typeof base.actual === 'number';
@@ -792,9 +871,7 @@ function pararAudio() { turno++; silencio(); }
 
 try {
   datos = await leerContenido('biblioteca',{version:consulta});
-  for (const item of datos) lista.add(new Option(item.nombre, item.id));
-  if (datos.some(d => d.id === location.hash.slice(1))) lista.value = location.hash.slice(1);
-  await cargar();
+  await explorar(datos,consulta,cargar);
   el('palanca').onclick = () => {
     ficha.subido = !ficha.subido;
     mostrar();
@@ -926,15 +1003,6 @@ try {
     ficha.tapa = el('tapa').value;
     ficha.pulsado = false;
     mostrar();
-  };
-  const primeraFicha=datos[0].id;
-  window.addEventListener('popstate',()=>{
-    lista.value=datos.find(d=>d.id===location.hash.slice(1))?.id??primeraFicha;
-    cargar();
-  });
-  lista.onchange = () => {
-    history.pushState(null, '', location.pathname+'#'+lista.value);
-    cargar();
   };
   function moverLlave(destino) {
     const actual = ficha;
