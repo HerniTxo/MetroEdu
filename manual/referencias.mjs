@@ -4,8 +4,8 @@ export function destinos(ref){
     const params=new URLSearchParams();
     if(ref.vista)params.set('vista',ref.vista);
     if(ref.componente)params.set('componente',ref.componente);
-    return [{nombre:'Ver '+ref.texto+' en Biblioteca',href:'../catalogo.html'+
-      (params.size?'?'+params:'')+'#'+encodeURIComponent(ref.objeto)}];
+    return [{nombre:'Ver '+ref.texto+' en el Estudio',href:'../estudio/'+
+      (params.size?'?'+params:'')+'#'+encodeURIComponent(ref.objeto)+'/Prueba'}];
   }
   return ref.montajes.map(id=>{
     const coche=id.split('-')[1].toUpperCase();

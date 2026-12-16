@@ -23,7 +23,7 @@ button:hover,button[aria-pressed=true]{color:var(--accent);background:var(--tint
 aside input,aside select,textarea,#items button{width:100%;margin-bottom:7px}
 #items button{display:block;text-align:left;border:none;margin:0;padding:10px}
 #stage{flex:1;min-height:260px;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:radial-gradient(var(--panel),var(--line));touch-action:none;user-select:none}
-#image,canvas,iframe,#image>svg{display:block;width:100%;height:100%;border:0}
+#image,canvas{display:block;width:100%;height:100%;border:0}
 #marker{position:absolute;border:3px solid #ee6335;background:#f879422b;pointer-events:none;box-shadow:0 0 0 1px white}
 #marker.dot{border-radius:50%;transform:translate(-50%,-50%)}
 #title{font-size:17px}
@@ -33,6 +33,26 @@ article{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
 article p{white-space:pre-wrap}
 small,#status{color:var(--accent)}
 #status{margin:0}
+#locator{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border:3px solid #ff691f;border-radius:50%;box-shadow:0 0 0 2px white,0 1px 5px 2px #12202b80;min-width:32px;min-height:32px}
+#locator:before{content:"";position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);border-inline:7px solid transparent;border-top:11px solid #ef5911;filter:drop-shadow(0 1px 1px white)}
+#views{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
+#tools{margin-block:5px}
+#parts:has(#part[hidden]){justify-content:center}
+#selection{height:92px;flex-shrink:0;justify-content:center;align-content:center;gap:4px}
+#selectedName{width:100%;text-align:center;line-height:1.2;font-size:14px}
+#selection button{padding-inline:7px}
+@media(max-width:600px){
+#tools{gap:4px}
+#queue,#views button{font-size:13px}
+#theme{margin-left:auto}
+#layers{scrollbar-width:thin}
+}
+#selectedName{overflow-wrap:anywhere}
+@media(max-width:390px){#selection button{font-size:13px}}
+#testActions{justify-content:center}
+#items a{display:block;color:var(--accent);padding:10px}
+#more{margin-bottom:8px}
+#more summary{padding:5px;cursor:pointer}
 #openCar{width:100%;margin-bottom:8px;background:var(--tint)}
 #tools,#layers{justify-content:center}
 #queue{font-weight:600;color:var(--accent);background:var(--tint)}

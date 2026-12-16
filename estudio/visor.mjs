@@ -1,7 +1,8 @@
 import {identificarPivotes} from '../motor/componentes.mjs';
 import {referencias} from './referencias.mjs';
 import {accionesPuerta} from '../planos/modelos-puerta.mjs';
-import {componenteImpacto} from '../planos/oclusion.mjs';
+import {probar,cerrarPrueba} from './prueba.mjs';
+import {prepararOclusion,componenteImpacto} from '../planos/oclusion.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
 import {ajustarResolucion, iluminarPieza, liberarPieza, orientar, proyectarFrontal} from '../motor/grafica.mjs';
 import {recursoModelo} from '../datos/modelos.mjs';
@@ -9,19 +10,24 @@ import * as T from '../vendor/three/three.module.min.js';
 import {crearGenerador} from '../planos/generador.mjs';
 import {montarTren} from '../planos/trenes.mjs';
 
+const locator=document.getElementById('locator');
 const image=document.querySelector('#image');
 const cam=new T.OrthographicCamera();
 const scene=new T.Scene();
 iluminarPieza(T,scene);
+let tren,oclusion,sesion;
 let capas,puerta,instalada,root,renderer,cleanup,box,center,radius,axis;
 const nodes=new Map();
 export let indice;
 export let view;
 export function reset(){
-  view={capasOcultas:[],yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,accion:'pulsar',apertura:0,pulsacion:0,hidden:[],ghost:[],solo:''};
+  view={seleccion:'',foco:null,capasOcultas:[],yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,accion:'pulsar',apertura:0,pulsacion:0,hidden:[],ghost:[],solo:''};
 }
 export function dispose(){
+  locator.hidden=true;
   cleanup?.();
+  sesion?.cerrarSesion();
+  sesion=renderer=tren=oclusion=null;
   cleanup=capas=null;
   if(root)scene.remove(root);
   if(box)scene.remove(box);
@@ -38,12 +44,13 @@ export function dispose(){
 export async function build(item,mode,data,cat){
   dispose();
   const options=[];
-  if(mode==='Prueba'){
-    const frame=document.createElement('iframe');
-    frame.src='../catalogo.html?embed=1#'+item.id;
-    frame.title=item.nombre;
-    image.append(frame);
+  const simulador=mode==='Prueba'&&Boolean(item.modulo);
+  image.hidden=simulador;
+  for(const id of ['vista','simulador'])document.getElementById(id).hidden=!simulador;
+  if(simulador){
+    cleanup=cerrarPrueba;
     reset();
+    await probar(item);
     return options;
   }
   if(item.modulo){
@@ -53,7 +60,9 @@ export async function build(item,mode,data,cat){
     cleanup=()=>liberarPieza(root);
   }else if(mode==='Coche'){
     const unit=[...cat.unidades.values()].find(u=>u.coches.some(c=>c.id===item.coche));
-    const train=montarTren(T,data,cat,unit,item.coche);
+    const train=montarTren(T,data,cat,unit,item.coche,{separarEjes:true});
+    tren=train;
+    oclusion=prepararOclusion(T,train,cat);
     capas=train.capas;
     root=train.raiz;
     instalada=train.puertas.get(item.id);
@@ -64,7 +73,9 @@ export async function build(item,mode,data,cat){
     root=generator.conjunto(item.id);
   }
   if(!root) throw Error('Sin geometría independiente');
-  renderer??=abrirSesion(T).renderer;
+  sesion=abrirSesion(T);
+  renderer=sesion.renderer;
+  renderer.domElement.setAttribute('aria-label',item.nombre);
   image.append(renderer.domElement);
   scene.add(root);
   const bounds=new T.Box3().setFromObject(root);
@@ -86,11 +97,32 @@ export async function build(item,mode,data,cat){
   }
   register(root,'1');
   indice=referencias(nodes,mode);
-  if(item.pulsador&&mode==='3D')puerta=accionesPuerta(root);
+  if((item.pulsador||item.hoja)&&mode!=='Coche')puerta=accionesPuerta(root);
   if(mode!=='Coche')axis=root.getObjectByName('puerta-armario')||root.getObjectByName('metacrilato');
   reset();
   if(mode==='Coche') view.yaw=item.lado==='derecho'?Math.PI:0;
   return options;
+}
+export function seleccionOculta(){
+  const grupo=tren?.soporte(view.seleccion);
+  return grupo&&view.capasOcultas.some(k=>capas[k]===grupo);
+}
+export function localizar(m,cerca=false){
+  const limites=tren?.limites.get(m.id);
+  if(!limites)return false;
+  const interior=['salon','cabina','armarios'].includes(m.zona);
+  const techo=m.zona==='cubierta';
+  const bajo=['bajos','bogies'].includes(m.zona);
+  const lado=m.lado==='derecho'?Math.PI:0;
+  Object.assign(view,{
+    seleccion:m.id,solo:'',hidden:[],ghost:[],x:0,y:0,
+    capasOcultas:interior||m.zona==='paredes'?['techo']:[],
+    yaw:interior||m.zona==='paredes'?lado+Math.PI:lado,
+    pitch:interior?1.12:techo?1.4:bajo?-.85:.12,
+    foco:cerca?limites.getCenter(new T.Vector3()).toArray():null,
+    zoom:cerca?Math.min(50,radius/Math.max(.35,limites.getBoundingSphere(new T.Sphere()).radius*1.35)):1
+  });
+  return true;
 }
 export function movement(){return puerta||instalada?'pulsador':axis?.name}
 const original=new WeakMap();
@@ -125,11 +157,35 @@ export function draw(selected,cara){
   const scale=radius*1.08/Math.min(w,h)/zoom;
   cam.near=.001;
   cam.far=radius*12;
-  orientar(cam,center,radius*5,yaw,pitch);
+  orientar(cam,view.foco?new T.Vector3().fromArray(view.foco):center,radius*5,yaw,pitch);
   proyectarFrontal(cam,w*scale,h*scale,-2*x*w*scale,2*y*h*scale);
-  box.visible=nodes.has(selected);
-  if(box.visible)box.box.setFromObject(nodes.get(selected));
-  renderer.render(scene,cam);
+  const bounds=tren?.limites.get(view.seleccion);
+  locator.hidden=true;
+  if(bounds){
+    const proyeccion=bounds.clone().applyMatrix4(cam.matrixWorldInverse).applyMatrix4(cam.projectionMatrix);
+    const centro=proyeccion.getCenter(new T.Vector3());
+    const area=proyeccion.getSize(new T.Vector3());
+    const diametro=Math.hypot(area.x*w/2,area.y*h/2);
+    if(diametro<85){
+      locator.hidden=false;
+      Object.assign(locator.style,{left:(centro.x+1)*50+'%',top:(1-centro.y)*50+'%',
+        width:diametro+10+'px',height:diametro+10+'px'});
+    }
+  }
+  box.visible=Boolean(bounds)||nodes.has(selected);
+  if(bounds){
+    box.box.copy(bounds).expandByScalar(.035);
+    box.material.color.setHex(0xf97316);
+  }else if(box.visible){
+    box.material.color.setHex(0x009a89);
+    box.box.setFromObject(nodes.get(selected));
+  }
+  render();
+}
+function render(){
+  const pintar=()=>renderer.render(scene,cam);
+  if(oclusion)oclusion.dibujar(cam,view.seleccion,pintar);
+  else pintar();
 }
 export function coste(){
   if(!root)return '';
@@ -151,7 +207,7 @@ export function pick(x,y){
   ray.setFromCamera({x:x*2-1,y:1-y*2},cam);
   const hit=ray.intersectObject(root).find(h=>{
     for(let n=h.object;n;n=n.parent)if(!n.visible)return false;
-    return h.object.isMesh;
+    return h.object.isMesh&&(!oclusion||oclusion.visible(h));
   });
   if(!hit)return {};
   const node=hit.object;
@@ -174,7 +230,7 @@ export async function capture(rect){
   ctx.fillStyle='#e7edf1';
   ctx.fillRect(0,0,canvas.width,canvas.height);
   if(root){
-    renderer.render(scene,cam);
+    render();
     ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
   }else return null;
   if(rect){

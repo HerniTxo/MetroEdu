@@ -267,7 +267,7 @@ function agrupar(T,raiz,indices) {
   }
 }
 
-export function montarTren(T,datos,catalogo,unidad,aislado=null) {
+export function montarTren(T,datos,catalogo,unidad,aislado=null,{separarEjes=false}={}) {
   const motor=crearGenerador(T,datos,catalogo,{simple:!aislado});
   const marcas=crearMarcas3D(T);
   const raiz=new T.Group(), limites=new Map();
@@ -299,7 +299,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
       }
     }
     for (const id of c.exteriores) {
-      const grupo=motor.conjunto(id);
+      const grupo=motor.conjunto(id,{separarEjes});
       if (!grupo) continue;
       const m=catalogo.montajes.get(id);
       const parte=m.zona==='cubierta'?'techo':m.zona==='caja'?m.lado:'base';

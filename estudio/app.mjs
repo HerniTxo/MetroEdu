@@ -1,7 +1,8 @@
 import {controlarCamara} from '../motor/controles.mjs';
 import {leerContenido} from '../datos/contenidos.mjs';
 import {coleccion,buscar} from '../datos/coleccion.mjs';
-import {crearCatalogo} from '../planos/catalogo.mjs';
+import {movimiento} from '../planos/movimiento.mjs';
+import {crearCatalogo,zonas} from '../planos/catalogo.mjs';
 import {anclaje} from '../planos/generador.mjs';
 import {revisiones} from './revisiones.mjs';
 import * as viewer from './visor.mjs';
@@ -11,7 +12,9 @@ const form=document.querySelector('form');
 const stage=$('stage');
 const json=async url=>(await fetch(url,{cache:'no-store'})).json();
 async function detectarServidor(){
-  if(!['127.0.0.1','localhost','[::1]'].includes(location.hostname))return null;
+  // El servidor de edición solo sirve el Estudio en la raíz de localhost.
+  if(new URL('../',import.meta.url).pathname!=='/'||
+     !['127.0.0.1','localhost'].includes(location.hostname))return null;
   try{
     const r=await fetch('/version',{cache:'no-store'});
     if(r.ok&&r.headers.get('content-type')?.includes('application/json'))return await r.json();
@@ -106,11 +109,12 @@ for(const b of layers)b.onclick=()=>{
   const nombre=b.dataset.layer;
   if(ocultas.has(nombre))ocultas.delete(nombre);else ocultas.add(nombre);
   viewer.view.capasOcultas=[...ocultas];
-  limpiarSeleccion();draw();
+  if(viewer.seleccionOculta())seleccionar('');
+  else {limpiarSeleccion();draw()}
 };
 $('inside').onclick=()=>{
-  limpiarSeleccion();
-  Object.assign(viewer.view,{pitch:1.52,yaw:0,x:0,y:0,zoom:1,capasOcultas:['techo'],solo:'',hidden:[],ghost:[]});
+  seleccionar('');
+  Object.assign(viewer.view,{foco:null,pitch:1.52,yaw:0,x:0,y:0,zoom:1,capasOcultas:['techo'],solo:'',hidden:[],ghost:[]});
   draw();
 };
 let propuesta='';
@@ -149,27 +153,64 @@ function theme(dark){
 }
 theme(localStorage.estudioTema==='oscuro');
 $('theme').onclick=()=>theme(localStorage.estudioTema!=='oscuro');
+for(const [id,nombre,opciones] of [
+  ['seriesFilter','Todas las series',[...new Set(models.flatMap(f=>f.series))].sort().map(v=>[v,'UT '+v])],
+  ['zoneFilter','Todas las zonas',Object.entries(zonas)],
+  ['actionFilter','Todas las funciones',[...new Set(models.flatMap(f=>f.acciones))].sort().map(v=>[v,v])]
+]){
+  $(id).add(new Option(nombre,''));
+  for(const [key,text] of opciones)$(id).add(new Option(text,key));
+  $(id).onchange=list;
+}
 function list(){
   const source=$('source').selectedIndex;
   $('openCar').hidden=$('car').hidden=source!==1;
   $('items').replaceChildren();
-  const results=buscar(models,{q:$('search').value,grupo:$('category').value,coche:source===1?$('car').value:''});
+  const results=buscar(models,{q:$('search').value,grupo:$('category').value,serie:$('seriesFilter').value,zona:$('zoneFilter').value,accion:$('actionFilter').value,coche:source===1?$('car').value:''});
   for(const {f,usos} of results){
     if(source===2&&!f.modulo)continue;
     const matches=usos.filter(m=>objects.has(m.id));
     const target=objects.get(f.id)??objects.get(matches.find(m=>m.id===item?.id)?.id??matches[0]?.id);
-    if(!target)continue;
+    if(!target){
+      if(usos.length){
+        const enlace=document.createElement('a');
+        enlace.href='../planos.html?elemento='+encodeURIComponent(usos[0].id);
+        enlace.textContent=f.nombre+' · Ver en tren ↗';
+        $('items').append(enlace);
+      }
+      continue;
+    }
     const label=f.nombre+(matches.length>1?' · '+matches.length:'');
-    pressed(button($('items'),label,()=>openItem(target)),item===target);
+    pressed(button($('items'),label,()=>openItem(target,mode==='Prueba'&&modes(target).includes('Prueba')?'Prueba':'3D')),item===target);
   }
   if(!$('items').childElementCount)$('items').textContent='Sin modelos para estos filtros.';
 }
 $('openCar').onclick=()=>{
   const inicio=[...objects.values()].find(f=>f.coche===$('car').value&&f.pulsador);
-  if(inicio)openItem(inicio,'Coche');
+  if(inicio)openItem(inicio,'Coche',null,null,false);
 };
 $('category').onchange=$('source').onchange=$('car').onchange=$('search').oninput=list;
+const maniobra=movimiento(),pulso=movimiento();
+let abierto=false;
+$('toggleDoor').onclick=()=>{
+  const inicio=viewer.view.apertura;
+  abierto=!abierto;
+  $('toggleDoor').textContent=abierto?'Cerrar':'Abrir';
+  maniobra.iniciar(t=>{
+    viewer.view.apertura=inicio+((abierto?100:0)-inicio)*t;
+    viewer.view.time=viewer.view.apertura;
+    draw();
+  },550);
+};
+$('pressDoor').onclick=()=>{
+  const cara=$('side').value;
+  pulso.iniciar(t=>{
+    viewer.view.pulsacion=Math.sin(Math.PI*t)*100;
+    viewer.draw('',cara);
+  },350);
+};
 function stop(){
+  maniobra.cancelar();pulso.cancelar();
   cancelAnimationFrame(animation);
   animation=null;
   $('play').textContent='▶';
@@ -221,24 +262,36 @@ function cancel(){
 }
 $('cancel').onclick=cancel;
 function modes(f){
-  if(f.coche)return ['3D','Coche'];
-  return ['3D','Prueba'];
+  const disponibles=['3D'];
+  if(f.modulo||f.pulsador||f.hoja||f.armarioModular)disponibles.push('Prueba');
+  if(f.coche)disponibles.push('Coche');
+  return disponibles;
 }
-async function openItem(f,next=modes(f)[0],note,volver){
+async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
   if(loading||!form.hidden&&$('text').value&&!confirm('¿Descartar el comentario sin guardar?'))return false;
   loading=true;
   if(item?.id!==f.id)propuesta='';
   if(note?.revisionPieza)propuesta=note.revisionPieza.propuesta??'';
   retorno=volver;
+  abierto=false;
+  $('toggleDoor').textContent='Abrir';
+  $('selection').hidden=next!=='Coche';
+  $('locate').hidden=next!=='Coche';
+  $('testActions').hidden=next!=='Prueba'||!!f.modulo;
+  $('pressDoor').hidden=!f.pulsador&&!f.hoja;
+  $('toggleDoor').hidden=!!f.hoja;
   stop();cancel();panel();
   const frontalAntiguo=next==='2D';
   item=f;mode=frontalAntiguo?'3D':next;all=false;
   installations(f);
   if($('source').selectedIndex===(f.coche?2:1))$('source').selectedIndex=0;
   if(f.coche)$('car').value=f.coche;
-  $('title').textContent=mode==='Coche'?f.coche.toUpperCase()+' · '+f.nombre:f.nombre;
+  $('title').textContent=mode==='Coche'?'Coche · '+f.coche.toUpperCase():f.nombre;
   $('views').replaceChildren();
-  for(const v of modes(f))pressed(button($('views'),v,()=>openItem(f,v)),mode===v);
+  for(const v of modes(f)){
+    const cambiar=()=>v==='Coche'?openItem(f,v):openItem(f,v,null,retorno);
+    pressed(button($('views'),v,cambiar),mode===v);
+  }
   $('layers').hidden=mode!=='Coche';
   if(retorno)button($('views'),'Volver al coche',()=>openItem(retorno.item,'Coche',retorno));
   list();renderNotes();
@@ -249,10 +302,11 @@ async function openItem(f,next=modes(f)[0],note,volver){
     const modelo=cat.objetos.get(f.objeto??f.id);
     $('cost').textContent=(mode==='Coche'?'Coche completo, con capas ocultas incluidas':modelo.nombre+' · '+modelo.instalaciones.length+' instalaciones registradas')+
       ' · '+costes+'. Recuento de la escena, sin estimar el tiempo de dibujo.';
-    $('parts').hidden=!options.length;
+    $('parts').hidden=!options.length||mode==='Prueba';
+    for(const id of ['part','solo','ghost','hide'])$(id).hidden=mode==='Coche';
     $('part').replaceChildren(new Option('Objeto completo',''),...options.map(([k,name])=>new Option(name,k)));
-    $('motion').hidden=!viewer.movement();
-    $('action').hidden=viewer.movement()!=='pulsador';
+    $('motion').hidden=mode==='Prueba'||!viewer.movement();
+    $('action').hidden=!!f.hoja||viewer.movement()!=='pulsador';
     $('action').value=note?.vista?.accion??'pulsar';
     $('track').hidden=!$('action').hidden;
     $('time').setAttribute('aria-label','Progreso de la acción');
@@ -261,7 +315,8 @@ async function openItem(f,next=modes(f)[0],note,volver){
     $('frames').hidden=mode!=='3D'||(!editing&&!f.pulsador);
     $('side').hidden=!f.pulsador;
     $('side').value=note?.cara||'exterior';
-    if(mode==='3D')restoreFrame();
+    if(mode==='3D'||mode==='Prueba'&&!f.modulo)restoreFrame();
+    if(mode==='Coche'&&!note&&ubicar)viewer.localizar(f);
     if(frontalAntiguo){
       viewer.reset();
       if(note)status('Frontal anterior. Consulta la captura original · '+note.texto);
@@ -273,8 +328,9 @@ async function openItem(f,next=modes(f)[0],note,volver){
       hit=note.impacto;
       if(falta){
         status('Referencia pendiente de reasignar · '+note.componente+' · '+note.texto);
-      }else status(note.texto);
+      }else status(note.texto??'');
     }
+    if(mode==='Coche')mostrarSeleccion();
     time(viewer.view.time);
     history.replaceState(null,'','#'+f.id+'/'+mode);
     return true;
@@ -282,7 +338,7 @@ async function openItem(f,next=modes(f)[0],note,volver){
   finally{loading=false}
 }
 $('part').onchange=()=>{mark(null);hit={};draw()};
-$('fit').onclick=()=>{stop();if(mode==='3D')return restoreFrame();viewer.reset();$('action').value='pulsar';mark(null);time(0)};
+$('fit').onclick=()=>{stop();if(mode==='Coche'){vistaGeneral();return;}if(mode==='3D')return restoreFrame();viewer.reset();$('action').value='pulsar';mark(null);time(0)};
 $('reset').onclick=()=>{Object.assign(viewer.view,{hidden:[],ghost:[],solo:'',capasOcultas:[]});limpiarSeleccion();draw()};
 for(const [id,key] of [['solo','solo'],['hide','hidden'],['ghost','ghost']]){
   $(id).onclick=()=>{
@@ -295,7 +351,7 @@ for(const [id,key] of [['solo','solo'],['hide','hidden'],['ghost','ghost']]){
 }
 for(const k of ['Corregir forma','Simplificar','Añadir función','Revisar catálogo','Revisar posible duplicado','Otra consulta'])$('kind').add(new Option(k,k));
 function objetivo(){
-  if(mode==='Coche'&&!objects.has(hit?.montaje))return {id:item.coche};
+  if(mode==='Coche')return objects.get(hit?.montaje)??objects.get(viewer.view.seleccion)??{id:item.coche};
   return objects.get(hit?.montaje)??item;
 }
 function alcance(){
@@ -321,7 +377,7 @@ function compose(){
   for(const id of ['actions','parts','motion','frames','layers'])$(id).inert=true;
   tool='';
   all=false;renderNotes();
-  $('scope').textContent=$('part').value?$('part').selectedOptions[0].textContent:item.nombre;
+  $('scope').textContent=mode==='Coche'?(objetivo().nombre??item.coche):$('part').value?$('part').selectedOptions[0].textContent:item.nombre;
   const destino=objetivo();
   $('range').replaceChildren(new Option('Por decidir','consulta'));
   if(destino.coche)$('range').add(new Option('Solo '+destino.id,'montaje'));
@@ -344,7 +400,7 @@ function coords(e){
   return {x:(e.clientX-b.left)/b.width,y:(e.clientY-b.top)/b.height};
 }
 function actualizarCara(){
-  if(item.pulsador&&(mode==='3D'||mode==='Coche')){
+  if(item.pulsador||item.hoja){
     $('side').value=Math.cos(viewer.view.yaw-orientation())<0?'interior':'exterior';
   }
   mark(null);
@@ -357,7 +413,7 @@ function desplazar(dx,dy){
   draw();
 }
 controlarCamara({canvas:stage,eventos:new AbortController()},{
-  habilitada:()=>!loading&&form.hidden&&mode!=='Prueba'&&!!viewer.view,
+  habilitada:()=>!loading&&form.hidden&&!(mode==='Prueba'&&item.modulo)&&!!viewer.view,
   girar(dx,dy){
     const v=viewer.view;
     v.yaw-=dx*.008;
@@ -375,7 +431,17 @@ controlarCamara({canvas:stage,eventos:new AbortController()},{
     v.yaw-=giro;
     actualizarCara();
   },
-  doble(){if(!tool)$('fit').click()},
+  doble(e){
+    if(tool)return;
+    if(mode==='Coche'){
+      // dblclick redondea las coordenadas del último pointerup.
+      if(e.type==='dblclick')return abrirSeleccion();
+      const p=coords(e);
+      const m=viewer.pick(p.x,p.y).montaje;
+      if(m&&m===viewer.view.seleccion)abrirSeleccion();
+      else pulsar(e);
+    }else $('fit').click();
+  },
   arrastrar(inicio,punto){
     if(tool!=='area')return false;
     const a=coords(inicio),b=coords(punto);
@@ -391,14 +457,39 @@ controlarCamara({canvas:stage,eventos:new AbortController()},{
   },
   pulsar
 });
+function mostrarSeleccion(){
+  const target=objects.get(viewer.view.seleccion);
+  $('motion').hidden=!viewer.movement()||target?.id!==item.id;
+  $('locate').title='Localizar '+item.nombre;
+  $('selectedName').textContent=target?target.nombre+' · '+cat.objetos.get(target.objeto).categoria:'Toca una pieza para identificarla';
+  for(const id of ['clearPart','openPart','focusPart'])$(id).hidden=!target;
+}
+function seleccionar(id){
+  if(animation)stop();
+  limpiarSeleccion();
+  viewer.view.seleccion=objects.has(id)?id:'';
+  mostrarSeleccion();
+  draw();
+}
+function vistaGeneral(){
+  Object.assign(viewer.view,{foco:null,zoom:1,x:0,y:0});
+  seleccionar('');
+}
+function abrirSeleccion(){
+  const target=objects.get(viewer.view.seleccion);
+  if(!target)return;
+  const origen={item,vista:structuredClone(viewer.view),cara:$('side').value,impacto:{}};
+  openItem(target,'3D',null,origen);
+}
+$('openPart').onclick=abrirSeleccion;
+$('clearPart').onclick=()=>seleccionar('');
+$('locate').onclick=()=>{limpiarSeleccion();viewer.localizar(item);mostrarSeleccion();draw()};
+$('focusPart').onclick=()=>{viewer.localizar(objects.get(viewer.view.seleccion),true);draw()};
 function pulsar(e){
   const p=coords(e);
   hit=viewer.pick(p.x,p.y);
-  if(mode==='Coche'&&objects.has(hit.montaje)&&!tool){
-    const target=objects.get(hit.montaje);
-    const origen={item,vista:structuredClone(viewer.view),cara:$('side').value,impacto:{}};
-    return openItem(target.hoja?objects.get(target.puerta):target,'3D',null,origen);
-  }
+  if(mode==='Coche'&&!tool)return seleccionar(hit.montaje);
+  if(mode==='Prueba')return;
   $('part').value=hit.key||'';
   draw();
   mark(tool?p:null);
@@ -406,7 +497,7 @@ function pulsar(e){
 };
 new ResizeObserver(draw).observe(stage);
 document.onkeydown=e=>{
-  if(e.key==='Escape'&&form.hidden){panel();tool='';mark(null)}
+  if(e.key==='Escape'&&form.hidden&&!document.querySelector('dialog[open]')){if(mode==='Coche')seleccionar('');panel();tool='';mark(null)}
 };
 async function save(note){
   if(!servidor)return;

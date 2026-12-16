@@ -15,7 +15,7 @@ assert.deepEqual(consulta('42Q01').map(r=>r.id),consulta('42 Q 01').map(r=>r.id)
 assert.equal(consulta('HOMBRE muerto')[0].codigo,'42Q01');
 assert.equal(consulta('avería puertas',{serie:'600'})[0].tipo,'Manual');
 assert.equal(consulta('freno')[0].tipo,'Manual');
-assert.equal(consulta('velocim',{tipo:'Biblioteca'})[0].id,'velocimetro');
+assert.equal(consulta('velocim',{tipo:'Estudio 3D'})[0].id,'velocimetro');
 assert.equal(consulta('térmico').length,consulta('termico').length);
 assert.equal(consulta('sincoincidencias9999').length,0);
 for(const coche of ['N2','N4'])for(const [q,n] of [['74Q01',17],['74Q02',18]]){

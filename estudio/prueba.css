@@ -1,0 +1,73 @@
+#vista{width:100%;height:100%;display:grid;place-items:center;touch-action:none}
+#vista{container-type:size}
+#vista canvas{width:min(100cqw,160cqh);height:auto;aspect-ratio:1.6;touch-action:none}
+#stage:has(#vista:not([hidden])){flex:1 0 260px;max-height:64vh}
+#simulador{--text:var(--ink);--surface:var(--panel);--border:var(--line);--muted:var(--ink);margin:6px auto;width:100%;max-width:760px}
+#simulador footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#simulador label{display:grid;gap:4px}
+#simulador input{max-width:100%;min-width:0}
+#simulador input[type=color]{height:40px}
+#simulador input[type=range]{padding:0}
+#simulador nav,#simulador footer{margin-block:8px;justify-content:center}
+#simulador button:disabled{opacity:.5}
+#simulador :is(nav,footer) label{min-width:0;max-width:100%}
+#controles-velocidad{margin-bottom:12px}
+@keyframes sobrevelocidad{50%{opacity:0}}
+.parpadeo{animation:sobrevelocidad 1s steps(1,end) infinite}
+#pilotos-puertas{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+  max-width:342px;margin:0 auto 16px;font-size:14px
+}
+#pilotos-puertas button{font-weight:600;padding:5px;cursor:pointer}
+#pilotos-puertas label{
+  display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;
+  min-height:44px;border-radius:8px;color:var(--muted);font-size:13px
+}
+#pilotos-puertas input{
+  appearance:none;border-radius:50%;width:14px;height:14px;min-height:0;
+  margin:0;padding:0;border:2px solid var(--lampara);cursor:pointer
+}
+#pilotos-puertas label:has(:checked){background:var(--surface);color:var(--text);font-weight:600}
+#pilotos-puertas input:checked{background:var(--lampara);box-shadow:0 0 7px var(--lampara)}
+#pilotos-puertas .ambar{--lampara:#df900f}
+#pilotos-puertas .verde{--lampara:#38a64a}
+#pilotos-puertas span{justify-self:center;width:16px;height:16px;border-radius:50%;background:var(--border)}
+#vista[role=button]{cursor:pointer;touch-action:none}
+#vista:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+#vistas{justify-content:center;gap:4px}
+#vistas button{min-width:72px}
+nav:has(.opciones){align-items:end}
+.opciones{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.opciones button{font-size:14px;padding:7px 12px}
+#luz,#apagar-botonera{display:block;margin:16px auto 0}
+#aviso{text-align:center;font-size:14px}
+#aviso:empty{display:none}
+
+#acciones,#controles-mando,#controles-selector{justify-content:center;align-items:center}
+#inversor,.arco,.retrovisor,.limpia{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;
+  max-width:370px;margin:12px auto;text-align:center
+}
+#inversor button,.arco button,.retrovisor button,.limpia button{padding:5px;font-size:14px;line-height:1.2}
+#inversor button[data-marcha],.arco button,.retrovisor button{border-radius:16px}
+#inversor [data-marcha="0"],.arco button:nth-child(2){transform:translateY(-13px)}
+#inversor,#controles-selector:has(.arco){margin-top:34px}
+.arco{margin-top:22px}
+#controles-mando:has(#silbato:not([hidden])) button{min-width:205px}
+#insertar{grid-area:2/1/3/4;justify-self:center;margin-top:6px}
+.retrovisor button:nth-child(2){transform:translateY(17px)}
+.retrovisor{margin-bottom:26px}
+.limpia{grid-template-columns:52px 52px 52px;grid-template-rows:repeat(3,44px)}
+.limpia button{border-radius:50%;width:44px}
+.limpia button:first-child{grid-area:1/2}
+.limpia button:nth-child(2){grid-area:1/3;transform:translate(-9px,12px)}
+.limpia button:nth-child(3){grid-area:2/3;transform:translate(5px,12px)}
+.limpia button:last-child{grid-area:3/3;transform:translate(-14px,12px)}
+.limpia:before{content:"";grid-area:2/2;width:40px;height:40px;border-radius:50%;background:var(--border)}
+#controles-selector,#controles-mando{flex-direction:column;gap:6px;text-align:center}
+#teclas-alternativas{margin:12px auto}
+#teclas-alternativas summary{cursor:pointer;text-align:center}
+#teclas-alternativas div{display:grid;grid-template-columns:repeat(auto-fit,minmax(122px,1fr));gap:5px;margin-top:10px}
+#teclas-alternativas button{font-size:13px}
+#vista[data-directo]{touch-action:none}
+#vista[role=button]{touch-action:none}

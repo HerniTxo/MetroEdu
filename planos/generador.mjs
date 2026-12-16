@@ -85,7 +85,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     }
     return ancla;
   }
-  function conjunto(id) {
+  function conjunto(id,{separarEjes=false}={}) {
     const montaje=catalogo.montajes.get(id);
     if(montaje.objeto==='tren-scharfenberg') return null;
     const principal=pieza(id);
@@ -95,7 +95,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     grupo.userData.id=id;
     for (const hijo of montaje.hijos) {
       const sub=pieza(hijo);
-      if(sub && catalogo.montajes.get(hijo).objeto==='tren-eje') sub.userData={};
+      if(sub && !separarEjes && catalogo.montajes.get(hijo).objeto==='tren-eje') sub.userData={};
       if (sub) grupo.add(sub);
     }
     if(montaje.zona==='bogies') grupo.userData.bogie=true;

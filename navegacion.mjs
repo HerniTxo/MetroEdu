@@ -1,6 +1,5 @@
 const destinos=[
   ['planos.html','Trenes','buscar-planos'],
-  ['catalogo.html','Biblioteca','biblioteca-nav'],
   ['manual/','Manual de averías','manual-nav'],
   ['buscar.html','Buscar','buscar-nav'],
   ['documentacion.html','Documentación','dossier'],

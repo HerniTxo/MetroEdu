@@ -66,10 +66,8 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     assert.ok(await p.isHidden('#review'));
     assert.ok(await p.isHidden('#point'));
     await p.click('#views button:text("Prueba")');
-    await p.waitForSelector('#image iframe');
-    await p.frameLocator('#image iframe').locator('#vista canvas').waitFor();
-    assert.ok(await p.frameLocator('#image iframe').locator('h1').isHidden());
-    assert.ok(await p.frameLocator('#image iframe').locator('#lista').isHidden());
+    await p.waitForSelector('#vista canvas');
+    assert.equal(await p.locator('iframe').count(),0);
     await p.click('#editMode');
     await p.waitForSelector('#review:visible');
     await p.click('#views button:text("3D")');
@@ -233,7 +231,7 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     assert.ok(await estatico.isHidden('#editMode'));
     assert.ok(await estatico.isHidden('#review'));
     await estatico.click('#views button:text("Prueba")');
-    await estatico.frameLocator('#image iframe').locator('#vista canvas').waitFor();
+    await estatico.waitForSelector('#vista canvas');
     await estatico.setViewportSize({width:375,height:812});
     await estatico.goto(base+'#revisiones');
     await estatico.reload();
@@ -243,6 +241,11 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await estatico.fill('#findReview','banco');
     await estatico.click('#R05 button');
     await estatico.click('#views button:text("Coche")');
+    assert.match(await estatico.innerText('#selectedName'),/Banco/);
+    await estatico.click('#clearPart');
+    assert.ok(await estatico.isHidden('#openPart'));
+    await estatico.click('#locate');
+    assert.ok(await estatico.isVisible('#openPart'));
     await estatico.click('#inside');
     assert.equal(await estatico.getAttribute('[data-layer=techo]','aria-pressed'),'false');
     assert.match(await estatico.textContent('#cost'),/triángulos/);
@@ -256,12 +259,59 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     assert.ok(banco);
     const stage=await estatico.locator('#stage').boundingBox();
     await estatico.mouse.click(stage.x+stage.width*banco.x/100,stage.y+stage.height*banco.y/100);
+    assert.ok(estatico.url().endsWith('/Coche'));
+    assert.match(await estatico.innerText('#selectedName'),/Banco/);
+    await estatico.click('#openPart');
     await estatico.waitForURL(u=>u.hash==='#'+banco.id+'/3D');
     await estatico.click('#views button:text("Volver al coche")');
     assert.equal(await estatico.getAttribute('[data-layer=techo]','aria-pressed'),'false');
+    assert.match(await estatico.innerText('#selectedName'),/Banco/);
+    await estatico.mouse.dblclick(stage.x+stage.width*banco.x/100,stage.y+stage.height*banco.y/100);
+    await estatico.waitForURL(u=>u.hash==='#'+banco.id+'/3D');
+    await estatico.click('#views button:text("Volver al coche")');
     await estatico.click('#reset');
     assert.equal(await estatico.getAttribute('[data-layer=techo]','aria-pressed'),'true');
     assert.ok(await estatico.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    await estatico.click('#inside');
+    const touch=await browser.newPage({hasTouch:true,viewport:{width:375,height:812}});
+    await touch.route('**/version',r=>r.fulfill({status:404}));
+    await touch.goto(base+'#'+banco.id+'/Coche');
+    await touch.tap('#inside');
+    const punto=await touch.evaluate(async()=>{
+      const v=await import('/estudio/visor.mjs');
+      const r=document.getElementById('stage').getBoundingClientRect();
+      for(let y=44;y<56;y++)for(let x=28;x<70;x++){
+        const px=Math.round(r.x+r.width*x/100),py=Math.round(r.y+r.height*y/100);
+        const id=v.pick((px-r.x)/r.width,(py-r.y)/r.height).montaje;
+        if(id?.includes('banco'))return {id,px,py};
+      }
+    });
+    assert.ok(punto);
+    await touch.touchscreen.tap(punto.px,punto.py);
+    assert.ok(touch.url().endsWith('/Coche'));
+    await touch.touchscreen.tap(punto.px,punto.py);
+    await touch.waitForURL(u=>u.hash==='#'+punto.id+'/3D',{timeout:5000});
+    await touch.close();
+    const faltan=await estatico.evaluate(async()=>{
+      const T=await import('/vendor/three/three.module.min.js');
+      const {leerContenido}=await import('/datos/contenidos.mjs');
+      const {crearCatalogo}=await import('/planos/catalogo.mjs');
+      const {coleccion}=await import('/datos/coleccion.mjs');
+      const {montarTren}=await import('/planos/trenes.mjs');
+      const d=await leerContenido('trenes'),cat=crearCatalogo(d,await leerContenido('biblioteca'));
+      const montajes=coleccion(cat,d).flatMap(f=>f.montajes);
+      const sinLimites=[];
+      for(const id of cat.coches.keys()){
+        const unidad=[...cat.unidades.values()].find(u=>u.coches.some(c=>c.id===id));
+        const tren=montarTren(T,d,cat,unidad,id,{separarEjes:true});
+        for(const m of montajes.filter(m=>m.coche===id)){
+          if(!tren.limites.has(m.id)||tren.limites.get(m.id).isEmpty())sinLimites.push(m.id);
+        }
+        tren.liberar();
+      }
+      return sinLimites;
+    });
+    assert.deepEqual(faltan,[]);
     await estatico.close();
     assert.deepEqual(errors,[]);
   }finally{

@@ -1,9 +1,8 @@
-// Conservar enlaces históricos a fichas y permitir enlaces directos al tren.
-const ficha = location.hash && !new URLSearchParams(location.search).has('elemento');
-const destino = new URL(ficha ? 'catalogo.html' : 'planos.html', location.href);
-destino.hash = location.hash;
-if (!ficha) {
-  destino.search = location.search;
-  if (!destino.searchParams.has('vista')) destino.searchParams.set('vista', '3d');
-}
+// Los enlaces históricos de la galería conservan la pieza y el encuadre.
+const ficha=location.pathname.endsWith('/catalogo.html')||
+  (location.hash&&!new URLSearchParams(location.search).has('elemento'));
+const destino=new URL(ficha?'estudio/':'planos.html',location.href);
+destino.search=location.search;
+destino.hash=ficha&&location.hash?location.hash+'/Prueba':location.hash;
+if(!ficha&&!destino.searchParams.has('vista'))destino.searchParams.set('vista','3d');
 location.replace(destino.href);

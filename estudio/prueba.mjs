@@ -1,21 +1,15 @@
-import {identificarPivotes,indexarComponentes} from './motor/componentes.mjs';
-import {controlarCamara} from './motor/controles.mjs';
-import {abrirSesion} from './motor/sesion.mjs';
-import {orientar, proyectarFrontal, liberarPieza} from './motor/grafica.mjs';
-import {recursoModelo} from './datos/modelos.mjs';
-import {leerContenido} from './datos/contenidos.mjs';
-import {explorar} from './datos/explorador.mjs';
-import {aislable} from './datos/coleccion.mjs';
-import {crearGenerador} from './planos/generador.mjs';
-import {accionesPuerta} from './planos/modelos-puerta.mjs';
-import {movimiento} from './planos/movimiento.mjs';
-import encuadres from './datos/encuadres.mjs';
+import {identificarPivotes,indexarComponentes} from '../motor/componentes.mjs';
+import {controlarCamara} from '../motor/controles.mjs';
+import {abrirSesion} from '../motor/sesion.mjs';
+import {orientar, proyectarFrontal, liberarPieza, iluminarPieza} from '../motor/grafica.mjs';
+import {recursoModelo} from '../datos/modelos.mjs';
+import encuadres from '../datos/encuadres.mjs';
 let camaraGuardada, parpadeo, inicial;
 const esInstrumento=f=>Boolean(f?.medida||f?.presiones||f?.teclasActivas||typeof f?.actual==='number');
 const el = id => document.getElementById(id);
 const consulta = new URL(import.meta.url).search;
 const vista = el('vista');
-let datos, ficha, modulo, revision = 0;
+let ficha={}, cerrar, modulo, revision = 0;
 let T, renderer, escena, pieza, x, y, zoom3D = 1, panX = 0, panY = 0;
 const duracionMovimiento = 300;
 
@@ -284,7 +278,7 @@ vista.addEventListener('keyup', e => {
 vista.addEventListener('focusout', cancelarPulsacion);
 window.addEventListener('blur', cancelarPulsacion);
 document.addEventListener('visibilitychange', () => { if (document.hidden) cancelarPulsacion(); });
-document.addEventListener('contextmenu', e => {
+vista.addEventListener('contextmenu', e => {
   if (e.target.closest('#vista,button')) e.preventDefault();
 });
 
@@ -360,19 +354,18 @@ function dibujar() {
 }
 
 function sinWebGL(error){
-  console.warn('Biblioteca 3D',error);
+  console.warn('Prueba 3D',error);
   vista.textContent='Vista 3D no disponible. Comprueba WebGL en el navegador.';
   el('vistas').hidden=el('frontal-instrumento').hidden=true;
 }
 
 function preparar() {
-  const sesion = abrirSesion(T, 1);
+  const sesion = abrirSesion(T);
+  cerrar=sesion.cerrarSesion;
   renderer = sesion.renderer;
-  renderer.setSize(1440, 900, false);
+  renderer.setSize(960, 600, false);
   escena = new T.Scene();
-  const sol = new T.DirectionalLight(0xffffff, 2.4);
-  sol.position.set(-4, 7, 3);
-  escena.add(sol, new T.HemisphereLight(0xffffff, 0x818499, 1.3));
+  iluminarPieza(T,escena);
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', 'Girar con las flechas');
@@ -481,7 +474,7 @@ el('frontal-instrumento').onclick=()=>{
 async function mostrarInstrumento(turno){
   try{
     if(!camaraGuardada||pieza?.userData.ficha!==ficha.id){
-      T=await import('./vendor/three/three.module.min.js');
+      T=await import('../vendor/three/three.module.min.js');
       if(turno!==revision)return;
       if(!renderer)preparar();
       const nueva=await modulo.modelo(T,ficha);
@@ -619,7 +612,7 @@ async function mostrar(error = '', reutilizarLlave = false) {
     return;
   }
   try {
-    T = await import('./vendor/three/three.module.min.js');
+    T = await import('../vendor/three/three.module.min.js');
     if (revision !== turno) return;
     if (!renderer) preparar();
     const nueva = await modulo.modelo(T, ficha);
@@ -641,95 +634,30 @@ async function mostrar(error = '', reutilizarLlave = false) {
   }
 }
 
-const apertura=movimiento(),pulsoPuerta=movimiento();
-let generador;
-function maniobra(m){
-  const puerta=m.pulsador&&accionesPuerta(pieza);
-  const eje=pieza.getObjectByName('puerta-armario')||pieza.getObjectByName('metacrilato');
-  if(!puerta&&!eje)return;
-  el('maniobra').hidden=false;
-  el('pulsar-pieza').hidden=!puerta;
-  const boton=el('abrir-pieza');
-  boton.textContent='Abrir';
-  let actual=0,destino=0;
-  boton.onclick=()=>{
-    const desde=actual;
-    destino=1-destino;
-    boton.textContent=destino?'Cerrar':'Abrir';
-    apertura.iniciar(t=>{
-      actual=desde+(destino-desde)*t;
-      if(puerta)puerta.abrir(actual);
-      else if(eje.name==='metacrilato')eje.rotation.x=-1.89*actual;
-      else eje.rotation.y=eje.userData.anguloAbierto*actual;
-      dibujar();
-    });
-  };
-  el('pulsar-pieza').onclick=()=>pulsoPuerta.iniciar(t=>{
-    puerta.pulsar('exterior',Math.sin(Math.PI*t));
-    dibujar();
-  });
-}
-
-async function cargar(base,m,trenes,cat) {
-  pararAudio();
+export function cerrarPrueba(){
   cancelarPulsacion();
-  const turno = ++revision;
-  apertura.cancelar();
-  pulsoPuerta.cancelar();
-  el('maniobra').hidden=true;
-  el('abrir-pieza').onclick=el('pulsar-pieza').onclick=null;
+  pararAudio();
+  revision++;
   clearTimeout(parpadeo);
   if(pieza){
     escena.remove(pieza);
-    if(generador)generador.liberar();
-    else liberarPieza(pieza);
-    generador=null;
+    liberarPieza(pieza);
     pieza=null;
-    renderer.domElement.remove();
+  }
+  if(renderer){
     delete renderer.domElement.dataset.instrumento;
+    delete renderer.domElement.dataset.modelo;
+    cerrar();
+    renderer=null;
   }
+  ficha={};
+  camaraGuardada=null;
   vista.replaceChildren();
-  if(!base)return;
-  ficha = {...base};
-  el('mandos-ficha').hidden=Boolean(m);
-  vista.hidden=false;
-  if(m){
-    el('localizar').href='planos.html?elemento='+encodeURIComponent(m.id);
-    el('lugar').textContent=base.nombre+' · '+m.codigo;
-    el('series').textContent=base.series.map(s=>'UT '+s).join(' · ');
-    el('frontal-instrumento').hidden=true;
-    vista.classList.remove('botonera','mando-cabina','instrumento');
-    vista.removeAttribute('data-directo');
-    vista.setAttribute('role','img');
-    vista.removeAttribute('aria-pressed');
-    vista.setAttribute('aria-label',base.nombre);
-    camaraGuardada=null;
-    el('vistas').hidden=vista.hidden=!aislable(m,trenes);
-    if(vista.hidden){
-      el('lugar').textContent+=' · Sin vista 3D independiente';
-      return;
-    }
-    try{
-      T=await import('./vendor/three/three.module.min.js');
-      if(turno!==revision)return;
-      if(!renderer)preparar();
-      generador=crearGenerador(T,trenes,cat);
-      pieza=generador.conjunto(m.id);
-      escena.add(pieza);
-      inicial={pitch:m.zona==='cubierta'?.8:.25,yaw:pieza.children[0].rotation.y+.48,zoom:1};
-      vistaEnlazada(inicial);
-      delete renderer.domElement.dataset.instrumento;
-      renderer.domElement.dataset.modelo=base.id;
-      vista.replaceChildren(renderer.domElement);
-      maniobra(m);
-      dibujar();
-    }catch(error){
-      generador?.liberar();
-      generador=null;
-      sinWebGL(error);
-    }
-    return;
-  }
+}
+
+export async function probar(base){
+  const turno=++revision;
+  ficha={...base};
   const nuevo=await import(recursoModelo(base.modulo,consulta));
   if(turno!==revision)return;
   modulo=nuevo;
@@ -821,13 +749,11 @@ async function cargar(base,m,trenes,cat) {
   zoom3D = 1;
   panX = 0;
   panY = 0;
-  el('lugar').textContent = ficha.ubicacion;
-  el('series').textContent = ficha.series.map(n => 'UT ' + n).join(' · ') + (base.serieProvisional ? ' · Por confirmar' : '');
   vista.toggleAttribute('data-directo', Boolean(base.llave || base.selector || base.mando || instrumento || base.id === 'alojamiento-inversor'));
   el('luz').hidden = !('encendido' in base);
   if (base.inversor) Object.assign(ficha,{marcha:0,insertado:false});
   prepararOpciones();
-  campos();
+  return campos();
 }
 
 function campos() {
@@ -836,7 +762,7 @@ function campos() {
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
   el('c').value = ficha.texto[2] || '';
-  mostrar();
+  return mostrar();
 }
 
 let ctx, sonido, turno = 0;
@@ -869,9 +795,7 @@ function cambiarSonido(direccion, valor) {
 
 function pararAudio() { turno++; silencio(); }
 
-try {
-  datos = await leerContenido('biblioteca',{version:consulta});
-  await explorar(datos,consulta,cargar);
+function enlazarControles(){
   el('palanca').onclick = () => {
     ficha.subido = !ficha.subido;
     mostrar();
@@ -1043,6 +967,5 @@ try {
     ficha.texto = [el('a').value, el('b').value, el('c').value].filter(Boolean);
     mostrar();
   };
-} catch {
-  el('aviso').textContent = 'No se pudo abrir el catálogo.';
 }
+enlazarControles();

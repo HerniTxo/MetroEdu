@@ -26,8 +26,8 @@ export async function crearIndice(){
       prioridad:cap.prioridad??(anexo?prioridades.normal:prioridades.alta)},bloques.join(' '));
   }
   for(const f of fichas){
-    agregar({id:f.id,nombre:f.nombre,info:f.ubicacion,series:f.series,tipo:'Biblioteca',
-      prioridad:f.prioridad??2,href:'catalogo.html#'+f.id},[f.texto].flat().join(' '));
+    agregar({id:f.id,nombre:f.nombre,info:f.ubicacion,series:f.series,tipo:'Estudio 3D',
+      prioridad:f.prioridad??2,href:'estudio/#'+f.id+'/Prueba'},[f.texto].flat().join(' '));
   }
   for(const u of unidades.values()){
     agregar({id:u.id,nombre:'UT '+u.serie+' · '+u.coches.length+' coches',tipo:'Trenes',

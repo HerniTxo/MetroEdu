@@ -8,7 +8,7 @@
 
 | Origen | Cantidad | Destino |
 | --- | ---: | --- |
-| Biblioteca | 22 | Ficha por hash |
+| Estudio 3D | 22 | Modelo en modo Prueba |
 | Manual | 27 | Capítulo y coincidencia textual si la hay |
 | Trenes | 4 unidades, 14 coches y 1.634 montajes | Composición, coche o selección 3D |
 | Documentación | 7 originales y 33 láminas | Ancla o número de lámina |

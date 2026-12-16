@@ -16,7 +16,7 @@ export function aislable(m,datos){
 function acciones(o,m){
   const lista=[];
   if(m?.pulsador||m?.armarioModular||o.tapa||o.proteccion)lista.push('Abrir');
-  if(m?.pulsador||'pulsado' in o||o.teclasActivas)lista.push('Pulsar');
+  if(m?.pulsador||m?.hoja||'pulsado' in o||o.teclasActivas)lista.push('Pulsar');
   if(o.medida||o.presiones||'actual' in o)lista.push('Regular lectura');
   if('encendido' in o)lista.push('Encender');
   if(o.mando||o.selector||o.llave||o.inversor||o.polos)lista.push('Cambiar posición');

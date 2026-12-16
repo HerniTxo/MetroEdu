@@ -10,13 +10,13 @@ Desde la raíz, ejecuta `npm.cmd start` en Windows o `npm start` en Linux y abre
 
 1. Elige Todos los modelos o filtra por origen y categoría. Busca por nombre o código y elige una instalación. En Trenes puedes seleccionar el coche y pulsar Explorar coche. La dirección del navegador conserva el identificador de la pieza y el modo.
 2. En 3D arrastra para girar, usa la rueda o pellizca para ampliar. Mayús y arrastre desplazan la imagen. Encuadrar recupera el estado inicial.
-3. Pulsa una pieza o usa el selector de componentes. Aislar, Transparentar y Ocultar afectan a la inspección. Mostrar todo recupera la visibilidad. En Coche pulsa un montaje identificable para abrirlo aislado.
-   En Coche, Vista interior quita el techo y orienta la cámara hacia el salón. Los botones activos indican las capas visibles. Puedes quitar los laterales, el frontal y la cabina de forma independiente. Desliza la fila de botones en pantallas estrechas. Toca una pieza identificada y usa Volver al coche para recuperar la cámara y las capas. Mostrar todo recupera las capas sin mover la cámara.
+3. Pulsa una pieza o usa el selector de componentes. Aislar, Transparentar y Ocultar afectan a la inspección. Mostrar todo recupera la visibilidad. En Coche pulsa una vez para identificar una pieza. Un doble clic, un doble toque o Abrir ficha la abre aislada. Toca el espacio vacío o la cruz para deseleccionar.
+   En Coche, Vista interior quita el techo y orienta la cámara hacia el salón. Los botones activos indican las capas visibles. Puedes quitar los laterales, el frontal y la cabina de forma independiente. Desliza la fila de botones en pantallas estrechas. Desde una ficha, Coche localiza la instalación en naranja. Encuadrar pieza la acerca. Localizar de nuevo recupera la instalación original. Volver al coche recupera selección, cámara y capas. Mostrar todo recupera las capas sin mover la cámara.
 
    Información del modelo muestra mallas, geometrías, materiales y triángulos. En Coche cuenta toda la escena, incluidas las capas ocultas y las repeticiones de las mallas agrupadas. No mide llamadas de dibujo ni tiempo de renderizado.
 
-4. Prueba abre la ficha interactiva de biblioteca con sus controles. Para anotar una zona vuelve a 3D. Si comparas una nota antigua en 2D, usa su captura como referencia de la zona. En la tapa del pulsador de cabina y las puertas de armario usa la barra de tiempo, pausa o cambia la velocidad.
-   En una puerta de viajeros elige Apertura o Pulsador en la barra inferior. Puedes parar a mitad de apertura y probar el pulsador sin cerrar la puerta. En 3D elige la cara que quieras revisar. Coche permite ver el movimiento en el montaje. Encuadrar reinicia ambas acciones.
+4. Prueba aparece en los modelos interactivos. Permite configurar instrumentos y mandos, abrir armarios o accionar las puertas de viajeros. En 3D puedes detener el recorrido en un punto intermedio para comentar la posición. Las piezas estáticas mantienen 3D y, si están instaladas, Coche.
+
 ## Dejar indicaciones en local
 
 Abre Modo edición. Elige Punto, Zona o + Nota. Indica la revisión relacionada si procede, el tipo de cambio y su alcance. Si llegaste desde una propuesta, comprueba el identificador seleccionado. Puedes elegir Otra indicación para algo nuevo. Si no reconoces una pieza, marca su ubicación en Coche y describe qué debería poder seleccionarse.

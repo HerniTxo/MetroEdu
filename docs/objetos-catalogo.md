@@ -1,10 +1,10 @@
 # Objetos del catálogo de MetroEdu
 
-Aplica estas normas al añadir o revisar una ficha de [la galería](../catalogo.html). Complementan [la arquitectura](arquitectura.md) y [navegación](navegacion-2.md).
+Aplica estas normas al añadir o revisar una ficha de [el Estudio](../estudio/index.html). Complementan [la arquitectura](arquitectura.md) y [navegación](navegacion-2.md).
 
 ## Identidad y series
 
-- Registra cada objeto en [elementos.json](../models/elementos.json) con ID único y estable, nombre, ubicación, escala, series y módulo o visor. Conserva los enlaces directos de la forma `catalogo.html#id`.
+- Registra cada objeto en [elementos.json](../models/elementos.json) con ID único y estable, nombre, ubicación, escala, series y módulo o visor. Conserva los enlaces directos de la forma `estudio/#id/Prueba` y la redirección histórica `catalogo.html#id`.
 - Asigna al menos una serie en `series`, como números enteros sin duplicados. Si la asignación es provisional, usa `serieProvisional: true` y muestra «Por confirmar» junto a las series. En el catálogo actual, la maneta de puertas corresponde a las UT 500 y 550. El resto de los modelos corresponde a las UT 500, 550 y 600. Consulta las referencias de cada objeto nuevo antes de elegir su serie.
 - Al contrastar la asignación, actualiza la lista y retira la marca provisional. Identifica también dimensiones o recorridos aproximados. Usa fuentes verificadas para documentar relaciones técnicas.
 

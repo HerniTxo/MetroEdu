@@ -10,7 +10,7 @@ const url=new URL('buscar.html',process.env.CATALOGO_URL||'http://127.0.0.1:3000
     p.on('pageerror',e=>errores.push(e.message));
     await p.goto(url.href+'?q=puerta+de+viajeros&serie=600&coche=M1');
     await p.waitForSelector('#resultados summary');
-    assert.equal(await p.locator('#navegacion a').count(),6);
+    assert.equal(await p.locator('#navegacion a').count(),5);
     assert.equal(await p.locator('#navegacion a[aria-current]').innerText(),'Buscar');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.ok(!await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/three.module|\.pdf|\.webp/.test(r.name))));
@@ -59,12 +59,12 @@ const url=new URL('buscar.html',process.env.CATALOGO_URL||'http://127.0.0.1:3000
     await p.click('#dossier');
     await p.waitForSelector('#papel img');
     assert.equal(await p.locator('.archivos a').count(),7);
-    await p.click('#biblioteca-nav');
+    assert.equal(await p.locator('#biblioteca-nav').count(),0);
+    await p.goto(new URL('buscar.html?q=velocimetro',url).href);
+    await p.locator('a[href*="velocimetro"]').first().click();
     await p.waitForSelector('#vista canvas');
-    const primero=await p.inputValue('#lista');
-    await p.selectOption('#lista','voltimetro');
     await p.goBack();
-    await p.waitForFunction(id=>document.getElementById('lista').value===id,primero);
+    await p.waitForSelector('#resultados summary');
     assert.deepEqual(errores,[]);
   }finally{await navegador.close();}
 })();

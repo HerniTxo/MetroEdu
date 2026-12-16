@@ -17,13 +17,11 @@ const fichas = require('../models/elementos.json');
         continue;
       }
       await page.waitForSelector('#vista canvas');
-      assert.equal(page.url().split('#')[0], new URL(base).href);
-      assert.equal(await page.inputValue('#lista'), url.hash.slice(1) || fichas[0].id);
-      const {crearCatalogo}=await import('../planos/catalogo.mjs');
-      const cat=crearCatalogo(require('../Planos_3D_coches/cotas_maestras.json'),fichas);
-      const opciones=await page.locator('#lista option').evaluateAll(opts=>opts.map(o=>o.value));
-      assert.deepEqual(opciones.sort(),[...cat.objetos.keys()].sort());
+      assert.equal(page.url(),new URL('estudio/#termico-modular/Prueba',base).href);
+      assert.equal(await page.locator('iframe').count(),0);
+      assert.ok(await page.locator('#items button').count()>=fichas.length);
     }
+    await page.click('#home');
     await page.click('a[href="./manual/"]');
     await page.waitForSelector('#results a');
     assert.equal(await page.locator('#results a').count(), 27);
@@ -32,8 +30,7 @@ const fichas = require('../models/elementos.json');
     await page.reload();
     await page.waitForSelector('#reader h2');
     assert.equal(await page.inputValue('#series'), '600');
-    await page.click('a[href="../catalogo.html"]');
-    await page.waitForSelector('#vista canvas');
+    assert.equal(await page.locator('#biblioteca-nav').count(),0);
   } finally {
     await browser.close();
   }

@@ -1,6 +1,6 @@
 # Plan de revisión de la colección 3D
 
-La colección y el Estudio comparten el [índice de modelos](../datos/coleccion.mjs). La [guía del Estudio](../estudio/README.md) explica cómo elegir un montaje, abrir el coche y dejar notas. La lista vigente se mantiene en [Revisiones pendientes](../estudio/revisiones.mjs). No mantener otra lista en paralelo.
+[Guía del Estudio](../estudio/README.md) · [Revisiones pendientes](https://hernitxo.github.io/MetroEdu/estudio/#revisiones) · [Guía de comentarios](estudio/comentarios.md)
 
 ## Fase 5 · Primera pieza
 
@@ -16,7 +16,5 @@ Elegir una sola propuesta en el Estudio. Se sugiere el armario BT para comprobar
 ## Fase 6 · Familias siguientes
 
 Repetir el ciclo por prioridad acordada. Revisar primero obstáculos de selección, equivalencias dudosas y funciones previstas. Considerar después la complejidad medida. Un elemento puede perder su ficha y seguir instalado, o ganar una ficha si aporta valor didáctico. Antes de cambiar la colección hay que preservar las rutas antiguas y los destinos de las notas.
-
-Para obtener el inventario actualizado ejecutar `node tools/inventario-3d.mjs` en la raíz. El informe se imprime en consola. Compara el primer montaje aislable de cada definición en detalle y en simple, antes de agrupar instancias. Las fichas con constructor de biblioteca se inspeccionan en el Estudio. No sumar conjuntos junto con sus hijos para estimar la carga del coche.
 
 Posponer GLB, texturas y aumentos de fidelidad hasta que la revisión de una pieza los justifique. La publicación se solicita por separado.

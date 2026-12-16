@@ -20,7 +20,7 @@ Las carcasas, el espesor, los biseles y los recorridos son aproximaciones visual
 
 En este grupo cada objeto tiene nodos carcasa, bisel y escala. Los analógicos añaden aguja y eje. Las teclas usan tecla/<id> y tecla/<id>/rotulo. Mantener las rutas de userData.componente y las claves de models/elementos.json al modificar el diseño. El nombre escala identifica también el plano que guarda el tamaño gráfico en userData.superficie. Al retirar la ficha se liberan mallas, materiales y mapas mediante liberarPieza.
 
-[Catálogo](../catalogo.js) aplica el encuadre del Estudio por ID si existe. Vista frontal recupera el frente ortográfico sin escribir en disco. En el Estudio, 3D sirve para señalar y guardar encuadres. Prueba carga los controles de la ficha. Las indicaciones de los deslizadores pertenecen a la ficha de prueba, no a la cámara guardada.
+[Prueba del Estudio](../estudio/prueba.mjs) aplica el encuadre del Estudio por ID si existe. Vista frontal recupera el frente ortográfico sin escribir en disco. En el Estudio, 3D sirve para señalar y guardar encuadres. Prueba carga los controles de la ficha. Las indicaciones de los deslizadores pertenecen a la ficha de prueba, no a la cámara guardada.
 
 Las agujas interpolan desde el ángulo visible durante 300 ms. La revisión de pantalla invalida animaciones y cargas anteriores al cambiar de objeto. La selección por rayo usa la cámara ortográfica actual. Las teclas delegan en los mismos controles accesibles que el teclado. El aviso de sobrevelocidad alterna las cifras cada 500 ms mientras siga activa esa lectura.
 
