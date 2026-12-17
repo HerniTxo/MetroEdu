@@ -16,7 +16,8 @@ export function distribuirPanel(cuadro,catalogo){
       return hueco;
     });
   });
-  const ancho=Math.max(...filas.map(fila=>fila.at(-1).izquierda+fila.at(-1).ancho+8));
+  const ancho=Math.max(...filas.filter(fila=>fila.length)
+    .map(fila=>fila.at(-1).izquierda+fila.at(-1).ancho+8));
   const alto=filas.length*altoFila;
   for(const [i,fila] of filas.entries()){
     for(const hueco of fila)hueco.y=alto-i*altoFila-99;
@@ -61,7 +62,8 @@ export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alt
       for(const [parte,nodo] of Object.entries(perfil))nodo.userData.componente=ruta+parte;
       perfil.palanca.userData.palancaBT=true;
       piezas.set(termico,perfil.palanca);
-      for(const [desplazamiento,parte] of [[48,'superior'],[-59,'inferior']]){
+      for(const [desplazamiento,parte,placa] of [[48,'superior',termico.placaSuperior],[-59,'inferior',termico.placaInferior]]){
+        if(!placa)continue;
         caja(0x151518,cx,cy+desplazamiento*escala,5,(hueco-9)*escala,19*escala,5)
           .userData.componente=ruta+parte;
       }

@@ -6,7 +6,7 @@ import {documentos} from '../datos/documentos.mjs';
 const indice=await crearIndice();
 const consulta=(q,filtros={})=>buscar(indice,{q,...filtros});
 assert.equal(new Set(indice.map(i=>i.id)).size,indice.length);
-assert.equal(indice.filter(i=>i.montaje).length,1226);
+assert.equal(indice.filter(i=>i.montaje).length,1278);
 assert.equal(consulta('TECHO-N-R')[0].instalaciones.length,8);
 assert.equal(consulta('TECHO-M')[0].instalaciones.length,6);
 assert.ok(indice.filter(i=>i.montaje).every(i=>!/pararrayos|01f01|pna-z|zapatas de limpieza/i.test(i.texto)));

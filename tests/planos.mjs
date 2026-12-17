@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { crearCatalogo, enUnidad } from '../planos/catalogo.mjs';
+import { distribuirPanel } from '../planos/panel-bt-3d.mjs';
 
 const leer = ruta => JSON.parse(readFileSync(new URL('../' + ruta, import.meta.url), 'utf8'));
 const ref = leer('planos/referencia.json');
@@ -23,6 +24,11 @@ for(const [ruta,hash] of Object.entries(leer('planos/huellas-interiores.json')))
   const archivo=readFileSync(new URL('../Planos_Interiores_3D/'+ruta,import.meta.url));
   assert.equal(createHash('sha256').update(archivo).digest('hex'),hash,ruta);
 }
+const filasBT={
+  500:{M:[20,20,9],N:[12,12,9],R:[4,10,4]},
+  550:{M:[20,20,9],N:[12,13,8]},
+  600:{M:[16,16,17,0,7],N:[10,14,4],R:[2,11,3]}
+};
 for(const c of coches.values()){
   if(c.letra==='N'||c.letra==='R'){
     assert.deepEqual(c.zonas.cubierta,[c.id+'-techo-n-r']);
@@ -43,14 +49,25 @@ for(const c of coches.values()){
     assert.equal(montajes.get(bt.cuadroBT).padre,bt.id);
   }
   const cuadros=dentro.filter(m=>m.filas);
-  assert.equal(cuadros.length,['N','M'].includes(c.letra)?1:0);
+  assert.equal(cuadros.length,1);
   for(const cuadro of cuadros){
     const cabina=c.letra==='M';
     assert.equal(montajes.get(cuadro.padre).codigo,'ARM-BT-'+c.letra);
+    assert.deepEqual(cuadro.filas.map(fila=>fila.length),filasBT[c.serie][c.letra]);
+    const termicos=cuadro.filas.flat().map(id=>montajes.get(id));
+    if(c.letra==='R'){
+      assert.equal(termicos[0].codigo,c.serie===500?'1-Q320':'14Q03');
+      assert.equal(termicos[0].placaInferior,termicos[0].codigo);
+      continue;
+    }
     if(c.serie===600){
-      assert.deepEqual(cuadro.filas.map(fila=>fila.length),cabina?[16,16,16]:[10,14,4]);
-      const termicos=cuadro.filas.flat().map(id=>montajes.get(id));
       if(cabina){
+        const distribucion=distribuirPanel(cuadro,{montajes});
+        assert.ok(Number.isFinite(distribucion.ancho));
+        assert.equal(distribucion.filas[3].length,0);
+        assert.equal(montajes.get(cuadro.filas[2].at(-1)).placaInferior,'');
+        assert.deepEqual(cuadro.filas[4].map(id=>montajes.get(id).codigo),
+          ['06Q01','06Q02','06Q03','06Q05','06Q07','06Q09','06Q10']);
         assert.deepEqual(cuadro.grupoIndicacion.map(id=>montajes.get(id).codigo),['83Q01','83Q02','84Q01']);
         assert.deepEqual(termicos.find(m=>m.codigo==='42Q01').nombresAlternativos,['Hombre Muerto','Interruptor H.M.']);
       }else {
@@ -61,16 +78,17 @@ for(const c of coches.values()){
         .map(m=>m.nombresAlternativos),[['TCU 1'],['TCU 2']]);
       continue;
     }
-    assert.deepEqual(cuadro.filas.map(fila=>fila.length),cabina?[20,20,9]:[12,12,9]);
     const mgrf=montajes.get(cuadro.filas.flat().find(id=>id.endsWith('-mgrf')));
     assert.equal(mgrf.codigo,'MGRF');
     assert.equal(mgrf.polos,3);
     assert.equal(mgrf.cartel,'BAJAR SI REMOLCADORA');
     if(cabina){
-      const cctv=montajes.get(cuadro.filas[2][0]);
-      assert.equal(cctv.codigo,'1-Q180');
-      assert.equal(cctv.detalle,'CCTV');
-      assert.equal(cctv.fuente,cuadro.fotos[1]);
+      assert.equal(termicos.find(m=>m.codigo==='1-Q110').polos,c.serie===500?2:1);
+      assert.equal(montajes.get(cuadro.filas[2][0]).codigo,'1-Q176');
+      assert.equal(termicos.some(m=>m.codigo==='1-Q180'),c.serie===550);
+    }else if(c.serie===550){
+      assert.equal(montajes.get(cuadro.filas[1].at(-1)).codigo,'1-Q276');
+      assert.equal(montajes.get(cuadro.filas[2].at(-1)).codigo,'1-Q208');
     }
   }
   assert.equal(piezas('cab_aa')[0].chaflan,c.letra==='R'?160:0);

@@ -6,16 +6,24 @@ La búsqueda y los enlaces directos aceptan el ID de cuadro o de térmico. [Tren
 
 El doble clic en un armario lo encuadra ligeramente desde arriba y abre la puerta. El doble clic sobre un panel con visor propio abre **Ver panel** directamente. En los paneles sin visor propio, el doble clic encuadra la pieza. **Acercarse** encuadra de frente el panel montado. La puerta se mantiene abierta mientras se selecciona el armario o su panel y se cierra al salir de ambos.
 
-| Familia | Filas por cuadro | Total |
-| --- | --- | --- |
-| M 500 y 550 | 20, 20, 9 | 49 |
-| N 500 y 550 | 12, 12, 9 | 33 |
-| M 600 | 16, 16, 16 | 48 |
-| N 600 | 10, 14, 4 | 28 |
+Cada serie y tipo de coche tiene su propia configuración. Los coches del mismo tipo dentro de una serie comparten la distribución y conservan sus identificadores y estados por montaje.
+
+| Serie | Coche | Referencia | Térmicos por fila | Total |
+| --- | --- | --- | --- | --- |
+| 500 | M | 505-M3 | 20, 20, 9 | 49 |
+| 500 | N | 505-N4 | 12, 12, 9 | 33 |
+| 500 | R | 520-R | 4, 10, 4 | 18 |
+| 550 | M | 555-M3 | 20, 20, 9 | 49 |
+| 550 | N | 562-N2 | 12, 13, 8 | 33 |
+| 600 | M | 609-M3 | 16, 16, 17, 0, 7 | 56 |
+| 600 | N | 609-N4 | 10, 14, 4 | 28 |
+| 600 | R | 600-R5 | 2, 11, 3 | 16 |
+
+El M de la serie 600 conserva el térmico sin rótulo al final de la fila 3 y el espacio vacío de la fila 4.
 
 ## Corrección de la UT 600
 
-En N2 y N4 la posición 17 corresponde a 74Q01, alumbrado de emergencia, y la 18 a 74Q02, alumbrado de limpieza. Confirmación del responsable de MetroEdu del 14/12/2026. El esquema original mantiene el rótulo duplicado. El visor traduce los sufijos históricos 74q02-17 y 74q02-18 de esos dos coches a 74q01 y 74q02. Usar los identificadores nuevos en enlaces y referencias.
+En N2 y N4 la posición 17 corresponde a 74Q01, alumbrado de emergencia, y la 18 a 74Q02, alumbrado de limpieza. Confirmación del responsable de MetroEdu del 14/12/2026. El esquema original mantiene el rótulo duplicado. Los enlaces del visor usan 74Q01 y 74Q02.
 
 ## Construcción
 
@@ -27,4 +35,4 @@ Al cerrar, liberar la escena y la sesión antes de reanudar el tren. Sin WebGL m
 
 ## Pruebas
 
-Con npm.cmd start activo ejecutar node tests/navegacion.cjs. Comprueba los cuatro diseños, la apertura desde búsqueda en móvil emulado, teclado, toque, enlace de selección, zoom y reutilización del lienzo. Para revisar a mano abrir [M1 UT 500](../planos.html?elemento=ut500-m1-arm-bt-m-cuadro-termicos) y [N2 UT 600](../planos.html?elemento=ut600-n2-arm-bt-n-cuadro-termicos). Probar arrastre, pellizco, ajuste y cierre repetido. Pendiente comprobar en móvil físico en fase 12.
+Con npm.cmd start activo ejecutar node tests/navegacion.cjs. Comprueba la apertura desde búsqueda en móvil emulado, teclado, toque, enlace de selección, zoom y reutilización del lienzo. Para revisar a mano abrir [M1 UT 500](../planos.html?elemento=ut500-m1-arm-bt-m-cuadro-termicos) y [N2 UT 600](../planos.html?elemento=ut600-n2-arm-bt-n-cuadro-termicos). Probar arrastre, pellizco, ajuste y cierre repetido. Pendiente comprobar en móvil físico en fase 12.

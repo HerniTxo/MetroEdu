@@ -80,7 +80,7 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
     const termico=catalogo.montajes.get(id);
     elegido=termico;
     actualizarMando();
-    rotulo.textContent=termico ? termico.codigo+' · '+termico.detalle+
+    rotulo.textContent=termico ? [termico.codigo,termico.detalle].filter(Boolean).join(' · ')+
       (termico.orden?' · Posición '+termico.orden:'')+
       (termico.cartel?' · Cartel «'+termico.cartel+'»':'') : '';
     ficha.replaceChildren();
@@ -127,11 +127,13 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
   distribucion.filas.forEach((huecos,i)=>{
     const fila=crear('div',null,'fila-bt');
     fila.style.height=altoFila+'px';
-    fila.setAttribute('role','group');
-    fila.setAttribute('aria-label','Fila '+(i+1));
+    if(huecos.length){
+      fila.setAttribute('role','group');
+      fila.setAttribute('aria-label','Fila '+(i+1));
+    }
     for(const {termico,ancho} of huecos){
       const {id,codigo,detalle,polos,cartel}=termico;
-      const nombre=codigo+' · '+detalle;
+      const nombre=[codigo,detalle].filter(Boolean).join(' · ');
       const pieza=crear('button',null,'termico-bt');
       pieza.type='button';
       pieza.style.width=ancho+'px';
@@ -139,9 +141,8 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
       pieza.setAttribute('aria-label',nombre+(cartel?' · '+cartel:''));
       const dibujo=crear('span',null,'cuerpo-bt');
       dibujo.setAttribute('aria-hidden','true');
-      pieza.append(crear('span',cartel,'cartel-bt'),crear('span',codigo,'placa-bt'),
-        dibujo,crear('span',detalle.replace(/^ALIMENTACION /,'ALIMENTA-\nCION ')
-          .replace(/^(LIMPIA-|LAVA-)/,'$1\n'),'placa-bt'));
+      pieza.append(crear('span',termico.placaRoja,'cartel-bt'),crear('span',termico.placaSuperior,'placa-bt'),
+        dibujo,crear('span',termico.placaInferior,'placa-bt'));
       pieza.onclick=e=>{
         if(!navegador.permiteClic(e)) return;
         const sobreCuerpo=dibujo.contains(e.target) || e.detail===0;

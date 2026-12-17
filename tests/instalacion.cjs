@@ -58,8 +58,9 @@ const nuevo=leer('theme.js').toString().replaceAll('\r\n','\n')+'\nwindow.edicio
     await p.goto(base+'buscar.html?q=74Q01');
     await p.waitForSelector('#resultados article');
     assert.ok(await p.evaluate(async()=> (await (await fetch('planos/referencias/panel-termicos-ut600-n.webp')).blob()).size>0));
-    for(const [pos,codigo] of [[17,'74Q01'],[18,'74Q02']]){
-      await p.goto(base+'planos.html?elemento=ut600-n2-arm-bt-n-cuadro-termicos-74q02-'+pos);
+    for(const codigo of ['74Q01','74Q02','90Q02']){
+      const cuadro=codigo==='90Q02'?'ut600-m3-arm-bt-m':'ut600-n2-arm-bt-n';
+      await p.goto(base+'planos.html?elemento='+cuadro+'-cuadro-termicos-'+codigo.toLowerCase());
       await p.waitForSelector('#armario-bt[open]');
       assert.match(await p.innerText('#seleccion-bt'),new RegExp(codigo));
     }

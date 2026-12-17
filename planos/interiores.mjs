@@ -1,9 +1,7 @@
 import {modeloPuerta} from '../planos/modelos-puerta.mjs';
 import datos from '../datos/interiores.mjs';
 import {
-  filasCuadroBT, fotosCuadroBT, filasCuadroBTM, fotosCuadroBTM,
-  filasCuadroBTN600, fotosCuadroBTN600, fichasCuadroBTN600,
-  filasCuadroBTM600, fotosCuadroBTM600, fichasCuadroBTM600, grupoIndicacionCabina600
+  configuracionesBT, fichasCuadroBTN600, fichasCuadroBTM600, grupoIndicacionCabina600
 } from './cuadro-bt-datos.mjs';
 
 export const zonasInteriores={
@@ -56,39 +54,42 @@ export function equiparInterior(coche,instalar,montajes){
       chaflan:armario.chaflan
     };
     const serie600=coche.serie===600;
-    if(tipo==='cab_bt' && ['M','N'].includes(coche.letra)){
+    const config=configuracionesBT[coche.serie]?.[coche.letra];
+    if(tipo==='cab_bt' && config){
       const cabina=coche.letra==='M';
-      const filas=cabina?(serie600?filasCuadroBTM600:filasCuadroBTM):(serie600?filasCuadroBTN600:filasCuadroBT);
-      const fotos=cabina?(serie600?fotosCuadroBTM600:fotosCuadroBTM):(serie600?fotosCuadroBTN600:fotosCuadroBT);
-      const fichas=serie600?(cabina?fichasCuadroBTM600:fichasCuadroBTN600):{};
-      const codigos=filas.flat().map(([codigo])=>codigo);
+      const {filas,codigoArriba,referencia}=config;
+      const fuente='Transcripción del cuadro '+referencia;
+      const fichas=serie600?{M:fichasCuadroBTM600,N:fichasCuadroBTN600}[coche.letra]:undefined;
+      const codigos=filas.flat().map(([,superior,inferior])=>codigoArriba?superior:inferior);
       const cuadro=instalar('cuadro-termicos','cuadro-termicos-bt','Cuadro de térmicos','armarios',{
-        padre:armario, lado:armario.lado, fuente:fotos.join(' · '),
+        padre:armario, lado:armario.lado, fuente,
         estado:cabina || serie600?'Altura aproximada':'A media altura', apartado:4
       });
-      cuadro.fotos=fotos;
       armario.cuadroBT=cuadro.id;
       let orden=0;
-      cuadro.filas=filas.map((fila,i)=>fila.map(([codigo,rotulo,polos,cartel])=>{
+      cuadro.filas=filas.map((fila,i)=>fila.map(([polos,superior,inferior,cartel],j)=>{
+        const codigo=codigos[orden];
         orden++;
+        const rotulo=fichas?.[codigo]?.descripcion ?? (codigoArriba?inferior:superior).replaceAll('\n',' ');
         const repetido=codigos.indexOf(codigo)!==codigos.lastIndexOf(codigo);
-        const ficha=fichas[codigo];
-        const termico=instalar(codigo,'termico-bt','Térmico modular','armarios',{
-          padre:cuadro, lado:armario.lado, fuente:fotos[serie600 || i<2?0:1],
-          detalle:rotulo, estado:serie600?'Según esquema':'Rótulos según fotografía', apartado:4,
-          claveMontaje:repetido?codigo+'-'+orden:codigo
+        const ficha=fichas?.[codigo];
+        const termico=instalar(codigo || 'Sin rótulo','termico-bt','Térmico modular','armarios',{
+          padre:cuadro, lado:armario.lado, fuente,
+          detalle:rotulo, estado:'Según transcripción', apartado:4,
+          claveMontaje:codigo?(repetido?codigo+'-'+orden:codigo):'sin-rotulo-'+(i+1)+'-'+(j+1)
         });
-        if(serie600&&!cabina&&orden===17){
-          termico.estado='Referencia corregida';
-          termico.fuente+=' · Corrección confirmada por el responsable de MetroEdu, 14/12/2026';
-        }
         termico.polos=polos;
+        termico.placaSuperior=superior;
+        termico.placaInferior=inferior;
         termico.nombresAlternativos=ficha?.nombresAlternativos ?? [];
         termico.funciones=ficha?.funciones ?? [];
         termico.conexiones=[];
         if(ficha?.observaciones) termico.observaciones=ficha.observaciones;
         if(serie600) termico.orden=orden;
-        if(cartel) termico.cartel=cartel;
+        if(cartel){
+          termico.cartel=cartel.replaceAll('\n',' ');
+          termico.placaRoja=cartel;
+        }
         return termico.id;
       }));
       if(cabina && serie600)
