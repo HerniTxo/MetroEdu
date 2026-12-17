@@ -8,6 +8,10 @@
 #simulador input{max-width:100%;min-width:0}
 #simulador input[type=color]{height:40px}
 #simulador input[type=range]{padding:0}
+#controles-panel-neumatico{text-align:center}
+#componente-neumatico{min-height:44px;max-width:100%}
+#llaves-panel-neumatico button{min-height:44px;border-inline-start:5px solid var(--color-maneta)}
+#llaves-panel-neumatico button span{display:block;font-size:.82em;font-weight:400}
 #simulador nav,#simulador footer{margin-block:8px;justify-content:center}
 #simulador button:disabled{opacity:.5}
 #simulador :is(nav,footer) label{min-width:0;max-width:100%}

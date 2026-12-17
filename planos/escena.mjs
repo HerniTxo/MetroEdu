@@ -8,6 +8,7 @@ import * as T from '../vendor/three/three.module.min.js';
 import { montarTren } from './trenes.mjs';
 import { movimiento } from './movimiento.mjs';
 import { identidadImpacto, impactoVisible, prepararOclusion } from './oclusion.mjs';
+import {panelDelBloque,vistaPanelNeumatico} from './panel-neumatico.mjs';
 
 export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   const marco=document.getElementById('lienzo');
@@ -66,20 +67,33 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     transicion(hasta,az,elevacion,1050,1,new T.Vector2(),false,escalaDeEncuadre(hasta,az,elevacion));
     viaje.recorrido=true;
   }
-  const girosPuerta=new Map();
+  const giros=new Map();
   function cancelarGiros(){
-    for(const giro of girosPuerta.values()) giro.cancelar();
-    girosPuerta.clear();
+    for(const giro of giros.values()) giro.cancelar();
+    giros.clear();
   }
   function abrirArmario(id,abierto){
     const bisagra=tren.puertasArmario.get(id);
     if(!bisagra) return;
     const desde=bisagra.rotation.y, hasta=abierto?bisagra.userData.anguloAbierto:0;
-    if(!girosPuerta.has(id)) girosPuerta.set(id,movimiento());
-    girosPuerta.get(id).iniciar(k=>{
+    if(!giros.has(id)) giros.set(id,movimiento());
+    giros.get(id).iniciar(k=>{
       girarPuertaArmario(bisagra,T.MathUtils.lerp(desde,hasta,k));
       pedir();
     },500);
+  }
+  function moverPantografo(id,elevar){
+    const pantografo=tren.pantografos.get(id);
+    if(!pantografo)return;
+    const desde=pantografo.progreso, hasta=elevar?1:0;
+    if(!giros.has(id)) giros.set(id,movimiento());
+    giros.get(id).iniciar(k=>{
+      pantografo.progreso=T.MathUtils.lerp(desde,hasta,k);
+      pantografo.aplicar(pantografo.progreso);
+      const box=tren.limites.get(id).setFromObject(pantografo.nodo,true);
+      if(seleccionado===id)resalte.box.copy(box).expandByScalar(.035);
+      pedir();
+    },1200);
   }
   function escalaDeEncuadre(limites,angulo,elevacion){
     const w=marco.clientWidth,h=marco.clientHeight;
@@ -174,6 +188,24 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     if(box) resalte.box.copy(box).expandByScalar(.035);
     pedir();
   }
+  function encuadreNeumatico(id) {
+    const panel=panelDelBloque(catalogo.montajes.get(id),catalogo);
+    const box=panel&&tren.limites.get(panel.id);
+    if(!box)return;
+    return {
+      hasta:box.clone().expandByScalar(.10),
+      angulo:anclaje(panel,datos.shared_geometry).giro+vistaPanelNeumatico.yaw,
+      elevacion:vistaPanelNeumatico.pitch
+    };
+  }
+  function panelEncuadrado(id) {
+    const encuadre=encuadreNeumatico(id);
+    if(!encuadre||viaje)return false;
+    const {hasta,angulo,elevacion}=encuadre;
+    return objetivo.min.distanceToSquared(hasta.min)<1e-8&&objetivo.max.distanceToSquared(hasta.max)<1e-8&&
+      Math.cos(azimut-angulo)>.99999&&Math.abs(altura-elevacion)<.005&&
+      Math.abs(zoom-1)<.01&&desplazamiento.lengthSq()<.0001;
+  }
   function enfocar(id,interior=false) {
     const box=tren.limites.get(id);
     if(!box) return vista('libre');
@@ -184,6 +216,23 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
       return transicion(hasta,...orientacion,850,1,new T.Vector2(),false,escalaDeEncuadre(hasta,...orientacion));
     }
     cancelarRecorrido();
+    const neumatico=encuadreNeumatico(id);
+    if(neumatico){
+      const {hasta,angulo,elevacion}=neumatico;
+      return transicion(hasta,angulo,elevacion,850,1,new T.Vector2(),false,escalaDeEncuadre(hasta,angulo,elevacion));
+    }
+    const pantografo=tren.pantografos.get(id);
+    if(pantografo){
+      const hasta=box.clone();
+      for(const extremo of [0,1]){
+        pantografo.aplicar(extremo);
+        hasta.expandByObject(pantografo.nodo,true);
+      }
+      pantografo.aplicar(pantografo.progreso);
+      hasta.expandByScalar(.35);
+      const angulo=[-.32,.45];
+      return transicion(hasta,...angulo,850,1,new T.Vector2(),false,escalaDeEncuadre(hasta,...angulo));
+    }
     if(m?.armarioModular) return recorrerArmario(id);
     if(m?.pulsador){
       const giro=anclaje(m,datos.shared_geometry).giro;
@@ -411,7 +460,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     desplazamiento.fromArray(v.pan);
     pedir();
   }
-  return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,enfocar,orientar:vista,cambiarComposicion,encuadrarCambio,
-    get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,recorrerArmario,cancelarRecorrido,
+  return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,enfocar,panelEncuadrado,orientar:vista,cambiarComposicion,encuadrarCambio,
+    get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,moverPantografo,recorrerArmario,cancelarRecorrido,
+    actualizarPaneles(){tren.actualizarPaneles();pedir();},
     visible:id=>tren.visible(id)};
 }

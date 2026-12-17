@@ -10,6 +10,10 @@ import {recursoModelo} from '../datos/modelos.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import {crearGenerador} from '../planos/generador.mjs';
 import {montarTren} from '../planos/trenes.mjs';
+import {objetoTechoNR} from '../models/techo-n-r.mjs';
+import {objetoTechoM} from '../models/techo-m.mjs';
+import {movimientoPantografo} from '../models/pantografo-captacion.mjs';
+import {panelDelBloque,vistaPanelNeumatico} from '../planos/panel-neumatico.mjs';
 
 const locator=document.getElementById('locator');
 const image=document.querySelector('#image');
@@ -17,7 +21,7 @@ const cam=new T.OrthographicCamera();
 const scene=new T.Scene();
 iluminarPieza(T,scene);
 let tren,oclusion,sesion;
-let capas,puerta,instalada,root,renderer,cleanup,box,center,radius,axis;
+let capas,puerta,instalada,root,renderer,cleanup,box,center,radius,axis,pantografo;
 const nodes=new Map();
 const tapiceria=new Set();
 export let indice;
@@ -41,7 +45,7 @@ export function dispose(){
   nodes.clear();
   tapiceria.clear();
   indice=referencias(nodes,null);
-  instalada=puerta=root=axis=box=null;
+  instalada=puerta=root=axis=box=pantografo=null;
   image.replaceChildren();
 }
 export async function build(item,mode,data,cat){
@@ -56,7 +60,13 @@ export async function build(item,mode,data,cat){
     await probar(item);
     return options;
   }
-  if(item.modulo){
+  if(item.construir){
+    root=item.construir(T);
+    cleanup=()=>{
+      root.traverse(n=>{if(n.isInstancedMesh)n.dispose()});
+      liberarPieza(root);
+    };
+  }else if(item.modulo){
     const mod=await import(recursoModelo(item.modulo));
     const f=structuredClone(item);
     root=identificarPivotes(await mod.modelo(T,f));
@@ -83,8 +93,18 @@ export async function build(item,mode,data,cat){
   image.append(renderer.domElement);
   scene.add(root);
   const bounds=new T.Box3().setFromObject(root);
-  center=bounds.getCenter(new T.Vector3());
-  radius=bounds.getBoundingSphere(new T.Sphere()).radius;
+  if(item.objeto===objetoTechoM||item.construir)pantografo=movimientoPantografo(root);
+  if(pantografo){
+    pantografo(1);
+    bounds.expandByObject(root);
+    pantografo(0);
+    root.updateMatrixWorld(true);
+  }
+  const panel=mode!=='Coche'&&panelDelBloque(item,cat);
+  const frontal=panel&&root.getObjectByName(panel.id);
+  const encuadre=frontal?new T.Box3().setFromObject(frontal):bounds;
+  center=encuadre.getCenter(new T.Vector3());
+  radius=encuadre.getBoundingSphere(new T.Sphere()).radius;
   box=new T.Box3Helper(bounds.clone(),0x009a89);
   box.material.depthTest=false;
   box.renderOrder=100;
@@ -97,6 +117,9 @@ export async function build(item,mode,data,cat){
       const label=node.userData.id===item.pulsador&&item.pulsador?'Pulsador de apertura':
         node.name||node.userData.componente?.replaceAll('/',' ');
       options.push([path,(label||node.geometry.type.replace('Geometry',''))+' · '+path]);
+    }else if(mode==='3D'&&node.userData.integrado&&node.parent?.userData.estudio){
+      nodes.set(path,node);
+      node.userData.estudio = node.parent.userData.estudio;
     }
     node.children.forEach((child,i)=>register(child,path+'.'+i));
   }
@@ -109,35 +132,40 @@ export async function build(item,mode,data,cat){
   return options;
 }
 export function colorearTapiceria(color){
-  for(const material of tapiceria){
-    const respaldo=material.userData.tapiceria==='respaldo';
-    material.color.set(respaldo&&color==='#3b82f6'?'#1d4ed8':color);
-    if(respaldo&&color!=='#3b82f6')material.color.multiplyScalar(.72);
-  }
+  for(const material of tapiceria)material.color.set(color);
 }
 export function seleccionOculta(){
   const grupo=tren?.soporte(view.seleccion);
   return grupo&&view.capasOcultas.some(k=>capas[k]===grupo);
 }
-export function localizar(m,cerca=false){
-  const limites=tren?.limites.get(m.id);
+export function localizar(m,cerca=false,panel){
+  const limites=tren?.limites.get(panel?.id??m.id);
   if(!limites)return false;
   const interior=['salon','cabina','armarios'].includes(m.zona);
   const techo=m.zona==='cubierta';
+  const cubiertaCompleta=m.objeto===objetoTechoNR||m.objeto===objetoTechoM;
   const bajo=['bajos','bogies'].includes(m.zona);
   const lado=m.lado==='derecho'?Math.PI:0;
-  const bloque=m.objeto==='tren-bloque-neumatico', panel=m.objeto==='tren-panel-neumatico';
+  const zoomTecho=cubiertaCompleta?Math.max(1,Math.min(1.8,image.clientWidth/image.clientHeight)):1;
   Object.assign(view,{
     seleccion:m.id,solo:'',hidden:[],ghost:[],x:0,y:0,
     capasOcultas:interior||m.zona==='paredes'?['techo']:[],
-    yaw:interior||m.zona==='paredes'?lado+Math.PI:lado+(bloque ? .22 : 0),
-    pitch:interior?1.12:techo?1.4:panel?0:bloque?-.22:bajo?-.85:.12,
+    yaw:interior||m.zona==='paredes'?lado+Math.PI:lado+(panel?vistaPanelNeumatico.yaw:cubiertaCompleta?.22:0),
+    pitch:interior?1.12:cubiertaCompleta?.72:techo?1.4:panel?vistaPanelNeumatico.pitch:bajo?-.85:.12,
     foco:cerca?limites.getCenter(new T.Vector3()).toArray():null,
-    zoom:cerca?Math.min(50,radius/Math.max(.35,limites.getBoundingSphere(new T.Sphere()).radius*1.35)):1
+    zoom:cerca?Math.min(50,radius/Math.max(.35,limites.getBoundingSphere(new T.Sphere()).radius*1.35)):zoomTecho
   });
   return true;
 }
-export function movement(){return puerta||instalada?'pulsador':axis?.name}
+export function panelEncuadrado(m) {
+  const limites=tren?.limites.get(m.id);
+  if(!limites||!view.foco)return false;
+  const lado=m.lado==='derecho'?Math.PI:0;
+  return limites.getCenter(new T.Vector3()).distanceTo(new T.Vector3(...view.foco))<.001&&
+    Math.cos(view.yaw-lado-vistaPanelNeumatico.yaw)>.99999&&Math.abs(view.pitch-vistaPanelNeumatico.pitch)<.005&&
+    Math.abs(view.x)<.001&&Math.abs(view.y)<.001;
+}
+export function movement(){return pantografo?'pantografo':puerta||instalada?'pulsador':axis?.name}
 const original=new WeakMap();
 export function draw(selected,cara){
   if(!view)return;
@@ -145,6 +173,7 @@ export function draw(selected,cara){
   if(!root||!renderer)return;
   const control=puerta||instalada;
   control?.aplicar({cara,apertura:view.apertura/100,pulsacion:view.pulsacion/100});
+  pantografo?.(time/100);
   if(axis){
     if(axis.name==='metacrilato')axis.rotation.x=-1.89*time/100;
     else girarPuertaArmario(axis,axis.userData.anguloAbierto*time/100);
@@ -225,15 +254,16 @@ export function pick(x,y){
   });
   if(!hit)return {};
   const node=hit.object;
+  const pieza=node.userData.integrado&&node.userData.estudio?node.parent:node;
   let parent=node;
-  while(parent&&!parent.userData.id)parent=parent.parent;
-  const local=node.worldToLocal(hit.point.clone());
-  if(node.isInstancedMesh){
+  while(parent&&(!parent.userData.id||parent.userData.parteCubierta))parent=parent.parent;
+  const local=pieza.worldToLocal(hit.point.clone());
+  if(pieza===node&&node.isInstancedMesh){
     const matrix=new T.Matrix4();
     node.getMatrixAt(hit.instanceId,matrix);
     local.applyMatrix4(matrix.invert());
   }
-  return {key:node.userData.estudio,rutaParte:componenteImpacto(hit),local:local.toArray(),mundo:hit.point.toArray(),
+  return {key:pieza.userData.estudio,rutaParte:pieza===node?componenteImpacto(hit):pieza.name,local:local.toArray(),mundo:hit.point.toArray(),
     montaje:node.userData.ids?.[hit.instanceId]||parent?.userData.id};
 }
 export async function capture(rect){

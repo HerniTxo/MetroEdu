@@ -3,6 +3,8 @@ import {controlarCamara} from '../motor/controles.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
 import {orientar, proyectarFrontal, liberarPieza, iluminarPieza} from '../motor/grafica.mjs';
 import {recursoModelo} from '../datos/modelos.mjs';
+import {prepararPanel} from './panel-neumatico.mjs';
+import {leerLlaves} from '../planos/panel-neumatico.mjs';
 import encuadres from '../datos/encuadres.mjs';
 let camaraGuardada, parpadeo, inicial;
 const esInstrumento=f=>Boolean(f?.medida||f?.presiones||f?.teclasActivas||typeof f?.actual==='number');
@@ -10,6 +12,7 @@ const el = id => document.getElementById(id);
 const consulta = new URL(import.meta.url).search;
 const vista = el('vista');
 let ficha={}, cerrar, modulo, revision = 0;
+let panelNeumatico;
 let T, renderer, escena, pieza, x, y, zoom3D = 1, panX = 0, panY = 0;
 const duracionMovimiento = 300;
 
@@ -57,6 +60,17 @@ function puntoModelo(evento) {
     x: 2*(evento.clientX-rect.left)/rect.width - 1,
     y: 1 - 2*(evento.clientY-rect.top)/rect.height
   },camaraGuardada.ortografica);
+  if (ficha.panelNeumatico) {
+    let nodo = rayo.intersectObject(pieza)[0]?.object;
+    while (nodo && !nodo.userData.referenciaPanel) nodo = nodo.parent;
+    if (nodo) return {referenciaPanel: nodo.userData.referenciaPanel};
+  }
+  if (ficha.colorManeta) {
+    const maneta = pieza.getObjectByName('maneta');
+    let nodo = rayo.intersectObject(pieza)[0]?.object;
+    while (nodo && nodo !== maneta) nodo = nodo.parent;
+    if (nodo) return {girarManeta: true};
+  }
   if(ficha.tapa==='abierta'||ficha.proteccion==='abierta'){
     let n=rayo.intersectObject(pieza)[0]?.object;
     while(n){
@@ -92,6 +106,8 @@ function destinoImagen(evento) {
   }
   const punto = puntoModelo(evento);
   if (!punto) return;
+  if (punto.referenciaPanel) return {click: () => panelNeumatico?.activar(punto.referenciaPanel)};
+  if (punto.girarManeta) return el('girar-maneta');
   if(punto.cerrar)return grupos.get(el(ficha.tapa?'tapa':'proteccion')).querySelector('[value=cerrada]');
   const {x,y} = punto;
   const cerca = (cx,cy,r) => Math.hypot(x-cx,y-cy) <= r;
@@ -637,6 +653,8 @@ async function mostrar(error = '', reutilizarLlave = false) {
 export function cerrarPrueba(){
   cancelarPulsacion();
   pararAudio();
+  panelNeumatico?.cerrar();
+  panelNeumatico = null;
   revision++;
   clearTimeout(parpadeo);
   if(pieza){
@@ -661,7 +679,17 @@ export async function probar(base){
   const nuevo=await import(recursoModelo(base.modulo,consulta));
   if(turno!==revision)return;
   modulo=nuevo;
+  if (base.panelNeumatico) {
+    ficha.llavesCerradas = leerLlaves(base.montajePanel);
+    panelNeumatico = prepararPanel(modulo.componentes, () => pieza, dibujar, ficha.llavesCerradas, base.montajePanel);
+  }
   el('controles-llave').hidden = !base.llave;
+  el('controles-llave-de-paso').hidden = !base.colorManeta;
+  if (base.colorManeta) {
+    el('color-maneta').value = base.colorManeta;
+    el('angulo-maneta').value = base.anguloManeta;
+    el('angulo-maneta-valor').value = base.anguloManeta + '°';
+  }
   const zumbador = typeof base.ondas === 'boolean';
   const velocimetro = typeof base.actual === 'number';
   el('controles-velocidad').hidden = !velocimetro;
@@ -736,7 +764,7 @@ export async function probar(base){
     for (const id of ['polos','superior','inferior']) el(id).value = base[id];
   }
 
-  if (base.inversor || base.llave) el('rotulo').hidden = true;
+  if (base.inversor || base.llave || base.colorManeta || base.panelNeumatico) el('rotulo').hidden = true;
   el('ondas').hidden = !zumbador;
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
@@ -744,12 +772,12 @@ export async function probar(base){
   y = base.mando ? -.38 : base.selector ? -.44 : base.seta ? -.44 : redondo ? -.55 : base.tapa ? -.54 : .48;
   inicial=ficha.inversor
     ? {pitch:ficha.id==='alojamiento-inversor'?.69:.09,yaw:ficha.id==='alojamiento-inversor'?.47:1.02,zoom:1.16}
-    : {pitch:x,yaw:-y,zoom:1};
+    : base.colorManeta || base.panelNeumatico ? {pitch:0,yaw:0} : {pitch:x,yaw:-y,zoom:1};
   camaraGuardada = null;
   zoom3D = 1;
   panX = 0;
   panY = 0;
-  vista.toggleAttribute('data-directo', Boolean(base.llave || base.selector || base.mando || instrumento || base.id === 'alojamiento-inversor'));
+  vista.toggleAttribute('data-directo', Boolean(base.llave || base.colorManeta || base.panelNeumatico || base.selector || base.mando || instrumento || base.id === 'alojamiento-inversor'));
   el('luz').hidden = !('encendido' in base);
   if (base.inversor) Object.assign(ficha,{marcha:0,insertado:false});
   prepararOpciones();
@@ -757,6 +785,7 @@ export async function probar(base){
 }
 
 function campos() {
+  if (ficha.colorManeta || ficha.panelNeumatico) return mostrar();
   if (ficha.inversor || ficha.llave || ficha.mando || ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
@@ -795,7 +824,38 @@ function cambiarSonido(direccion, valor) {
 
 function pararAudio() { turno++; silencio(); }
 
+let animacionManeta;
+function girarManeta(vueltaCompleta = false) {
+  const maneta = pieza?.getObjectByName('maneta');
+  if (!maneta || !pieza.userData.colorearManeta) return;
+  cancelAnimationFrame(animacionManeta);
+  const turno = revision;
+  const inicio = performance.now();
+  const origen = maneta.rotation.z;
+  const angulo = -ficha.anguloManeta * Math.PI / 180;
+  const destino = angulo - (vueltaCompleta ? 2 * Math.PI : 0);
+  function animar(t) {
+    if (revision !== turno) return;
+    const avance = Math.min(1, (t - inicio) / (vueltaCompleta ? 800 : duracionMovimiento));
+    maneta.rotation.z = avance === 1 ? angulo : T.MathUtils.lerp(origen, destino, 1 - (1 - avance) ** 2);
+    dibujar();
+    if (avance < 1) animacionManeta = requestAnimationFrame(animar);
+  }
+  animacionManeta = requestAnimationFrame(animar);
+}
+
 function enlazarControles(){
+  el('color-maneta').oninput = ({target}) => {
+    ficha.colorManeta = target.value;
+    pieza?.userData.colorearManeta?.(ficha.colorManeta);
+    if (pieza?.userData.colorearManeta) dibujar();
+  };
+  el('angulo-maneta').oninput = ({target}) => {
+    ficha.anguloManeta = target.valueAsNumber;
+    el('angulo-maneta-valor').value = ficha.anguloManeta + '°';
+    girarManeta();
+  };
+  el('girar-maneta').onclick = () => girarManeta(true);
   el('palanca').onclick = () => {
     ficha.subido = !ficha.subido;
     mostrar();

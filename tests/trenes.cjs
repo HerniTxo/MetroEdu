@@ -28,17 +28,17 @@ async function registrarMarcha(){
     await p.waitForFunction(()=>document.querySelector('#lienzo canvas').width>300);
     assert.equal(await p.locator('#camara,#abrir-coche,#ver-cabina,[data-parte="izquierdo"],[data-parte="derecho"],#unidad').count(),0);
     assert.deepEqual(await p.locator('#series button:visible').allInnerTexts(),['500','550']);
-    await p.click('[data-id="ut600-n4-71a02"]');
+    await p.click('[data-id="ut600-n4-techo-n-r"]');
     assert.ok(await p.isVisible('#aproximar'));
     const antesTecho=await canvas.screenshot();
     await p.click('#techo');
     assert.equal(await p.getAttribute('#techo','aria-pressed'),'false');
-    assert.ok(await p.isHidden('[data-id="ut600-n4-71a02"]'));
+    assert.ok(await p.isHidden('[data-id="ut600-n4-techo-n-r"]'));
     assert.ok(await p.isHidden('#aproximar'));
     assert.ok(!antesTecho.equals(await canvas.screenshot()));
     await p.click('#techo');
     assert.equal(await p.getAttribute('#techo','aria-pressed'),'true');
-    assert.ok(await p.isVisible('[data-id="ut600-n4-71a02"]'));
+    assert.ok(await p.isVisible('[data-id="ut600-n4-techo-n-r"]'));
     assert.equal(await p.locator('#ver-interior').count(),0);
     await p.click('#encuadrar');
     await p.waitForTimeout(900);
@@ -565,15 +565,18 @@ async function registrarMarcha(){
             cerca(box.min.y,1.05);
             cerca(box.max.y,3.3);
           }
-          let bancos=0, botones=0;
+          let asientos=0, botones=0;
           for(const [id,box] of individual.limites){
             const m=cat.montajes.get(id);
-            if(m?.objeto==='tren-interior-banco'){
-              bancos++;
-              cerca(box.min.y,1.05);
-              cerca(box.max.y,1.93);
-              cerca(box.min.x,m.posicion.x[0]/1000);
-              cerca(box.max.x,m.posicion.x[1]/1000);
+            if(m?.objeto==='tren-interior-asiento-doble'){
+              asientos++;
+              const alturaBase=box.min.y-m.posicion.z[0]/1000;
+              if(alturaBase<.38 || alturaBase>.41)throw Error('Base del asiento: '+id);
+              cerca(box.max.y,m.posicion.z[0]/1000+.9255);
+              cerca(box.min.z,m.posicion.y[0]/1000);
+              cerca(box.max.z,m.posicion.y[1]/1000);
+              if(m.sentido===1)cerca(box.min.x,m.posicion.x[0]/1000);
+              else cerca(box.max.x,m.posicion.x[1]/1000);
             }
             if(m?.hoja){
               botones++;
@@ -596,7 +599,7 @@ async function registrarMarcha(){
               if(caras.length!==2 || Math.min(...caras)>=1.3 || Math.max(...caras)<=1.4) throw Error(id);
             }
           }
-          cerca(bancos*2,c.interior.plazas);
+          cerca(asientos*2,c.interior.plazas);
           cerca(botones,6);
           for(const [nombre,parte] of Object.entries(capas)){
             parte.visible=false;

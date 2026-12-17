@@ -25,7 +25,7 @@
 <nav><button id="browse">☰ Piezas</button><b id="title"></b><button id="notes">Notas</button></nav>
 <nav id="tools"><div id="views"></div><button id="queue">Revisiones pendientes</button></nav>
 <nav id="variants" hidden><label>Motorización <select id="motorVariant"><option value="con">Con motor</option><option value="sin">Sin motor</option></select></label></nav>
-<nav id="upholstery" hidden><label>Color de la tapicería <input type="color" id="upholsteryColor" value="#3b82f6"></label></nav>
+<nav id="upholstery" hidden><label>Color de la tapicería <input type="color" id="upholsteryColor"></label></nav>
 <nav id="layers" hidden>
 <button id="inside">Vista interior</button>
 <button data-layer="techo">Techo</button>
@@ -49,6 +49,11 @@
 <button id="giro">Vista inicial</button>
 </nav>
 <button id="frontal-instrumento" hidden>Vista frontal</button>
+<section id="controles-panel-neumatico" hidden aria-label="Panel Neumático">
+<nav id="llaves-panel-neumatico" aria-label="Llaves de paso"></nav>
+<label for="componente-neumatico">Componente del panel</label>
+<select id="componente-neumatico"></select>
+</section>
 <div id="mandos-ficha">
 <nav id="acciones" aria-label="Acciones del modelo" hidden>
 <button id="pulsar" style="touch-action:none">Pulsar</button>
@@ -105,6 +110,11 @@
 <button id="retirar-llave" type="button">Retirar llavín</button>
 <output id="estado-llave" aria-live="polite"></output>
 </div>
+<nav id="controles-llave-de-paso" hidden aria-label="Maneta de la llave de paso">
+<label>Color de la maneta <input type="color" id="color-maneta"></label>
+<label>Ángulo de la maneta <input type="range" id="angulo-maneta" min="0" max="360" step="1"><output id="angulo-maneta-valor" for="angulo-maneta"></output></label>
+<button id="girar-maneta" type="button">Girar 360°</button>
+</nav>
 <nav id="controles-mando" hidden aria-label="Mando de cabina">
 <label id="posicion-mando-control">Posición<select id="posicion-mando"></select></label>
 <button id="abrir-retrovisor" type="button" aria-pressed="false" style="touch-action:none">Abrir retrovisor</button>
@@ -138,7 +148,7 @@
 <nav id="selection" hidden><b id="selectedName"></b><button id="openPart">Abrir ficha</button><button id="focusPart">Encuadrar pieza</button><button id="clearPart" aria-label="Deseleccionar">✕</button></nav>
 <nav id="actions"><button id="locate" hidden>Localizar de nuevo</button><button id="fit">Encuadrar</button><button id="point">Punto</button><button id="area">Zona</button><button id="general">+ Nota</button></nav>
 <nav id="parts"><select id="part" aria-label="Componente"></select><button id="solo">Aislar</button><button id="ghost">Transparentar</button><button id="hide">Ocultar</button><button id="reset">Mostrar todo</button></nav>
-<nav id="motion"><button id="play">▶</button><select id="action" aria-label="Acción de puerta" hidden><option value="pulsar">Pulsador</option><option value="abrir">Apertura</option></select><label id="track" for="time"></label><input id="time" type="range" min="0" max="100" value="0"><output id="percent"></output><select id="speed" aria-label="Velocidad"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></nav>
+<nav id="motion"><button id="play">▶</button><button id="foldPantograph" hidden>Plegar</button><select id="action" aria-label="Acción de puerta" hidden><option value="pulsar">Pulsador</option><option value="abrir">Apertura</option></select><label id="track" for="time"></label><input id="time" type="range" min="0" max="100" value="0"><output id="percent"></output><select id="speed" aria-label="Velocidad"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></nav>
 <p id="status" role="status"></p>
 </section>
 <aside id="review">

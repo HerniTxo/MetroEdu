@@ -3,6 +3,7 @@ import {memoria,regreso,situar} from '../navegacion.mjs';
 import { compartir } from './navegacion.mjs';
 import { crearCatalogo } from './catalogo.mjs';
 import { configurarBusquedaTermicos } from './buscar-termicos.mjs';
+import {destinoPanelNeumatico,esPanelNeumatico,panelDelBloque} from './panel-neumatico.mjs';
 
 const $ = id => document.getElementById(id);
 const CAMARAS = new Set(['libre','izquierdo','derecho','arriba','abajo','frente','final']);
@@ -101,9 +102,13 @@ async function iniciar() {
       return;
     }
     const m=catalogo.montajes.get(seleccion);
+    if(esPanelNeumatico(m)&&escenaTren?.panelEncuadrado(m.id))return verPanelNeumatico(m);
     if(m?.armarioModular)return abrirYEncuadrar(m);
     if(m?.filas)return verCuadroBT(catalogo.montajes.get(m.padre));
     if(!$('aproximar').hidden) $('aproximar').click();
+  }
+  function verPanelNeumatico(panel){
+    location.assign(destinoPanelNeumatico(panel.id,unidad.id));
   }
 
   function actualizar(m){
@@ -113,7 +118,10 @@ async function iniciar() {
     $('seleccion3d').textContent='';
     $('detalle').replaceChildren();
     $('detalle').hidden=!m;
-    if(m) $('seleccion3d').textContent=catalogo.objetos.get(m.objeto).nombre+' · '+m.codigo;
+    if(m){
+      const nombre=catalogo.objetos.get(m.objeto).nombre;
+      $('seleccion3d').textContent=m.parteCubierta?nombre:nombre+' · '+m.codigo;
+    }
   }
   function localizar(m,preferida,orientacion){
     const c=catalogo.coches.get(m.coche);
@@ -123,9 +131,11 @@ async function iniciar() {
     else if(u.serie===500 && preferida?.id==='ut500-5') coches500=5;
     completa=false;
     let ref=m;
-    while(!ref.posicion && ref.padre && !ref.id.endsWith('-panel')) ref=catalogo.montajes.get(ref.padre);
-    if(ref.posicion?.referencia) ref=catalogo.montajes.get(ref.posicion.referencia);
-    if(!ref.posicion && ref.padre) ref=catalogo.montajes.get(ref.padre);
+    if(!ref.parteCubierta){
+      while(!ref.posicion && ref.padre && !ref.id.endsWith('-panel')) ref=catalogo.montajes.get(ref.padre);
+      if(ref.posicion?.referencia) ref=catalogo.montajes.get(ref.posicion.referencia);
+      if(!ref.posicion && ref.padre) ref=catalogo.montajes.get(ref.padre);
+    }
     if(legado&&!orientacion&&!cuadroPendiente){
       orientacion=ref.interior?'interior':({cubierta:'arriba',bajos:'abajo',bogies:'izquierdo'})[ref.zona]
         ?? (ref.lado==='E1'?'frente':ref.lado==='E2'?'final':ref.lado);
@@ -175,16 +185,27 @@ async function iniciar() {
 
   function ficha() {
     const panel = $('ficha');
-    const semi = unidad.coches.find(p=>p.id===coche.id).semiunidad;
-    panel.replaceChildren(texto('small',`UT ${coche.serie} · ${coche.numero} · Semiunidad ${semi}`));
     const m = catalogo.montajes.get(seleccion);
+    const cocheFicha=m?catalogo.coches.get(m.coche):coche;
+    const semi = unidad.coches.find(p=>p.id===cocheFicha.id).semiunidad;
+    panel.replaceChildren(texto('small',`UT ${cocheFicha.serie} · ${cocheFicha.numero} · Semiunidad ${semi}`));
     if(referencia && referencia.id!==seleccion) referencia=null;
     const solicitado=referencia?.original ?? m;
     actualizar(solicitado);
     if(referencia) $('seleccion3d').textContent+=' · Referencia visual '+m.codigo;
     if(!m)return;
-    panel.append(texto('h2',catalogo.objetos.get(solicitado.objeto).nombre),texto('small',solicitado.codigo));
+    panel.append(texto('h2',catalogo.objetos.get(solicitado.objeto).nombre));
+    if(!m.parteCubierta)panel.append(texto('small',solicitado.codigo));
     $('detalle').append(compartir(solicitado,'3d',unidad.id));
+    if(escenaTren && m.parteCubierta==='pantografo'){
+      const controles=document.createElement('div');
+      controles.className='barra';
+      controles.append(
+        boton('Elevar pantógrafo',()=>escenaTren.moverPantografo(m.id,true)),
+        boton('Plegar pantógrafo',()=>escenaTren.moverPantografo(m.id,false))
+      );
+      panel.append(controles);
+    }
     if(escenaTren && m.armarioModular && !completa){
       const abierto=armariosAbiertos.has(m.id);
       const puerta=boton(abierto?'Cerrar armario':'Abrir armario',()=>{
@@ -205,6 +226,8 @@ async function iniciar() {
     if(armarioBT){
       panel.append(boton('Ver panel',()=>verCuadroBT(armarioBT)));
     }
+    const neumatico=panelDelBloque(m,catalogo);
+    if(neumatico)panel.append(boton('Ver panel',()=>verPanelNeumatico(neumatico)));
     if (escenaTren && !m.interior && m.posicion && !m.posicion.referencia) panel.append(boton('Aislar pieza',async()=>{
       const dialogo=$('pieza');
       const escena=dialogo.querySelector('.escena');
@@ -236,7 +259,7 @@ async function iniciar() {
   }
   function elegir3D(id) {
     const m=catalogo.montajes.get(id);
-    const elegido=completa && id ? catalogo.coches.get(m?.coche ?? id) : null;
+    const elegido=completa && id && !m?.parteCubierta ? catalogo.coches.get(m?.coche ?? id) : null;
     seleccion=elegido?.id ?? m?.id;
     $('limpiar-lienzo').hidden=!seleccion;
     for(const id of armariosAbiertos){
@@ -289,10 +312,11 @@ async function iniciar() {
       [...escenaTren.limites.keys()].filter(id=>catalogo.montajes.has(id));
     $('lista').replaceChildren(...ids.map(id=>{
       const m=catalogo.montajes.get(id);
-      const titulo=m ? (m.padre && m.interior?catalogo.montajes.get(m.padre).codigo+' · ':'')+m.codigo+' · '+catalogo.objetos.get(m.objeto).nombre :
+      const titulo=m?.parteCubierta?catalogo.objetos.get(m.objeto).nombre:
+        m ? (m.padre && m.interior?catalogo.montajes.get(m.padre).codigo+' · ':'')+m.codigo+' · '+catalogo.objetos.get(m.objeto).nombre :
         catalogo.coches.get(id).numero+' · Semiunidad '+unidad.coches.find(p=>p.id===id).semiunidad;
       const b=boton(titulo,()=>elegir3D(id),false);
-      if(m?.armarioModular||m?.filas)b.ondblclick=activarSeleccion;
+      if(m?.armarioModular||m?.filas||panelDelBloque(m,catalogo))b.ondblclick=activarSeleccion;
       b.dataset.id=id;
       return b;
     }));
@@ -316,6 +340,7 @@ async function iniciar() {
         if(seleccion&&!cuadroPendiente)escenaTren.enfocar(seleccion,true);
       }
       else if(orientacion && CAMARAS.has(orientacion)) escenaTren.orientar(orientacion);
+      else if(params.get('encuadre')==='panel'&&esPanelNeumatico(catalogo.montajes.get(seleccion)))escenaTren.enfocar(seleccion);
       if(cuadroPendiente && cuadroPendiente.armario===seleccion){
         const {destino}=cuadroPendiente;
         const armario=catalogo.montajes.get(seleccion);
@@ -338,6 +363,7 @@ async function iniciar() {
       }
     }
   }
+  window.addEventListener('pageshow',evento=>{if(evento.persisted)escenaTren?.actualizarPaneles();});
   async function render(orientacion) {
     actualizar(null);
     const actual=++turno;

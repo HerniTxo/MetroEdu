@@ -24,6 +24,13 @@ for(const [ruta,hash] of Object.entries(leer('planos/huellas-interiores.json')))
   assert.equal(createHash('sha256').update(archivo).digest('hex'),hash,ruta);
 }
 for(const c of coches.values()){
+  if(c.letra==='N'||c.letra==='R'){
+    assert.deepEqual(c.zonas.cubierta,[c.id+'-techo-n-r']);
+    assert.equal(montajes.get(c.zonas.cubierta[0]).objeto,'tren-techo-exterior-n-r');
+  }else if(c.letra==='M'){
+    assert.deepEqual(c.zonas.cubierta,[c.id+'-techo-m']);
+    assert.equal(montajes.get(c.zonas.cubierta[0]).objeto,'tren-techo-exterior-m');
+  }
   const dentro=[...montajes.values()].filter(m=>m.coche===c.id && m.interior);
   const piezas=tipo=>dentro.filter(m=>m.objeto==='tren-interior-'+tipo);
   assert.equal(c.zonas.armarios.length,4);
@@ -77,7 +84,7 @@ for(const c of coches.values()){
   assert.deepEqual(piezas('interfono').map(m=>montajes.get(m.puerta).codigo),
     c.letra==='M'?['P2','P3','P6']:['P1','P4','P5']);
   assert.equal(c.interior.plazas,c.letra==='M'?24:32);
-  assert.equal(piezas('banco').reduce((n,b)=>n+b.plazas,0),c.interior.plazas);
+  assert.equal(piezas('asiento-doble').reduce((n,a)=>n+a.plazas,0),c.interior.plazas);
 }
 for(const u of unidades.values()){
   const cuatro=u.coches.length===4;
@@ -157,8 +164,10 @@ for (const {serie,orden,longitud} of ref.composiciones) {
     assert.equal(panel.objeto,'tren-panel-neumatico');
     assert.equal(panel.lado,'derecho');
     assert.ok(panel.posicion);
-    const [yMin,yMax]=modelo.bajos.find(fila=>fila.codigo===bloque.codigo).y;
-    assert.deepEqual(panel.posicion.y,[yMin,yMin+(yMax-yMin)/3]);
+    const [yMin]=modelo.bajos.find(fila=>fila.codigo===bloque.codigo).y;
+    assert.deepEqual(panel.posicion.y,[yMin,yMin+10]);
+    assert.ok(panel.posicion.x[0]>bloque.posicion.x[0]&&panel.posicion.x[1]<bloque.posicion.x[1]);
+    assert.ok(panel.posicion.z[0]<bloque.posicion.z[0]&&panel.posicion.z[1]<bloque.posicion.z[1]);
     assert.deepEqual(panel.hijos,[]);
     for (const extremo of ['e1','e2']) {
       assert.equal(tomar('enganche-'+extremo),undefined);
@@ -168,12 +177,6 @@ for (const {serie,orden,longitud} of ref.composiciones) {
   assert.equal(inicio-640,longitud);
 }
 assert.notEqual(montajes.get('ut500-m1-ond').objeto,montajes.get('ut550-m1-ond').objeto);
-for (const serie of [500,550,600]) {
-  const pantografo=montajes.get('ut'+serie+'-m1-01y01');
-  assert.equal(pantografo.objeto,'tren-pantografo');
-  assert.deepEqual(pantografo.hijos,[]);
-}
-assert.equal(objetos.get('tren-pantografo').nombre,'Pantógrafo');
 assert.ok(!coches.has('ut550-r5'));
 assert.throws(()=>crearCatalogo(datos,[...fichas,fichas[0]]),/repetida/);
 console.log(objetos.size,'definiciones,',montajes.size,'registros de montaje,',coches.size,'coches por serie y posición,',unidades.size,'composiciones.');

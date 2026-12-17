@@ -126,12 +126,13 @@ export function equiparInterior(coche,instalar,montajes){
         const x=sentido===1?[a,a+g.seat_bench_depth]:[b-g.seat_bench_depth,b];
         const extremo=sentido===1?'e1':'e2';
         const costado=izq?'izq':'der';
-        // Conserva los enlaces y comentarios de los bancos instalados.
+        // Conserva los identificadores de montaje usados por enlaces y comentarios.
         const claveMontaje='tertulia-'+(i+1)+'-'+costado+'-banco-'+extremo;
-        const banco=agregar('banco-'+(i+1)+'-'+costado+'-'+extremo,'banco','Banco de dos plazas',
+        const asiento=agregar('asiento-doble-'+(i+1)+'-'+costado+'-'+extremo,'asiento-doble','Asiento doble',
           'salon',{x,y,z:[suelo,g.seat_back_top_z]},3,{claveMontaje,lado,fuente:fuente+'/tertulias/'+i});
-        banco.sentido=sentido;
-        banco.plazas=2;
+        asiento.sentido=sentido;
+        asiento.plazas=2;
+        asiento.alturaAsiento=g.seat_cushion_z;
       }
     }
   });

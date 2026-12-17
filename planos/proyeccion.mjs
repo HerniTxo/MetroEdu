@@ -14,7 +14,6 @@ export function proyectar(svg, vista, coche, catalogo) {
   const derecho = vista === 'alzado_derecho';
   const bajos = vista === 'planta_bajo_bastidor';
   const cubierta = vista === 'planta_cubierta';
-  const frontal = vista === 'vista_frontal_cabina';
   const testero = vista === 'vista_testero_seccion';
   const rects = [...svg.querySelectorAll('#underframe rect')].map(e =>
     ['x','y','width','height'].map(k=>Number(e.getAttribute(k))));
@@ -45,9 +44,7 @@ export function proyectar(svg, vista, coche, catalogo) {
     if (m.zona === 'caja' && lateral && vista.endsWith(m.lado)) area(m,'windows_doors',perfil());
     if (m.zona === 'cubierta') {
       if (cubierta) area(m,'roof_equipment',planta());
-      const panto = m.codigo === '01Y01';
-      if (lateral) area(m,'roof_equipment',panto ? [u,-4500,ancho,950] : [u,-3850,ancho,300]);
-      if ((frontal || testero) && panto) area(m,'roof_equipment',[-680,-4500,1360,640]);
+      if (lateral) area(m,'roof_equipment',[u,-3850,ancho,300]);
     }
     if (m.zona === 'bajos' && ancho) {
       if (bajos) area(m,'underframe',planta());

@@ -2,9 +2,9 @@
 export function crearMateriales(T) {
   const materiales = new Map();
 
-  function material(color, clave=color) {
+  function material(color, clave=color, crearMapa) {
     if (!materiales.has(clave)) {
-      materiales.set(clave, new T.MeshStandardMaterial({color, roughness:.55, metalness:.22}));
+      materiales.set(clave, new T.MeshStandardMaterial({color, roughness:.55, metalness:.22,map:crearMapa?.()??null}));
     }
     return materiales.get(clave);
   }
@@ -16,7 +16,10 @@ export function crearMateriales(T) {
   }
 
   function liberarMateriales() {
-    for (const recurso of materiales.values()) recurso.dispose();
+    for (const recurso of materiales.values()){
+      recurso.map?.dispose();
+      recurso.dispose();
+    }
     materiales.clear();
   }
 

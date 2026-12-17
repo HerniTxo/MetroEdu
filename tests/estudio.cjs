@@ -236,7 +236,7 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await estatico.goto(base+'#revisiones');
     await estatico.reload();
     await estatico.waitForSelector('#backlog:visible');
-    assert.equal(await estatico.locator('#proposals article').count(),13);
+    assert.equal(await estatico.locator('#proposals article').count(),11);
     assert.equal(await estatico.locator('#proposals #R03').count(),0);
     assert.equal(await estatico.locator('#proposals #R05').count(),0);
     assert.ok(await estatico.isHidden('#general'));
@@ -340,8 +340,7 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await estatico.click('#views button:text-is("Panel Neumático")');
     await estatico.waitForURL(/bf-n-panel\/3D$/);
     const panel=await encuadre();
-    assert.equal(panel[1],0);
-    assert.ok(Math.abs(bloque[0]-panel[0]-.22)<1e-8);
+    assert.deepEqual(panel,bloque);
     await estatico.click('#views button:text-is("Bloque neumático")');
     await estatico.waitForURL(/bf-n\/3D$/);
     await estatico.close();

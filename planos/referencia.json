@@ -169,76 +169,16 @@
       ],
       "cubierta": [
         {
-          "codigo": "AC-CAB",
-          "tipo": "cab_ac_louver",
-          "nombre": "Toma A/A Cabina (rejilla frontal 5 lamas)",
+          "codigo": "TECHO-M",
+          "tipo": "techo-exterior-m",
+          "nombre": "Techo exterior del coche M",
           "x": [
-            850,
-            1950
+            991,
+            17430
           ],
           "y": [
-            -780,
-            780
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "CARE-M1",
-          "tipo": "smooth_shroud",
-          "nombre": "Carenado liso superior (base S/550)",
-          "x": [
-            1950,
-            10400
-          ],
-          "y": [
-            -820,
-            820
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "HVAC",
-          "tipo": "hvac_550",
-          "nombre": "Equipo compacto A/A Viajeros (4 ventiladores)",
-          "x": [
-            10400,
-            13800
-          ],
-          "y": [
-            -900,
-            900
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "01Y01",
-          "tipo": "panto_bay_abb",
-          "nombre": "Pantógrafo ABB en hueco rebajado + pararrayos",
-          "x": [
-            13900,
-            17100
-          ],
-          "y": [
-            -960,
-            960
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "CAP-E2",
-          "tipo": "rear_cap",
-          "nombre": "Carenado trasero con rejillas laterales",
-          "x": [
-            17100,
-            17700
-          ],
-          "y": [
-            -800,
-            800
+            -1077.5,
+            1077.5
           ],
           "z": null,
           "rectanguloSVG": false
@@ -551,76 +491,16 @@
       ],
       "cubierta": [
         {
-          "codigo": "CAP-E1",
-          "tipo": "rear_cap",
-          "nombre": "Carenado extremo E1 con rejillas",
+          "codigo": "TECHO-N-R",
+          "tipo": "techo-exterior-n-r",
+          "nombre": "Techo exterior de las unidades N y R",
           "x": [
-            120,
-            1800
+            135,
+            17165
           ],
           "y": [
-            -800,
-            800
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "CARE-N1",
-          "tipo": "smooth_shroud",
-          "nombre": "Carenado liso superior",
-          "x": [
-            1800,
-            6950
-          ],
-          "y": [
-            -820,
-            820
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "HVAC",
-          "tipo": "hvac_550",
-          "nombre": "Equipo compacto A/A Viajeros (4 ventiladores)",
-          "x": [
-            6950,
-            10350
-          ],
-          "y": [
-            -900,
-            900
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "CARE-N2",
-          "tipo": "smooth_shroud",
-          "nombre": "Carenado liso superior",
-          "x": [
-            10350,
-            15500
-          ],
-          "y": [
-            -820,
-            820
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "CAP-E2",
-          "tipo": "rear_cap",
-          "nombre": "Carenado extremo E2 con rejillas",
-          "x": [
-            15500,
-            17180
-          ],
-          "y": [
-            -800,
-            800
+            -1223.5,
+            1223.5
           ],
           "z": null,
           "rectanguloSVG": false
@@ -908,76 +788,16 @@
       ],
       "cubierta": [
         {
-          "codigo": "CAP-E1",
-          "tipo": "rear_cap",
-          "nombre": "Carenado extremo E1",
+          "codigo": "TECHO-N-R",
+          "tipo": "techo-exterior-n-r",
+          "nombre": "Techo exterior de las unidades N y R",
           "x": [
-            120,
-            1800
+            135,
+            17165
           ],
           "y": [
-            -800,
-            800
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "CARE-R1",
-          "tipo": "smooth_shroud",
-          "nombre": "Carenado liso superior (sin resistencias)",
-          "x": [
-            1800,
-            6950
-          ],
-          "y": [
-            -820,
-            820
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "HVAC",
-          "tipo": "hvac_550",
-          "nombre": "Equipo compacto HVAC Departamento (central)",
-          "x": [
-            6950,
-            10350
-          ],
-          "y": [
-            -900,
-            900
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "CARE-R2",
-          "tipo": "smooth_shroud",
-          "nombre": "Carenado liso superior (sin resistencias)",
-          "x": [
-            10350,
-            15500
-          ],
-          "y": [
-            -820,
-            820
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "CAP-E2",
-          "tipo": "rear_cap",
-          "nombre": "Carenado extremo E2",
-          "x": [
-            15500,
-            17180
-          ],
-          "y": [
-            -800,
-            800
+            -1223.5,
+            1223.5
           ],
           "z": null,
           "rectanguloSVG": false
@@ -1175,106 +995,16 @@
       ],
       "cubierta": [
         {
-          "codigo": "80W01",
-          "tipo": "uhf_antenna",
-          "nombre": "Antena UHF Tren-Tierra",
+          "codigo": "TECHO-M",
+          "tipo": "techo-exterior-m",
+          "nombre": "Techo exterior del coche M",
           "x": [
-            900,
-            1350
+            991,
+            17430
           ],
           "y": [
-            -180,
-            180
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "CARE-F",
-          "tipo": "cab_ac_louver",
-          "nombre": "Carenado delantero con rejilla A/A cabina",
-          "x": [
-            1350,
-            2400
-          ],
-          "y": [
-            -820,
-            820
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "01R01",
-          "tipo": "resistor_600",
-          "nombre": "Resistencia de freno KLK 1 (rejillas techo)",
-          "x": [
-            2500,
-            6200
-          ],
-          "y": [
-            -880,
-            880
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "71A02",
-          "tipo": "hvac_600",
-          "nombre": "Equipo compacto HVAC Departamento",
-          "x": [
-            6600,
-            10200
-          ],
-          "y": [
-            -900,
-            900
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "01R02",
-          "tipo": "resistor_600",
-          "nombre": "Resistencia de freno KLK 2 (rejillas techo)",
-          "x": [
-            10600,
-            13600
-          ],
-          "y": [
-            -880,
-            880
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "01Y01",
-          "tipo": "panto_bay_schunk",
-          "nombre": "Pantógrafo Schunk + pararrayos 01F01",
-          "x": [
-            13800,
-            17100
-          ],
-          "y": [
-            -960,
-            960
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "CAP-E2",
-          "tipo": "rear_cap",
-          "nombre": "Carenado trasero E2",
-          "x": [
-            17100,
-            17700
-          ],
-          "y": [
-            -800,
-            800
+            -1077.5,
+            1077.5
           ],
           "z": null,
           "rectanguloSVG": false
@@ -1604,76 +1334,16 @@
       ],
       "cubierta": [
         {
-          "codigo": "CAP-E1",
-          "tipo": "rear_cap",
-          "nombre": "Carenado extremo E1",
+          "codigo": "TECHO-N-R",
+          "tipo": "techo-exterior-n-r",
+          "nombre": "Techo exterior de las unidades N y R",
           "x": [
-            120,
-            1300
+            135,
+            17165
           ],
           "y": [
-            -800,
-            800
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "01R01",
-          "tipo": "resistor_600",
-          "nombre": "Resistencia de freno KLK 1 (rejillas techo)",
-          "x": [
-            1400,
-            5900
-          ],
-          "y": [
-            -880,
-            880
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "71A02",
-          "tipo": "hvac_600",
-          "nombre": "Equipo compacto HVAC Departamento",
-          "x": [
-            6950,
-            10350
-          ],
-          "y": [
-            -900,
-            900
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "01R02",
-          "tipo": "resistor_600",
-          "nombre": "Resistencia de freno KLK 2 (rejillas techo)",
-          "x": [
-            11400,
-            15900
-          ],
-          "y": [
-            -880,
-            880
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "CAP-E2",
-          "tipo": "rear_cap",
-          "nombre": "Carenado extremo E2",
-          "x": [
-            16000,
-            17180
-          ],
-          "y": [
-            -800,
-            800
+            -1223.5,
+            1223.5
           ],
           "z": null,
           "rectanguloSVG": false
@@ -1943,76 +1613,16 @@
       ],
       "cubierta": [
         {
-          "codigo": "CAP-E1",
-          "tipo": "rear_cap",
-          "nombre": "Carenado extremo E1",
+          "codigo": "TECHO-N-R",
+          "tipo": "techo-exterior-n-r",
+          "nombre": "Techo exterior de las unidades N y R",
           "x": [
-            120,
-            1800
+            135,
+            17165
           ],
           "y": [
-            -800,
-            800
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "CARE-R1",
-          "tipo": "smooth_shroud",
-          "nombre": "Carenado liso superior (sin resistencias)",
-          "x": [
-            1800,
-            6950
-          ],
-          "y": [
-            -820,
-            820
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "71A02",
-          "tipo": "hvac_600",
-          "nombre": "Equipo compacto HVAC Departamento (central)",
-          "x": [
-            6950,
-            10350
-          ],
-          "y": [
-            -900,
-            900
-          ],
-          "z": null,
-          "rectanguloSVG": true
-        },
-        {
-          "codigo": "CARE-R2",
-          "tipo": "smooth_shroud",
-          "nombre": "Carenado liso superior (sin resistencias)",
-          "x": [
-            10350,
-            15500
-          ],
-          "y": [
-            -820,
-            820
-          ],
-          "z": null,
-          "rectanguloSVG": false
-        },
-        {
-          "codigo": "CAP-E2",
-          "tipo": "rear_cap",
-          "nombre": "Carenado extremo E2",
-          "x": [
-            15500,
-            17180
-          ],
-          "y": [
-            -800,
-            800
+            -1223.5,
+            1223.5
           ],
           "z": null,
           "rectanguloSVG": false
@@ -2159,7 +1769,7 @@
     }
   },
   "sha256": {
-    "cotas_maestras.json": "31b2c21a26f4ace1b6a9cced0e20306dfca959b31b6055dc2ab537fc514bca8a",
+    "cotas_maestras.json": "0f8337daba749c73d43ca41dbf235f4a38c1da0f251d93161d87437f5685f9cc",
     "Guia_Tecnica_Equipos_y_Planos.pdf": "0d9775b6d9afa91db77fd07dabdbd6061f8c83c8a9f0616e92dd387b81a1e86a",
     "Planos_Tecnicos_Trenes_Metro_Bilbao_A3.pdf": "581a7b688725fef1a2a0d6ae6d960cd632ca17a45d6ecad39ebe1a24fd1ccaa2",
     "PNG_Blueprints_3D/cad_line/01_Coche_M_S500-550/alzado_derecho.png": "92ac0ce5e6ac4803f2a773e6f856307df7e3f2b8e1606867526abaf410333cb2",

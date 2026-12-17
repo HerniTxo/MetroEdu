@@ -3,6 +3,15 @@ import {crearMateriales} from '../motor/materiales.mjs';
 import { construirPieza } from './piezas.mjs';
 import { variantes3D } from './variantes.mjs';
 import { distribuirPanel, montarPanelBT } from './panel-bt-3d.mjs';
+import { crearTechoNR, objetoTechoNR } from '../models/techo-n-r.mjs';
+import { crearTechoM, objetoTechoM } from '../models/techo-m.mjs';
+import { crearRejilla } from '../models/rejilla.mjs';
+import { crearAsientoDoble, objetoAsientoDoble, anchoAsientoDoble, planoTraseroAsiento,
+  alturaSuperficieAsiento } from '../models/asiento-doble.mjs';
+import { liberarPieza } from '../motor/grafica.mjs';
+import {esPanelNeumatico,montarPanelNeumatico} from './panel-neumatico.mjs';
+
+const constructoresCubierta = new Map([[objetoTechoNR, crearTechoNR], [objetoTechoM, crearTechoM]]);
 
 // Mirando hacia E1 (−X), la izquierda del maquinista corresponde a +Z.
 export const metros = ([x,y,z]) => [x/1000,z/1000,y/1000];
@@ -28,6 +37,9 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   const {material,uniforme,liberarMateriales}=crearMateriales(T);
   const formas=new Map();
   const paneles=new Set();
+  const techos=new Set();
+  const instanciasRejilla=new Set();
+  let asientoDoble;
   function panelBT(id){
     const cuadro=catalogo.montajes.get(id);
     const {ancho,chaflan}=catalogo.montajes.get(cuadro.padre).armarioModular;
@@ -53,6 +65,16 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     function caja(color,x,y,z,w,h,d) {
       return malla(forma('cubo',()=>new T.BoxGeometry()),color,x,y,z,w,h,d);
     }
+    function rejilla(x,y,z,giro,{metal,sombra,...medidas}){
+      const grupo=crearRejilla(T,{...medidas,metal:material(metal),sombra:material(sombra),
+        cubo:forma('cubo',()=>new T.BoxGeometry())});
+      grupo.position.set(x/1000,y/1000,z/1000);
+      grupo.rotation.y=giro;
+      grupo.scale.setScalar(.001);
+      grupo.traverse(n=>{if(n.isInstancedMesh)instanciasRejilla.add(n)});
+      raiz.add(grupo);
+      return grupo;
+    }
     function cilindro(color,x,y,z,r,h,eje='y') {
       const geo=forma('cilindro',()=>new T.CylinderGeometry(1,1,1,simple?12:32));
       const pieza=malla(geo,color,x,y,z,r,h,r);
@@ -66,7 +88,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       const pieza=caja(color,...medio.toArray(),grosor,delta.length(),grosor);
       pieza.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());
     }
-    return {caja,cilindro,barra,raiz,material,forma,simple,T,g};
+    return {caja,cilindro,barra,rejilla,raiz,material,forma,simple,T,g};
   }
   function pieza(id) {
     const m=catalogo.montajes.get(id);
@@ -83,7 +105,34 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     ancla.userData={id,objeto:m.objeto,fuente:m.fuente,estado:m.estado,
       geometria:variante?.estado ?? 'Aproximada', referencias:variante?.referencias ?? []};
     const construir=variante?.construir ?? construirPieza;
-    construir({...primitivas(visual),a,m,panelBT});
+    const crearCubierta=constructoresCubierta.get(m.objeto);
+    if(crearCubierta&&!variante){
+      const techo=crearCubierta(T);
+      visual.scale.setScalar(.001);
+      const partes=new Map(m.hijos.map(id=>[catalogo.montajes.get(id).parteCubierta,id]));
+      techo.traverse(n=>{
+        if(n.isMesh)n.userData.agrupar=false;
+        const idParte=partes.get(n.userData.parteCubierta);
+        if(idParte){
+          n.userData.id=idParte;
+          n.userData.objeto=catalogo.montajes.get(idParte).objeto;
+        }
+      });
+      visual.add(techo);
+      techos.add(techo);
+    }else if(m.objeto===objetoAsientoDoble){
+      asientoDoble??=crearAsientoDoble(T);
+      const asiento=asientoDoble.clone();
+      const sentido=m.sentido*(m.lado==='derecho'?-1:1);
+      asiento.rotation.y=sentido*Math.PI/2;
+      asiento.scale.x=a.ancho/1000/anchoAsientoDoble;
+      // Apoya la cara trasera en el extremo de la huella y conserva la cota de sentada.
+      asiento.position.set(-sentido*(a.largo/2000+planoTraseroAsiento),
+        (m.alturaAsiento-a.origen[2])/1000-alturaSuperficieAsiento,0);
+      visual.add(asiento);
+    }else if(esPanelNeumatico(m)){
+      paneles.add(montarPanelNeumatico({...primitivas(visual),a,m}));
+    }else construir({...primitivas(visual),a,m,panelBT});
     if (!visual.children.length) throw Error('Pieza sin geometría: '+id);
     if(m.hoja) ancla.userData.componente='pulsador';
     if(m.pulsador){
@@ -106,7 +155,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     grupo.add(principal);
     grupo.userData.id=id;
     for (const hijo of montaje.hijos) {
-      if(hijo===montaje.cuadroBT)continue;
+      if(hijo===montaje.cuadroBT||catalogo.montajes.get(hijo).parteCubierta)continue;
       const sub=pieza(hijo);
       if (sub) grupo.add(sub);
     }
@@ -127,6 +176,17 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     return malla;
   }
   function liberar() {
+    if(asientoDoble){
+      liberarPieza(asientoDoble);
+      asientoDoble=null;
+    }
+    for (const techo of techos){
+      techo.traverse(n=>{if(n.isInstancedMesh)n.dispose()});
+      liberarPieza(techo);
+    }
+    techos.clear();
+    for (const instancia of instanciasRejilla) instancia.dispose();
+    instanciasRejilla.clear();
     for (const recurso of formas.values()) recurso.dispose();
     formas.clear();
     paneles.clear();

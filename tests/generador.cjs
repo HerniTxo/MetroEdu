@@ -40,6 +40,22 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const original=JSON.stringify([...cat.montajes]);
       const comprobar=(ok,msg)=>{if(!ok) throw Error(msg);};
       const g=datos.shared_geometry;
+      const motorAsientos=crearGenerador(T,datos,cat);
+      const geometriasAsientos=new Set();
+      const ray=new T.Raycaster();
+      for(const id of cat.objetos.get('tren-interior-asiento-doble').instalaciones){
+        const pieza=motorAsientos.pieza(id);
+        pieza.updateMatrixWorld(true);
+        const asiento=pieza.getObjectByName('Asiento doble');
+        const centro=asiento.getWorldPosition(new T.Vector3());
+        ray.set(new T.Vector3(centro.x,3,centro.z),new T.Vector3(0,-1,0));
+        const [impacto]=ray.intersectObjects(asiento.children);
+        comprobar(impacto?.object.name==='Tapizado'&&Math.abs(impacto.point.y-1.55)<.001,
+          'Altura del tapizado: '+id);
+        asiento.children.forEach(malla=>geometriasAsientos.add(malla.geometry));
+      }
+      comprobar(geometriasAsientos.size===2,'Geometría compartida de marco y tapizado');
+      motorAsientos.liberar();
       const conteo=[];
       for(const simple of [false,true]) {
         const motor=crearGenerador(T,datos,cat,{simple});
@@ -52,6 +68,38 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
           for(const id of c.exteriores) {
             const grupo=motor.conjunto(id);
             comprobar(Boolean(grupo),id);
+            const montaje=cat.montajes.get(id);
+            if(montaje.objeto==='tren-bloque-neumatico'){
+              grupo.updateMatrixWorld(true);
+              const carcasa=new T.Box3().setFromObject(grupo.getObjectByName('Carcasa del panel'));
+              const panel=grupo.getObjectByName(montaje.hijos[0]);
+              const placa=new T.Box3().setFromObject(panel.children[0].children[0]);
+              const medidas=placa.getSize(new T.Vector3());
+              comprobar(Math.abs(medidas.x/medidas.y-880/555)<1e-6&&
+                Math.abs(medidas.y-(montaje.posicion.z[1]-montaje.posicion.z[0])*.00105)<1e-6,
+              'Ampliación proporcional del panel: '+id);
+              comprobar(placa.min.x>carcasa.min.x&&placa.max.x<carcasa.max.x&&
+                placa.min.y<carcasa.min.y&&placa.max.y<carcasa.max.y&&
+                Math.abs(placa.max.z-carcasa.min.z)<1e-6,'Panel asentado en la cara del bloque: '+id);
+              const limites=n=>new T.Box3().setFromObject(grupo.getObjectByName(n));
+              const variante=montaje.bomba?'Motor':'Depósito 3';
+              comprobar(!grupo.getObjectByName(montaje.bomba?'Depósito 3':'Motor'),'Variante exclusiva: '+id);
+              comprobar(limites(variante).max.z<limites('Depósito 2').min.z&&
+                limites(variante).min.z>carcasa.max.z,'Variante entre depósitos y carcasa: '+id);
+              if(!montaje.bomba){
+                const tamDeposito=nombre=>limites(nombre).getSize(new T.Vector3());
+                comprobar(tamDeposito('Depósito 3').distanceTo(tamDeposito('Depósito 1'))<1e-6&&
+                  tamDeposito('Depósito 3').distanceTo(tamDeposito('Depósito 2'))<1e-6,
+                'Tres depósitos del mismo tamaño: '+id);
+              }
+              const travesano=limites('Travesaño central');
+              const equipo=limites(variante);
+              for (const profundidad of [(equipo.min.z+travesano.min.z)/2,(equipo.max.z+travesano.max.z)/2]){
+                const centro=equipo.getCenter(new T.Vector3());
+                ray.set(new T.Vector3(centro.x,0,profundidad),new T.Vector3(0,1,0));
+                comprobar(ray.intersectObject(grupo)[0]?.object.name===variante,'Paso abierto por debajo: '+id);
+              }
+            }
             grupo.traverse(o=>{
               if (!o.isMesh) return;
               triangulos+=(o.geometry.index?.count ?? o.geometry.attributes.position.count)/3;
@@ -136,6 +184,22 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     await canvas.waitFor();
     await p.click('[data-tecla="+"]');
     await p.click('dialog form button');
+    await p.goto(url.href+'?elemento=ut600-m1-techo-m-pantografo&camara=arriba');
+    const seleccionarParte=async (id,nombre)=>{
+      await p.locator('#lista [data-id="ut600-m1-techo-m-'+id+'"]').click();
+      assert.equal(await p.locator('#seleccion3d').textContent(),nombre);
+    };
+    await seleccionarParte('antena','Antena delantera');
+    await seleccionarParte('resistencia-1','Resistencia de freno 1');
+    await seleccionarParte('resistencia-2','Resistencia de freno 2');
+    await seleccionarParte('pantografo','Pantógrafo');
+    const plegado=await p.locator('#lienzo canvas').screenshot();
+    await p.getByRole('button',{name:'Elevar pantógrafo',exact:true}).click();
+    await p.waitForTimeout(1250);
+    assert.ok(!plegado.equals(await p.locator('#lienzo canvas').screenshot()));
+    await p.getByRole('button',{name:'Plegar pantógrafo',exact:true}).click();
+    await p.waitForTimeout(1250);
+    assert.ok(plegado.equals(await p.locator('#lienzo canvas').screenshot()));
     assert.deepEqual(errores,[]);
   } finally {await browser.close();}
 })();

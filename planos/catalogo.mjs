@@ -1,5 +1,7 @@
 import {modeloPuerta} from '../planos/modelos-puerta.mjs';
 import {funciones} from './funciones.mjs';
+import {objetoTechoM,partesTechoM} from '../models/techo-m.mjs';
+import {posicionPanelNeumatico} from '../models/bloque-neumatico.mjs';
 
 // Coordenadas locales en mm. X parte de E1. Y positivo a la izquierda. Z desde el carril.
 const guia = 'Planos_3D_coches/README_Guia_Tecnica_y_Modelado_3D.md';
@@ -13,9 +15,8 @@ export const zonas = {
 };
 
 const tipos = {
-  cab_ac_louver: 'Toma de climatización de cabina', smooth_shroud: 'Carenado liso',
-  rear_cap: 'Carenado extremo', hvac_550: 'Climatización MERAK', hvac_600: 'Climatización de viajeros',
-  uhf_antenna: 'Antena UHF Tren-Tierra', resistor_600: 'Resistencia de freno KLK',
+  'techo-exterior-n-r': 'Techo exterior · unidades N y R',
+  'techo-exterior-m': 'Techo exterior · coches M',
   aux_panel: 'Panel auxiliar frontal', resistor_uf: 'Resistencias de freno ABB',
   inductor: 'Inductancias de filtro', cau_beacon: 'Antena de baliza CAU',
   breaker: 'Cofre de disyuntores', switchgear: 'Cofre de seccionadores',
@@ -23,7 +24,6 @@ const tipos = {
 };
 
 function variante(tipo, ref, serie) {
-  if (tipo === 'panto_bay_abb' || tipo === 'panto_bay_schunk') return ['pantografo', 'Pantógrafo'];
   if (tipo === 'inverter') return ['traccion-' + serie, {
     500: 'Ondulador Bombardier GTO · ALG', 550: 'Convertidor Bombardier IGBT · DCU',
     600: 'Convertidor CAF IGBT'
@@ -85,9 +85,7 @@ export function crearCatalogo(datos, biblioteca) {
         const [tipo, ref, detalleOriginal] = fila.slice(-3);
         const bloqueNeumatico=tipo==='brake_block';
         const varianteEquipo=variante(tipo, ref, serie);
-        const detalle=varianteEquipo[0]==='pantografo'
-          ? (tipo==='panto_bay_abb'?'Hueco rebajado':'')
-          : bloqueNeumatico?'':detalleOriginal;
+        const detalle=bloqueNeumatico?'':detalleOriginal;
         const bajo = zona === 'bajos';
         const apartado = !bajo ? 3 : ['brake_block','aux_panel'].includes(tipo) ? 5 : 4;
         const equipo = instalar(ref, ...varianteEquipo, zona, {
@@ -97,13 +95,19 @@ export function crearCatalogo(datos, biblioteca) {
           posicion: { x:[x0,x1], y:[y0,bloqueNeumatico?y1+250:y1], z:bajo ? fila.slice(4,6) : null },
           estado: bloqueNeumatico ? 'Geometría aproximada' : bajo ? 'Volumen acotado' : 'Planta acotada'
         });
+        if(equipo.objeto===objetoTechoM){
+          for(const {id,nombre} of partesTechoM){
+            const parte=instalar(nombre,id+'-cubierta-m',nombre,zona,{
+              padre:equipo,claveMontaje:id,fuente:equipo.fuente,estado:'Geometría aproximada'
+            });
+            parte.parteCubierta=id;
+          }
+        }
         if (!bloqueNeumatico) return;
         equipo.bomba=letra==='N';
-        const [z0,z1]=equipo.posicion.z;
-        const margenX=(x1-x0)*.09, margenZ=(z1-z0)*.15;
         instalar('panel','panel-neumatico','Panel Neumático',zona,{
           padre:equipo,lado:equipo.lado,apartado,fuente:equipo.fuente,estado:'Geometría aproximada',
-          posicion:{x:[x0+margenX,x1-margenX],y:[y0,y0+(y1-y0)/3],z:[z0+margenZ,z1-margenZ]}
+          posicion:posicionPanelNeumatico(equipo.posicion)
         });
       });
     }

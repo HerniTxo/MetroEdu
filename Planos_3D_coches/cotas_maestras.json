@@ -147,49 +147,13 @@
       ],
       "roof_items": [
         [
-          850,
-          1950,
-          -780,
-          780,
-          "cab_ac_louver",
-          "AC-CAB",
-          "Toma A/A Cabina (rejilla frontal 5 lamas)"
-        ],
-        [
-          1950,
-          10400,
-          -820,
-          820,
-          "smooth_shroud",
-          "CARE-M1",
-          "Carenado liso superior (base S/550)"
-        ],
-        [
-          10400,
-          13800,
-          -900,
-          900,
-          "hvac_550",
-          "HVAC",
-          "Equipo compacto A/A Viajeros (4 ventiladores)"
-        ],
-        [
-          13900,
-          17100,
-          -960,
-          960,
-          "panto_bay_abb",
-          "01Y01",
-          "Pantógrafo ABB en hueco rebajado + pararrayos"
-        ],
-        [
-          17100,
-          17700,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E2",
-          "Carenado trasero con rejillas laterales"
+          991,
+          17430,
+          -1077.5,
+          1077.5,
+          "techo-exterior-m",
+          "TECHO-M",
+          "Techo exterior del coche M"
         ]
       ],
       "under_items": [
@@ -308,49 +272,13 @@
       ],
       "roof_items": [
         [
-          120,
-          1800,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E1",
-          "Carenado extremo E1 con rejillas"
-        ],
-        [
-          1800,
-          6950,
-          -820,
-          820,
-          "smooth_shroud",
-          "CARE-N1",
-          "Carenado liso superior"
-        ],
-        [
-          6950,
-          10350,
-          -900,
-          900,
-          "hvac_550",
-          "HVAC",
-          "Equipo compacto A/A Viajeros (4 ventiladores)"
-        ],
-        [
-          10350,
-          15500,
-          -820,
-          820,
-          "smooth_shroud",
-          "CARE-N2",
-          "Carenado liso superior"
-        ],
-        [
-          15500,
-          17180,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E2",
-          "Carenado extremo E2 con rejillas"
+          135,
+          17165,
+          -1223.5,
+          1223.5,
+          "techo-exterior-n-r",
+          "TECHO-N-R",
+          "Techo exterior de las unidades N y R"
         ]
       ],
       "under_items": [
@@ -469,49 +397,13 @@
       ],
       "roof_items": [
         [
-          120,
-          1800,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E1",
-          "Carenado extremo E1"
-        ],
-        [
-          1800,
-          6950,
-          -820,
-          820,
-          "smooth_shroud",
-          "CARE-R1",
-          "Carenado liso superior (sin resistencias)"
-        ],
-        [
-          6950,
-          10350,
-          -900,
-          900,
-          "hvac_550",
-          "HVAC",
-          "Equipo compacto HVAC Departamento (central)"
-        ],
-        [
-          10350,
-          15500,
-          -820,
-          820,
-          "smooth_shroud",
-          "CARE-R2",
-          "Carenado liso superior (sin resistencias)"
-        ],
-        [
-          15500,
-          17180,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E2",
-          "Carenado extremo E2"
+          135,
+          17165,
+          -1223.5,
+          1223.5,
+          "techo-exterior-n-r",
+          "TECHO-N-R",
+          "Techo exterior de las unidades N y R"
         ]
       ],
       "under_items": [
@@ -570,67 +462,13 @@
       ],
       "roof_items": [
         [
-          900,
-          1350,
-          -180,
-          180,
-          "uhf_antenna",
-          "80W01",
-          "Antena UHF Tren-Tierra"
-        ],
-        [
-          1350,
-          2400,
-          -820,
-          820,
-          "cab_ac_louver",
-          "CARE-F",
-          "Carenado delantero con rejilla A/A cabina"
-        ],
-        [
-          2500,
-          6200,
-          -880,
-          880,
-          "resistor_600",
-          "01R01",
-          "Resistencia de freno KLK 1 (rejillas techo)"
-        ],
-        [
-          6600,
-          10200,
-          -900,
-          900,
-          "hvac_600",
-          "71A02",
-          "Equipo compacto HVAC Departamento"
-        ],
-        [
-          10600,
-          13600,
-          -880,
-          880,
-          "resistor_600",
-          "01R02",
-          "Resistencia de freno KLK 2 (rejillas techo)"
-        ],
-        [
-          13800,
-          17100,
-          -960,
-          960,
-          "panto_bay_schunk",
-          "01Y01",
-          "Pantógrafo Schunk + pararrayos 01F01"
-        ],
-        [
-          17100,
-          17700,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E2",
-          "Carenado trasero E2"
+          991,
+          17430,
+          -1077.5,
+          1077.5,
+          "techo-exterior-m",
+          "TECHO-M",
+          "Techo exterior del coche M"
         ]
       ],
       "under_items": [
@@ -760,49 +598,13 @@
       ],
       "roof_items": [
         [
-          120,
-          1300,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E1",
-          "Carenado extremo E1"
-        ],
-        [
-          1400,
-          5900,
-          -880,
-          880,
-          "resistor_600",
-          "01R01",
-          "Resistencia de freno KLK 1 (rejillas techo)"
-        ],
-        [
-          6950,
-          10350,
-          -900,
-          900,
-          "hvac_600",
-          "71A02",
-          "Equipo compacto HVAC Departamento"
-        ],
-        [
-          11400,
-          15900,
-          -880,
-          880,
-          "resistor_600",
-          "01R02",
-          "Resistencia de freno KLK 2 (rejillas techo)"
-        ],
-        [
-          16000,
-          17180,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E2",
-          "Carenado extremo E2"
+          135,
+          17165,
+          -1223.5,
+          1223.5,
+          "techo-exterior-n-r",
+          "TECHO-N-R",
+          "Techo exterior de las unidades N y R"
         ]
       ],
       "under_items": [
@@ -910,49 +712,13 @@
       ],
       "roof_items": [
         [
-          120,
-          1800,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E1",
-          "Carenado extremo E1"
-        ],
-        [
-          1800,
-          6950,
-          -820,
-          820,
-          "smooth_shroud",
-          "CARE-R1",
-          "Carenado liso superior (sin resistencias)"
-        ],
-        [
-          6950,
-          10350,
-          -900,
-          900,
-          "hvac_600",
-          "71A02",
-          "Equipo compacto HVAC Departamento (central)"
-        ],
-        [
-          10350,
-          15500,
-          -820,
-          820,
-          "smooth_shroud",
-          "CARE-R2",
-          "Carenado liso superior (sin resistencias)"
-        ],
-        [
-          15500,
-          17180,
-          -800,
-          800,
-          "rear_cap",
-          "CAP-E2",
-          "Carenado extremo E2"
+          135,
+          17165,
+          -1223.5,
+          1223.5,
+          "techo-exterior-n-r",
+          "TECHO-N-R",
+          "Techo exterior de las unidades N y R"
         ]
       ],
       "under_items": [

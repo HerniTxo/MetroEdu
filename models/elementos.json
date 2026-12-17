@@ -238,5 +238,26 @@
     "escala": "Proporciones aproximadas"
   },
   {"id": "inversor-individual", "nombre": "Inversor de marcha", "modulo": "inversor.js", "inversor": true, "ubicacion": "Cabina · Pupitre de control", "series": [500, 550, 600], "escala": "Proporciones y recorrido aproximados"},
-  {"id": "alojamiento-inversor", "nombre": "Alojamiento del inversor", "modulo": "inversor.js", "inversor": true, "ubicacion": "Cabina · Pupitre de control", "series": [500, 550, 600], "escala": "Proporciones y recorrido aproximados"}
+  {"id": "alojamiento-inversor", "nombre": "Alojamiento del inversor", "modulo": "inversor.js", "inversor": true, "ubicacion": "Cabina · Pupitre de control", "series": [500, 550, 600], "escala": "Proporciones y recorrido aproximados"},
+  {
+    "id": "llave-de-paso",
+    "nombre": "Llave de paso",
+    "modulo": "llave-de-paso.js",
+    "ubicacion": "Panel neumático",
+    "series": [500, 550, 600],
+    "todosLosCoches": true,
+    "escala": "Geometría estimada a partir de las vistas frontal y en perspectiva del panel neumático",
+    "colorManeta": "#24292d",
+    "anguloManeta": 0
+  },
+  {
+    "id": "panel-neumatico",
+    "nombre": "Panel Neumático",
+    "modulo": "panel-neumatico.js",
+    "panelNeumatico": true,
+    "ubicacion": "Panel neumático",
+    "series": [500, 550, 600],
+    "todosLosCoches": true,
+    "escala": "Geometría estimada a partir de las cinco vistas del panel neumático"
+  }
 ]
