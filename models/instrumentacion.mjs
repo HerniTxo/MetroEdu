@@ -53,17 +53,18 @@ export async function panel(T,ancho,alto,rotulo,{botonera=false}={}){
   return {raiz,pintar};
 }
 
-export async function indicador(T,rotulo,grados){
+export async function indicador(T,rotulo,grados,{centroY=267,longitud=135,radioEje=44}={}){
   const {raiz}=await panel(T,500,500,rotulo);
   const forma=new T.Shape();
-  forma.moveTo(-5,-7).lineTo(-4,106).lineTo(0,135).lineTo(4,106).lineTo(5,-7).closePath();
+  const hombro=longitud-29;
+  forma.moveTo(-5,-7).lineTo(-4,hombro).lineTo(0,longitud).lineTo(4,hombro).lineTo(5,-7).closePath();
   const aguja=componente(raiz,new T.Mesh(new T.ExtrudeGeometry(forma,{depth:2,bevelEnabled:false}),
     new T.MeshBasicMaterial({color:0xf2e8d0})),'aguja');
-  aguja.position.set(0,-17,5);
+  aguja.position.set(0,250-centroY,5);
   aguja.rotation.z=-grados*Math.PI/180;
-  const eje=componente(raiz,new T.Mesh(new T.CylinderGeometry(44,46,12,48),
+  const eje=componente(raiz,new T.Mesh(new T.CylinderGeometry(radioEje,radioEje+2,12,48),
     new T.MeshStandardMaterial({color:0x141414})),'eje');
   eje.rotation.x=Math.PI/2;
-  eje.position.set(0,-17,10);
+  eje.position.set(0,250-centroY,10);
   return raiz;
 }

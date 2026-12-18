@@ -2,21 +2,13 @@
 
 ## Puertas de viajeros
 
-[Modelos](../planos/modelos-puerta.mjs) fija las dos definiciones de tipo. El catálogo conserva tren-puerta-faiveley para 500 y 550 y tren-puerta-ife para 600. Cada instalación conserva su ID, lado, anclaje y variante. El pulsador sigue teniendo un ID de instalación para resolver enlaces existentes. El generador lo integra en la puerta mediante attach. Al buscar una puerta desde ese ID, seguir montaje.puerta. No crear una ficha de biblioteca independiente.
+El catálogo registra un modelo común de puerta de viajeros y un modelo de pulsador con ficha propia. Cada montaje conserva su ID. El generador integra el pulsador en la puerta mediante attach. Para localizar la puerta desde el pulsador se sigue montaje.puerta.
 
-[Puerta](../planos/puerta.mjs) y [salón](../planos/salon.mjs) asignan userData.componente. Mantener las rutas aunque cambie el texto visible o el orden de construcción. hoja-a y hoja-b corresponden a X local negativa y positiva. Ejemplos de rutas son hoja-a/cristal, marco-interior y pulsador/interior/tecla. La representación simple omite detalles y conserva las rutas de los componentes presentes.
+Las hojas A y B corresponden a X local negativa y positiva. La hoja B lleva el pulsador en las dos caras. Las rutas pulsador/interior/tecla y pulsador/exterior/tecla identifican los mandos. El Estudio usa controlarPulsador en la pieza aislada para mover cada tecla desde su posición de reposo.
 
-[indexarComponentes](../motor/componentes.mjs) recibe una sola pieza antes de agrupar. Rechaza rutas repetidas. Crear accionesPuerta por cada instancia aislada y llamar a pulsar(cara, progreso) con interior o exterior y un valor de 0 a 1. La posición se calcula desde el reposo. Cambiar de cara restaura la anterior. Es una aproximación visual. Las geometrías y materiales compartidos permanecen intactos. Descartar el controlador al liberar la pieza.
+La apertura de viajeros saca las hojas 180 mm hacia el exterior antes de desplazarlas 600 mm hacia los lados. El pulsador sigue a la hoja B. El cierre recorre las mismas fases en orden inverso. La animación actualiza las matrices de las instancias y las cajas de selección de las hojas y el pulsador.
 
-En Coche, agrupar conserva ids y componentes por índice de InstancedMesh. Usar identidadImpacto y componenteImpacto de [oclusión](../planos/oclusion.mjs) con la misma intersección. El identificador de instancia de Three.js solo vale durante ese montaje. Las mallas agrupadas sirven para localizar la parte.
-
-## Acciones aisladas e instaladas
-
-En una pieza aislada, crear accionesPuerta una vez con el objeto cerrado. En un tren ya montado usar tren.puertas.get(idMontaje). Ambos ofrecen abrir(fracción), pulsar(cara, fracción) y aplicar({apertura, pulsacion, cara}). Las fracciones están entre 0 y 1. Los campos omitidos conservan su valor. estado devuelve una copia. El consumidor controla la duración, lee el avance actual para interrumpir y solicita el siguiente dibujo.
-
-La apertura es una aproximación visual simétrica. Cada hoja se desplaza según su centro local. El pulsador completo sigue el signo de su posición local. Los marcos son huecos y la envolvente y la banda lateral dejan libre el vano. No modificar el orden de los nodos sin revisar las notas antiguas.
-
-En [trenes](../planos/trenes.mjs), vincularPuerta captura la cadena local antes de agrupar. Un WeakMap relaciona cada malla con su lote e índice. Al variar el estado se recalculan las matrices de esa puerta, se invalidan los límites del lote y se actualizan las cajas de selección de puerta y pulsador en coordenadas mundiales. Esta separación conserva la inversión de coches. No usar la caja del lote como si fuera la de un montaje. Al liberar el tren descartar también las referencias externas a las acciones. La interfaz de prueba está en el Estudio local.
+En el tren, agrupar conserva los ID y los componentes por índice de InstancedMesh. Usar identidadImpacto y componenteImpacto de [oclusión](../planos/oclusion.mjs) con la misma intersección.
 
 ## Otras piezas
 
@@ -26,4 +18,4 @@ Al definir una parte seleccionable, asignar userData.componente único dentro de
 
 ## Pruebas
 
-Con el servidor del Aula activo, node tests/generador.cjs verifica independencia, restauración, recursos y referencias de térmicos. node tests/trenes.cjs comprueba ambas caras laterales en coche y composición, desplazamiento de teclas, reversibilidad y paso libre mediante rayos a dos alturas. node tests/estudio.cjs usa almacenamiento temporal para probar la integración.
+Con el servidor del Aula activo, node tests/generador.cjs verifica independencia, restauración, recursos y referencias de térmicos. node tests/trenes.cjs comprueba ambas caras laterales en coche y composición, selección mediante rayos y posición del pulsador. node tests/estudio.cjs usa almacenamiento temporal para probar la integración.

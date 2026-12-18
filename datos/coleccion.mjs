@@ -8,6 +8,7 @@ const alias={
   'tren-interior-cab_bt':'armario baja tensión',
   'tren-interior-cab_bt-coche':'armario baja tensión',
   'tren-interior-cab_aa':'armario aire acondicionado',
+  'tren-puerta-viajeros':'tren-puerta-faiveley tren-puerta-ife',
   'tren-techo-exterior-m':'carenado pantógrafo resistencias de freno antena ventiladores climatización',
   'tren-techo-exterior-n-r':'carenado ventiladores climatización'
 };
@@ -17,11 +18,11 @@ export function aislable(m,datos){
 }
 function acciones(o,m){
   const lista=[];
-  if(m?.pulsador||m?.armarioModular||o.tapa||o.proteccion)lista.push('Abrir');
-  if(m?.pulsador||m?.hoja||'pulsado' in o||o.teclasActivas)lista.push('Pulsar');
-  if(o.medida||o.presiones||'actual' in o)lista.push('Regular lectura');
+  if(m?.armarioModular||o.tapa||o.proteccion)lista.push('Abrir');
+  if(m?.pulsador||m?.hoja||'pulsado' in o||o.teclasActivas||o.panelEquipo)lista.push('Pulsar');
+  if(o.medida||o.presiones||o.display||'actual' in o)lista.push('Regular lectura');
   if('encendido' in o)lista.push('Encender');
-  if(o.mando||o.selector||o.llave||o.inversor||o.polos||o.colorManeta||o.panelNeumatico)lista.push('Cambiar posición');
+  if('giroFrontal' in o||o.mando||o.selector||o.llave||o.inversor||o.polos||o.colorManeta||o.panelNeumatico)lista.push('Cambiar posición');
   return lista;
 }
 function categoria(o,m){

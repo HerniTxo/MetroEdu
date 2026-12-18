@@ -417,38 +417,72 @@ async function registrarMarcha(){
         });
         return n;
       }
+      const {identidadImpacto}=await import('./planos/oclusion.mjs');
       function probarPuerta(tren,id){
-        const puerta=tren.puertas.get(id),m=cat.montajes.get(id);
-        const tecla=tren.limites.get(m.pulsador);
-        const inicio=tecla.getCenter(new T.Vector3());
         const centro=tren.limites.get(id).getCenter(new T.Vector3());
-        const signo=Math.sign(inicio.x-centro.x);
-        const matriz=new T.Matrix4();
-        let lote,indice;
-        tren.raiz.traverse(n=>{
-          const i=n.userData.ids?.findIndex((valor,j)=>valor===m.pulsador&&n.userData.componentes?.[j]==='pulsador/exterior/tecla');
-          if(i>=0){lote=n;indice=i}
-        });
-        function posicion(){
-          lote.getMatrixAt(indice,matriz);
-          return new T.Vector3().setFromMatrixPosition(matriz).applyMatrix4(lote.matrixWorld);
-        }
-        const antes=posicion();
-        puerta.abrir(.4);
-        puerta.abrir(1);
         const lado=Math.sign(centro.z);
-        for(const y of [1.7,2.4]){
-          const rayo=new T.Raycaster(new T.Vector3(centro.x+.15,y,lado*2),new T.Vector3(0,0,-lado),0,.8);
-          if(rayo.intersectObject(tren.raiz,true).length)throw Error('Paso obstruido en '+id);
+        for(const [z,direccion] of [[1.48,-1],[1.26,1]]){
+          const origen=new T.Vector3(centro.x+.2,1.65,lado*z);
+          const rayo=new T.Raycaster(origen,new T.Vector3(0,0,lado*direccion),0,.22);
+          const hit=rayo.intersectObject(tren.raiz,true)[0];
+          if(!hit||identidadImpacto(hit)!==id)throw Error('Puerta no seleccionable desde z='+z+' en '+id);
         }
-        cerca(tecla.getCenter(new T.Vector3()).x,inicio.x+signo*.6);
-        cerca(posicion().x,antes.x+signo*.6);
-        puerta.pulsar('exterior',1);
-        cerca(Math.abs(posicion().z-antes.z),.004);
-        puerta.abrir(0);
-        puerta.pulsar('exterior',0);
-        cerca(posicion().distanceTo(antes),0);
       }
+      function probarApertura(tren,id){
+        const puerta=tren.puertas.get(id), limites=tren.limites.get(id);
+        const pulsador=tren.limites.get(cat.montajes.get(id).pulsador);
+        const origen=limites.clone(), boton=pulsador.clone();
+        const centro=origen.getCenter(new T.Vector3()), lado=Math.sign(centro.z);
+        const medirSalida=()=>lado>0?limites.min.z-origen.min.z:origen.max.z-limites.max.z;
+        puerta.aplicar(.16);
+        cerca(limites.min.x,origen.min.x);
+        cerca(limites.max.x,origen.max.x);
+        cerca(medirSalida(),.09);
+        puerta.aplicar(.32);
+        cerca(limites.min.x,origen.min.x);
+        cerca(medirSalida(),.18);
+        for(const avance of [.5,.75,1]){
+          puerta.aplicar(avance);
+          cerca(medirSalida(),.18);
+          const caraInterior=lado>0?limites.min.z:-limites.max.z;
+          if(caraInterior<=1.44)throw Error('La hoja invade el costado: '+id);
+        }
+        cerca(limites.min.x,origen.min.x-.6);
+        cerca(limites.max.x,origen.max.x+.6);
+        cerca(Math.abs(pulsador.min.x-boton.min.x),.6);
+        for(const y of [1.65,2.4]){
+          const rayo=new T.Raycaster(new T.Vector3(centro.x,y,lado*2),new T.Vector3(0,0,-lado),0,.8);
+          if(rayo.intersectObject(tren.raiz,true).length)throw Error('Vano obstruido: '+id);
+        }
+        puerta.aplicar(.32);
+        cerca(limites.min.x,origen.min.x);
+        cerca(medirSalida(),.18);
+        puerta.aplicar(0);
+        cerca(limites.min.distanceTo(origen.min),0);
+        cerca(limites.max.distanceTo(origen.max),0);
+        cerca(pulsador.min.distanceTo(boton.min),0);
+      }
+      function probarVentanas(tren,raiz,modelo){
+        const {panes}=modelo.ext_window_bays[0];
+        const [a,b]=panes[0];
+        const rayos=[];
+        for(const lado of [-1,1]){
+          for(const [z,sentido] of [[1.48,-1],[1.27,1]])
+            rayos.push([new T.Vector3((a+b)/2000,2.5,lado*z),new T.Vector3(0,0,lado*sentido),.22]);
+        }
+        if(modelo.is_m){
+          rayos.push([new T.Vector3(0,2.46,0),new T.Vector3(1,0,0),.35]);
+          for(const lado of [-1,1])
+            rayos.push([new T.Vector3(1.495,2.5,lado*1.52),new T.Vector3(0,0,-lado),.3]);
+        }
+        for(const [origen,direccion,alcance] of rayos){
+          const ray=new T.Raycaster(raiz.localToWorld(origen),direccion.transformDirection(raiz.matrixWorld),0,alcance);
+          const impactos=ray.intersectObject(tren.raiz,true);
+          if(!impactos.length||impactos.some(hit=>hit.object.material?.opacity!==.27))
+            throw Error('Vano acristalado sin paso de luz: '+modelo.code+' '+origen.toArray());
+        }
+      }
+      const {default:interiores}=await import('./datos/interiores.mjs');
       for(const u of cat.unidades.values()){
         const tren=montarTren(T,datos,cat,u);
         maxUnidad=Math.max(maxUnidad,contar(tren));
@@ -478,9 +512,13 @@ async function registrarMarcha(){
             if(cabina.dot(izquierda)<=0) throw Error('Acceso de cabina invertido en '+c.id);
           }
           const individual=montarTren(T,datos,cat,u,c.id);
+          probarVentanas(tren,raiz,interiores.cars[c.modelo]);
+          probarVentanas(individual,individual.raiz.children[0],interiores.cars[c.modelo]);
           for(const lado of ['-p1','-p2']){
             probarPuerta(tren,c.id+lado);
             probarPuerta(individual,c.id+lado);
+            probarApertura(tren,c.id+lado);
+            probarApertura(individual,c.id+lado);
           }
           if([...individual.limites.keys()].some(id=>/-eje-\d$/.test(id))) throw Error('Eje seleccionable');
           if([...individual.limites.keys()].some(id=>/-(enganche|fuelle)-e[12]$/.test(id))) throw Error('Unión seleccionable');
@@ -582,17 +620,17 @@ async function registrarMarcha(){
               botones++;
               const puerta=individual.limites.get(m.puerta);
               const s=m.lado==='izquierdo'?1:-1;
-              const x=puerta.getCenter(new T.Vector3()).x+s*(c.serie===600?.1:-.1);
+              const x=puerta.getCenter(new T.Vector3()).x+s*.115;
               const caras=[];
               capas[m.lado].traverse(n=>{
-                if(!n.isInstancedMesh || n.material.color.getHex()!==0x16c963) return;
+                if(!n.isInstancedMesh || !n.userData.componentes) return;
                 n.userData.ids.forEach((valor,i)=>{
-                  if(valor!==id) return;
+                  if(valor!==id || !n.userData.componentes[i]?.endsWith('/tecla')) return;
                   const matrix=new T.Matrix4();
                   n.getMatrixAt(i,matrix);
                   const centro=new T.Vector3().setFromMatrixPosition(matrix);
                   cerca(centro.x,x);
-                  cerca(centro.y,1.75);
+                  cerca(centro.y,2.05);
                   caras.push(s*centro.z);
                 });
               });

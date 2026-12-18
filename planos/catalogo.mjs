@@ -1,4 +1,4 @@
-import {modeloPuerta} from '../planos/modelos-puerta.mjs';
+import {tipoPuertaViajeros} from './modelos-puerta.mjs';
 import {funciones} from './funciones.mjs';
 import {objetoTechoM,partesTechoM} from '../models/techo-m.mjs';
 import {posicionPanelNeumatico} from '../models/bloque-neumatico.mjs';
@@ -114,10 +114,9 @@ export function crearCatalogo(datos, biblioteca) {
 
     modelo.doors_x.forEach((x,i) => {
       for (const signo of [1,-1]) {
-        const {proveedor,tipo}=modeloPuerta(serie);
         const w = g.passenger_door_width/2;
-        instalar('P' + (2*i + (signo === 1 ? 1 : 2)), tipo,
-          'Puerta de viajeros ' + proveedor, 'caja', {
+        instalar('P' + (2*i + (signo === 1 ? 1 : 2)), tipoPuertaViajeros,
+          'Puerta de viajeros', 'caja', {
             posicion:{ x:[x-w,x+w], y:signo*g.half_width, z:[g.floor_height_z,g.window_top_z] },
             lado:signo === 1 ? 'izquierdo' : 'derecho', fuente:base + '/doors_x/' + i,
             estado:'Contorno SVG', detalle:'Altura nominal de paso ' + g.passenger_door_height + ' mm'

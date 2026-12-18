@@ -206,6 +206,15 @@ async function iniciar() {
       );
       panel.append(controles);
     }
+    const puertaViajeros=m.pulsador?m.id:m.hoja?m.puerta:null;
+    if(escenaTren && puertaViajeros){
+      const abierta=escenaTren.puertaAbierta(puertaViajeros);
+      const control=boton(abierta?'Cerrar puerta':'Abrir puerta',()=>{
+        const estado=escenaTren.alternarPuerta(puertaViajeros);
+        control.textContent=estado?'Cerrar puerta':'Abrir puerta';
+      });
+      panel.append(control);
+    }
     if(escenaTren && m.armarioModular && !completa){
       const abierto=armariosAbiertos.has(m.id);
       const puerta=boton(abierto?'Cerrar armario':'Abrir armario',()=>{

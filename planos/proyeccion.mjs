@@ -72,7 +72,7 @@ export function proyectar(svg, vista, coche, catalogo) {
     const m=catalogo.montajes.get(id);
     if(!m.hoja || !vista.endsWith(m.lado)) continue;
     const x=derecho?coche.longitud-m.posicion.x:m.posicion.x;
-    area(m,'details',[x-80,-m.exterior.z-80,160,160]);
+    area(m,'details',[x-80,-m.posicion.z-80,160,160]);
   }
   svg.append(...zonas.map(z=>z.node));
   return zonas;

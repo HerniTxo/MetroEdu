@@ -1,7 +1,7 @@
 import {identificarPivotes} from '../motor/componentes.mjs';
 import {girarPuertaArmario} from '../planos/armario.mjs';
 import {referencias} from './referencias.mjs';
-import {accionesPuerta} from '../planos/modelos-puerta.mjs';
+import {controlarPulsador} from '../planos/modelos-puerta.mjs';
 import {probar,cerrarPrueba} from './prueba.mjs';
 import {prepararOclusion,componenteImpacto} from '../planos/oclusion.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
@@ -21,13 +21,13 @@ const cam=new T.OrthographicCamera();
 const scene=new T.Scene();
 iluminarPieza(T,scene);
 let tren,oclusion,sesion;
-let capas,puerta,instalada,root,renderer,cleanup,box,center,radius,axis,pantografo;
+let capas,pulsador,root,renderer,cleanup,box,center,radius,axis,pantografo;
 const nodes=new Map();
 const tapiceria=new Set();
 export let indice;
 export let view;
 export function reset(){
-  view={seleccion:'',foco:null,capasOcultas:[],yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,accion:'pulsar',apertura:0,pulsacion:0,hidden:[],ghost:[],solo:''};
+  view={seleccion:'',foco:null,capasOcultas:[],yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,pulsacion:0,hidden:[],ghost:[],solo:''};
 }
 export function dispose(){
   locator.hidden=true;
@@ -45,7 +45,7 @@ export function dispose(){
   nodes.clear();
   tapiceria.clear();
   indice=referencias(nodes,null);
-  instalada=puerta=root=axis=box=pantografo=null;
+  pulsador=root=axis=box=pantografo=null;
   image.replaceChildren();
 }
 export async function build(item,mode,data,cat){
@@ -78,7 +78,6 @@ export async function build(item,mode,data,cat){
     oclusion=prepararOclusion(T,train,cat);
     capas=train.capas;
     root=train.raiz;
-    instalada=train.puertas.get(item.id);
     axis=train.puertasArmario.get(item.id);
     cleanup=train.liberar;
   }else{
@@ -114,7 +113,7 @@ export async function build(item,mode,data,cat){
     if(!node.userData.integrado&&(node.isMesh || node.name)){
       nodes.set(path,node);
       node.userData.estudio=path;
-      const label=node.userData.id===item.pulsador&&item.pulsador?'Pulsador de apertura':
+      const label=node.userData.id===item.pulsador&&item.pulsador?'Pulsador de puerta':
         node.name||node.userData.componente?.replaceAll('/',' ');
       options.push([path,(label||node.geometry.type.replace('Geometry',''))+' · '+path]);
     }else if(mode==='3D'&&node.userData.integrado&&node.parent?.userData.estudio){
@@ -125,7 +124,7 @@ export async function build(item,mode,data,cat){
   }
   register(root,'1');
   indice=referencias(nodes,mode);
-  if((item.pulsador||item.hoja)&&mode!=='Coche')puerta=accionesPuerta(root);
+  if((item.pulsador||item.hoja)&&mode!=='Coche')pulsador=controlarPulsador(root);
   if(mode!=='Coche')axis=root.getObjectByName('puerta-armario')||root.getObjectByName('metacrilato');
   reset();
   if(mode==='Coche') view.yaw=item.lado==='derecho'?Math.PI:0;
@@ -165,14 +164,13 @@ export function panelEncuadrado(m) {
     Math.cos(view.yaw-lado-vistaPanelNeumatico.yaw)>.99999&&Math.abs(view.pitch-vistaPanelNeumatico.pitch)<.005&&
     Math.abs(view.x)<.001&&Math.abs(view.y)<.001;
 }
-export function movement(){return pantografo?'pantografo':puerta||instalada?'pulsador':axis?.name}
+export function movement(){return pantografo?'pantografo':pulsador?'pulsador':axis?.name}
 const original=new WeakMap();
-export function draw(selected,cara){
+export function draw(selected,cara,pulsacion=view?.pulsacion){
   if(!view)return;
   const {zoom,x,y,yaw,pitch,time}=view;
   if(!root||!renderer)return;
-  const control=puerta||instalada;
-  control?.aplicar({cara,apertura:view.apertura/100,pulsacion:view.pulsacion/100});
+  pulsador?.(cara,pulsacion/100);
   pantografo?.(time/100);
   if(axis){
     if(axis.name==='metacrilato')axis.rotation.x=-1.89*time/100;

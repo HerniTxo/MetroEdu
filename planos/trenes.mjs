@@ -1,4 +1,4 @@
-import {accionesPuerta,plataCarroceria as plata} from './modelos-puerta.mjs';
+import {controlarApertura,plataCarroceria as plata,colorInteriorPuerta} from './modelos-puerta.mjs';
 import { crearGenerador } from './generador.mjs';
 import { crearMarcas3D, marcasDeCoche } from './marcas.mjs';
 import { revestirPMR } from './senal-pmr.mjs';
@@ -6,7 +6,11 @@ import interiores from '../datos/interiores.mjs';
 import {movimientoPantografo} from '../models/pantografo-captacion.mjs';
 import {negroCarroceria as negro, franjaLateral} from '../models/librea-tren.mjs';
 
-const naranja=0xea580c, vidrio=0x344354;
+import {crearVentana} from '../models/ventana.mjs';
+import {ventanaPuertaCabina} from './puerta.mjs';
+
+const naranja=0xea580c;
+const parabrisas={abajo:1810,arriba:3110,semiancho:990};
 const lados=[-1,1];
 const inicioCurvaFrontal=3350, alturaTecho=3550, avanceCurva=130;
 const pendienteFrontal=390/1690;
@@ -34,17 +38,45 @@ function normalFrontal(z) {
   return [-coseno/modulo,ny/modulo,0];
 }
 
-function tramosLaterales(modelo,semiancho,inicio,fin){
+function tramosSinHuecos(huecos,inicio,fin){
   const tramos=[];
-  for(const x of [...modelo.doors_x].sort((a,b)=>a-b)){
-    tramos.push([inicio,x-semiancho]);
-    inicio=x+semiancho;
+  for(const [a,b] of huecos){
+    if(a>=fin)break;
+    if(a>inicio)tramos.push([inicio,a]);
+    inicio=Math.max(inicio,b);
   }
-  tramos.push([inicio,fin]);
+  if(inicio<fin)tramos.push([inicio,fin]);
   return tramos;
 }
 
-function envolvente(T,modelo,g,capa) {
+function huecosLaterales(modelo,semiancho){
+  const puertas=modelo.doors_x.map(x=>({x:[x-semiancho,x+semiancho],abajo:1050,arriba:3100}));
+  const ventanas=interiores.cars[modelo.code].ext_window_bays.flatMap(
+    tramo=>tramo.panes.map(x=>({x,abajo:1960,arriba:3040})));
+  return lados.map(s=>{
+    const huecos=[...puertas,...ventanas];
+    if(modelo.is_m){
+      const {centroX,centroY,ancho,alto}=ventanaPuertaCabina;
+      const mitad=s>0?ancho/2:375;
+      huecos.push({x:[centroX-mitad,centroX+mitad],abajo:centroY-alto/2,arriba:centroY+alto/2});
+    }
+    return huecos.sort((a,b)=>a.x[0]-b.x[0]);
+  });
+}
+
+function tramosLaterales(huecos,abajo,arriba,inicio,fin){
+  return tramosSinHuecos(huecos.filter(h=>abajo>=h.abajo&&arriba<=h.arriba).map(h=>h.x),inicio,fin);
+}
+
+// Las franjas y el revestimiento son superficies. El recorte de los vanos
+// no añade caras laterales ocultas a cada fragmento del panel.
+function panelLateral({T,caja,forma},color,a,b,abajo,arriba,z,sentido){
+  const panel=caja(color,(a+b)/2,(abajo+arriba)/2,z,b-a,arriba-abajo,1);
+  panel.geometry=forma('panel-lateral-plano',()=>new T.PlaneGeometry());
+  if(sentido<0)panel.rotation.y=Math.PI;
+}
+
+function envolvente(T,modelo,g,capa,huecos) {
   const paso=interiores.interior_envelope.gangway_clear_width/2;
   const dintel=3050;
   const niveles=g.cross_section_half_profile_yz.filter(([y])=>y>0);
@@ -58,7 +90,17 @@ function envolvente(T,modelo,g,capa) {
       niveles.push([y0+(y1-y0)*(z-z0)/(z1-z0),z]);
     }
   }
+  const cortes=new Set(huecos.flatMap(lado=>lado.flatMap(({abajo,arriba})=>[abajo,arriba])));
+  if(modelo.is_m)for(const y of [parabrisas.abajo,parabrisas.arriba])cortes.add(y);
   niveles.sort((a,b)=>a[1]-b[1]);
+  for(const y of cortes){
+    const i=niveles.findIndex(([,z])=>z>=y);
+    const [x2,y2]=niveles[i];
+    if(y2!==y){
+      const [x1,y1]=niveles[i-1];
+      niveles.splice(i,0,[x1+(x2-x1)*(y-y1)/(y2-y1),y]);
+    }
+  }
   const geo=new T.BufferGeometry(), vertices=[];
   const normalesFrontal=[];
   const borde=niveles.map(([y,z])=>{
@@ -88,11 +130,17 @@ function envolvente(T,modelo,g,capa) {
           cara(a,aNegro,dNegro,d,0,parte,suavizar);
           cara(bNegro,b,c,cNegro,0,parte,suavizar);
         }
-        cara(aNegro,bNegro,cNegro,dNegro,2,parte,suavizar);
+        const hueco=a[1]>=parabrisas.abajo&&d[1]<=parabrisas.arriba;
+        if(hueco){
+          const punto=(v,z)=>[v[0],v[1],z];
+          const w=parabrisas.semiancho;
+          cara(aNegro,punto(a,-w),punto(d,-w),dNegro,2,parte,suavizar);
+          cara(punto(b,w),bNegro,cNegro,punto(c,w),2,parte,suavizar);
+        }else cara(aNegro,bNegro,cNegro,dNegro,2,parte,suavizar);
         continue;
       }
       if((j===1||j===3)&&!base&&niveles[i][1]<=g.window_top_z){
-        const tramos=tramosLaterales(modelo,g.passenger_door_width/2,0,modelo.length);
+        const tramos=tramosLaterales(huecos[j===1?1:0],abajo[j][1],arriba[j][1],0,modelo.length);
         for(const [x,y] of tramos){
           const punto=(fila,t)=>[t===0?fila[1][0]:t,fila[j][1],fila[j][2]];
           const [a,b]=j===1?[x,y]:[y,x];
@@ -120,12 +168,16 @@ function envolvente(T,modelo,g,capa) {
   return geo;
 }
 
-function cabina({T,caja,cilindro,barra,simple,material,raiz},serie,motor,lateral) {
+function cabina(ctx,serie,motor,lateral) {
+  const {T,caja,cilindro,barra,simple,material,raiz}=ctx;
   const ang=-Math.atan(pendienteFrontal);
   function frente(color,z,y,w,h,prof=12) {
     caja(color,proa(z)-prof/2-3,z,y,prof,h,w).rotation.z=ang;
   }
-  frente(vidrio,2460,0,1980,1300,32);
+  const {abajo,arriba,semiancho}=parabrisas;
+  const y=(abajo+arriba)/2;
+  const luna=crearVentana(ctx,proa(y),y,0,2*semiancho,Math.hypot(arriba-abajo,proa(arriba)-proa(abajo)));
+  luna.rotation.set(0,Math.PI/2,ang,'ZYX');
   if (serie===600) frente(0xff9a22,3255,0,1640,170,34);
   else {
     frente(0x596956,3255,-670,380,170,34);
@@ -137,7 +189,7 @@ function cabina({T,caja,cilindro,barra,simple,material,raiz},serie,motor,lateral
     lateral(s).caja(negro,830,2520,s*1410,180,880,34);
     lateral(s).caja(negro,810,1510,s*1404,60,660,23);
   }
-  lateral(-1).caja(vidrio,1495,2500,-1406,750,1200,9);
+  crearVentana(lateral(-1),1495,2500,-1400,750,1200);
   caja(negro,1495,925,1370,670,170,80);
   frente(naranja,1112,0,220,75,32);
   const aro=motor.forma('marca-frontal',()=>new T.TorusGeometry(.126,.01225,6,28));
@@ -153,6 +205,39 @@ function cabina({T,caja,cilindro,barra,simple,material,raiz},serie,motor,lateral
   }
 }
 
+function revestirCostado(ctx,modelo,vanos,s){
+  const {T,forma,material,raiz,g}=ctx;
+  const {floor_z:piso,interior_wall_half_width_y:pared}=interiores.interior_envelope;
+  const inicio=modelo.is_m?proa(3350):0;
+  const cortes=[piso,1900,1960,3040,3100,3350];
+  for(let i=1;i<cortes.length;i++){
+    const abajo=cortes[i-1], arriba=cortes[i];
+    for(const [izq,der] of tramosLaterales(vanos,abajo,arriba,inicio,modelo.length))
+      panelLateral(ctx,colorInteriorPuerta,izq,der,abajo,arriba,s*pared,-s);
+  }
+  const cantos=forma('cantos-vanos-'+modelo.code+s,()=>{
+    const vertices=[];
+    function cara(a,b){
+      const ext=p=>[...p,s*g.half_width];
+      const int=p=>[...p,s*pared];
+      const puntos=s<0?[ext(a),ext(b),int(b),int(a)]:[ext(b),ext(a),int(a),int(b)];
+      for(const punto of [puntos[0],puntos[1],puntos[2],puntos[0],puntos[2],puntos[3]])
+        vertices.push(...punto.map(valor=>valor/1000));
+    }
+    for(const {x:[izq,der],abajo,arriba} of vanos){
+      cara([izq,abajo],[izq,arriba]);
+      cara([der,arriba],[der,abajo]);
+      cara([izq,arriba],[der,arriba]);
+      if(abajo>piso)cara([der,abajo],[izq,abajo]);
+    }
+    const geometria=new T.BufferGeometry();
+    geometria.setAttribute('position',new T.Float32BufferAttribute(vertices,3));
+    geometria.computeVertexNormals();
+    return geometria;
+  });
+  raiz.add(new T.Mesh(cantos,material(plata)));
+}
+
 function revestir(motor,capas,modelo) {
   const g=interiores.interior_envelope, l=modelo.length;
   const piso=g.floor_z, pared=g.interior_wall_half_width_y;
@@ -164,10 +249,14 @@ function revestir(motor,capas,modelo) {
   for(const s of lados) caja(0xa6afb5,l/2,piso-8,s*(pared+45),l,16,90);
   if(modelo.is_m){
     // Revestimiento aproximado que sigue el quiebro del frontal.
-    for(const [a,b,color] of [[1050,1200,plata],[1200,1800,plata],[1800,3100,vidrio],[3100,3350,plata]]){
+    const {abajo,arriba,semiancho}=parabrisas;
+    for(const [a,b] of [[1050,1200],[1200,1800],[1800,abajo],[abajo,arriba],[arriba,3350]]){
       const dx=proa(b)-proa(a);
-      frontal(color,(proa(a)+proa(b))/2+35,(a+b)/2,0,45,Math.hypot(dx,b-a),2*pared)
-        .rotation.z=-Math.atan2(dx,b-a);
+      const tramos=a===abajo?[[-pared,-semiancho],[semiancho,pared]]:[[-pared,pared]];
+      for(const [izq,der] of tramos){
+        frontal(plata,(proa(a)+proa(b))/2+35,(a+b)/2,(izq+der)/2,45,Math.hypot(dx,b-a),der-izq)
+          .rotation.z=-Math.atan2(dx,b-a);
+      }
     }
   }
   const techo=motor.primitivas(capas.techo);
@@ -177,31 +266,7 @@ function revestir(motor,capas,modelo) {
   for(const s of lados){
     const muro=motor.primitivas(s>0?capas.izquierdo:capas.derecho);
     const a=modelo.is_m?proa(3350):0;
-    const huecos=[...modelo.doors_x].sort((x,y)=>x-y);
-    const semiancho=600;
-    let inicio=a;
-    for(const x of huecos){
-      const fin=x-semiancho;
-      muro.caja(0xe7e6df,(inicio+fin)/2,(3350+piso)/2,s*(pared+35),fin-inicio,3350-piso,70);
-      muro.caja(0xe7e6df,x,(3350+3100)/2,s*(pared+35),2*semiancho,3350-3100,70);
-      inicio=x+semiancho;
-    }
-    muro.caja(0xe7e6df,(inicio+l)/2,(3350+piso)/2,s*(pared+35),l-inicio,3350-piso,70);
     muro.caja(0x374855,(a+l)/2,piso+55,s*(pared-5),l-a,110,10);
-    if(modelo.is_m){
-      if(s>0){
-        muro.caja(negro,1495,2075,pared-8,770,2050,18);
-        muro.caja(plata,1495,2065,pared-20,750,2020,10);
-      }
-      muro.caja(vidrio,1495,2500,s*(pared-30),s>0?590:750,1080,12);
-    }
-    for(const tramo of interiores.cars[modelo.code].ext_window_bays){
-      for(const [x,y] of tramo.panes){
-        muro.caja(negro,(x+y)/2,2500,s*(pared-6),y-x+48,1128,14);
-        muro.caja(0x587282,(x+y)/2,2500,s*(pared-15),y-x,1080,8);
-      }
-    }
-
   }
   for(const x of modelo.is_m?[l-30]:[30,l-30]){
     const muro=x===30?frontal:caja;
@@ -237,8 +302,9 @@ function montarUniones({caja,cilindro,g,simple},modelo) {
 function carroceria(motor,raiz,modelo,serie,capas,techo) {
   const ctx=motor.primitivas(raiz);
   const {T,caja,material,g}=ctx, l=modelo.length;
+  const huecos=huecosLaterales(modelo,g.passenger_door_width/2);
   for(const [parte,grupo] of Object.entries(capas??{'sin-techo':raiz,techo})){
-    const geo=motor.forma('caja-'+modelo.car_type+parte,()=>envolvente(T,modelo,g,parte));
+    const geo=motor.forma('caja-'+modelo.code+parte,()=>envolvente(T,modelo,g,parte,huecos));
     grupo.add(new T.Mesh(geo,[material(plata),material(naranja),material(negro)]));
   }
   if(capas) revestir(motor,capas,modelo);
@@ -246,13 +312,19 @@ function carroceria(motor,raiz,modelo,serie,capas,techo) {
   const lateral=s=>capas?motor.primitivas(s>0?capas.izquierdo:capas.derecho):ctx;
   const inicio=modelo.is_m?920:100;
   for (const s of lados) {
-    const {caja,raiz}=lateral(s);
+    const contexto=lateral(s);
+    const {caja,raiz}=contexto;
+    revestirCostado(contexto,modelo,huecos[s>0?1:0],s);
     const {desde,hasta}=franjaLateral;
-    for(const [a,b] of tramosLaterales(modelo,g.passenger_door_width/2,inicio,l-100))
-      caja(negro,(a+b)/2,(desde+hasta)/2,s*1400,b-a,hasta-desde,4);
+    const cortes=[desde,1960,3040,hasta];
+    for(let i=1;i<cortes.length;i++){
+      const abajo=cortes[i-1], arriba=cortes[i];
+      for(const [a,b] of tramosLaterales(huecos[s>0?1:0],abajo,arriba,inicio,l-100))
+        panelLateral(contexto,negro,a,b,abajo,arriba,s*1402,s);
+    }
     for(const tramo of interiores.cars[modelo.code].ext_window_bays) {
       for(const [a,b] of tramo.panes)
-        caja(vidrio,(a+b)/2,2500,s*1407,b-a,1080,12);
+        crearVentana(contexto,(a+b)/2,2500,s*1400,b-a,1080);
       if(tramo.opaque) {
         const [a,b]=tramo.opaque;
         caja(0x111418,(a+b)/2,2500,s*1407,b-a,1080,12);
@@ -271,9 +343,6 @@ function carroceria(motor,raiz,modelo,serie,capas,techo) {
   if (modelo.is_m) cabina(capas?motor.primitivas(capas.frontal):ctx,serie,motor,lateral);
 }
 
-// Agrupar geometrías repetidas sin perder el origen de cada impacto del ratón.
-// Las matrices del lote están en coordenadas del coche. Los nodos originales
-// conservan su transformación local aunque ya no se dibujen por separado.
 function vincularPuerta(T,grupo,indices,limites,m){
   const piezas=[];
   grupo.traverse(mesh=>{
@@ -283,7 +352,7 @@ function vincularPuerta(T,grupo,indices,limites,m){
     piezas.push({mesh,cadena,boton:cadena.some(n=>n.userData.id===m.pulsador)});
   });
   const matriz=new T.Matrix4(), caja=new T.Box3();
-  return accionesPuerta(grupo,()=>{
+  return controlarApertura(grupo,()=>{
     grupo.parent.updateWorldMatrix(true,false);
     const total=limites.get(m.id).makeEmpty(), boton=limites.get(m.pulsador).makeEmpty();
     for(const pieza of piezas){
@@ -308,6 +377,9 @@ function vincularPuerta(T,grupo,indices,limites,m){
   });
 }
 
+// Agrupar geometrías repetidas sin perder el origen de cada impacto del ratón.
+// Las matrices del lote están en coordenadas del coche. Los nodos originales
+// conservan su transformación local aunque ya no se dibujen por separado.
 function agrupar(T,raiz,indices) {
   const lotes=new Map();
   raiz.updateMatrixWorld(true);
@@ -343,8 +415,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
   const capas=aislado?{base:new T.Group(),techo:new T.Group(),izquierdo:new T.Group(),derecho:new T.Group(),
     frontal:new T.Group(),cabina:new T.Group()}:null;
   const porId=new Map(), puertasArmario=new Map();
-  const puertas=new Map(),indices=new WeakMap();
-  const pantografos=new Map();
+  const pantografos=new Map(), puertas=new Map(), indices=new WeakMap();
   const techos=[];
   for (const p of unidad.coches) {
     if (aislado && aislado!==p.id) continue;
@@ -375,7 +446,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
       const parte=m.zona==='cubierta'?'techo':m.zona==='caja'?m.lado:'base';
       const soporte=parte==='techo'?techo:capas?.[parte]??coche;
       soporte.add(grupo);
-      if(m.pulsador)puertas.set(id,vincularPuerta(T,grupo,indices,limites,m));
+      if(m.pulsador)puertas.set(id,{aplicar:vincularPuerta(T,grupo,indices,limites,m),progreso:0,abierta:false});
       grupo.traverse(n=>{
         const {id,objeto,parteCubierta}=n.userData;
         if(objeto&&(capas||parteCubierta)) porId.set(id,soporte);

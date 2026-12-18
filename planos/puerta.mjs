@@ -1,10 +1,11 @@
 // Geometría local en milímetros. Los detalles sin cota son aproximados.
-import {plataCarroceria as claro} from './modelos-puerta.mjs';
+import {plataCarroceria as claro, colorInteriorPuerta, caraExteriorPuerta} from './modelos-puerta.mjs';
 import {negroCarroceria as negro, franjaLateral} from '../models/librea-tren.mjs';
 const acero=0x667380, oscuro=0x303b46;
-const vidrio=0x2c4050, naranja=0xea580c;
+const naranja=0xf02c20;
 const lados=[-1,1];
 
+import {crearVentana} from '../models/ventana.mjs';
 import interiores from '../datos/interiores.mjs';
 
 function mapaFranja(T){
@@ -19,7 +20,10 @@ function mapaFranja(T){
   return mapa;
 }
 
-export function puerta({T,forma,caja,material,a,m,simple,g}) {
+export const ventanaPuertaCabina={ancho:570,alto:1200,centroX:1495,centroY:2500};
+
+function cabina(ctx) {
+  const {T,forma,caja,material,a,simple}=ctx;
   const {largo:l,alto:h}=a;
   function identificar(mesh,id,nombre){
     mesh.userData.componente=id;
@@ -41,55 +45,68 @@ export function puerta({T,forma,caja,material,a,m,simple,g}) {
     mesh.material=material(claro,'librea-puerta',()=>mapaFranja(T));
     return mesh;
   }
-  const cabina=m.codigo==='cabina';
-  // Mantener un solo nodo por marco para conservar las referencias de revisión.
-  function marco(mesh){
-    if(cabina)return mesh;
-    mesh.geometry=forma('marco-hueco',()=>{
-      const borde=new T.Shape();
-      borde.moveTo(-.5,-.5).lineTo(.5,-.5).lineTo(.5,.5).lineTo(-.5,.5).closePath();
-      const hueco=new T.Path();
-      hueco.moveTo(-.485,-.49).lineTo(-.485,.49).lineTo(.485,.49).lineTo(.485,-.49).closePath();
-      borde.holes.push(hueco);
-      return new T.ExtrudeGeometry(borde,{depth:1,bevelEnabled:false}).translate(0,0,-.5);
-    });
-    return mesh;
+  const {ancho,alto,centroY}=ventanaPuertaCabina;
+  const w=l-10, y=centroY-a.origen[2];
+  const abajo=y-alto/2, arriba=y+alto/2;
+  for(const [x,b,t,anchoPanel,nombre] of [
+    [0,-h/2+5,abajo,w,'cabina'],
+    [0,arriba,h/2-5,w,'cabina/dintel'],
+    [-(w+ancho)/4,abajo,arriba,(w-ancho)/2,'cabina/jamba-e1'],
+    [(w+ancho)/4,abajo,arriba,(w-ancho)/2,'cabina/jamba-e2']
+  ]){
+    const centro=(b+t)/2;
+    identificar(pintarFranja(caja(claro,x,centro,28,anchoPanel,t-b,46),centro,t-b),nombre,nombre);
   }
-  if(!cabina&&!simple){
-    const z=interiores.interior_envelope.interior_wall_half_width_y-g.half_width;
-    identificar(marco(caja(negro,0,0,z-8,1240,2050,18)),'marco-interior','marco interior');
-    for(const lado of lados){
-      const nombre=lado<0?'hoja-a':'hoja-b';
-      identificar(caja(claro,lado*300,-10,z-20,588,2020,10),nombre+'/cara-interior',nombre+' · cara interior');
-      identificar(caja(0x344354,lado*300,425,z-30,440,1000,12),nombre+'/luna-interior',nombre+' · luna interior');
+  identificar(crearVentana(ctx,0,y,28,ancho,alto),'cabina/cristal','cabina · cristal');
+  if (!simple) {
+    identificar(caja(acero,0,-h/2+34,53,w-26,42,6),'cabina/perfil-inferior','cabina · perfil inferior');
+    const yPerfil=h/2-19;
+    const superior=pintarFranja(caja(claro,0,yPerfil,54,w-22,19,7),yPerfil,19,true);
+    identificar(superior,'cabina/perfil-superior','cabina · perfil superior');
+    for (const extremo of lados){
+      const lateral=pintarFranja(caja(claro,extremo*(w/2-10),0,53,6,h-12,5),0,h-12,true);
+      identificar(lateral,'cabina/perfil-lateral'+extremo,'cabina · perfil lateral'+extremo);
     }
+    identificar(caja(oscuro,255,-430,72,32,175,45),'cabina/maneta','cabina · maneta');
   }
-  // El marco exterior tapa el canto del hueco cerca del plano de las hojas.
-  identificar(marco(caja(negro,0,0,39,l,h,16)),'marco','marco');
-  for (const s of cabina ? [0] : lados) {
-    const x=s*l/4, w=cabina ? l:l/2;
-    const ventana=cabina ? 570:425, alto=cabina ? 1200:1070;
-    const cx=cabina ? 0:s*302.5, cy=cabina ? 365:410;
-    const hoja=pintarFranja(caja(claro,x,0,28,w-10,h-10,46),0,h-10);
-    hoja.name=cabina ? 'cabina' : s<0 ? 'hoja-a':'hoja-b';
-    hoja.userData.componente=hoja.name;
-    identificar(caja(negro,cx,cy,53,ventana+18,alto+18,10),hoja.name+'/junta',hoja.name+' · junta');
-    identificar(caja(vidrio,cx,cy,59,ventana,alto,6),hoja.name+'/cristal',hoja.name+' · cristal');
-    if (!cabina) identificar(caja(naranja,s*37.5,425,54,55,1200,8),hoja.name+'/banda',hoja.name+' · banda');
-    if(s<0) identificar(caja(negro,-1,0,43,16,h-10,12),hoja.name+'/junta-central',hoja.name+' · junta central');
-    if (!simple) {
-      identificar(caja(acero,x,-h/2+34,53,w-26,42,6),hoja.name+'/perfil-inferior',hoja.name+' · perfil inferior');
-      const yPerfil=h/2-19;
-      const superior=pintarFranja(caja(claro,x,yPerfil,54,w-22,19,7),yPerfil,19,true);
-      identificar(superior,hoja.name+'/perfil-superior',hoja.name+' · perfil superior');
-      identificar(caja(negro,cx,cy,-5,ventana+18,alto+18,8),hoja.name+'/junta-interior',hoja.name+' · junta interior');
-      identificar(caja(vidrio,cx,cy,-11,ventana,alto,6),hoja.name+'/cristal-interior',hoja.name+' · cristal interior');
-      identificar(caja(claro,x,0,-3,w-10,h-10,2),hoja.name+'/panel-interior',hoja.name+' · panel interior');
-      for (const extremo of lados){
-        const lateral=pintarFranja(caja(claro,x+extremo*(w/2-10),0,53,6,h-12,5),0,h-12,true);
-        identificar(lateral,hoja.name+'/perfil-lateral'+extremo,hoja.name+' · perfil lateral'+extremo);
-      }
-      if (cabina) identificar(caja(oscuro,255,-430,72,32,175,45),hoja.name+'/maneta',hoja.name+' · maneta');
+}
+
+export function puerta(ctx){
+  if(ctx.m.codigo==='cabina')return cabina(ctx);
+  const {a,caja,g}=ctx;
+  const {desde,hasta}=franjaLateral;
+  const origen=a.origen[2];
+  const exterior=caraExteriorPuerta;
+  const interior=interiores.interior_envelope.interior_wall_half_width_y-g.half_width;
+  const borde=a.largo/2-3;
+  const inferior=origen-a.alto/2+4, superior=origen+a.alto/2;
+  // El GLB sitúa el cristal en la mitad superior. Ajustar el hueco a
+  // la franja del Aula deja el cristal más bajo que el de las ventanas del coche.
+  const cristalAbajo=1990, cristalArriba=2980;
+  const cristalCerca=96, cristalLejos=borde-45;
+  for(const s of lados){
+    const hoja=s<0?'hoja-a':'hoja-b';
+    function tramo(nombre,color,l,r,b,t,z1,z2){
+      const mesh=caja(color,s*(l+r)/2,(b+t)/2-origen,(z1+z2)/2,r-l,t-b,z2-z1);
+      mesh.name=hoja+' · '+nombre;
+      mesh.userData.componente=hoja+'/'+nombre;
+      return mesh;
     }
+    function panel(nombre,l,r,b,t){
+      tramo(nombre,claro,l,r,b,t,interior,exterior);
+      tramo(nombre+'-interior',colorInteriorPuerta,l,r,b,t,interior-1,interior);
+      const abajo=Math.max(b,desde), arriba=Math.min(t,hasta);
+      if(arriba>abajo) tramo(nombre+'-franja',negro,l,r,abajo,arriba,exterior,exterior+.6);
+    }
+    panel('panel-inferior',5,borde,inferior,cristalAbajo);
+    panel('panel-superior',5,borde,cristalArriba,superior);
+    panel('montante-central',5,cristalCerca,cristalAbajo,cristalArriba);
+    panel('montante-lateral',cristalLejos,borde,cristalAbajo,cristalArriba);
+    tramo('junta-central',negro,0,5,inferior,superior,interior,exterior);
+    const luna=crearVentana(ctx,s*(cristalCerca+cristalLejos)/2,(cristalAbajo+cristalArriba)/2-origen,
+      (interior+exterior)/2,cristalLejos-cristalCerca,cristalArriba-cristalAbajo);
+    luna.userData.componente=hoja+'/cristal';
+    tramo('banda-exterior',naranja,12,86,desde,hasta,exterior+.6,exterior+1.6);
+    tramo('banda-interior',naranja,12,86,cristalAbajo,superior,interior-2,interior-1);
   }
 }

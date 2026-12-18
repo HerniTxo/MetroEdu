@@ -77,7 +77,7 @@ $('installation').onchange=async()=>{
   if(!await openItem(objects.get($('installation').value)))$('installation').value=item.id;
 };
 function frameKey(){
-  if(item.pulsador)return item.objeto+'.'+$('side').value;
+  if(item.pulsador||item.hoja)return item.objeto+'.'+$('side').value;
   return item.id;
 }
 function orientation(){
@@ -85,9 +85,8 @@ function orientation(){
 }
 function restoreFrame(){
   viewer.reset();
-  viewer.view.accion=$('action').value;
   const saved=frames[frameKey()];
-  const inside=item.pulsador&&$('side').value==='interior';
+  const inside=(item.pulsador||item.hoja)&&$('side').value==='interior';
   const panel=panelDelBloque(item,cat);
   const techo=item.objeto===objetoTechoNR||item.objeto===objetoTechoM;
   const angle=panel?vistaPanelNeumatico.yaw:saved?.yaw??item.encuadre?.yaw??(techo?.22:inside?Math.PI:0);
@@ -98,10 +97,8 @@ function restoreFrame(){
 }
 $('side').onchange=()=>{
   stop();
-  const {apertura,pulsacion,time:progreso}=viewer.view;
+  viewer.draw('', $('side').value==='interior'?'exterior':'interior',0);
   restoreFrame();
-  Object.assign(viewer.view,{apertura,pulsacion});
-  time(progreso);
 };
 async function saveFrame(remove){
   if(!servidor||!editing)return;
@@ -109,7 +106,7 @@ async function saveFrame(remove){
   const {yaw,pitch,zoom,x,y}=viewer.view;
   const angle=yaw-orientation();
   const vista=remove?null:{yaw:Math.atan2(Math.sin(angle),Math.cos(angle)),pitch,zoom,x,y};
-  if(item.pulsador&&vista&&(Math.cos(angle)<0)!==($('side').value==='interior')){
+  if((item.pulsador||item.hoja)&&vista&&(Math.cos(angle)<0)!==($('side').value==='interior')){
     return status('Elige la cara que estás viendo antes de guardar.');
   }
   try{
@@ -228,18 +225,7 @@ $('openCar').onclick=()=>{
   if(inicio)openItem(inicio,'Coche',null,null,false);
 };
 $('category').onchange=$('source').onchange=$('car').onchange=$('search').oninput=list;
-const maniobra=movimiento(),pulso=movimiento();
-let abierto=false;
-$('toggleDoor').onclick=()=>{
-  const inicio=viewer.view.apertura;
-  abierto=!abierto;
-  $('toggleDoor').textContent=abierto?'Cerrar':'Abrir';
-  maniobra.iniciar(t=>{
-    viewer.view.apertura=inicio+((abierto?100:0)-inicio)*t;
-    viewer.view.time=viewer.view.apertura;
-    draw();
-  },550);
-};
+const pulso=movimiento();
 $('pressDoor').onclick=()=>{
   const cara=$('side').value;
   pulso.iniciar(t=>{
@@ -247,8 +233,9 @@ $('pressDoor').onclick=()=>{
     viewer.draw('',cara);
   },350);
 };
+$('toggleCabinet').onclick=()=>reproducir(viewer.view.time===100?0:100);
 function stop(){
-  maniobra.cancelar();pulso.cancelar();
+  pulso.cancelar();
   cancelAnimationFrame(animation);
   animation=null;
   $('play').textContent=viewer.movement()==='pantografo'?'Elevar':'▶';
@@ -256,17 +243,13 @@ function stop(){
 function time(t){
   viewer.view.time=t;
   if(viewer.movement()==='pulsador'){
-    viewer.view[viewer.view.accion==='abrir'?'apertura':'pulsacion']=t;
+    viewer.view.pulsacion=t;
   }
+  if(item?.armarioModular)$('toggleCabinet').textContent=t===100?'Cerrar':'Abrir';
   $('time').value=t;
   $('percent').textContent=Math.round(t)+' %';
   draw();
 }
-$('action').onchange=()=>{
-  stop();
-  viewer.view.accion=$('action').value;
-  time(viewer.view.accion==='abrir'?viewer.view.apertura:viewer.view.pulsacion);
-};
 $('time').oninput=()=>{stop();time(+$('time').value)};
 function reproducir(destino){
   stop();
@@ -320,13 +303,12 @@ async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
   if(item?.id!==f.id)propuesta='';
   if(note?.revisionPieza)propuesta=note.revisionPieza.propuesta??'';
   retorno=volver;
-  abierto=false;
-  $('toggleDoor').textContent='Abrir';
   $('selection').hidden=next!=='Coche';
   $('locate').hidden=next!=='Coche';
-  $('testActions').hidden=next!=='Prueba'||!!f.modulo;
+  $('testActions').hidden=next!=='Prueba'||!(f.pulsador||f.hoja||f.armarioModular);
+  $('toggleCabinet').hidden=!f.armarioModular;
+  $('toggleCabinet').textContent='Abrir';
   $('pressDoor').hidden=!f.pulsador&&!f.hoja;
-  $('toggleDoor').hidden=!!f.hoja;
   stop();cancel();panel();
   const frontalAntiguo=next==='2D';
   item=f;mode=frontalAntiguo?'3D':next;all=false;
@@ -372,14 +354,11 @@ async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
     $('motion').hidden=mode==='Prueba'||!movimientoActual;
     $('play').textContent=pantografo?'Elevar':'▶';
     $('foldPantograph').hidden=!pantografo;
-    $('action').hidden=!!f.hoja||movimientoActual!=='pulsador';
-    $('action').value=note?.vista?.accion??'pulsar';
-    $('track').hidden=!$('action').hidden;
     $('time').setAttribute('aria-label',pantografo?'Altura del pantógrafo':'Progreso de la acción');
     $('track').textContent=pantografo?'Pantógrafo':movimientoActual==='pulsador'?'Pulsador':movimientoActual==='metacrilato'?'Tapa':'Puerta';
     for(const id of ['fit','point','area'])$(id).hidden=mode==='Prueba';
-    $('frames').hidden=mode!=='3D'||(!editing&&!f.pulsador);
-    $('side').hidden=!f.pulsador;
+    $('frames').hidden=mode==='Prueba'?!(f.pulsador||f.hoja):mode!=='3D'||(!editing&&!f.pulsador&&!f.hoja);
+    $('side').hidden=!f.pulsador&&!f.hoja;
     $('side').value=note?.cara||'exterior';
     if(mode==='3D'||mode==='Prueba'&&!f.modulo)restoreFrame();
     if(mode==='Coche'&&!note&&ubicar)localizarMontaje(f,esPanelNeumatico(f));
@@ -404,7 +383,7 @@ async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
   finally{loading=false}
 }
 $('part').onchange=()=>{mark(null);hit={};draw()};
-$('fit').onclick=()=>{stop();if(mode==='Coche'){vistaGeneral();return;}if(mode==='3D')return restoreFrame();viewer.reset();$('action').value='pulsar';mark(null);time(0)};
+$('fit').onclick=()=>{stop();if(mode==='Coche'){vistaGeneral();return;}if(mode==='3D')return restoreFrame();viewer.reset();mark(null);time(0)};
 $('reset').onclick=()=>{Object.assign(viewer.view,{hidden:[],ghost:[],solo:'',capasOcultas:[]});limpiarSeleccion();draw()};
 for(const [id,key] of [['solo','solo'],['hide','hidden'],['ghost','ghost']]){
   $(id).onclick=()=>{
@@ -605,7 +584,7 @@ form.onsubmit=async e=>{
       bitmap.close();
     }
     await save({formato:2,revisionPieza:alcance(),id:crypto.randomUUID(),revision:0,fecha:new Date().toISOString(),estado:'Pendiente',
-      objeto:item.id,cara:item.pulsador?$('side').value:null,nombre:item.nombre,modo:mode,parte:$('part').value,rutaParte:viewer.indice.ruta($('part').value),
+      objeto:item.id,cara:item.pulsador||item.hoja?$('side').value:null,nombre:item.nombre,modo:mode,parte:$('part').value,rutaParte:viewer.indice.ruta($('part').value),
       filtros:viewer.indice.filtros(viewer.view),componente:$('scope').textContent,
       impacto:hit,marca:rect,vista:viewer.view,ventana:[stage.clientWidth,stage.clientHeight],
       texto:$('text').value,captura:await viewer.capture(rect),foto:photo});
@@ -691,7 +670,7 @@ async function setEditing(active){
   document.body.classList.remove('editing');
   $('pending').hidden=true;
   pressed($('editMode'),false);
-  if(item)$('frames').hidden=mode!=='3D'||!item.pulsador;
+  if(item)$('frames').hidden=mode!=='3D'||(!item.pulsador&&!item.hoja);
 }
 if(servidor){
   $('editMode').hidden=false;

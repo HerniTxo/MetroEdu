@@ -17,7 +17,9 @@ Al seleccionar un montaje exterior con posición propia, Aislar pieza abre [la p
 
 Los enlaces vista=2d se resuelven en 3D. Una cámara explícita válida tiene prioridad. El montaje determina el costado, los bajos, la cubierta o el extremo. En el interior se retira el techo y se aproxima la cámara. Si se pide un componente sin proyección individual, se identifica su referencia y se conserva el identificador original para compartir. Los cuadros y térmicos se abren mediante el armario correspondiente. El Estudio trabaja con pieza o coche. En las revisiones antiguas consultar la captura original.
 
-Las hojas de viajeros y de cabina usan plataCarroceria de [modelos de puerta](../planos/modelos-puerta.mjs), el mismo 0xd4d8dd que la envolvente. Mantener el color común para el perfil simplificado y el completo. El cristal, las juntas, las bandas y los perfiles conservan sus materiales.
+Las caras exteriores de las puertas de viajeros y de cabina comparten la plata de la envolvente. La puerta de viajeros comparte el color del revestimiento interior y alinea su banda negra exterior con la franja lateral del coche. Los detalles de cada cara se montan en el mismo modelo para todas las series.
+
+El [constructor de ventanas](../models/ventana.mjs) comparte el cristal entre el salón, las puertas y la cabina. Los huecos laterales del salón se abren en la carrocería, la franja exterior y el revestimiento interior a partir de los vanos de cada coche. Los paños registrados como opacos conservan su acabado.
 
 Las 33 láminas A3 siguen disponibles como originales y enlazan con cámaras. Las láminas y los PDF se consultan en [Documentación](../documentacion.html). Sin WebGL se conservan el aviso, las fichas enlazadas, el buscador y los documentos. Los SVG originales permanecen en disco. No generar una segunda geometría para esta situación.
 

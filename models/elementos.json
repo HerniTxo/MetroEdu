@@ -72,6 +72,23 @@
     "series": [500, 550, 600]
   },
   {
+    "id": "voltimetro-bateria",
+    "nombre": "Voltímetro de tensión de batería",
+    "escala": "0–150 V",
+    "medida": {
+      "valor": 83,
+      "min": 0,
+      "max": 150,
+      "paso": 0.5,
+      "unidad": "V",
+      "etiqueta": "Tensión de batería"
+    },
+    "modulo": "voltimetro-bateria.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [500, 550, 600],
+    "serieProvisional": true
+  },
+  {
     "id": "esfuercimetro",
     "nombre": "Esfuercímetro",
     "escala": "Hasta 140 kN por sentido",
@@ -86,6 +103,123 @@
     "modulo": "esfuercimetro.js",
     "ubicacion": "Cabina · Pupitre de control",
     "series": [500, 550, 600]
+  },
+  {
+    "id": "panel-cesis",
+    "nombre": "Panel CESIS",
+    "modulo": "panel-cesis-iris.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones aproximadas",
+    "panelEquipo": "cesis",
+    "display": {
+      "caracteres": 8,
+      "valor": "33218586"
+    },
+    "encuadre": {
+      "pitch": 0,
+      "yaw": 0,
+      "zoom": 1.4
+    }
+  },
+  {
+    "id": "panel-iris-cim",
+    "nombre": "Panel IRIS-CIM",
+    "modulo": "panel-cesis-iris.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones aproximadas",
+    "panelEquipo": "iris-cim",
+    "display": {
+      "caracteres": 8,
+      "valor": " 331772 "
+    },
+    "encuadre": {
+      "pitch": 0,
+      "yaw": 0,
+      "zoom": 1.4
+    }
+  },
+  {
+    "id": "display",
+    "nombre": "Display",
+    "modulo": "display.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones aproximadas",
+    "display": {
+      "caracteres": 8,
+      "valor": "32742858"
+    },
+    "encuadre": {
+      "pitch": 0,
+      "yaw": 0,
+      "zoom": 1
+    }
+  },
+  {
+    "id": "mini-palanca",
+    "nombre": "Mini Palanca",
+    "modulo": "mini-palanca.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados",
+    "giroFrontal": -28,
+    "posicionesGiro": [
+      {
+        "rotulo": "1",
+        "grados": -28
+      },
+      {
+        "rotulo": "2",
+        "grados": 28
+      }
+    ],
+    "encuadre": {
+      "pitch": 0.1,
+      "yaw": 0.65,
+      "zoom": 1
+    }
+  },
+  {
+    "id": "mini-pulsador",
+    "nombre": "Mini Pulsador",
+    "modulo": "mini-pulsador.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados",
+    "pulsado": false,
+    "pulsadorMomentaneo": true,
+    "encuadre": {
+      "pitch": 0.24,
+      "yaw": 0.4,
+      "zoom": 1
+    }
   },
   {
     "id": "pulsador-redondo",
@@ -218,6 +352,219 @@
     "modulo": "palanca-acustica.js",
     "ubicacion": "Cabina · Pupitre de control",
     "escala": "Proporciones y recorrido aproximados"
+  },
+  {
+    "id": "selector-configurable",
+    "nombre": "Selector",
+    "modulo": "selector-configurable.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados",
+    "giroFrontal": 0,
+    "posicionesGiro": [
+      {
+        "rotulo": "0",
+        "grados": 0
+      },
+      {
+        "rotulo": "1",
+        "grados": -45
+      }
+    ]
+  },
+  {
+    "id": "selector-dual",
+    "nombre": "Selector Dual",
+    "modulo": "selector-configurable.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados",
+    "giroFrontal": 0,
+    "panelSelector": {
+      "tipo": "dual"
+    },
+    "posicionesGiro": [
+      {
+        "rotulo": "0",
+        "grados": 0
+      },
+      {
+        "rotulo": "1",
+        "grados": -45
+      }
+    ]
+  },
+  {
+    "id": "anulacion-flg-propio",
+    "nombre": "Anulación FLG Propio",
+    "modulo": "selector-configurable.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados",
+    "giroFrontal": 90,
+    "panelSelector": {
+      "tipo": "flg",
+      "titulo": "ANUL-PROP"
+    },
+    "posicionesGiro": [
+      {
+        "rotulo": "NORM",
+        "grados": 90,
+        "punto": [
+          0.156,
+          0.5935483870967742
+        ]
+      },
+      {
+        "rotulo": "TSOC",
+        "grados": 32,
+        "punto": [
+          0.296,
+          0.3032258064516129
+        ]
+      },
+      {
+        "rotulo": "AFLG1",
+        "grados": -28,
+        "punto": [
+          0.72,
+          0.3032258064516129
+        ]
+      }
+    ]
+  },
+  {
+    "id": "anulacion-flg-ajeno",
+    "nombre": "Anulación FLG Ajeno",
+    "modulo": "selector-configurable.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados",
+    "giroFrontal": 90,
+    "panelSelector": {
+      "tipo": "flg",
+      "titulo": "ANUL-AJE"
+    },
+    "posicionesGiro": [
+      {
+        "rotulo": "NORMAL",
+        "grados": 90,
+        "punto": [
+          0.156,
+          0.5935483870967742
+        ]
+      },
+      {
+        "rotulo": "AFLG1",
+        "grados": 46,
+        "punto": [
+          0.22,
+          0.3580645161290323
+        ]
+      },
+      {
+        "rotulo": "AFLG4",
+        "grados": 0,
+        "punto": [
+          0.52,
+          0.26129032258064516
+        ]
+      },
+      {
+        "rotulo": "AFLG2",
+        "grados": -44,
+        "punto": [
+          0.796,
+          0.3580645161290323
+        ]
+      }
+    ]
+  },
+  {
+    "id": "selector-emergencia",
+    "nombre": "Selector Emergencia",
+    "modulo": "selector-configurable.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados",
+    "giroFrontal": 0,
+    "panelSelector": {
+      "tipo": "emergencia"
+    },
+    "posicionesGiro": [
+      {
+        "rotulo": "NORM",
+        "grados": 0
+      },
+      {
+        "rotulo": "EM",
+        "grados": -90
+      }
+    ]
+  },
+  {
+    "id": "modo-especial",
+    "nombre": "Modo Especial",
+    "modulo": "modo-especial.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados",
+    "giroFrontal": 43,
+    "encuadre": { "pitch": 0.32, "yaw": 0.38, "zoom": 1 },
+    "posicionesGiro": [
+      {
+        "rotulo": "ATP / ATO ACTIVOS",
+        "grados": 43
+      },
+      {
+        "rotulo": "MODO ESPECIAL",
+        "grados": -43
+      }
+    ]
+  },
+  {
+    "id": "bombin-llave-t",
+    "nombre": "Bombín llave T",
+    "modulo": "bombin-llave-t.js",
+    "ubicacion": "Pieza suelta",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados",
+    "giroFrontal": 0
   },
   {
     "id": "llave-cabina",

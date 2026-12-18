@@ -52,6 +52,8 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     print('127.0.0.1:'+str(http.server_port),flush=True)
     http.serve_forever()
 `],{env:{...process.env,METROEDU_ESTUDIO:data}});
+  // Consumir el registro del servidor para que no bloquee las peticiones del navegador.
+  server.stderr.resume();
   let browser;
   try{
     const [host]=await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Servidor no disponible')})]);
@@ -134,11 +136,11 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await p.goto(base+'#ut500-m1-p1/3D');
     await p.reload();
     await p.click('#editMode');
-    await p.waitForSelector('#action:visible');
+    await p.waitForSelector('#side:visible');
     const otro=await browser.newPage();
     await otro.goto(p.url());
     await otro.click('#editMode');
-    await otro.waitForSelector('#action:visible');
+    await otro.waitForSelector('#side:visible');
     await p.locator('#stage').press('+');
     await p.click('#saveFrame');
     await p.waitForSelector('#status:has-text("Encuadre guardado")');
@@ -148,7 +150,7 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await otro.close();
     await p.reload();
     await p.click('#editMode');
-    await p.waitForSelector('#action:visible');
+    await p.waitForSelector('#side:visible');
     const zoom=()=>p.evaluate(async()=>(await import('/estudio/visor.mjs')).view.zoom);
     assert.ok(await zoom()>1);
     await p.selectOption('#side','interior');
@@ -158,13 +160,6 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await p.click('#defaultFrame');
     await p.waitForSelector('#status:has-text("Encuadre original restaurado")');
     assert.equal(await zoom(),1);
-    await p.selectOption('#action','abrir');
-    await p.fill('#time','48');
-    await p.selectOption('#action','pulsar');
-    assert.equal(await p.inputValue('#time'),'0');
-    await p.selectOption('#action','abrir');
-    assert.equal(await p.inputValue('#time'),'48');
-    await p.selectOption('#action','pulsar');
     await p.selectOption('#side','interior');
     await p.fill('#time','65');
     const key=await p.locator('#part option').filter({hasText:'pulsador interior tecla'}).getAttribute('value');
@@ -174,7 +169,7 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await p.selectOption('#proposal','R09');
     await p.selectOption('#range','modelo');
     await p.selectOption('#kind','Simplificar');
-    assert.match(await p.innerText('#impact'),/54 instalaciones/);
+    assert.match(await p.innerText('#impact'),/84 instalaciones/);
     await p.fill('#text','Revisar tecla interior');
     await p.click('.primary');
     await p.waitForSelector('article:has-text("Revisar tecla interior")');
@@ -188,16 +183,13 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await p.click('#close');
     const estado=await p.evaluate(async()=>{
       const {view}=await import('/estudio/visor.mjs');
-      return [view.apertura,view.solo];
+      return [view.pulsacion,view.solo];
     });
-    assert.deepEqual(estado,[48,key]);
+    assert.deepEqual(estado,[65,key]);
     assert.equal(await p.locator('#views button:text("2D")').count(),0);
     await p.click('#views button:text("Coche")');
     await p.waitForSelector('#image canvas');
-    await p.selectOption('#action','abrir');
-    const cerrado=await p.locator('#image canvas').screenshot();
-    await p.fill('#time','100');
-    assert.ok(!cerrado.equals(await p.locator('#image canvas').screenshot()));
+    assert.equal(await p.isVisible('#motion'),false);
     await p.click('#area');
     const rect=await p.locator('#stage').boundingBox();
     await p.mouse.move(rect.x+100,rect.y+100);

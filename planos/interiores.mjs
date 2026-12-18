@@ -1,4 +1,4 @@
-import {modeloPuerta} from '../planos/modelos-puerta.mjs';
+import {posicionPulsador} from './modelos-puerta.mjs';
 import datos from '../datos/interiores.mjs';
 import {
   configuracionesBT, fichasCuadroBTN600, fichasCuadroBTM600, grupoIndicacionCabina600
@@ -153,16 +153,15 @@ export function equiparInterior(coche,instalar,montajes){
   modelo.doors_x.forEach((x,i)=>{
     for(const [j,lado] of lados.entries()){
       const puerta='p'+(2*i+j+1);
-      // En P1 el viajero mira hacia +Y y su derecha apunta a E1.
-      const derecha=modeloPuerta(coche.serie).hoja==='derecha';
-      const signo=(j?1:-1)*(derecha?1:-1);
-      const boton=agregar('apertura-'+puerta+(signo<0?'-e1':'-e2'),'apertura',
-        'Pulsador de apertura de viajeros','paredes',{x:x+signo*100,y:j?-pared:pared,z:1750},5,
-        {lado,estado:'Misma hoja y altura confirmadas · separación de la junta estimada'});
+      // El sufijo histórico conserva enlaces y notas de las instalaciones.
+      const extremo=(j===0)===(coche.serie===600)?'-e2':'-e1';
+      const boton=agregar('apertura-'+puerta+extremo,'apertura',
+        'Pulsador de puerta','paredes',
+        {x:x+(j?-1:1)*posicionPulsador.x,y:j?-pared:pared,z:posicionPulsador.z},5,
+        {lado,estado:'Geometría aproximada a partir de fotografías'});
       boton.puerta=coche.id+'-'+puerta;
       montajes.get(boton.puerta).pulsador=boton.id;
-      boton.hoja=derecha?'derecha':'izquierda';
-      boton.exterior={z:boton.posicion.z,fuente:'Alzado exterior · details'};
+      boton.hoja='izquierda';
       boton.simboloAlzado={x,z:2050,original:true};
     }
   });

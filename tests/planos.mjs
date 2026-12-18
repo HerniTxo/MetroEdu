@@ -15,7 +15,7 @@ assert.equal(modelos.length,objetos.size);
 assert.equal(buscar(modelos,{q:'UT500-M1-P1'})[0].usos.length,1);
 assert.equal(buscar(modelos,{q:'asientos',serie:500,coche:'ut600-m1'}).length,0);
 assert.ok(buscar(modelos,{q:'termico modular'}).length>=2);
-assert.ok(buscar(modelos,{q:'puerta viajeros',accion:'Abrir',serie:600}).some(r=>r.f.id==='tren-puerta-ife'));
+assert.ok(buscar(modelos,{q:'puerta viajeros',accion:'Pulsar',serie:600}).some(r=>r.f.id==='tren-puerta-viajeros'));
 assert.ok(buscar(modelos,{q:'voltimetro'}).some(r=>r.f.id==='voltimetro'&&!r.usos.length));
 assert.deepEqual(datos.shared_geometry, ref.geometria);
 assert.equal(coches.size, 14);
@@ -96,7 +96,9 @@ for(const c of coches.values()){
   assert.equal(piezas('apertura').length,6);
   for(const b of piezas('apertura')){
     const delta=b.posicion.x-b.simboloAlzado.x;
-    assert.equal(delta,(c.serie===600?100:-100)*(b.lado==='izquierdo'?1:-1));
+    assert.equal(delta,115*(b.lado==='izquierdo'?1:-1));
+    assert.equal(b.hoja,'izquierda');
+    assert.equal(b.posicion.z,2050);
   }
   for(const m of dentro.filter(m=>m.puerta)) assert.equal(montajes.get(m.puerta).lado,m.lado,m.id);
   assert.deepEqual(piezas('interfono').map(m=>montajes.get(m.puerta).codigo),

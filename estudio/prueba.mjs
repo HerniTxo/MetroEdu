@@ -15,6 +15,7 @@ let ficha={}, cerrar, modulo, revision = 0;
 let panelNeumatico;
 let T, renderer, escena, pieza, x, y, zoom3D = 1, panX = 0, panY = 0;
 const duracionMovimiento = 300;
+const pulsacionMomentanea=()=>ficha.seta==='momentanea'||ficha.pulsadorMomentaneo;
 
 function animarCambio(objeto) {
   if (!objeto || ficha.moviendoLlave) return;
@@ -31,7 +32,7 @@ function botonesModelo() {
   el('palanca').ariaPressed = String(Boolean(ficha.subido));
   el('pulsar').hidden = !pulsador;
   el('pulsar').disabled = bloqueado;
-  el('pulsar').textContent = ficha.pulsado && ficha.seta !== 'momentanea' ? 'Soltar' : 'Pulsar';
+  el('pulsar').textContent = ficha.pulsado && !pulsacionMomentanea() ? 'Soltar' : 'Pulsar';
   el('pulsar').ariaPressed = String(Boolean(ficha.pulsado));
 }
 
@@ -39,7 +40,10 @@ function controlarEscala(x, y) {
   let control, proporcion;
   if (ficha.medida) {
     control = el('medida');
-    proporcion = (Math.atan2(x-250,267-y)*180/Math.PI + 120)/240;
+    const [ancho,alto]=pieza.getObjectByName('escala').userData.superficie;
+    const aguja=pieza.getObjectByName('aguja');
+    const centroY=alto/2-aguja.position.y;
+    proporcion = (Math.atan2(x-ancho/2,centroY-y)*180/Math.PI + 120)/240;
   } else if (ficha.presiones) {
     control = el(x < 250 ? 'tdp' : 'freno');
     proporcion = (Math.atan2(Math.abs(x-250),y-253)*180/Math.PI - 10)/150;
@@ -60,6 +64,16 @@ function puntoModelo(evento) {
     x: 2*(evento.clientX-rect.left)/rect.width - 1,
     y: 1 - 2*(evento.clientY-rect.top)/rect.height
   },camaraGuardada.ortografica);
+  if(ficha.panelEquipo){
+    let nodo=rayo.intersectObject(pieza)[0]?.object;
+    while(nodo){
+      if(nodo.name==='metacrilato')return {panel:'tapa'};
+      if(nodo.userData.teclaPanel)return {panel:nodo.userData.teclaPanel};
+      nodo=nodo.parent;
+    }
+  }
+  if(ficha.pulsadorMomentaneo)
+    return {tecla:rayo.intersectObject(pieza)[0]?.object.name==='accion'};
   if (ficha.panelNeumatico) {
     let nodo = rayo.intersectObject(pieza)[0]?.object;
     while (nodo && !nodo.userData.referenciaPanel) nodo = nodo.parent;
@@ -131,7 +145,7 @@ function destinoImagen(evento) {
 
 const grupos = new Map();
 function prepararOpciones() {
-  for (const select of document.querySelectorAll('#mandos-ficha select')) {
+  for (const select of document.querySelectorAll('#mandos-ficha select:not(#display-caracteres)')) {
     let grupo = grupos.get(select);
     if (!grupo) {
       grupo = document.createElement('div');
@@ -214,7 +228,17 @@ let pulsacion;
 function iniciarPulsacion(evento) {
   const accion = accionModelo();
   if (pulsacion) return;
-  const destino = evento.type === 'pointerdown' ? destinoImagen(evento) : null;
+  const puntero=evento.type==='pointerdown';
+  if(puntero&&ficha.panelEquipo){
+    const destino=puntoModelo(evento)?.panel;
+    if(!destino)return;
+    pulsacion={panel:destino,id:evento.pointerId,x:evento.clientX,y:evento.clientY};
+    vista.setPointerCapture(evento.pointerId);
+    if(destino!=='tapa')pulsarPanel(destino,true);
+    return;
+  }
+  if(puntero&&ficha.pulsadorMomentaneo&&!puntoModelo(evento)?.tecla)return;
+  const destino = puntero ? destinoImagen(evento) : null;
   if (!destino && !accion) return;
   pulsacion = {
     accion: destino ? 'directo' : accion, destino, inicio: performance.now(), anterior: ficha[accion],
@@ -238,6 +262,11 @@ function terminarPulsacion(cancelada) {
   const paso = pulsacion;
   pulsacion = null;
   if (!paso) return;
+  if(paso.panel){
+    if(paso.panel!=='tapa')pulsarPanel(paso.panel,false);
+    else if(!cancelada)el('panel-equipo-tapa').click();
+    return;
+  }
   if (paso.accion === 'sonido') return cambiarSonido(paso.direccion, false);
   if (paso.accion === 'mantener' || paso.accion === 'agua') {
     ficha[paso.accion] = false;
@@ -257,7 +286,7 @@ function terminarPulsacion(cancelada) {
     else ficha.proteccion = el('proteccion').value = 'abierta';
   } else if (paso.accion === 'pulsado') {
     const breve = performance.now() - paso.inicio < 350;
-    ficha.pulsado = ficha.seta === 'enclavada' || ficha.id === 'pulsador-cabina' ? !paso.anterior : !ficha.seta && breve && !paso.anterior;
+    ficha.pulsado = ficha.seta === 'enclavada' || ficha.id === 'pulsador-cabina' ? !paso.anterior : !pulsacionMomentanea() && breve && !paso.anterior;
   } else {
     ficha[paso.accion] = !paso.anterior;
 
@@ -329,7 +358,7 @@ el('inversor').onclick=e=>{
 function animarPiezas(nueva, turno) {
   if (!pieza || !vista.contains(renderer.domElement)) return false;
   const movimientos = [];
-  for (const nombre of ['accion','metacrilato']) {
+  for (const nombre of ['accion','metacrilato',...(nueva.userData.pivotes??[])]) {
     const origen = pieza.getObjectByName(nombre);
     const destino = nueva.getObjectByName(nombre);
     if (!origen?.parent?.visible || !destino?.parent?.visible) continue;
@@ -410,13 +439,21 @@ function preparar() {
   }
   controlarCamara(sesion, {
     pulsar(e){
-      if(!esInstrumento(ficha)||pieza?.userData.ficha!==ficha.id)return;
+      const giratorio='giroFrontal' in ficha;
+      if(!camaraGuardada||pieza?.userData.ficha!==ficha.id||(!giratorio&&!esInstrumento(ficha)))return;
       const rect=canvas.getBoundingClientRect();
       const ray=new T.Raycaster();
       ray.setFromCamera({x:2*(e.clientX-rect.left)/rect.width-1,y:1-2*(e.clientY-rect.top)/rect.height},camaraGuardada.ortografica);
       const hit=ray.intersectObject(pieza)[0];
       if(!hit||ray.ray.direction.z>=0)return;
-      if(ficha.teclasActivas){
+      if(giratorio){
+        if(hit.object.parent===pieza.getObjectByName('accion')){
+          if(ficha.posicionesGiro?.length){
+            const actual=ficha.posicionesGiro.findIndex(p=>p.grados===ficha.giroFrontal);
+            girarFrontal(ficha.posicionesGiro[(actual+1)%ficha.posicionesGiro.length].grados);
+          }else el('girar-frontal').click();
+        }
+      }else if(ficha.teclasActivas){
         const id=hit.object.userData.tecla;
         if(id)el('teclas-alternativas').querySelector('[data-id="'+id+'"]')?.click();
       }else{
@@ -637,6 +674,7 @@ async function mostrar(error = '', reutilizarLlave = false) {
     if (pieza) escena.remove(pieza);
     liberarPieza(pieza);
     pieza = identificarPivotes(nueva);
+    pieza.userData.ficha=ficha.id;
     delete renderer.domElement.dataset.instrumento;
     renderer.domElement.dataset.modelo=ficha.id;
     if(!camaraGuardada)vistaEnlazada(encuadres[ficha.id]??inicial);
@@ -675,7 +713,7 @@ export function cerrarPrueba(){
 
 export async function probar(base){
   const turno=++revision;
-  ficha={...base};
+  ficha=structuredClone(base);
   const nuevo=await import(recursoModelo(base.modulo,consulta));
   if(turno!==revision)return;
   modulo=nuevo;
@@ -683,6 +721,43 @@ export async function probar(base){
     ficha.llavesCerradas = leerLlaves(base.montajePanel);
     panelNeumatico = prepararPanel(modulo.componentes, () => pieza, dibujar, ficha.llavesCerradas, base.montajePanel);
   }
+  el('controles-display').hidden=!base.display;
+  el('display-cantidad').hidden=Boolean(base.panelEquipo);
+  el('controles-panel-equipo').hidden=!base.panelEquipo;
+  for(const id of ['panel-equipo-tapa','panel-equipo-HM'])el(id).hidden=base.panelEquipo!=='cesis';
+  if(base.panelEquipo)actualizarPanelEquipo();
+  if(base.display){
+    const cantidad=el('display-caracteres');
+    cantidad.replaceChildren(...Array.from({length:modulo.maximoCaracteres},(_,i)=>new Option(i+1,i+1)));
+    cantidad.value=ficha.display.caracteres;
+    actualizarValorDisplay();
+  }
+  const rotulos=el('rotulos-selector');
+  rotulos.hidden=base.panelSelector?.tipo!=='flg';
+  rotulos.querySelectorAll('label').forEach(label=>label.remove());
+  if(!rotulos.hidden){
+    const campos=[
+      ['Cabecera',ficha.panelSelector,'titulo'],
+      ...ficha.posicionesGiro.map((posicion,i)=>['Posición '+(i+1),posicion,'rotulo'])
+    ];
+    for(const [nombre,datos,campo] of campos){
+      const label=document.createElement('label');
+      const input=document.createElement('input');
+      input.type='text';
+      input.value=datos[campo];
+      input.maxLength=campo==='titulo'?22:12;
+      input.onchange=()=>{
+        datos[campo]=input.value;
+        actualizarBotonesGiro();
+        mostrar();
+      };
+      label.append(nombre,input);
+      rotulos.append(label);
+    }
+  }
+  actualizarBotonesGiro();
+  el('girar-frontal').hidden = !('giroFrontal' in base) || Boolean(base.posicionesGiro?.length);
+  el('girar-frontal').ariaPressed = String(Boolean(base.giroFrontal));
   el('controles-llave').hidden = !base.llave;
   el('controles-llave-de-paso').hidden = !base.colorManeta;
   if (base.colorManeta) {
@@ -764,28 +839,96 @@ export async function probar(base){
     for (const id of ['polos','superior','inferior']) el(id).value = base[id];
   }
 
-  if (base.inversor || base.llave || base.colorManeta || base.panelNeumatico) el('rotulo').hidden = true;
+  if (base.inversor || base.llave || base.colorManeta || base.panelNeumatico || base.display || base.pulsadorMomentaneo || 'giroFrontal' in base) el('rotulo').hidden = true;
   el('ondas').hidden = !zumbador;
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
   x = base.mando ? -.67 : base.selector ? -.68 : base.seta ? -.83 : redondo ? .65 : base.tapa ? -.09 : .27;
   y = base.mando ? -.38 : base.selector ? -.44 : base.seta ? -.44 : redondo ? -.55 : base.tapa ? -.54 : .48;
-  inicial=ficha.inversor
+  inicial=base.encuadre??(ficha.inversor
     ? {pitch:ficha.id==='alojamiento-inversor'?.69:.09,yaw:ficha.id==='alojamiento-inversor'?.47:1.02,zoom:1.16}
-    : base.colorManeta || base.panelNeumatico ? {pitch:0,yaw:0} : {pitch:x,yaw:-y,zoom:1};
+    : base.colorManeta || base.panelNeumatico || 'giroFrontal' in base ? {pitch:0,yaw:0} : {pitch:x,yaw:-y,zoom:1});
   camaraGuardada = null;
   zoom3D = 1;
   panX = 0;
   panY = 0;
-  vista.toggleAttribute('data-directo', Boolean(base.llave || base.colorManeta || base.panelNeumatico || base.selector || base.mando || instrumento || base.id === 'alojamiento-inversor'));
+  vista.toggleAttribute('data-directo', Boolean('giroFrontal' in base || base.pulsadorMomentaneo || base.llave || base.colorManeta || base.panelNeumatico || base.selector || base.mando || instrumento || base.id === 'alojamiento-inversor'));
   el('luz').hidden = !('encendido' in base);
   if (base.inversor) Object.assign(ficha,{marcha:0,insertado:false});
   prepararOpciones();
   return campos();
 }
 
+function actualizarBotonesGiro(){
+  const posiciones=el('posiciones-giro');
+  posiciones.hidden=!ficha.posicionesGiro?.length;
+  posiciones.replaceChildren(...(ficha.posicionesGiro??[]).map(({rotulo,grados},i)=>{
+    const boton=document.createElement('button');
+    boton.type='button';
+    boton.textContent=rotulo||String(i+1);
+    boton.dataset.grados=grados;
+    boton.ariaPressed=String(grados===ficha.giroFrontal);
+    boton.onclick=()=>girarFrontal(grados);
+    return boton;
+  }));
+}
+
+function girarFrontal(grados){
+  if(ficha.giroFrontal===grados)return;
+  ficha.giroFrontal=grados;
+  for(const boton of el('posiciones-giro').children)
+    boton.ariaPressed=String(Number(boton.dataset.grados)===grados);
+  el('girar-frontal').ariaPressed=String(Boolean(grados));
+  mostrar();
+}
+el('girar-frontal').onclick=()=>{
+  if('giroFrontal' in ficha)girarFrontal(ficha.giroFrontal?0:90);
+};
+
+const teclasPanelEquipo=['F','S','A','R','HM'];
+function actualizarPanelEquipo(){
+  for(const id of teclasPanelEquipo)
+    el('panel-equipo-'+id).ariaPressed=String(ficha.panelPulsado===id);
+  const abierta=ficha.tapaPanel==='abierta';
+  el('panel-equipo-tapa').textContent=abierta?'Cerrar tapa':'Abrir tapa';
+  el('panel-equipo-HM').disabled=!abierta;
+}
+function pulsarPanel(id,pulsado){
+  if(!ficha.panelEquipo||(!pulsado&&ficha.panelPulsado!==id))return;
+  if(pulsado&&id==='HM'&&ficha.tapaPanel!=='abierta')return;
+  ficha.panelPulsado=pulsado?id:null;
+  actualizarPanelEquipo();
+  mostrar();
+}
+el('panel-equipo-tapa').onclick=()=>{
+  if(ficha.panelEquipo!=='cesis')return;
+  ficha.tapaPanel=ficha.tapaPanel==='abierta'?'cerrada':'abierta';
+  ficha.panelPulsado=null;
+  actualizarPanelEquipo();
+  mostrar();
+};
+
+function actualizarValorDisplay(){
+  const {caracteres,valor}=ficha.display;
+  const entrada=el('display-valor');
+  ficha.display.valor=modulo.ajustarValor(valor,caracteres);
+  entrada.maxLength=caracteres;
+  if(entrada.value!==ficha.display.valor)entrada.value=ficha.display.valor;
+}
+el('display-caracteres').onchange=({target})=>{
+  ficha.display.caracteres=modulo.ajustarCaracteres(target.value);
+  actualizarValorDisplay();
+  camaraGuardada=null;
+  mostrar();
+};
+el('display-valor').oninput=({target})=>{
+  ficha.display.valor=target.value;
+  actualizarValorDisplay();
+  mostrar();
+};
+
 function campos() {
-  if (ficha.colorManeta || ficha.panelNeumatico) return mostrar();
+  if ('giroFrontal' in ficha || ficha.display || ficha.pulsadorMomentaneo || ficha.colorManeta || ficha.panelNeumatico) return mostrar();
   if (ficha.inversor || ficha.llave || ficha.mando || ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
@@ -861,15 +1004,15 @@ function enlazarControles(){
     mostrar();
   };
   el('pulsar').onclick = () => {
-    if (ficha.seta === 'momentanea') return;
+    if (pulsacionMomentanea()) return;
     ficha.pulsado = !ficha.pulsado;
     mostrar();
   };
   mantenerBoton('pulsar', valor => {
-    if (ficha.seta !== 'momentanea' || ficha.pulsado === valor) return;
+    if (!pulsacionMomentanea() || ficha.pulsado === valor) return;
     ficha.pulsado = valor;
     mostrar();
-  }, () => ficha.seta === 'momentanea');
+  }, pulsacionMomentanea);
   el('proteccion').onchange = () => {
     ficha.proteccion = el('proteccion').value;
     if (ficha.proteccion === 'cerrada') ficha.pulsado = false;
@@ -958,6 +1101,10 @@ function enlazarControles(){
     boton.onkeyup = e => { if ([' ', 'Enter'].includes(e.key)) soltar(); };
     window.addEventListener('blur', soltar);
     document.addEventListener('visibilitychange', () => { if (document.hidden) soltar(); });
+  }
+  for(const id of teclasPanelEquipo){
+    const boton='panel-equipo-'+id;
+    mantenerBoton(boton,valor=>pulsarPanel(id,valor),()=>Boolean(ficha.panelEquipo)&&!el(boton).disabled);
   }
   mantenerBoton('abrir-retrovisor', valor => {
     if (ficha.mando !== 'retrovisor' || ficha.posicion === 'abajo' || ficha.mantener === valor) return;

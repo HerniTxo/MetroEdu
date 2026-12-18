@@ -1,3 +1,4 @@
+import {construirPulsadorPuerta} from '../models/pulsador-puerta.mjs';
 import { puerta } from './puerta.mjs';
 import { construirSalon } from './salon.mjs';
 import { construirCabina } from './cabina.mjs';
@@ -75,6 +76,7 @@ function bajos({caja,cilindro,rejilla,a,m,simple}) {
 export function construirPieza(ctx) {
   if(ctx.m.objeto==='tren-bloque-neumatico') return construirBloqueNeumatico(ctx);
   if(ctx.m.zona==='armarios' || ctx.m.zona==='cabina') return construirCabina(ctx);
+  if(ctx.m.hoja) return construirPulsadorPuerta(ctx);
   if(ctx.m.modelo3d) return construirSalon(ctx);
   const {zona}=ctx.m;
   const construir={caja:puerta,bajos,bogies:bogie}[zona];

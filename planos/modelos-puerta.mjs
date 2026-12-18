@@ -1,48 +1,49 @@
 import {indexarComponentes} from '../motor/componentes.mjs';
 
 export const plataCarroceria=0xd4d8dd;
+export const tipoPuertaViajeros='puerta-viajeros';
+export const posicionPulsador={x:115,z:2050};
+export const caraExteriorPuerta=2;
+export const colorInteriorPuerta=0xe7e6df;
 
-const faiveley = Object.freeze({tipo:'puerta-faiveley',proveedor:'Faiveley', hoja:'derecha', series:'500–550'});
-const ife = Object.freeze({tipo:'puerta-ife',proveedor:'IFE', hoja:'izquierda', series:'600'});
-
-export function modeloPuerta(serie){
-  return serie===600 ? ife : faiveley;
+export function controlarPulsador(raiz,actualizar=()=>{}){
+  const componentes=indexarComponentes(raiz);
+  const teclas=['exterior','interior'].map(cara=>{
+    const tecla=componentes.get('pulsador/'+cara+'/tecla');
+    return {cara,tecla,z:tecla.position.z};
+  });
+  const pulsaciones={exterior:0,interior:0};
+  return (cara,progreso)=>{
+    if(!Object.hasOwn(pulsaciones,cara)||!Number.isFinite(progreso))
+      throw Error('Pulsación inválida');
+    const valor=Math.max(0,Math.min(1,progreso));
+    if(pulsaciones[cara]===valor)return;
+    const {tecla,z}=teclas.find(t=>t.cara===cara);
+    pulsaciones[cara]=valor;
+    tecla.position.z=z+(cara==='exterior'?-.004:.004)*valor;
+    actualizar();
+  };
 }
 
-// Desplazamiento visual local. El progreso absoluto permite interrumpir y rebobinar.
-export function accionesPuerta(raiz,actualizar=()=>{}){
+export function controlarApertura(raiz,actualizar=()=>{}){
   const componentes=indexarComponentes(raiz);
   const moviles=[];
-  const distancia=Math.abs(componentes.get('hoja-a')?.position.x??0)*2;
-  for(const [id,nodo] of componentes){
-    if(!/^hoja-[ab](\/|$)/.test(id)&&id!=='pulsador')continue;
-    const x=nodo.position.x;
-    moviles.push({nodo,x,delta:Math.sign(x)*distancia});
+  for(const [componente,nodo] of componentes){
+    const hojaA=componente.startsWith('hoja-a/');
+    const hojaB=componente.startsWith('hoja-b/')||componente==='pulsador';
+    if(hojaA||hojaB)moviles.push({nodo,x:nodo.position.x,z:nodo.position.z,sentido:hojaA?-1:1});
   }
-  const teclas=[];
-  for(const cara of ['exterior','interior']){
-    const tecla=componentes.get('pulsador/'+cara+'/tecla');
-    if(tecla)teclas.push({cara,tecla,z:tecla.position.z});
-  }
-  let estado={apertura:0,pulsacion:0,cara:'exterior'};
-  function aplicar({apertura=estado.apertura,pulsacion=estado.pulsacion,cara=estado.cara}){
-    if(!Number.isFinite(apertura)||!Number.isFinite(pulsacion)||!['interior','exterior'].includes(cara))
-      throw Error('Estado de puerta inválido');
-    apertura=Math.max(0,Math.min(1,apertura));
-    pulsacion=Math.max(0,Math.min(1,pulsacion));
-    if(estado.apertura===apertura&&estado.pulsacion===pulsacion&&estado.cara===cara)return;
-    for(const {nodo,x,delta} of moviles)nodo.position.x=x+delta*apertura;
-    for(const t of teclas){
-      const recorrido=t.cara==='exterior'?-.004:.004;
-      t.tecla.position.z=t.z+(t.cara===cara?recorrido*pulsacion:0);
+  const suavizar=t=>{
+    const f=Math.max(0,Math.min(1,t));
+    return f*f*(3-2*f);
+  };
+  return progreso=>{
+    const salida=.18*suavizar(progreso/.32);
+    const recorrido=.6*suavizar((progreso-.32)/.68);
+    for(const {nodo,x,z,sentido} of moviles){
+      nodo.position.x=x+sentido*recorrido;
+      nodo.position.z=z+salida;
     }
-    estado={apertura,pulsacion,cara};
     actualizar();
-  }
-  return {
-    componentes,aplicar,
-    get estado(){return {...estado}},
-    abrir:apertura=>aplicar({apertura}),
-    pulsar:(cara,pulsacion)=>aplicar({cara,pulsacion})
   };
 }

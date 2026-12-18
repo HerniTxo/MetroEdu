@@ -143,23 +143,28 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const b=motor.pieza('ut500-m1-p2');
       comprobar(a.position.distanceTo(new T.Vector3(3.55,2.075,1.4))<1e-6,'Ejes incorrectos');
       comprobar(b.position.z===-1.4 && b.rotation.y===Math.PI && a.rotation.y===0,'Costados');
-      const {accionesPuerta}=await import('/planos/modelos-puerta.mjs');
-      const primera=accionesPuerta(a),segunda=accionesPuerta(b);
-      const otra=accionesPuerta(motor.pieza('ut600-m1-p1'));
-      for(const puerta of [primera,segunda,otra,accionesPuerta(motor.pieza('ut550-m1-p1'))]){
+      const {controlarPulsador}=await import('/planos/modelos-puerta.mjs');
+      const modelos=[a,b,motor.pieza('ut600-m1-p1'),motor.pieza('ut550-m1-p1')];
+      for(const puerta of modelos){
+        comprobar(puerta.userData.objeto==='tren-puerta-viajeros','Modelo común');
+        const partes=indexarComponentes(puerta);
         for(const hoja of ['hoja-a','hoja-b']){
-          comprobar(puerta.componentes.get(hoja).material.isMeshStandardMaterial && puerta.componentes.get(hoja).material.color.getHex()===0xd4d8dd,'Gris de carrocería');
+          const panel=partes.get(hoja+'/panel-inferior');
+          comprobar(panel.material.isMeshStandardMaterial && panel.material.color.getHex()===0xd4d8dd,'Gris de carrocería');
+          comprobar(partes.get(hoja+'/panel-inferior-interior').material.color.getHex()===0xe7e6df,'Revestimiento');
+          comprobar(partes.get(hoja+'/cristal').material.transparent,'Cristal');
         }
       }
-      const tecla=(obj,cara='exterior')=>obj.componentes.get('pulsador/'+cara+'/tecla').position.z;
-      const z=tecla(primera),otroZ=tecla(segunda),interior=tecla(otra,'interior');
-      comprobar(a.userData.objeto==='tren-puerta-faiveley'&&b.userData.objeto===a.userData.objeto &&
-        motor.pieza('ut600-m1-p1').userData.objeto==='tren-puerta-ife','Familias');
-      primera.pulsar('exterior',1);
-      otra.pulsar('interior',.5);
-      comprobar(tecla(primera)<z&&tecla(segunda)===otroZ&&tecla(otra,'interior')>interior,'Pulsadores independientes');
-      primera.pulsar('exterior',0);
-      comprobar(tecla(primera)===z&&tecla(otra,'interior')>interior,'Restaurar una sola puerta');
+      const partes=indexarComponentes(a), vecina=indexarComponentes(b);
+      const exterior=partes.get('pulsador/exterior/tecla'), interior=partes.get('pulsador/interior/tecla');
+      const otra=vecina.get('pulsador/exterior/tecla');
+      const z=exterior.position.z, zInterior=interior.position.z, zOtra=otra.position.z;
+      const pulsar=controlarPulsador(a);
+      pulsar('exterior',1);
+      pulsar('interior',.5);
+      comprobar(exterior.position.z<z && interior.position.z>zInterior && otra.position.z===zOtra,'Pulsación independiente');
+      pulsar('exterior',0);
+      comprobar(exterior.position.z===z && interior.position.z>zInterior,'Soltar una sola cara');
       const mesh=a.children[0].children[0];
       comprobar(mesh.geometry===b.children[0].children[0].geometry,'Sin reutilización');
       const construir=({caja})=>caja(0xffffff,0,0,0,50,50,50);
@@ -168,7 +173,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const revisada=motor.pieza(a.name);
       comprobar(revisada.userData.geometria==='Revisión individual' &&
         motor.pieza(b.name).userData.geometria==='Revisión de tipo','Prioridad');
-      comprobar(motor.pieza('ut600-m1-p1').userData.geometria==='Aproximada','Cambio entre series');
+      comprobar(motor.pieza('ut600-m1-p1').userData.geometria==='Revisión de tipo','Revisión compartida entre series');
       comprobar(a.name===revisada.name && a.position.equals(revisada.position) &&
         a.quaternion.equals(revisada.quaternion),'Se desplazó el montaje');
       comprobar(original===JSON.stringify([...cat.montajes]),'Mutación del catálogo');
@@ -180,7 +185,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     });
     console.log('Presupuesto de piezas por coche',resultado);
     await p.setViewportSize({width:375,height:812});
-    await p.click('#ficha button');
+    await p.getByRole('button',{name:'Aislar pieza',exact:true}).click();
     await canvas.waitFor();
     await p.click('[data-tecla="+"]');
     await p.click('dialog form button');

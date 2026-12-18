@@ -110,6 +110,21 @@
 <button id="retirar-llave" type="button">Retirar llavín</button>
 <output id="estado-llave" aria-live="polite"></output>
 </div>
+<fieldset id="controles-display" hidden><legend>Display</legend>
+<label id="display-cantidad">Caracteres <select id="display-caracteres"></select></label>
+<label>Valor <input id="display-valor" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+</fieldset>
+<nav id="controles-panel-equipo" aria-label="Pulsadores del panel" hidden>
+<button type="button" id="panel-equipo-F" aria-pressed="false">F</button>
+<button type="button" id="panel-equipo-S" aria-pressed="false">S</button>
+<button type="button" id="panel-equipo-A" aria-pressed="false">A</button>
+<button type="button" id="panel-equipo-R" aria-pressed="false">R</button>
+<button type="button" id="panel-equipo-tapa">Abrir tapa</button>
+<button type="button" id="panel-equipo-HM" aria-pressed="false" disabled>Anulado HM</button>
+</nav>
+<nav id="posiciones-giro" class="opciones" aria-label="Posición del selector" hidden></nav>
+<fieldset id="rotulos-selector" hidden><legend>Rótulos</legend></fieldset>
+<button id="girar-frontal" type="button" aria-pressed="false" hidden>Girar bombín</button>
 <nav id="controles-llave-de-paso" hidden aria-label="Maneta de la llave de paso">
 <label>Color de la maneta <input type="color" id="color-maneta"></label>
 <label>Ángulo de la maneta <input type="range" id="angulo-maneta" min="0" max="360" step="1"><output id="angulo-maneta-valor" for="angulo-maneta"></output></label>
@@ -144,11 +159,11 @@
 </footer>
 </div>
 </div>
-<nav id="testActions" hidden><button id="toggleDoor">Abrir</button><button id="pressDoor">Pulsar</button></nav>
+<nav id="testActions" hidden><button id="toggleCabinet" hidden>Abrir</button><button id="pressDoor">Pulsar</button></nav>
 <nav id="selection" hidden><b id="selectedName"></b><button id="openPart">Abrir ficha</button><button id="focusPart">Encuadrar pieza</button><button id="clearPart" aria-label="Deseleccionar">✕</button></nav>
 <nav id="actions"><button id="locate" hidden>Localizar de nuevo</button><button id="fit">Encuadrar</button><button id="point">Punto</button><button id="area">Zona</button><button id="general">+ Nota</button></nav>
 <nav id="parts"><select id="part" aria-label="Componente"></select><button id="solo">Aislar</button><button id="ghost">Transparentar</button><button id="hide">Ocultar</button><button id="reset">Mostrar todo</button></nav>
-<nav id="motion"><button id="play">▶</button><button id="foldPantograph" hidden>Plegar</button><select id="action" aria-label="Acción de puerta" hidden><option value="pulsar">Pulsador</option><option value="abrir">Apertura</option></select><label id="track" for="time"></label><input id="time" type="range" min="0" max="100" value="0"><output id="percent"></output><select id="speed" aria-label="Velocidad"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></nav>
+<nav id="motion"><button id="play">▶</button><button id="foldPantograph" hidden>Plegar</button><label id="track" for="time"></label><input id="time" type="range" min="0" max="100" value="0"><output id="percent"></output><select id="speed" aria-label="Velocidad"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></nav>
 <p id="status" role="status"></p>
 </section>
 <aside id="review">

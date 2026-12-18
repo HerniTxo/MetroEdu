@@ -28,3 +28,7 @@ Aplica estas normas al añadir o revisar una ficha de [el Estudio](../estudio/in
 1. Abre el enlace directo y recarga. Verifica la serie, el encuadre y los controles en móvil y escritorio.
 2. Prueba las posiciones y efectos desde la imagen y desde los botones. Cambia de cámara, arrastra y mantén pulsado. Comprueba el modo de movimiento reducido y el acceso sin WebGL.
 3. Ejecuta las [pruebas locales](desarrollo.md). Incluye en la revisión los módulos compartidos y las demás fichas que los reutilizan.
+
+## Selector configurable
+
+[Selector](../models/selector-configurable.js) orienta el mando hacia +Z. Selector Dual, Selector Emergencia y ambos paneles de anulación usan el mismo mando. `giroFrontal` fija el ángulo inicial, en grados. `posicionesGiro` reúne cada rótulo y su ángulo. Los grados negativos giran en sentido horario desde el frente. Las fichas de anulación permiten editar el encabezado y los rótulos durante la prueba.

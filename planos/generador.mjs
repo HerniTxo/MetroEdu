@@ -1,4 +1,3 @@
-import {plataCarroceria} from './modelos-puerta.mjs';
 import {crearMateriales} from '../motor/materiales.mjs';
 import { construirPieza } from './piezas.mjs';
 import { variantes3D } from './variantes.mjs';
@@ -34,7 +33,7 @@ export function anclaje(m, g) {
 // el grupo visual, separado del anclaje que mantiene la posición y la identidad.
 export function crearGenerador(T, datos, catalogo, {simple=false, variantes=variantes3D}={}) {
   const g=datos.shared_geometry;
-  const {material,uniforme,liberarMateriales}=crearMateriales(T);
+  const {material,liberarMateriales}=crearMateriales(T);
   const formas=new Map();
   const paneles=new Set();
   const techos=new Set();
@@ -138,12 +137,6 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     if(m.pulsador){
       const boton=pieza(m.pulsador);
       ancla.attach(boton);
-    }
-    if(m.pulsador || m.hoja){
-      visual.traverse(n=>{
-        if(!n.isMesh)return;
-        if(n.material.color.getHex()!==plataCarroceria)n.material=uniforme(n.material.color);
-      });
     }
     return ancla;
   }

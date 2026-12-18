@@ -82,6 +82,22 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
       pedir();
     },500);
   }
+  function alternarPuerta(id){
+    const puerta=tren.puertas.get(id);
+    if(!puerta||cambio)return puerta?.abierta??false;
+    puerta.abierta=!puerta.abierta;
+    const desde=puerta.progreso, hasta=puerta.abierta?1:0;
+    if(!giros.has(id))giros.set(id,movimiento());
+    giros.get(id).iniciar(k=>{
+      puerta.progreso=T.MathUtils.lerp(desde,hasta,k);
+      puerta.aplicar(puerta.progreso);
+      const box=tren.limites.get(seleccionado);
+      if(seleccionado===id||seleccionado===catalogo.montajes.get(id).pulsador)
+        resalte.box.copy(box).expandByScalar(.035);
+      pedir();
+    },900*Math.abs(hasta-desde),k=>k);
+    return puerta.abierta;
+  }
   function moverPantografo(id,elevar){
     const pantografo=tren.pantografos.get(id);
     if(!pantografo)return;
@@ -159,7 +175,10 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
       pedir();
       return;
     }
-    oclusion.dibujar(cam,recorrido?.id??seleccionado,()=>renderer.render(escena,cam));
+    const montaje=catalogo.montajes.get(seleccionado);
+    const puerta=montaje?.pulsador||montaje?.hoja;
+    // Las puertas se muestran en contexto desde las dos caras, con sus paredes.
+    oclusion.dibujar(cam,puerta?null:recorrido?.id??seleccionado,()=>renderer.render(escena,cam));
   }
   function pedir(){sesion?.solicitarDibujo(dibujar);}
   function vista(tipo,limites=total,inicio) {
@@ -303,7 +322,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     if(aislado && puerta?.pulsador){
       const signo=puerta.lado==='izquierdo'?1:-1;
       const vistaDesdeArriba=!tren.capas.techo.visible && altura>Math.PI/3;
-      caraPulsada={id,interior:vistaDesdeArriba || signo*hit.point.z<Math.abs(puerta.posicion.y)/1000};
+      caraPulsada={id,interior:vistaDesdeArriba || signo*ray.ray.direction.z>0};
     }
     return id;
   }
@@ -461,7 +480,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     pedir();
   }
   return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,enfocar,panelEncuadrado,orientar:vista,cambiarComposicion,encuadrarCambio,
-    get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,moverPantografo,recorrerArmario,cancelarRecorrido,
+    get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,alternarPuerta,moverPantografo,recorrerArmario,cancelarRecorrido,
+    puertaAbierta:id=>tren.puertas.get(id)?.abierta??false,
     actualizarPaneles(){tren.actualizarPaneles();pedir();},
     visible:id=>tren.visible(id)};
 }
