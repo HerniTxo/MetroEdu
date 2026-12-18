@@ -47,7 +47,7 @@ export function prepararPanel(componentes, modelo, dibujar, cerradas, montaje) {
   ));
   selector.onchange = () => seleccionar(selector.value);
   mandos.replaceChildren();
-  for (const mando of ['Areneros', 'Balonas', 'Estacionamiento', 'Bogie 1', 'Bogie 2']) {
+  for (const mando of ['Areneros', 'Balonas', 'Estacionamiento', 'Bogie 2', 'Bogie 1']) {
     const {id, color} = componentes.find(parte => parte.mando === mando);
     const boton = document.createElement('button');
     const estado = document.createElement('span');

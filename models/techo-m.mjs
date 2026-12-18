@@ -5,10 +5,10 @@ import {negroCarroceria} from './librea-tren.mjs';
 
 export const objetoTechoM = 'tren-techo-exterior-m';
 export const partesTechoM = [
-  {id:'antena', nombre:'Antena delantera'},
-  {id:'resistencia-1', nombre:'Resistencia de freno 1'},
-  {id:'resistencia-2', nombre:'Resistencia de freno 2'},
-  {id:'pantografo', nombre:'Pantógrafo'}
+  {id:'antena', nombre:'Antena delantera', soloEnTren:true},
+  {id:'resistencia-1', nombre:'Resistencia de freno 1', tipo:'resistencia-freno-cubierta-m', soloEnTren:true},
+  {id:'resistencia-2', nombre:'Resistencia de freno 2', tipo:'resistencia-freno-cubierta-m', soloEnTren:true},
+  {id:'pantografo', nombre:'Pantógrafo', idObjeto:'pantografo-captacion'}
 ];
 
 // Coordenadas aproximadas del GLB en mm. X negativo apunta a la cabina.
@@ -101,9 +101,12 @@ export function crearTechoM(T) {
     unidad.scale.set(.89, 1, .89);
     raiz.add(unidad);
   }
-  for (const [i, x] of [-4316, 2990].entries()) {
-    const bloque=caja('',[x, 440, 0], [2378, 86, 934], resistencias);
+  const geometriaResistencia=new T.BoxGeometry(2378,86,934);
+  for (const [i,x] of [-4316,2990].entries()) {
+    const bloque=new T.Mesh(geometriaResistencia,resistencias);
+    bloque.position.set(x,440,0);
     identificar(bloque,'resistencia-'+(i+1));
+    raiz.add(bloque);
   }
   for (const lado of [-1, 1]) {
     const costado = lado < 0 ? 'izquierdo' : 'derecho';

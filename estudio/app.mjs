@@ -6,7 +6,7 @@ import {crearCatalogo,zonas} from '../planos/catalogo.mjs';
 import {anclaje} from '../planos/generador.mjs';
 import {objetoTechoNR} from '../models/techo-n-r.mjs';
 import {objetoTechoM} from '../models/techo-m.mjs';
-import {destinoPanelNeumatico,esPanelNeumatico,panelDelBloque,vistaPanelNeumatico} from '../planos/panel-neumatico.mjs';
+import {destinoPanelNeumatico,esPanelNeumatico,objetoPanelNeumatico,panelDelBloque,vistaPanelNeumatico} from '../planos/panel-neumatico.mjs';
 import {revisiones} from './revisiones.mjs';
 import * as viewer from './visor.mjs';
 import {colorTapiceriaAsiento,objetoAsientoDoble} from '../models/asiento-doble.mjs';
@@ -36,7 +36,15 @@ let frames=await leerContenido('encuadres',{cache:servidor?'no-store':'default'}
 const notes=[];
 let editing=false;
 const cat=crearCatalogo(data,library);
+const fichaPanel={
+  id:'panel-neumatico', nombre:'Panel Neumático', modulo:'panel-neumatico.js',
+  panelNeumatico:true, instalaciones:[]
+};
 const objects=new Map(library.map(f=>[f.id,f]));
+objects.set(fichaPanel.id,fichaPanel);
+for(const m of cat.montajes.values()){
+  if(esPanelNeumatico(m))objects.set(m.id,m);
+}
 if(servidor){
   const {borradores}=await import('./borradores.mjs');
   for(const ficha of borradores){
@@ -45,7 +53,8 @@ if(servidor){
   }
 }
 for(const c of cat.coches.values()) $('car').add(new Option('UT '+c.serie+' · '+c.numero,c.id));
-const models=coleccion(cat,data);
+const modelosCatalogo=coleccion(cat,data);
+const models=modelosCatalogo.filter(f=>f.id!==objetoPanelNeumatico);
 for(const category of [...new Set(models.filter(f=>f.modulo||f.construir||f.montajes.length).map(f=>f.grupo))].sort()){
   $('category').add(new Option(category,category));
 }
@@ -84,7 +93,9 @@ function orientation(){
   return item.coche?(anclaje(item,data.shared_geometry)?.giro??0):0;
 }
 function restoreFrame(){
+  const apertura=viewer.view.progresoPuerta;
   viewer.reset();
+  viewer.view.progresoPuerta=apertura;
   const saved=frames[frameKey()];
   const inside=(item.pulsador||item.hoja)&&$('side').value==='interior';
   const panel=panelDelBloque(item,cat);
@@ -225,7 +236,21 @@ $('openCar').onclick=()=>{
   if(inicio)openItem(inicio,'Coche',null,null,false);
 };
 $('category').onchange=$('source').onchange=$('car').onchange=$('search').oninput=list;
-const pulso=movimiento();
+const pulso=movimiento(), maniobraPuerta=movimiento();
+let abrirPuerta=false;
+function rotularPuerta(){
+  $('togglePassengerDoor').textContent=abrirPuerta?'Cerrar puerta':'Abrir puerta';
+}
+$('togglePassengerDoor').onclick=()=>{
+  const inicio=viewer.view.progresoPuerta??0;
+  abrirPuerta=!abrirPuerta;
+  const destino=abrirPuerta?1:0;
+  rotularPuerta();
+  maniobraPuerta.iniciar(t=>{
+    viewer.view.progresoPuerta=inicio+(destino-inicio)*t;
+    draw();
+  },Math.max(1,900*Math.abs(destino-inicio)),t=>t);
+};
 $('pressDoor').onclick=()=>{
   const cara=$('side').value;
   pulso.iniciar(t=>{
@@ -291,6 +316,7 @@ function cancel(){
 }
 $('cancel').onclick=cancel;
 function modes(f){
+  if(f.montajePanel)return ['Prueba'];
   if(f.panelNeumatico)return ['Prueba','3D'];
   const disponibles=['3D'];
   if(f.modulo||f.pulsador||f.hoja||f.armarioModular)disponibles.push('Prueba');
@@ -305,10 +331,14 @@ async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
   retorno=volver;
   $('selection').hidden=next!=='Coche';
   $('locate').hidden=next!=='Coche';
-  $('testActions').hidden=next!=='Prueba'||!(f.pulsador||f.hoja||f.armarioModular);
+  maniobraPuerta.cancelar();
+  abrirPuerta=false;
+  rotularPuerta();
+  $('testActions').hidden=!f.pulsador&&(next!=='Prueba'||!(f.hoja||f.armarioModular));
+  $('togglePassengerDoor').hidden=!f.pulsador;
   $('toggleCabinet').hidden=!f.armarioModular;
   $('toggleCabinet').textContent='Abrir';
-  $('pressDoor').hidden=!f.pulsador&&!f.hoja;
+  $('pressDoor').hidden=next==='Coche'||!f.pulsador&&!f.hoja;
   stop();cancel();panel();
   const frontalAntiguo=next==='2D';
   item=f;mode=frontalAntiguo?'3D':next;all=false;
@@ -325,7 +355,7 @@ async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
   $('views').replaceChildren();
   for(const v of modes(f)){
     const cambiar=()=>v==='Coche'?openItem(f,v):openItem(f,v,null,retorno);
-    pressed(button($('views'),v,cambiar),mode===v);
+    if(!montaje)pressed(button($('views'),v,cambiar),mode===v);
   }
   if(f.objeto==='tren-bloque-neumatico'){
     button($('views'),'Panel Neumático',()=>openItem(objects.get(f.hijos[0]),'3D'));
@@ -343,7 +373,7 @@ async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
     viewer.colorearTapiceria($('upholsteryColor').value);
     $('metrics').hidden=mode==='Prueba';
     const costes=viewer.coste();
-    const modelo=cat.objetos.get(f.objeto??f.id);
+    const modelo=f.panelNeumatico?fichaPanel:cat.objetos.get(f.objeto??f.id);
     $('cost').textContent=(mode==='Coche'?'Coche completo, con capas ocultas incluidas':modelo.nombre+' · '+modelo.instalaciones.length+' instalaciones registradas')+
       ' · '+costes+'. Recuento de la escena, sin estimar el tiempo de dibujo.';
     $('parts').hidden=!options.length||mode==='Prueba';
@@ -367,6 +397,8 @@ async function openItem(f,next=modes(f)[0],note,volver,ubicar=true){
       if(note)status('Frontal anterior. Consulta la captura original · '+note.texto);
     }else if(note){
       Object.assign(viewer.view,structuredClone(note.vista));
+      abrirPuerta=(viewer.view.progresoPuerta??0)>.5;
+      rotularPuerta();
       const {seleccion,falta}=viewer.indice.restaurar(note,viewer.view);
       $('part').value=seleccion;
       mark(note.marca);
@@ -402,7 +434,7 @@ function objetivo(){
 function alcance(){
   const destino=objetivo();
   if(cat.coches.has(destino.id))return {tipo:$('kind').value,alcance:'coche',propuesta:$('proposal').value,destino:destino.id,modelo:destino.id,instalaciones:[]};
-  const modelo=cat.objetos.get(destino.objeto??destino.id);
+  const modelo=destino.panelNeumatico?fichaPanel:cat.objetos.get(destino.objeto??destino.id);
   const rango=$('range').value;
   const usos=modelo.instalaciones.filter(id=>rango==='modelo'||rango==='serie'&&cat.montajes.get(id).serie===destino.serie||rango==='montaje'&&id===destino.id);
   return {propuesta:$('proposal').value,tipo:$('kind').value,alcance:rango,modelo:modelo.id,destino:destino.id,serie:destino.serie,instalaciones:usos};
@@ -677,8 +709,12 @@ if(servidor){
   pressed($('editMode'),false);
   $('editMode').onclick=()=>setEditing(!editing);
 }
+if(initial.montajePanel){
+  document.body.classList.add('panel-montado');
+  document.title='Panel Neumático · MetroEdu';
+}
 await openItem(initial,modes(initial).includes(requested)||requested==='2D'?requested:undefined);
-revisiones(models,(key,id)=>openItem(objects.get(key)).then(ok=>{if(ok)propuesta=id}),inicioRevisiones);
+revisiones(modelosCatalogo,(key,id)=>openItem(objects.get(key)).then(ok=>{if(ok)propuesta=id}),inicioRevisiones);
 let notesVersion=initialNotes;
 async function refresh(){
   if(!servidor)return;

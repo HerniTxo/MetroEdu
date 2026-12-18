@@ -59,9 +59,10 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await panelNeumatico.dblclick();
     assert.equal(new URL(p.url()).pathname,'/planos.html');
     await p.waitForTimeout(1100);
-    await panelNeumatico.dblclick();
+    await p.locator('#lienzo canvas').dblclick();
     await p.waitForURL(/montaje=ut600-m1-bf-m-panel.*#panel-neumatico\/Prueba$/);
     await p.waitForSelector('#vista [data-modelo="panel-neumatico"]');
+    assert.equal(await p.locator('#browse').isVisible(),false);
     const areneros=p.getByRole('button',{name:'Areneros',exact:true});
     assert.equal(await areneros.getAttribute('aria-pressed'),'false');
     await areneros.click();

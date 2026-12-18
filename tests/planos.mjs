@@ -11,12 +11,27 @@ const datos = leer('Planos_3D_coches/cotas_maestras.json');
 const fichas = leer('models/elementos.json');
 const { objetos, montajes, coches, unidades } = crearCatalogo(datos, fichas);
 const modelos=coleccion({objetos,montajes},datos);
-assert.equal(modelos.length,objetos.size);
+assert.equal(modelos.length,Array.from(objetos.values()).filter(o=>!o.soloEnTren).length);
+const pantografos=modelos.filter(f=>f.id==='pantografo-captacion'||f.id==='tren-pantografo-cubierta-m');
+assert.equal(pantografos.length,1);
+assert.ok(pantografos[0].usos.length>0);
+assert.deepEqual(pantografos[0].series,[500,550,600]);
+const resistencias=objetos.get('tren-resistencia-freno-cubierta-m');
+assert.ok(resistencias.soloEnTren);
+assert.equal(resistencias.instalaciones.length,2*pantografos[0].usos.length);
+assert.ok(objetos.get('tren-antena-cubierta-m').soloEnTren);
 assert.equal(buscar(modelos,{q:'UT500-M1-P1'})[0].usos.length,1);
 assert.equal(buscar(modelos,{q:'asientos',serie:500,coche:'ut600-m1'}).length,0);
 assert.ok(buscar(modelos,{q:'termico modular'}).length>=2);
 assert.ok(buscar(modelos,{q:'puerta viajeros',accion:'Pulsar',serie:600}).some(r=>r.f.id==='tren-puerta-viajeros'));
 assert.ok(buscar(modelos,{q:'voltimetro'}).some(r=>r.f.id==='voltimetro'&&!r.usos.length));
+const pupitres=modelos.filter(f=>f.id.startsWith('tren-interior-pupitre'));
+assert.equal(pupitres.length,1);
+assert.deepEqual([...pupitres[0].series].sort(),[500,550,600]);
+for(const pupitre of pupitres[0].usos){
+  assert.equal(pupitre.objeto,'tren-interior-pupitre');
+  assert.deepEqual(pupitre.paneles,pupitres[0].usos[0].paneles);
+}
 assert.deepEqual(datos.shared_geometry, ref.geometria);
 assert.equal(coches.size, 14);
 assert.equal(unidades.size, 4);
@@ -120,7 +135,7 @@ assert.equal(new Set([...objetos.keys(),...montajes.keys(),...coches.keys(),...u
 for (const ficha of fichas) {
   const objeto = objetos.get(ficha.id);
   assert.equal(objeto.nombre, ficha.nombre);
-  assert.deepEqual(objeto.instalaciones, []);
+  if(!ficha.pantografoCaptacion)assert.deepEqual(objeto.instalaciones, []);
 }
 for (const item of montajes.values()) {
   const def = objetos.get(item.objeto);

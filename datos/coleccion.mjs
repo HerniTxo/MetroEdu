@@ -3,11 +3,13 @@ import {zonas} from '../planos/catalogo.mjs';
 
 export const normalizar=s=>String(s??'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().trim();
 const alias={
+  'pantografo-captacion':'tren-pantografo-cubierta-m',
   'tren-interior-asiento-doble':'asientos viajeros',
   'tren-interior-butaca':'asiento conductor',
   'tren-interior-cab_bt':'armario baja tensión',
   'tren-interior-cab_bt-coche':'armario baja tensión',
   'tren-interior-cab_aa':'armario aire acondicionado',
+  'tren-interior-pupitre':'pupitre iris tms cosmos tren-interior-pupitre-500 tren-interior-pupitre-550 tren-interior-pupitre-600',
   'tren-puerta-viajeros':'tren-puerta-faiveley tren-puerta-ife',
   'tren-techo-exterior-m':'carenado pantógrafo resistencias de freno antena ventiladores climatización',
   'tren-techo-exterior-n-r':'carenado ventiladores climatización'
@@ -18,7 +20,7 @@ export function aislable(m,datos){
 }
 function acciones(o,m){
   const lista=[];
-  if(m?.armarioModular||o.tapa||o.proteccion)lista.push('Abrir');
+  if(m?.pulsador||m?.armarioModular||o.tapa||o.proteccion)lista.push('Abrir');
   if(m?.pulsador||m?.hoja||'pulsado' in o||o.teclasActivas||o.panelEquipo)lista.push('Pulsar');
   if(o.medida||o.presiones||o.display||'actual' in o)lista.push('Regular lectura');
   if('encendido' in o)lista.push('Encender');
@@ -26,6 +28,7 @@ function acciones(o,m){
   return lista;
 }
 function categoria(o,m){
+  if(o.pantografoCaptacion)return 'Captación de corriente';
   if(!m){
     if(o.panelNeumatico||o.colorManeta)return 'Neumática';
     if(o.id==='pantografo')return 'Captación de corriente';
@@ -37,7 +40,7 @@ function categoria(o,m){
   return o.categoria;
 }
 export function coleccion(cat,datos){
-  return Array.from(cat.objetos.values(),o=>{
+  return Array.from(cat.objetos.values()).filter(o=>!o.soloEnTren).map(o=>{
     const usos=o.instalaciones.map(id=>cat.montajes.get(id));
     const montajes=usos.filter(m=>aislable(m,datos));
     const grupo=categoria(o,usos[0]);

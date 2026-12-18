@@ -1,9 +1,10 @@
 import {identificarPivotes,indexarComponentes} from '../motor/componentes.mjs';
 import {controlarCamara} from '../motor/controles.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
-import {orientar, proyectarFrontal, liberarPieza, iluminarPieza} from '../motor/grafica.mjs';
+import {ajustarResolucion, orientar, proyectarFrontal, liberarPieza, iluminarPieza} from '../motor/grafica.mjs';
 import {recursoModelo} from '../datos/modelos.mjs';
 import {prepararPanel} from './panel-neumatico.mjs';
+import {movimiento} from '../planos/movimiento.mjs';
 import {leerLlaves} from '../planos/panel-neumatico.mjs';
 import encuadres from '../datos/encuadres.mjs';
 let camaraGuardada, parpadeo, inicial;
@@ -12,7 +13,8 @@ const el = id => document.getElementById(id);
 const consulta = new URL(import.meta.url).search;
 const vista = el('vista');
 let ficha={}, cerrar, modulo, revision = 0;
-let panelNeumatico;
+let panelNeumatico, observadorPanel, alturaPantografo=0;
+const maniobraPantografo=movimiento();
 let T, renderer, escena, pieza, x, y, zoom3D = 1, panX = 0, panY = 0;
 const duracionMovimiento = 300;
 const pulsacionMomentanea=()=>ficha.seta==='momentanea'||ficha.pulsadorMomentaneo;
@@ -389,8 +391,12 @@ function dibujar() {
   if (!pieza) return;
   if (camaraGuardada) {
     const {centro, radio, ortografica} = camaraGuardada;
-    const alto = radio * 1.08 / zoom3D;
-    const ancho = alto * 1.6;
+    const w=vista.clientWidth,h=vista.clientHeight;
+    if(ficha.panelEquipo&&(!w||!h))return;
+    const aspecto=ficha.panelEquipo?w/h:1.6;
+    if(ficha.panelEquipo)ajustarResolucion(renderer,w,h);
+    const alto=radio*1.08*Math.max(.55,1.6/aspecto)/zoom3D;
+    const ancho=alto*aspecto;
     orientar(ortografica, centro, radio*5, -y, x);
     proyectarFrontal(ortografica, ancho, alto, panX, panY);
     renderer.render(escena, ortografica);
@@ -415,7 +421,8 @@ function preparar() {
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', 'Girar con las flechas');
   function escalaMundo() {
-    return 2.16 * camaraGuardada.radio / zoom3D / Math.max(1, canvas.clientHeight);
+    const aspecto=ficha.panelEquipo?canvas.clientWidth/Math.max(1,canvas.clientHeight):1.6;
+    return 2.16*camaraGuardada.radio*Math.max(.55,1.6/aspecto)/zoom3D/Math.max(1,canvas.clientHeight);
   }
   function aplicarPellizco3D(factor, mx, my, mdx, mdy, giro = 0) {
     if (giro) y += giro;
@@ -677,7 +684,12 @@ async function mostrar(error = '', reutilizarLlave = false) {
     pieza.userData.ficha=ficha.id;
     delete renderer.domElement.dataset.instrumento;
     renderer.domElement.dataset.modelo=ficha.id;
-    if(!camaraGuardada)vistaEnlazada(encuadres[ficha.id]??inicial);
+    if(!camaraGuardada){
+      const aplicar=ficha.pantografoCaptacion?modulo.movimientoPantografo(pieza):undefined;
+      aplicar?.(1);
+      vistaEnlazada(encuadres[ficha.id]??inicial);
+      aplicar?.(0);
+    }
     escena.add(pieza);
     if (!reutilizarLlave && !enMovimiento) animarCambio(renderer.domElement);
     if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
@@ -689,6 +701,11 @@ async function mostrar(error = '', reutilizarLlave = false) {
 }
 
 export function cerrarPrueba(){
+  maniobraPantografo.cancelar();
+  alturaPantografo=0;
+  observadorPanel?.disconnect();
+  observadorPanel=null;
+  vista.classList.remove('panel-equipo');
   cancelarPulsacion();
   pararAudio();
   panelNeumatico?.cerrar();
@@ -714,6 +731,12 @@ export function cerrarPrueba(){
 export async function probar(base){
   const turno=++revision;
   ficha=structuredClone(base);
+  el('controles-pantografo').hidden=!base.pantografoCaptacion;
+  if(base.panelEquipo){
+    vista.classList.add('panel-equipo');
+    observadorPanel=new ResizeObserver(dibujar);
+    observadorPanel.observe(vista);
+  }
   const nuevo=await import(recursoModelo(base.modulo,consulta));
   if(turno!==revision)return;
   modulo=nuevo;
@@ -798,6 +821,7 @@ export async function probar(base){
     el('etiqueta-medida').textContent = etiqueta;
   }
   el('vistas').hidden = instrumento;
+  el('giro').hidden = Boolean(base.panelNeumatico);
   el('frontal-instrumento').hidden=!instrumento;
   el('inversor').hidden = base.id !== 'alojamiento-inversor';
   if (velocimetro) {
@@ -839,7 +863,7 @@ export async function probar(base){
     for (const id of ['polos','superior','inferior']) el(id).value = base[id];
   }
 
-  if (base.inversor || base.llave || base.colorManeta || base.panelNeumatico || base.display || base.pulsadorMomentaneo || 'giroFrontal' in base) el('rotulo').hidden = true;
+  if (base.inversor || base.llave || base.colorManeta || base.panelNeumatico || base.display || base.pantografoCaptacion || base.pulsadorMomentaneo || 'giroFrontal' in base) el('rotulo').hidden = true;
   el('ondas').hidden = !zumbador;
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
@@ -927,8 +951,21 @@ el('display-valor').oninput=({target})=>{
   mostrar();
 };
 
+function moverPantografo(hasta){
+  if(!ficha.pantografoCaptacion||!pieza)return;
+  const aplicar=modulo.movimientoPantografo(pieza);
+  const origen=alturaPantografo;
+  maniobraPantografo.iniciar(t=>{
+    alturaPantografo=origen+(hasta-origen)*t;
+    aplicar(alturaPantografo);
+    dibujar();
+  },1200);
+}
+el('elevar-pantografo').onclick=()=>moverPantografo(1);
+el('plegar-pantografo').onclick=()=>moverPantografo(0);
+
 function campos() {
-  if ('giroFrontal' in ficha || ficha.display || ficha.pulsadorMomentaneo || ficha.colorManeta || ficha.panelNeumatico) return mostrar();
+  if ('giroFrontal' in ficha || ficha.pantografoCaptacion || ficha.display || ficha.pulsadorMomentaneo || ficha.colorManeta || ficha.panelNeumatico) return mostrar();
   if (ficha.inversor || ficha.llave || ficha.mando || ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || typeof ficha.ondas === 'boolean') return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';

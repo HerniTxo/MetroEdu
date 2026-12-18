@@ -1,4 +1,4 @@
-import {modelo, montarPerfilTermico} from '../models/termico.js';
+import {modelo} from '../models/termico.js';
 
 const estados=new WeakMap();
 export const pasoPolo=28;
@@ -35,41 +35,32 @@ export function conmutarTermico(termico){
   return subido;
 }
 
-export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alto,id}={}){
+export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alto,plantillas=new Map()}={}){
   const grupo=new T.Group();
   const {filas,ancho:anchoPlano,alto:altoPlano}=distribucion;
   const piezas=new Map();
-  if(detalle){
-    const plantillas=new Map();
-    for(const {termico,x,y} of filas.flat()){
-      if(!plantillas.has(termico.polos)){
-        plantillas.set(termico.polos,modelo(T,{polos:termico.polos,subido:true,superior:'',inferior:''}));
-      }
-      const pieza=plantillas.get(termico.polos).clone();
+  const escala=detalle?1:Math.min(ancho/anchoPlano,alto/altoPlano);
+  const caja=detalle?null:primitivas(grupo).caja;
+  if(caja)caja(frentePanel,0,0,-9,ancho,alto,18);
+  for(const {termico,x,y,ancho:hueco} of filas.flat()){
+    if(!plantillas.has(termico.polos)){
+      plantillas.set(termico.polos,modelo(T,{polos:termico.polos,subido:true},{simple:!detalle}));
+    }
+    const pieza=plantillas.get(termico.polos).clone();
+    if(detalle){
       pieza.scale.setScalar(pasoPolo);
       pieza.position.set(x,y,0);
-      grupo.add(pieza);
-      piezas.set(termico,pieza.getObjectByName('accion'));
-    }
-  }else{
-    const {caja}=primitivas(grupo);
-    const escala=Math.min(ancho/anchoPlano,alto/altoPlano);
-    caja(frentePanel,0,0,-9,ancho,alto,18).userData.componente='cuadro/soporte';
-    for(const {termico,x,y,ancho:hueco} of filas.flat()){
-      const ruta='cuadro/'+termico.id.slice(id.length+1)+'/';
+    }else{
       const cx=(x-anchoPlano/2)*escala, cy=(y-altoPlano/2)*escala;
-      const perfil=montarPerfilTermico(caja,cx,cy,32,termico.polos*pasoPolo*escala,escala);
-      for(const [parte,nodo] of Object.entries(perfil))nodo.userData.componente=ruta+parte;
-      perfil.palanca.userData.palancaBT=true;
-      piezas.set(termico,perfil.palanca);
-      for(const [desplazamiento,parte,placa] of [[48,'superior',termico.placaSuperior],[-59,'inferior',termico.placaInferior]]){
-        if(!placa)continue;
-        caja(0x151518,cx,cy+desplazamiento*escala,5,(hueco-9)*escala,19*escala,5)
-          .userData.componente=ruta+parte;
+      pieza.scale.setScalar(pasoPolo*escala/1000);
+      pieza.position.set(cx/1000,cy/1000,32/1000);
+      for(const [desplazamiento,placa] of [[48,termico.placaSuperior],[-59,termico.placaInferior]]){
+        if(placa)caja(0x151518,cx,cy+desplazamiento*escala,5,(hueco-9)*escala,19*escala,5);
       }
-      if(termico.cartel) caja(0xa70726,cx,cy+74*escala,5,(hueco-9)*escala,19*escala,5)
-        .userData.componente=ruta+'cartel';
+      if(termico.placaRoja)caja(0xa70726,cx,cy+74*escala,5,(hueco-9)*escala,19*escala,5);
     }
+    grupo.add(pieza);
+    piezas.set(termico,pieza.getObjectByName('accion'));
   }
   const actualizar=()=>{
     for(const [termico,palanca] of piezas)palanca.rotation.x=estaSubido(termico)?-.56:.56;

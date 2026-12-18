@@ -23,7 +23,7 @@
 </aside>
 <section>
 <nav><button id="browse">☰ Piezas</button><b id="title"></b><button id="notes">Notas</button></nav>
-<nav id="tools"><div id="views"></div><button id="queue">Revisiones pendientes</button></nav>
+<nav id="tools"><div id="views"></div><button id="queue" disabled>Revisiones pendientes</button></nav>
 <nav id="variants" hidden><label>Motorización <select id="motorVariant"><option value="con">Con motor</option><option value="sin">Sin motor</option></select></label></nav>
 <nav id="upholstery" hidden><label>Color de la tapicería <input type="color" id="upholsteryColor"></label></nav>
 <nav id="layers" hidden>
@@ -122,6 +122,10 @@
 <button type="button" id="panel-equipo-tapa">Abrir tapa</button>
 <button type="button" id="panel-equipo-HM" aria-pressed="false" disabled>Anulado HM</button>
 </nav>
+<nav id="controles-pantografo" aria-label="Pantógrafo" hidden>
+<button type="button" id="elevar-pantografo">Elevar pantógrafo</button>
+<button type="button" id="plegar-pantografo">Plegar pantógrafo</button>
+</nav>
 <nav id="posiciones-giro" class="opciones" aria-label="Posición del selector" hidden></nav>
 <fieldset id="rotulos-selector" hidden><legend>Rótulos</legend></fieldset>
 <button id="girar-frontal" type="button" aria-pressed="false" hidden>Girar bombín</button>
@@ -159,7 +163,7 @@
 </footer>
 </div>
 </div>
-<nav id="testActions" hidden><button id="toggleCabinet" hidden>Abrir</button><button id="pressDoor">Pulsar</button></nav>
+<nav id="testActions" hidden><button id="togglePassengerDoor" hidden>Abrir puerta</button><button id="toggleCabinet" hidden>Abrir</button><button id="pressDoor">Pulsar</button></nav>
 <nav id="selection" hidden><b id="selectedName"></b><button id="openPart">Abrir ficha</button><button id="focusPart">Encuadrar pieza</button><button id="clearPart" aria-label="Deseleccionar">✕</button></nav>
 <nav id="actions"><button id="locate" hidden>Localizar de nuevo</button><button id="fit">Encuadrar</button><button id="point">Punto</button><button id="area">Zona</button><button id="general">+ Nota</button></nav>
 <nav id="parts"><select id="part" aria-label="Componente"></select><button id="solo">Aislar</button><button id="ghost">Transparentar</button><button id="hide">Ocultar</button><button id="reset">Mostrar todo</button></nav>

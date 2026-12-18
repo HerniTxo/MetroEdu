@@ -60,12 +60,12 @@ export function crearCatalogo(datos, biblioteca) {
     function instalar(codigo, tipo, nombre, zona, opciones = {}) {
       const interior=Object.hasOwn(zonasInteriores,zona);
       const { padre, posicion = null, lado = null, fuente = guia, detalle = '',
-        apartado = 3, estado = 'Ubicación parcial', claveMontaje = codigo } = opciones;
-      const objeto = 'tren-' + tipo;
+        apartado = 3, estado = 'Ubicación parcial', claveMontaje = codigo, idObjeto, soloEnTren, nombreObjeto = nombre } = opciones;
+      const objeto = idObjeto??'tren-' + tipo;
       const categoria = zona === 'bajos' ?
         (apartado === 5 ? 'Neumática y freno' : 'Tracción y equipos eléctricos') : zonas[zona];
       if (!objetos.has(objeto)) registrar(objetos, {
-        id: objeto, nombre, funcion:funciones[tipo] ?? '', categoria, series: [], instalaciones: [], interior, fuente: interior?guiaInterior:guia, apartado
+        id: objeto, nombre:nombreObjeto, soloEnTren, funcion:funciones[tipo] ?? '', categoria, series: [], instalaciones: [], interior, fuente: interior?guiaInterior:guia, apartado
       });
       const def = objetos.get(objeto);
       if (!def.series.includes(serie)) def.series.push(serie);
@@ -96,11 +96,13 @@ export function crearCatalogo(datos, biblioteca) {
           estado: bloqueNeumatico ? 'Geometría aproximada' : bajo ? 'Volumen acotado' : 'Planta acotada'
         });
         if(equipo.objeto===objetoTechoM){
-          for(const {id,nombre} of partesTechoM){
-            const parte=instalar(nombre,id+'-cubierta-m',nombre,zona,{
-              padre:equipo,claveMontaje:id,fuente:equipo.fuente,estado:'Geometría aproximada'
+          for(const {id,nombre,tipo,idObjeto,soloEnTren} of partesTechoM){
+            const parte=instalar(nombre,tipo??id+'-cubierta-m',nombre,zona,{
+              padre:equipo,claveMontaje:id,fuente:equipo.fuente,estado:'Geometría aproximada',
+              idObjeto,soloEnTren,nombreObjeto:tipo?'Resistencia de freno':nombre
             });
             parte.parteCubierta=id;
+            parte.nombre=nombre;
           }
         }
         if (!bloqueNeumatico) return;

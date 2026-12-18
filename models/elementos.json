@@ -35,7 +35,7 @@
   },
   {
     "id": "termico-modular",
-    "nombre": "Térmico modular",
+    "nombre": "Térmico modular · Pieza suelta",
     "modulo": "termico.js",
     "ubicacion": "Armario eléctrico",
     "series": [500, 550, 600],
@@ -265,6 +265,24 @@
     "series": [500, 550, 600],
     "escala": "Proporciones y recorrido aproximados",
     "pulsado": false
+  },
+  {
+    "id": "pantografo-captacion",
+    "nombre": "Pantógrafo de captación",
+    "modulo": "pantografo-captacion.mjs",
+    "ubicacion": "Cubierta · Coches M",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "escala": "Geometría y recorrido aproximados",
+    "pantografoCaptacion": true,
+    "encuadre": {
+      "yaw": 0.23,
+      "pitch": 0.6,
+      "zoom": 1
+    }
   },
   {
     "id": "presiones",
@@ -596,15 +614,5 @@
     "escala": "Geometría estimada a partir de las vistas frontal y en perspectiva del panel neumático",
     "colorManeta": "#24292d",
     "anguloManeta": 0
-  },
-  {
-    "id": "panel-neumatico",
-    "nombre": "Panel Neumático",
-    "modulo": "panel-neumatico.js",
-    "panelNeumatico": true,
-    "ubicacion": "Panel neumático",
-    "series": [500, 550, 600],
-    "todosLosCoches": true,
-    "escala": "Geometría estimada a partir de las cinco vistas del panel neumático"
   }
 ]

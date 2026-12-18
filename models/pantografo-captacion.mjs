@@ -15,6 +15,8 @@ export function movimientoPantografo(raiz) {
   return aplicar;
 }
 
+export {crearPantografoCaptacion as modelo};
+
 export function crearPantografoCaptacion(T) {
   const raiz = new T.Group();
   const acero = new T.MeshStandardMaterial({color: 0x747e83, roughness: .7});

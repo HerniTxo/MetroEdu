@@ -21,6 +21,8 @@ Las caras exteriores de las puertas de viajeros y de cabina comparten la plata d
 
 El [constructor de ventanas](../models/ventana.mjs) comparte el cristal entre el salón, las puertas y la cabina. Los huecos laterales del salón se abren en la carrocería, la franja exterior y el revestimiento interior a partir de los vanos de cada coche. Los paños registrados como opacos conservan su acabado.
 
+La [propuesta para pegatinas y gráficos planos](pegatinas-3d.md) define cómo reutilizar un diseño en distintas superficies fijas o móviles del tren.
+
 Las 33 láminas A3 siguen disponibles como originales y enlazan con cámaras. Las láminas y los PDF se consultan en [Documentación](../documentacion.html). Sin WebGL se conservan el aviso, las fichas enlazadas, el buscador y los documentos. Los SVG originales permanecen en disco. No generar una segunda geometría para esta situación.
 
 ## Validación

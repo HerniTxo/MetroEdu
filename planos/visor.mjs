@@ -119,7 +119,7 @@ async function iniciar() {
     $('detalle').replaceChildren();
     $('detalle').hidden=!m;
     if(m){
-      const nombre=catalogo.objetos.get(m.objeto).nombre;
+      const nombre=m.parteCubierta?m.nombre:catalogo.objetos.get(m.objeto).nombre;
       $('seleccion3d').textContent=m.parteCubierta?nombre:nombre+' · '+m.codigo;
     }
   }
@@ -194,7 +194,7 @@ async function iniciar() {
     actualizar(solicitado);
     if(referencia) $('seleccion3d').textContent+=' · Referencia visual '+m.codigo;
     if(!m)return;
-    panel.append(texto('h2',catalogo.objetos.get(solicitado.objeto).nombre));
+    panel.append(texto('h2',solicitado.parteCubierta?solicitado.nombre:catalogo.objetos.get(solicitado.objeto).nombre));
     if(!m.parteCubierta)panel.append(texto('small',solicitado.codigo));
     $('detalle').append(compartir(solicitado,'3d',unidad.id));
     if(escenaTren && m.parteCubierta==='pantografo'){
@@ -321,7 +321,7 @@ async function iniciar() {
       [...escenaTren.limites.keys()].filter(id=>catalogo.montajes.has(id));
     $('lista').replaceChildren(...ids.map(id=>{
       const m=catalogo.montajes.get(id);
-      const titulo=m?.parteCubierta?catalogo.objetos.get(m.objeto).nombre:
+      const titulo=m?.parteCubierta?m.nombre:
         m ? (m.padre && m.interior?catalogo.montajes.get(m.padre).codigo+' · ':'')+m.codigo+' · '+catalogo.objetos.get(m.objeto).nombre :
         catalogo.coches.get(id).numero+' · Semiunidad '+unidad.coches.find(p=>p.id===id).semiunidad;
       const b=boton(titulo,()=>elegir3D(id),false);

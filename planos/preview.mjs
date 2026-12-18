@@ -1,6 +1,7 @@
 import {controlarCamara} from '../motor/controles.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
 import {ajustarResolucion, orientar, proyectarFrontal, iluminarPieza} from '../motor/grafica.mjs';
+import {controlarApertura} from './modelos-puerta.mjs';
 import { movimiento } from './movimiento.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import { crearGenerador } from './generador.mjs';
@@ -35,6 +36,22 @@ export function mostrarPieza(dialogo,datos,catalogo,m,volver) {
     proyectarFrontal(camara,k*w,k*h,desplazamiento.x,desplazamiento.y);
     renderer.render(escena,camara);
   }
+  const control=dialogo.querySelector('#apertura-pieza');
+  const apertura=m.pulsador?controlarApertura(pieza,dibujar):null;
+  const maniobra=movimiento();
+  let progreso=0, abierta=false;
+  control.hidden=!apertura;
+  control.textContent='Abrir puerta';
+  control.onclick=apertura?()=>{
+    const desde=progreso;
+    abierta=!abierta;
+    const hasta=abierta?1:0;
+    control.textContent=abierta?'Cerrar puerta':'Abrir puerta';
+    maniobra.iniciar(t=>{
+      progreso=desde+(hasta-desde)*t;
+      apertura(progreso);
+    },Math.max(1,900*Math.abs(hasta-desde)),t=>t);
+  }:null;
   const animacion=movimiento();
   let a=azimut,b=altura,c=zoom;
   function mover(x,y,z=1) {
@@ -103,6 +120,9 @@ export function mostrarPieza(dialogo,datos,catalogo,m,volver) {
     if (tecla) mover(...teclas[tecla]);
   };
   dialogo.onclose=()=>{
+    maniobra.cancelar();
+    control.hidden=true;
+    control.onclick=null;
     animacion.cancelar();
     observador.disconnect();
     generador.liberar();

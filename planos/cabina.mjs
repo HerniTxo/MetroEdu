@@ -42,10 +42,10 @@ function pupitre(ctx){
   extruir(ctx,perfil,84,cima-52,0x334155);
   for(const s of [-1,1]) caja(grafito,30,-47,s*890,420,a.alto-94,740);
   caja(0x475569,-114,-47,0,180,a.alto-94,1040);
-  m.paneles.forEach(([x,y,l,w],i)=>{
+  m.paneles.forEach(([x,y,l,w])=>{
     const cx=x+l/2-x0,cy=y+w/2-y0;
     caja(0x151e2a,cx,cima-6,cy,l,8,w);
-    caja(i===0&&m.serie===600?0xf59e0b:0xe9ecef,cx,cima-1,cy,l-20,2,w-20);
+    caja(0xe9ecef,cx,cima-1,cy,l-20,2,w-20);
   });
 }
 

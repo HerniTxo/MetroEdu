@@ -384,7 +384,7 @@ function agrupar(T,raiz,indices) {
   const lotes=new Map();
   raiz.updateMatrixWorld(true);
   raiz.traverse(mesh=>{
-    if (!mesh.isMesh || mesh.isInstancedMesh || mesh.userData.agrupar===false || Array.isArray(mesh.material) || mesh.userData.palancaBT ||
+    if (!mesh.isMesh || mesh.isInstancedMesh || mesh.userData.agrupar===false || Array.isArray(mesh.material) ||
         mesh.userData.componente?.startsWith('puerta-armario/')) return;
     const key=mesh.geometry.uuid+mesh.material.uuid;
     if (!lotes.has(key)) lotes.set(key,[]);

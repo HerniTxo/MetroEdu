@@ -27,11 +27,13 @@ En N2 y N4 la posición 17 corresponde a 74Q01, alumbrado de emergencia, y la 18
 
 ## Construcción
 
-[El panel BT](../planos/panel-bt-3d.mjs) calcula una sola distribución a partir de las filas y los montajes del catálogo. El armario monta esa distribución con el perfil simplificado del térmico sobre una pared blanca cerca de la puerta. **Ver panel** usa la misma distribución en una cámara ortográfica frontal, con plantillas del [modelo de Biblioteca](../models/termico.js) por número de polos. Las instancias detalladas comparten geometrías y materiales. Aplicar este contrato a los próximos paneles que se incorporen al coche.
+[El panel BT](../planos/panel-bt-3d.mjs) calcula una sola distribución a partir de las filas y los montajes del catálogo. El armario y **Ver panel** comparten la distribución y el [modelo del térmico](../models/termico.js) por número de polos. El modo del tren simplifica el acabado y selecciona el panel entero. La cámara frontal de **Ver panel** muestra el detalle y permite identificar y accionar los térmicos. Las instancias detalladas comparten geometrías y materiales. Aplicar este contrato a los próximos paneles que se incorporen al coche.
 
 Los botones HTML conservan códigos, carteles, foco y aria-current. El lienzo deja pasar los eventos. [Navegación frontal](../planos/panel-navegable.mjs) aplica zoom y desplazamiento al conjunto, reencaja al redimensionar y desconecta los eventos al cerrar. Tras seleccionar un térmico, su mando cambia la posición de la palanca. El estado se conserva por montaje durante la sesión y actualiza la palanca simplificada al volver al tren.
 
 Al cerrar, liberar la escena y la sesión antes de reanudar el tren. Sin WebGL mantener la lista de botones y los textos consultables. No escribir estados en el catálogo ni en el Estudio.
+
+El [Panel Neumático](../models/panel-neumatico.js) aplica el mismo criterio. El constructor comparte las posiciones, medidas y geometría principal de todas las piezas. La versión montada omite detalles menores y se selecciona como un conjunto. Con el panel encuadrado, un doble clic abre la página de control de ese montaje. Las llaves conservan su posición por montaje durante la sesión. El Panel Neumático queda fuera de la galería.
 
 ## Pruebas
 

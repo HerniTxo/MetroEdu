@@ -36,6 +36,8 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   const {material,liberarMateriales}=crearMateriales(T);
   const formas=new Map();
   const paneles=new Set();
+  const plantillasBT=new Map();
+  const panelesNeumaticos=new Set();
   const techos=new Set();
   const instanciasRejilla=new Set();
   let asientoDoble;
@@ -43,9 +45,9 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     const cuadro=catalogo.montajes.get(id);
     const {ancho,chaflan}=catalogo.montajes.get(cuadro.padre).armarioModular;
     const distribucion=distribuirPanel(cuadro,catalogo);
-    const {grupo,actualizar}=montarPanelBT(T,distribucion,{primitivas,ancho:ancho-chaflan-68,alto:575,id});
+    const {grupo,actualizar}=montarPanelBT(T,distribucion,{primitivas,ancho:ancho-chaflan-68,alto:575,plantillas:plantillasBT});
     grupo.name=id;
-    grupo.userData={id,objeto:cuadro.objeto,fuente:cuadro.fuente,estado:cuadro.estado};
+    grupo.userData={id,objeto:cuadro.objeto,fuente:cuadro.fuente,estado:cuadro.estado,panelSimplificado:true};
     paneles.add(actualizar);
     return grupo;
   }
@@ -130,7 +132,11 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
         (m.alturaAsiento-a.origen[2])/1000-alturaSuperficieAsiento,0);
       visual.add(asiento);
     }else if(esPanelNeumatico(m)){
-      paneles.add(montarPanelNeumatico({...primitivas(visual),a,m}));
+      ancla.userData.panelSimplificado=true;
+      const {raiz,sincronizar}=montarPanelNeumatico(T,a,m.id);
+      panelesNeumaticos.add(raiz);
+      visual.add(raiz);
+      paneles.add(sincronizar);
     }else construir({...primitivas(visual),a,m,panelBT});
     if (!visual.children.length) throw Error('Pieza sin geometría: '+id);
     if(m.hoja) ancla.userData.componente='pulsador';
@@ -182,6 +188,10 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     instanciasRejilla.clear();
     for (const recurso of formas.values()) recurso.dispose();
     formas.clear();
+    for(const plantilla of plantillasBT.values())liberarPieza(plantilla);
+    plantillasBT.clear();
+    for(const panel of panelesNeumaticos)liberarPieza(panel);
+    panelesNeumaticos.clear();
     paneles.clear();
     liberarMateriales();
   }

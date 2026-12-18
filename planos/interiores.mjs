@@ -99,14 +99,12 @@ export function equiparInterior(coche,instalar,montajes){
   if(modelo.is_m){
     const tabique=g.cab_bulkhead_outer_x;
     const mitad=g.cab_corridor_width/2;
-    const sistema=coche.serie===600?'IHM COSMOS':'IRIS/TMS';
-    const pupitre=agregar('pupitre','pupitre-'+coche.serie,'Pupitre '+sistema,'cabina',
+    const pupitre=agregar('pupitre','pupitre','Pupitre de cabina','cabina',
       {x:[460,1090],y:[-pared,pared],z:[suelo,1980]},4);
     pupitre.fuente='Planos_Interiores_3D/SVG_Interior/color_funcional/'+modelo.folder+'/interior_planta_suelo.svg#cabinets_cab';
     pupitre.perfil=[[620,-1300],[500,-900],[460,0],[500,900],[620,1300],[1090,1300],
       [1090,460],[940,380],[940,-440],[1090,-520],[1090,-1300]];
-    pupitre.paneles=coche.serie===600?[[640,-680,220,340],[620,160,240,360]]:[[640,-660,210,320],[620,140,240,340]];
-    pupitre.paneles.push([690,-1140,240,320]);
+    pupitre.paneles=[[640,-660,210,320],[620,140,240,340],[690,-1140,240,320]];
     agregar('butaca','butaca','Butaca de conducción','cabina',
       {x:[1240,1660],y:[-250,250],z:[suelo,2220]},4);
     agregar('tabique','tabique','Tabique de cabina','cabina',

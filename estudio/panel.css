@@ -100,3 +100,6 @@ header span{display:none}
 #title{font-size:14px;flex:1}
 button,select{min-height:44px;padding:6px}
 }
+
+body.panel-montado main{grid-template-columns:minmax(0,1fr)}
+.panel-montado :is(#library,#review,#browse,#notes,#queue,#editMode,#pending,header span){display:none}

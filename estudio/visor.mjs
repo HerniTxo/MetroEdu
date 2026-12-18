@@ -1,7 +1,7 @@
 import {identificarPivotes} from '../motor/componentes.mjs';
 import {girarPuertaArmario} from '../planos/armario.mjs';
 import {referencias} from './referencias.mjs';
-import {controlarPulsador} from '../planos/modelos-puerta.mjs';
+import {controlarApertura,controlarPulsador} from '../planos/modelos-puerta.mjs';
 import {probar,cerrarPrueba} from './prueba.mjs';
 import {prepararOclusion,componenteImpacto} from '../planos/oclusion.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
@@ -21,13 +21,13 @@ const cam=new T.OrthographicCamera();
 const scene=new T.Scene();
 iluminarPieza(T,scene);
 let tren,oclusion,sesion;
-let capas,pulsador,root,renderer,cleanup,box,center,radius,axis,pantografo;
+let capas,pulsador,apertura,root,renderer,cleanup,box,center,radius,axis,pantografo;
 const nodes=new Map();
 const tapiceria=new Set();
 export let indice;
 export let view;
 export function reset(){
-  view={seleccion:'',foco:null,capasOcultas:[],yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,pulsacion:0,hidden:[],ghost:[],solo:''};
+  view={seleccion:'',foco:null,capasOcultas:[],yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,progresoPuerta:0,pulsacion:0,hidden:[],ghost:[],solo:''};
 }
 export function dispose(){
   locator.hidden=true;
@@ -45,7 +45,7 @@ export function dispose(){
   nodes.clear();
   tapiceria.clear();
   indice=referencias(nodes,null);
-  pulsador=root=axis=box=pantografo=null;
+  pulsador=apertura=root=axis=box=pantografo=null;
   image.replaceChildren();
 }
 export async function build(item,mode,data,cat){
@@ -92,7 +92,7 @@ export async function build(item,mode,data,cat){
   image.append(renderer.domElement);
   scene.add(root);
   const bounds=new T.Box3().setFromObject(root);
-  if(item.objeto===objetoTechoM||item.construir)pantografo=movimientoPantografo(root);
+  if(item.objeto===objetoTechoM||item.pantografoCaptacion||item.construir)pantografo=movimientoPantografo(root);
   if(pantografo){
     pantografo(1);
     bounds.expandByObject(root);
@@ -120,10 +120,19 @@ export async function build(item,mode,data,cat){
       nodes.set(path,node);
       node.userData.estudio = node.parent.userData.estudio;
     }
-    node.children.forEach((child,i)=>register(child,path+'.'+i));
+    if(!node.userData.panelSimplificado)node.children.forEach((child,i)=>register(child,path+'.'+i));
   }
   register(root,'1');
   indice=referencias(nodes,mode);
+  if(item.pulsador){
+    const aplicar=mode==='Coche'?tren.puertas.get(item.id)?.aplicar:controlarApertura(root);
+    let anterior=0;
+    apertura=valor=>{
+      if(valor===anterior||!aplicar)return;
+      anterior=valor;
+      aplicar(valor);
+    };
+  }
   if((item.pulsador||item.hoja)&&mode!=='Coche')pulsador=controlarPulsador(root);
   if(mode!=='Coche')axis=root.getObjectByName('puerta-armario')||root.getObjectByName('metacrilato');
   reset();
@@ -170,6 +179,7 @@ export function draw(selected,cara,pulsacion=view?.pulsacion){
   if(!view)return;
   const {zoom,x,y,yaw,pitch,time}=view;
   if(!root||!renderer)return;
+  apertura?.(view.progresoPuerta??0);
   pulsador?.(cara,pulsacion/100);
   pantografo?.(time/100);
   if(axis){
@@ -225,7 +235,7 @@ export function draw(selected,cara,pulsacion=view?.pulsacion){
 }
 function render(){
   const pintar=()=>renderer.render(scene,cam);
-  if(oclusion)oclusion.dibujar(cam,view.seleccion,pintar);
+  if(oclusion)oclusion.dibujar(cam,tren.puertas.has(view.seleccion)?null:view.seleccion,pintar);
   else pintar();
 }
 export function coste(){
@@ -252,9 +262,10 @@ export function pick(x,y){
   });
   if(!hit)return {};
   const node=hit.object;
-  const pieza=node.userData.integrado&&node.userData.estudio?node.parent:node;
+  let pieza=node.userData.integrado&&node.userData.estudio?node.parent:node;
   let parent=node;
   while(parent&&(!parent.userData.id||parent.userData.parteCubierta))parent=parent.parent;
+  if(parent?.userData.panelSimplificado)pieza=parent;
   const local=pieza.worldToLocal(hit.point.clone());
   if(pieza===node&&node.isInstancedMesh){
     const matrix=new T.Matrix4();

@@ -73,8 +73,12 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
               grupo.updateMatrixWorld(true);
               const carcasa=new T.Box3().setFromObject(grupo.getObjectByName('Carcasa del panel'));
               const panel=grupo.getObjectByName(montaje.hijos[0]);
-              const placa=new T.Box3().setFromObject(panel.children[0].children[0]);
+              const placa=new T.Box3().setFromObject(panel.getObjectByName('placa-panel'));
               const medidas=placa.getSize(new T.Vector3());
+              comprobar(panel.userData.panelSimplificado,id);
+              panel.traverse(nodo=>{
+                comprobar(!nodo.userData.componente && !nodo.userData.referenciaPanel,id);
+              });
               comprobar(Math.abs(medidas.x/medidas.y-880/555)<1e-6&&
                 Math.abs(medidas.y-(montaje.posicion.z[1]-montaje.posicion.z[0])*.00105)<1e-6,
               'Ampliación proporcional del panel: '+id);
@@ -125,14 +129,14 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
         comprobar(indices.has('puerta-armario/tirador'),m.id);
         const cuadro=cat.montajes.get(m.cuadroBT);
         const panel=armario.getObjectByName(cuadro.id);
-        comprobar(panel && indices.has('cuadro/soporte'),cuadro.id);
+        comprobar(panel?.userData.panelSimplificado,cuadro.id);
         comprobar(motor.conjunto(cuadro.id)!==null,cuadro.id);
-        for(const id of cuadro.filas.flat()){
-          comprobar(indices.has('cuadro/'+id.slice(cuadro.id.length+1)+'/palanca'),id);
-        }
+        panel.traverse(nodo=>{
+          comprobar(!nodo.userData.componente && (nodo===panel || !nodo.userData.id),cuadro.id);
+        });
         const id=cuadro.filas[0][0];
         const termico=cat.montajes.get(id);
-        const palanca=indices.get('cuadro/'+id.slice(cuadro.id.length+1)+'/palanca');
+        const palanca=panel.getObjectByName('accion');
         const pose=palanca.rotation.x;
         conmutarTermico(termico);
         motor.actualizarPaneles();

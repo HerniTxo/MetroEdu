@@ -65,6 +65,10 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     p.on('pageerror',e=>errors.push(e.message));
     await p.goto(base);
     await p.waitForSelector('#editMode:visible');
+    await p.click('#queue');
+    await p.waitForSelector('#backlog[open]');
+    assert.equal(await p.locator('#R15').count(),0);
+    await p.click('#exitQueue');
     assert.ok(await p.isHidden('#review'));
     assert.ok(await p.isHidden('#point'));
     await p.click('#views button:text("Prueba")');
@@ -228,7 +232,8 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await estatico.goto(base+'#revisiones');
     await estatico.reload();
     await estatico.waitForSelector('#backlog:visible');
-    assert.equal(await estatico.locator('#proposals article').count(),11);
+    assert.equal(await estatico.locator('#proposals article').count(),9);
+    assert.equal(await estatico.locator('#proposals #R17').count(),0);
     assert.equal(await estatico.locator('#proposals #R03').count(),0);
     assert.equal(await estatico.locator('#proposals #R05').count(),0);
     assert.ok(await estatico.isHidden('#general'));
@@ -241,7 +246,7 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     await estatico.click('#views button:text("Coche")');
     await estatico.waitForURL(/banco-.*\/Coche$/);
     assert.equal(await estatico.inputValue('#upholsteryColor'),'#b91c1c');
-    assert.match(await estatico.innerText('#selectedName'),/Banco/);
+    assert.match(await estatico.innerText('#selectedName'),/Asiento doble/);
     await estatico.click('#clearPart');
     assert.ok(await estatico.isHidden('#openPart'));
     await estatico.click('#locate');
@@ -260,12 +265,12 @@ with s.DevServer(('127.0.0.1',0),partial(Prueba,directory=s.ROOT)) as http:
     const stage=await estatico.locator('#stage').boundingBox();
     await estatico.mouse.click(stage.x+stage.width*banco.x/100,stage.y+stage.height*banco.y/100);
     assert.ok(estatico.url().endsWith('/Coche'));
-    assert.match(await estatico.innerText('#selectedName'),/Banco/);
+    assert.match(await estatico.innerText('#selectedName'),/Asiento doble/);
     await estatico.click('#openPart');
     await estatico.waitForURL(u=>u.hash==='#'+banco.id+'/3D');
     await estatico.click('#views button:text("Volver al coche")');
     assert.equal(await estatico.getAttribute('[data-layer=techo]','aria-pressed'),'false');
-    assert.match(await estatico.innerText('#selectedName'),/Banco/);
+    assert.match(await estatico.innerText('#selectedName'),/Asiento doble/);
     await estatico.mouse.dblclick(stage.x+stage.width*banco.x/100,stage.y+stage.height*banco.y/100);
     await estatico.waitForURL(u=>u.hash==='#'+banco.id+'/3D');
     await estatico.click('#views button:text("Volver al coche")');

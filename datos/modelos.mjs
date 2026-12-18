@@ -15,6 +15,7 @@ const permitidos = new Set([
   'panel-neumatico.js',
   'palanca-acustica.js',
   'pantografo.js',
+  'pantografo-captacion.mjs',
   'piloto.js',
   'presiones.js',
   'pulsador-redondo.js',
