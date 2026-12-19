@@ -19,7 +19,7 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
     await p.waitForSelector('#lienzo canvas');
     const inicio=recursos.slice();
     assert.equal(inicio.filter(r=>r.url().includes('three.module')).length,1);
-    assert.ok(!inicio.some(r=>/\.(svg|pdf|png|webp)(\?|$)/.test(r.url())));
+    assert.ok(!inicio.some(r=>/\.(svg|pdf|png|webp)(\?|$)/.test(r.url())&&!/\/models\/pegatinas\/[^/?]+\.webp(\?|$)/.test(r.url())));
     const bytes=async lista=>(await Promise.all(lista.map(async r=>gzipSync(await r.body()).length))).reduce((a,b)=>a+b,0);
     const base=await bytes(inicio);
     assert.ok(base<350000);
@@ -58,9 +58,12 @@ const url=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:30
       material.dispose();
     });
     console.log('Bytes gzip estimados en frío',{inicio:base,adicional3D:extra});
-    for(const id of ['acercar','alejar']){
+    assert.equal(await p.locator('#acercar,#alejar').count(),0);
+    {
       const antes=await canvas.screenshot();
-      await p.click('#'+id);
+      const caja=await canvas.boundingBox();
+      await p.mouse.move(caja.x+caja.width/2,caja.y+caja.height/2);
+      await p.mouse.wheel(0,-240);
       await p.waitForTimeout(360);
       assert.ok(!antes.equals(await canvas.screenshot()));
     }

@@ -54,7 +54,7 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await abrir('?elemento=ut600-m1-bf-m-panel');
     await p.waitForSelector('[data-id="ut600-m1-bf-m-panel"][aria-pressed="true"]');
     assert.match(await p.innerText('#seleccion3d'),/Panel Neumático/);
-    await p.waitForSelector('#compartir a[href*="ut600-m1-bf-m-panel"]');
+    assert.equal(await p.locator('#compartir').count(),0);
     const panelNeumatico=p.locator('#lista [data-id="ut600-m1-bf-m-panel"]');
     await panelNeumatico.dblclick();
     assert.equal(new URL(p.url()).pathname,'/planos.html');
@@ -185,16 +185,12 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
       await p.keyboard.press('Escape');
       await p.waitForSelector('#lienzo canvas');
     }
-    const marca=p.locator('#navegacion strong');
-    await marca.click();
-    assert.ok(!p.url().includes('/estudio/'));
-    const caja=await marca.boundingBox();
-    await p.mouse.move(caja.x+caja.width/2,caja.y+caja.height/2);
-    await p.mouse.down();
-    await p.waitForTimeout(750);
-    await p.mouse.up();
-    await p.waitForURL('**/estudio/');
+    await p.click('#catalogo-nav');
+    await p.waitForURL('**/catalogo/');
     await p.waitForSelector('#stage canvas');
+    await p.click('#queue');
+    await p.waitForURL('**/revisiones.html');
+    await p.waitForSelector('#lista-revisiones li');
     assert.deepEqual(errores,[]);
   }finally{await browser.close();}
 })();

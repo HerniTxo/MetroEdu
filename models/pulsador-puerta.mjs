@@ -1,13 +1,52 @@
 import {caraExteriorPuerta} from '../planos/modelos-puerta.mjs';
+import {modelo as modeloPulsador600} from './pulsador-puerta.js';
+import {modelo as modeloPulsador500} from './pulsador-puerta-500.js';
 
-export function construirPulsadorPuerta({a,caja,cilindro,g}){
-  const gris=0x747979, junta=0x222428, tecla=0xb9b9b7;
+export function construirPulsadorPuerta({T,raiz,a,m,g,forma,material,registrarRecurso}){
   const exterior=g.half_width-Math.abs(a.origen[1])+caraExteriorPuerta;
-  for(const [cara,z,s] of [['exterior',exterior,1],['interior',0,-1]]){
+  if(m.serie===600){
+    const zCristal=exterior/2;
+    for(const [cara,z,rotY,lado] of [['exterior',zCristal+2,0,-1],['interior',zCristal-2,Math.PI,1]]){
+      const ruta='pulsador/'+cara+'/';
+      const nodo=modeloPulsador600(T,{segmentos:10,lado,forma,material});
+      nodo.scale.setScalar(.1);
+      nodo.position.set(.026,0,z/1000);
+      nodo.rotation.y=rotY;
+      const accion=nodo.getObjectByName('accion');
+      const tecla=nodo.getObjectByName('Tecla');
+      tecla.userData.componente=ruta+'tecla';
+      tecla.userData.grupo=accion;
+      tecla.userData.sentidoPulsacion=-7.5;
+      tecla.userData.iluminar=accion.userData.iluminar;
+      let i=0;
+      nodo.traverse(n=>{
+        if(!n.isMesh||n===tecla)return;
+        if(n.name.startsWith('Flecha')||n.name==='Aro luminoso'){
+          n.userData.agrupar=false;
+          n.userData.componente=ruta+(n.name==='Aro luminoso'?'aro-luz':'flecha-'+(n.name.endsWith('izquierda')?'izq':'der'));
+          registrarRecurso?.(n);
+          return;
+        }
+        n.userData.componente=ruta+'parte-'+(++i);
+      });
+      raiz.add(nodo);
+    }
+    return;
+  }
+  for(const [cara,z,sentido] of [['exterior',exterior+1.6,1],['interior',-2,-1]]){
     const ruta='pulsador/'+cara+'/';
-    caja(gris,-29,0,z+s*4,71,100,8).userData.componente=ruta+'marco';
-    cilindro(gris,0,0,z+s*6,50,12,'z').userData.componente=ruta+'base';
-    cilindro(junta,0,0,z+s*12,32,8,'z').userData.componente=ruta+'aro';
-    cilindro(tecla,0,0,z+s*16,24,7,'z').userData.componente=ruta+'tecla';
+    const nodo=modeloPulsador500(T,{segmentos:12,sentido,forma,material});
+    nodo.scale.setScalar(.1);
+    nodo.position.set(0,0,z/1000);
+    const tecla=nodo.getObjectByName('accion');
+    tecla.name='';
+    tecla.userData.componente=ruta+'tecla';
+    tecla.userData.recorridoPulsacion=.025;
+    let i=0;
+    nodo.traverse(n=>{
+      if(!n.isMesh||n===tecla)return;
+      n.userData.componente=ruta+'parte-'+(++i);
+    });
+    raiz.add(nodo);
   }
 }

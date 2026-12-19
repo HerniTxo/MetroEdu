@@ -53,28 +53,40 @@ export function construirBloqueNeumatico({T, raiz, a, m, caja, cilindro, materia
     const geometria = forma('depósito bloque neumático', () => new T.LatheGeometry([
       [0,-.5], [.48,-.497], [.78,-.477], [.94,-.445], [1,-.399],
       [1,.399], [.94,.445], [.78,.477], [.48,.497], [0,.5]
-    ].map(([r,v]) => new T.Vector2(r,v)), simple ? 12 : 20));
+    ].map(([r,v]) => new T.Vector2(r,v)), simple ? 10 : 20));
     const pieza = new T.Mesh(geometria, material(deposito));
     pieza.rotation.z = Math.PI / 2;
     pieza.scale.set(radio * ky / 1000, longitud * kx / 1000, radio * kz / 1000);
     pieza.position.set(x(-28) / 1000, y(altura) / 1000, z(fondo) / 1000);
     raiz.add(pieza);
     integrar(pieza, nombre);
-    for (const lateral of [-310, 260]) {
-      volumen('Cuna del depósito', metal, fondo - radio * .45, fondo + radio * .45,
-        123, altura - radio * .75, lateral - 34, lateral + 34);
+    if (!simple) {
+      for (const lateral of [-310, 260]) {
+        volumen('Cuna del depósito', metal, fondo - radio * .45, fondo + radio * .45,
+          123, altura - radio * .75, lateral - 34, lateral + 34);
+      }
     }
   }
 
-  bastidor('Bastidor de depósitos', -1308, -279);
-  bastidor('Bastidor del panel', 109, 1157);
+  if (simple) {
+    for (const lateral of [-820, 820]) {
+      volumen('Larguero', metal, -1308, 1157, 0, 126, lateral - 26, lateral + 26);
+    }
+    volumen('Travesaño', metal, -1308, -1256, 18, 123, -794, 794);
+    volumen('Travesaño', metal, 1105, 1157, 18, 123, -794, 794);
+  } else {
+    bastidor('Bastidor de depósitos', -1308, -279);
+    bastidor('Bastidor del panel', 109, 1157);
+  }
   volumen('Carcasa del panel', carcasa, 728, 1157, 130, 700, -735, 727);
   tanque('Depósito 1', -1032);
   tanque('Depósito 2', -551);
 
-  // El bastidor deja dos vanos abiertos por debajo del conjunto central.
-  for (const lateral of [-820, 820]) {
-    volumen('Larguero central', metal, -279, 109, 32, 123, lateral - 26, lateral + 26);
+  if (!simple) {
+    // El bastidor deja dos vanos abiertos por debajo del conjunto central.
+    for (const lateral of [-820, 820]) {
+      volumen('Larguero central', metal, -279, 109, 32, 123, lateral - 26, lateral + 26);
+    }
   }
   volumen('Travesaño central', metal, -111, -59, 32, 123, -794, 794);
   if (m.bomba) {
@@ -84,12 +96,14 @@ export function construirBloqueNeumatico({T, raiz, a, m, caja, cilindro, materia
       integrar(pieza, nombre);
     }
     cilindroMotor('Motor', 0x414d56, 125, 146, 510);
-    cilindroMotor('Tapa del motor', metal, 403, 132, 46);
     cilindroMotor('Cuerpo de bomba', 0x758087, -218, 115, 176);
-    for (const lateral of [-62, 303]) {
-      volumen('Apoyo del motor', metal, -111, -59, 123, 194, lateral - 30, lateral + 30);
+    if (!simple) {
+      cilindroMotor('Tapa del motor', metal, 403, 132, 46);
+      for (const lateral of [-62, 303]) {
+        volumen('Apoyo del motor', metal, -111, -59, 123, 194, lateral - 30, lateral + 30);
+      }
+      volumen('Caja del motor', metal, -178, 8, 413, 517, 55, 215);
     }
-    volumen('Caja del motor', metal, -178, 8, 413, 517, 55, 215);
   } else {
     tanque('Depósito 3', -85);
   }

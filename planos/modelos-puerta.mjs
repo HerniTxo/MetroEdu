@@ -5,12 +5,14 @@ export const tipoPuertaViajeros='puerta-viajeros';
 export const posicionPulsador={x:115,z:2050};
 export const caraExteriorPuerta=2;
 export const colorInteriorPuerta=0xe7e6df;
+export const colorZocaloInterior=0x374855;
 
 export function controlarPulsador(raiz,actualizar=()=>{}){
   const componentes=indexarComponentes(raiz);
   const teclas=['exterior','interior'].map(cara=>{
     const tecla=componentes.get('pulsador/'+cara+'/tecla');
-    return {cara,tecla,z:tecla.position.z};
+    const movil=tecla.userData.grupo??tecla;
+    return {cara,tecla,movil,z:movil.position.z};
   });
   const pulsaciones={exterior:0,interior:0};
   return (cara,progreso)=>{
@@ -18,9 +20,12 @@ export function controlarPulsador(raiz,actualizar=()=>{}){
       throw Error('Pulsación inválida');
     const valor=Math.max(0,Math.min(1,progreso));
     if(pulsaciones[cara]===valor)return;
-    const {tecla,z}=teclas.find(t=>t.cara===cara);
+    const {tecla,movil,z}=teclas.find(t=>t.cara===cara);
     pulsaciones[cara]=valor;
-    tecla.position.z=z+(cara==='exterior'?-.004:.004)*valor;
+    const sentido=tecla.userData.sentidoPulsacion??(cara==='exterior'?-1:1);
+    const recorrido=tecla.userData.recorridoPulsacion??.004;
+    movil.position.z=z+sentido*recorrido*valor;
+    tecla.userData.iluminar?.(valor);
     actualizar();
   };
 }
@@ -29,8 +34,9 @@ export function controlarApertura(raiz,actualizar=()=>{}){
   const componentes=indexarComponentes(raiz);
   const moviles=[];
   for(const [componente,nodo] of componentes){
-    const hojaA=componente.startsWith('hoja-a/');
-    const hojaB=componente.startsWith('hoja-b/')||componente==='pulsador';
+    const botonDerecha=componente==='pulsador'&&nodo.userData.hoja==='derecha';
+    const hojaA=componente.startsWith('hoja-a/')||botonDerecha;
+    const hojaB=componente.startsWith('hoja-b/')||(componente==='pulsador'&&!botonDerecha);
     if(hojaA||hojaB)moviles.push({nodo,x:nodo.position.x,z:nodo.position.z,sentido:hojaA?-1:1});
   }
   const suavizar=t=>{

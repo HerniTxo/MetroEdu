@@ -1,11 +1,14 @@
 // Geometría local en milímetros. Los detalles sin cota son aproximados.
 import {plataCarroceria as claro, colorInteriorPuerta, caraExteriorPuerta} from './modelos-puerta.mjs';
 import {negroCarroceria as negro, franjaLateral} from '../models/librea-tren.mjs';
-const acero=0x667380, oscuro=0x303b46;
+const acero=0x667380;
 const naranja=0xf02c20;
 const lados=[-1,1];
 
 import {crearVentana} from '../models/ventana.mjs';
+import {crearPegatina} from '../models/pegatina.js';
+import {modelo as manillaPuerta} from '../models/manilla-puerta.js';
+import {modelo as bombinLlaveT} from '../models/bombin-llave-t.js';
 import interiores from '../datos/interiores.mjs';
 
 function mapaFranja(T){
@@ -23,11 +26,21 @@ function mapaFranja(T){
 export const ventanaPuertaCabina={ancho:570,alto:1200,centroX:1495,centroY:2500};
 
 function cabina(ctx) {
-  const {T,forma,caja,material,a,simple}=ctx;
+  const {T,raiz,forma,caja,material,a,simple,registrarRecurso}=ctx;
   const {largo:l,alto:h}=a;
-  function identificar(mesh,id,nombre){
+  const w=l-10, zExt=caraExteriorPuerta, grosor=56, zInt=zExt-grosor;
+  const pivote=new T.Group();
+  pivote.name='puerta-cabina';
+  pivote.userData.componente='puerta-cabina';
+  pivote.userData.anguloAbierto=1.43;
+  pivote.position.set(-w/2000,0,zInt/1000);
+  raiz.add(pivote);
+  function enHoja(mesh,id,nombre){
+    mesh.userData.agrupar=false;
     mesh.userData.componente=id;
     mesh.name=nombre;
+    pivote.add(mesh);
+    return mesh;
   }
   function pintarFranja(mesh,y,alto,perfil=false){
     const centro=a.origen[2]+y;
@@ -46,7 +59,7 @@ function cabina(ctx) {
     return mesh;
   }
   const {ancho,alto,centroY}=ventanaPuertaCabina;
-  const w=l-10, y=centroY-a.origen[2];
+  const y=centroY-a.origen[2];
   const abajo=y-alto/2, arriba=y+alto/2;
   for(const [x,b,t,anchoPanel,nombre] of [
     [0,-h/2+5,abajo,w,'cabina'],
@@ -55,25 +68,48 @@ function cabina(ctx) {
     [(w+ancho)/4,abajo,arriba,(w-ancho)/2,'cabina/jamba-e2']
   ]){
     const centro=(b+t)/2;
-    identificar(pintarFranja(caja(claro,x,centro,28,anchoPanel,t-b,46),centro,t-b),nombre,nombre);
+    const altoPanel=t-b;
+    enHoja(pintarFranja(caja(claro,x+w/2,centro,grosor/2,anchoPanel,altoPanel,grosor),centro,altoPanel),nombre,nombre);
+    enHoja(caja(colorInteriorPuerta,x+w/2,centro,-.5,anchoPanel,altoPanel,1),nombre+'-interior',nombre+' · interior');
   }
-  identificar(crearVentana(ctx,0,y,28,ancho,alto),'cabina/cristal','cabina · cristal');
+  enHoja(crearVentana(ctx,w/2,y,grosor/2,ancho,alto),'cabina/cristal','cabina · cristal');
   if (!simple) {
-    identificar(caja(acero,0,-h/2+34,53,w-26,42,6),'cabina/perfil-inferior','cabina · perfil inferior');
+    enHoja(caja(acero,w/2,-h/2+34,grosor+2,w-26,42,6),'cabina/perfil-inferior','cabina · perfil inferior');
     const yPerfil=h/2-19;
-    const superior=pintarFranja(caja(claro,0,yPerfil,54,w-22,19,7),yPerfil,19,true);
-    identificar(superior,'cabina/perfil-superior','cabina · perfil superior');
+    const superior=pintarFranja(caja(claro,w/2,yPerfil,grosor+3,w-22,19,7),yPerfil,19,true);
+    enHoja(superior,'cabina/perfil-superior','cabina · perfil superior');
     for (const extremo of lados){
-      const lateral=pintarFranja(caja(claro,extremo*(w/2-10),0,53,6,h-12,5),0,h-12,true);
-      identificar(lateral,'cabina/perfil-lateral'+extremo,'cabina · perfil lateral'+extremo);
+      const lateral=pintarFranja(caja(claro,w/2+extremo*(w/2-10),0,grosor+2,6,h-12,5),0,h-12,true);
+      enHoja(lateral,'cabina/perfil-lateral'+extremo,'cabina · perfil lateral'+extremo);
     }
-    identificar(caja(oscuro,255,-430,72,32,175,45),'cabina/maneta','cabina · maneta');
+    const xMando=w-75, yMando=-310;
+    const manilla=manillaPuerta(T,{segmentos:10,sentido:-1});
+    manilla.scale.setScalar(.1);
+    manilla.position.set(xMando/1000,yMando/1000,-1/1000);
+    manilla.rotation.y=Math.PI;
+    manilla.traverse(n=>{
+      if(!n.isMesh)return;
+      n.userData.agrupar=false;
+      n.userData.componente='cabina/manilla';
+    });
+    registrarRecurso?.(manilla);
+    pivote.add(manilla);
+    const bombin=bombinLlaveT(T,{segmentos:12});
+    bombin.scale.setScalar(.015);
+    bombin.position.set(xMando/1000,yMando/1000,(grosor+2.5)/1000);
+    bombin.traverse(n=>{
+      if(!n.isMesh)return;
+      n.userData.agrupar=false;
+      n.userData.componente='cabina/bombin-llave-t';
+    });
+    registrarRecurso?.(bombin);
+    pivote.add(bombin);
   }
 }
 
 export function puerta(ctx){
   if(ctx.m.codigo==='cabina')return cabina(ctx);
-  const {a,caja,g}=ctx;
+  const {T,raiz,m,a,caja,g,pegatina,registrarRecurso}=ctx;
   const {desde,hasta}=franjaLateral;
   const origen=a.origen[2];
   const exterior=caraExteriorPuerta;
@@ -108,5 +144,29 @@ export function puerta(ctx){
     luna.userData.componente=hoja+'/cristal';
     tramo('banda-exterior',naranja,12,86,desde,hasta,exterior+.6,exterior+1.6);
     tramo('banda-interior',naranja,12,86,cristalAbajo,superior,interior-2,interior-1);
+  }
+  const zCristal=(interior+exterior)/2;
+  const ponerPegatina=(hoja,comp,imagen,ancho,alto,x,y,z,rotY,transp)=>{
+    const p=pegatina
+      ? pegatina({imagen,ancho:ancho/1000,alto:alto/1000,transp})
+      : crearPegatina(T,{imagen,ancho:ancho/1000,alto:alto/1000,transp});
+    p.position.set(x/1000,(y-origen)/1000,z/1000);
+    if(rotY)p.rotation.y=rotY;
+    p.userData.componente=hoja+'/'+comp;
+    if(!pegatina)registrarRecurso?.(p);
+    raiz.add(p);
+  };
+  for(const [cara,z,rotY] of [['exterior',zCristal+3,0],['interior',zCristal-3,Math.PI]]){
+    ponerPegatina('hoja-b','pegatina-seguridad-'+cara,'seguridad-puerta.webp',124,413,cristalCerca+100,2580,z,rotY,false);
+    if(/-m\d+$/.test(m.coche)&&['P1','P2'].includes(m.codigo)){
+      ponerPegatina('hoja-a','pegatina-pmr-'+cara,'pmr-puerta.webp',128,243,-(cristalCerca+115),2620,z,rotY,false);
+    }
+  }
+  if(m.serie===600){
+    ponerPegatina('hoja-b','pegatina-pulsador-exterior','pulsador-puerta-der.webp',62,62,49,2050,exterior+2.2,0,true);
+    ponerPegatina('hoja-b','pegatina-pulsador-interior','pulsador-puerta-izq.webp',62,62,49,2050,interior-2.6,Math.PI,true);
+  }else{
+    ponerPegatina('hoja-a','pegatina-pulsador-exterior','pulsador-puerta-izq.webp',62,62,-49,2055,exterior+2.2,0,true);
+    ponerPegatina('hoja-a','pegatina-pulsador-interior','pulsador-puerta-der.webp',62,62,-49,2055,interior-2.6,Math.PI,true);
   }
 }

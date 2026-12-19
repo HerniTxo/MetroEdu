@@ -37,7 +37,11 @@ export function mostrarPieza(dialogo,datos,catalogo,m,volver) {
     renderer.render(escena,camara);
   }
   const control=dialogo.querySelector('#apertura-pieza');
-  const apertura=m.pulsador?controlarApertura(pieza,dibujar):null;
+  const bisagraCabina=m.codigo==='cabina'?pieza.getObjectByName('puerta-cabina'):null;
+  const apertura=m.pulsador?controlarApertura(pieza,dibujar)
+    :bisagraCabina?p=>{bisagraCabina.rotation.y=bisagraCabina.userData.anguloAbierto*p;dibujar();}:null;
+  const duracion=bisagraCabina?550:900;
+  const curva=bisagraCabina?t=>1-(1-t)**3:t=>t;
   const maniobra=movimiento();
   let progreso=0, abierta=false;
   control.hidden=!apertura;
@@ -50,7 +54,7 @@ export function mostrarPieza(dialogo,datos,catalogo,m,volver) {
     maniobra.iniciar(t=>{
       progreso=desde+(hasta-desde)*t;
       apertura(progreso);
-    },Math.max(1,900*Math.abs(hasta-desde)),t=>t);
+    },Math.max(1,duracion*Math.abs(hasta-desde)),curva);
   }:null;
   const animacion=movimiento();
   let a=azimut,b=altura,c=zoom;

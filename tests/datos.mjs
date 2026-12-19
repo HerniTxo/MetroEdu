@@ -6,7 +6,7 @@ for (const ficha of await leerContenido('biblioteca')) {
   const ruta = recursoModelo(ficha.modulo ?? ficha.visor, '?v=20');
   assert.equal(new URL(ruta).search, '?v=20');
 }
-assert.throws(() => recursoModelo('../estudio/prueba.mjs'), /desconocido/);
+assert.throws(() => recursoModelo('../catalogo/prueba.mjs'), /desconocido/);
 await leerContenido('interiores');
 await leerContenido('encuadres');
 

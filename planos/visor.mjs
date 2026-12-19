@@ -1,6 +1,5 @@
 import {leerContenido} from '../datos/contenidos.mjs';
 import {memoria,regreso,situar} from '../navegacion.mjs';
-import { compartir } from './navegacion.mjs';
 import { crearCatalogo } from './catalogo.mjs';
 import { configurarBusquedaTermicos } from './buscar-termicos.mjs';
 import {destinoPanelNeumatico,esPanelNeumatico,panelDelBloque} from './panel-neumatico.mjs';
@@ -183,6 +182,13 @@ async function iniciar() {
     return render(orientacion);
   }
 
+  function puertaSeleccionada(m){
+    if(!m)return null;
+    if(m.pulsador)return m.id;
+    if(m.hoja)return m.puerta;
+    if(!completa&&(m.codigo==='paso'||m.codigo==='cabina'))return m.id;
+    return null;
+  }
   function ficha() {
     const panel = $('ficha');
     const m = catalogo.montajes.get(seleccion);
@@ -196,7 +202,6 @@ async function iniciar() {
     if(!m)return;
     panel.append(texto('h2',solicitado.parteCubierta?solicitado.nombre:catalogo.objetos.get(solicitado.objeto).nombre));
     if(!m.parteCubierta)panel.append(texto('small',solicitado.codigo));
-    $('detalle').append(compartir(solicitado,'3d',unidad.id));
     if(escenaTren && m.parteCubierta==='pantografo'){
       const controles=document.createElement('div');
       controles.className='barra';
@@ -206,7 +211,7 @@ async function iniciar() {
       );
       panel.append(controles);
     }
-    const puertaViajeros=m.pulsador?m.id:m.hoja?m.puerta:null;
+    const puertaViajeros=puertaSeleccionada(m);
     if(escenaTren && puertaViajeros){
       const abierta=escenaTren.puertaAbierta(puertaViajeros);
       const control=boton(abierta?'Cerrar puerta':'Abrir puerta',()=>{
@@ -282,6 +287,9 @@ async function iniciar() {
     if (!m) actualizar(null);
     const destino=escenaTren.limites.has(seleccion)?seleccion:m?.padre;
     escenaTren.marcar(destino);
+    const puertaActiva=puertaSeleccionada(m);
+    $('cambiar-lado').hidden=!puertaActiva;
+    $('cambiar-lado').onclick=puertaActiva?()=>escenaTren.voltearPuerta(puertaActiva):null;
     $('aproximar').hidden=!destino;
     $('aproximar').onclick=()=>{
       if(m?.filas)return conPanelVisible(m,()=>escenaTren.enfocar(m.id,true));
@@ -381,6 +389,7 @@ async function iniciar() {
     armariosAbiertos.clear();
     $('visor-tren').hidden=false;
     $('aproximar').hidden=true;
+    $('cambiar-lado').hidden=true;
     $('limpiar-lienzo').hidden=true;
     $('aviso').hidden=true;
     for(const e of [$('ficha'),$('lista')])e.replaceChildren();

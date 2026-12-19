@@ -93,8 +93,6 @@ input{accent-color:var(--accent);width:18px;height:18px}
 #cuenta-termicos{font-size:14px;color:var(--muted)}
 #resultados-termicos li{border-top:1px solid var(--border);font-size:14px}
 #resultados-termicos a{display:flex;align-items:center;min-height:44px;padding:8px 6px;overflow-wrap:anywhere}
-#compartir a{padding:10px 6px;white-space:nowrap}
-#compartir{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
 #armario-bt{width:min(1110px,96vw);max-height:92dvh}
 #armario-bt>form{position:sticky;top:0;z-index:3;background:var(--panel);border-bottom:1px solid var(--border)}

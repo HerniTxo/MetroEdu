@@ -8,10 +8,8 @@ header,nav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 header{height:60px;background:var(--panel);padding:0 18px;border-bottom:1px solid var(--line);gap:14px}
 strong{font-size:19px;color:var(--accent)}
 #home{text-decoration:none}
-#editMode,#notes{margin-left:auto}
-#pending{margin-left:0}
+#theme{margin-left:auto}
 main{display:grid;grid-template-columns:244px minmax(0,1fr);height:calc(100dvh - 60px)}
-body.editing main{grid-template-columns:244px minmax(0,1fr) 294px}
 aside,section{padding:16px;min-width:0;overflow:auto}
 aside{background:var(--panel);border-inline:1px solid var(--line)}
 section{display:flex;flex-direction:column;gap:9px}
@@ -19,36 +17,37 @@ h2{font-size:16px;margin:0 0 16px}
 button,input,textarea,select{font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:8px;min-height:37px;padding:7px 10px;max-width:100%;accent-color:var(--accent)}
 button,select{cursor:pointer}
 button:hover,button[aria-pressed=true]{color:var(--accent);background:var(--tint)}
-.primary{background:#00766d;color:white}
-aside input,aside select,textarea,#items button{width:100%;margin-bottom:7px}
-#items button{display:block;text-align:left;border:none;margin:0;padding:10px}
+aside input,aside select,#items button{width:100%;margin-bottom:7px}
+#items button{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:none;margin:0;padding:10px}
+#items .uso{flex:none;font-size:11px;font-weight:600;line-height:1;padding:3px 7px;border-radius:999px;background:var(--tint);color:var(--accent);border:1px solid var(--line)}
 .marco-estudio{flex:1;min-height:260px;display:flex;border-radius:14px;overflow:hidden}
 #stage{flex:1;min-width:0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:radial-gradient(var(--panel),var(--line));touch-action:none;user-select:none}
 #image,canvas{display:block;width:100%;height:100%;border:0}
-#marker{position:absolute;border:3px solid #ee6335;background:#f879422b;pointer-events:none;box-shadow:0 0 0 1px white}
-#marker.dot{border-radius:50%;transform:translate(-50%,-50%)}
 #title{font-size:17px}
 #part,#time{flex:1;min-width:110px}
 #actions,#views{justify-content:center}
-article{border-top:1px solid var(--line);padding:14px 0;overflow-wrap:anywhere}
-article p{white-space:pre-wrap}
-small,#status{color:var(--accent)}
-#status{margin:0}
+#status{color:var(--accent);margin:0}
 #locator{position:absolute;pointer-events:none;transform:translate(-50%,-50%);border:3px solid #ff691f;border-radius:50%;box-shadow:0 0 0 2px white,0 1px 5px 2px #12202b80;min-width:32px;min-height:32px}
 #locator:before{content:"";position:absolute;left:50%;bottom:calc(100% + 6px);transform:translateX(-50%);border-inline:7px solid transparent;border-top:11px solid #ef5911;filter:drop-shadow(0 1px 1px white)}
 #views{display:flex;flex-wrap:wrap;gap:5px;justify-content:center}
 #tools{margin-block:5px}
 #parts:has(#part[hidden]){justify-content:center}
 #selection{height:92px;flex-shrink:0;justify-content:center;align-content:center;gap:4px}
-#selectedName{width:100%;text-align:center;line-height:1.2;font-size:14px}
+#selectedName{width:100%;text-align:center;line-height:1.2;font-size:14px;overflow-wrap:anywhere}
 #selection button{padding-inline:7px}
+#queue{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);border-radius:8px;min-height:37px;padding:7px 10px;font-weight:600;color:var(--accent);background:var(--tint)}
 @media(max-width:600px){
+header{gap:4px;padding:4px 6px;height:auto;min-height:60px}
+header strong{font-size:15px}
+header button{font-size:12px}
 #tools{gap:4px}
 #queue,#views button{font-size:13px}
-#theme{margin-left:auto}
 #layers{scrollbar-width:thin}
+#title{min-width:0}
+#layers{flex-wrap:nowrap;overflow-x:auto;justify-content:start}
+#layers button{flex:none}
+#part{flex-basis:100%}
 }
-#selectedName{overflow-wrap:anywhere}
 @media(max-width:390px){#selection button{font-size:13px}}
 #testActions{justify-content:center}
 #items a{display:block;color:var(--accent);padding:10px}
@@ -56,50 +55,23 @@ small,#status{color:var(--accent)}
 #more summary{padding:5px;cursor:pointer}
 #openCar{width:100%;margin-bottom:8px;background:var(--tint)}
 #tools,#layers{justify-content:center}
-#queue{font-weight:600;color:var(--accent);background:var(--tint)}
 #metrics{font-size:13px;color:var(--accent);text-align:center}
 #metrics summary{cursor:pointer;padding:5px}
 #cost{margin:0 auto 6px;max-width:62ch}
-#backlog{max-width:760px;max-height:90dvh;padding:0 18px 16px}
-#backlog::backdrop{background:#10233299}
-#backlog nav:first-child{position:sticky;top:0;background:var(--panel);justify-content:space-between;padding:10px 0}
-#backlog h2{margin:0}
-#backlog h3{margin:4px 0;font-size:17px}
-#backlog p{margin:6px 0 12px}
-#backlog button,#backlog a{margin:2px;white-space:normal;text-align:left}
-#backlog a{display:inline-block;color:var(--accent);padding:10px}
-#findReview{flex:1;min-width:130px}
-#impact{display:block;overflow-wrap:anywhere;margin-bottom:8px}
 section{overflow:auto}
 #layers button{font-size:13px}
 #title{overflow-wrap:anywhere}
-@media(max-width:600px){
-header{gap:4px;padding:4px 6px;height:auto;min-height:60px}
-header strong{font-size:15px}
-header button{font-size:12px}
-#backlog{padding-inline:10px}
-#backlog h2{font-size:16px}
-#title{min-width:0}
-#layers{flex-wrap:nowrap;overflow-x:auto;justify-content:start}
-#layers button{flex:none}
-#part{flex-basis:100%}
-}
-textarea{min-height:115px;resize:vertical}
-dialog{background:var(--panel);color:inherit;width:94vw;border:0;border-radius:12px}
-#compare{display:flex;flex-wrap:wrap;gap:8px}
-figure{margin:0;flex:1;min-width:230px}
-img{width:100%;max-height:76vh;object-fit:contain}
-[hidden],#browse,#notes{display:none!important}
-body:not(.editing) :is(#review,#pending,#notes,#point,#area,#general,#saveFrame,#defaultFrame){display:none!important}
+[hidden],#browse{display:none!important}
 @media(max-width:1000px){
-main,body.editing main{display:block}section{height:100%;padding:9px}
-#browse,body.editing #notes{display:block!important}
+main{display:block}
+section{height:100%;padding:9px}
+#browse{display:block!important}
 aside{display:none;position:fixed;inset:60px 0 0;z-index:3}
 aside.open{display:block}
 header span{display:none}
 #title{font-size:14px;flex:1}
-button,select{min-height:44px;padding:6px}
+button,select,#queue{min-height:44px;padding:6px 10px}
 }
 
 body.panel-montado main{grid-template-columns:minmax(0,1fr)}
-.panel-montado :is(#library,#review,#browse,#notes,#queue,#editMode,#pending,header span){display:none}
+.panel-montado :is(#library,#browse,#queue,header span){display:none}

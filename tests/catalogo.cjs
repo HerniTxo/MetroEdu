@@ -284,11 +284,14 @@ const assert = require('node:assert/strict');
     await page.fill('#search','no-existe-esta-pieza');
     assert.equal(await page.locator('#items button').count(),0);
     await page.fill('#search','tren-termico-bt');
-    assert.ok(await page.isVisible('#items a'));
-    await page.fill('#search','tren-interior-apertura');
+    assert.equal(await page.locator('#items button').count(),0);
+    assert.equal(await page.locator('#items a').count(),0);
+    await page.fill('#search','termico-modular');
+    assert.equal(await page.locator('#items button').count(),1);
+    await page.fill('#search','pulsador-puerta-500');
     await page.click('#items button');
     await page.click('#views button:text("Prueba")');
-    assert.ok(await compartido.evaluate(n=>n===document.querySelector('#image canvas')));
+    await page.waitForSelector('#vista canvas[data-modelo="pulsador-puerta-500"]');
     for(const id of ['inversor-individual','alojamiento-inversor']){
       const enlace=await browser.newPage();
       await enlace.goto(new URL('../models/'+id+'.html',page.url()).href);

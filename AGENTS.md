@@ -6,19 +6,18 @@ Visor educativo 3D en web estática para explorar trenes CAF de Metro Bilbao (ar
 - `planos/`: visor 3D principal (`planos.html`, `visor.mjs`), puertas, encuadres y láminas.
 - `models/`: catálogo de fichas (`elementos.json`) y constructores 3D de biblioteca.
 - `motor/`: motor gráfico compartido y utilidades Three.js.
-- `datos/`: proveedores de contenidos, búsqueda, interiores y registro local de modelos.
+- `catalogo/`: Catálogo 3D de piezas (`index.html`, `app.mjs`, `visor.mjs`, `prueba.mjs`).
+- `datos/`: proveedores de contenidos, búsqueda, interiores, revisiones (`revisiones.mjs`) y registro local de modelos.
 - `manual/`: lector y guía técnica importada (`guia.json`).
-- `estudio/`: Estudio 3D de piezas y revisiones (local, fuera de la navegación pública).
 - `tests/` y `tools/`: pruebas, comprobación de contenidos y generador de edición sin conexión (`edicion.mjs`).
 
 ## Exclusiones de búsqueda y lectura
 - **No buscar ni leer completos** salvo petición explícita: `node_modules/`, `vendor/`, `edicion.js` (autogenerado), `Fotos/`, `Planos_3D_coches/`, `Planos_Interiores_3D/`, `planos/laminas/` y `manual/guia.json`.
-- En archivos largos (`catalogo.js`, `planos/referencia.json`, `estudio/app.mjs`, JSONs grandes), usar búsqueda puntual (`rg`) y lectura por rangos de líneas.
+- En archivos largos (`catalogo/app.mjs`, `planos/referencia.json`, JSONs grandes), usar búsqueda puntual (`rg`) y lectura por rangos de líneas.
 
 ## Documentación bajo demanda (NO leer al inicio)
 Consulta únicamente el archivo que corresponda al área modificada:
 - [docs/arquitectura.md](docs/arquitectura.md): contratos globales, acceso a datos y renderizado.
-- [estudio/AGENTS.md](estudio/AGENTS.md): al revisar piezas o aplicar notas del Estudio 3D.
 - [docs/objetos-catalogo.md](docs/objetos-catalogo.md): al crear o modificar fichas de `catalogo.html` o `models/elementos.json`.
 - [docs/desarrollo.md](docs/desarrollo.md): configuración de entorno, servidor local y pruebas.
 - Docs por módulo en `docs/` (`motor-3d.md`, `componentes-3d.md`, `biblioteca-3d.md`, `trenes-3d.md`, `cuadros-3d.md`, `navegacion-2.md`, `busqueda.md`, `manuales-interactivos.md`, `instalacion.md`): solo si la tarea toca ese módulo.
@@ -34,7 +33,7 @@ Consulta únicamente el archivo que corresponda al área modificada:
 
 ## Validación por niveles
 - **Nivel 1 (por defecto tras cambios puntuales):** `npm.cmd run test:fast` (sin navegador) o el test concreto del módulo modificado.
-- **Nivel 2 (cambios en el Estudio 3D):** `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm.cmd run test:estudio`.
+- **Nivel 2 (cambios en el Catálogo 3D):** `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm.cmd run test:catalogo`.
 - **Nivel 3 (cambios transversales, pre-publicación o petición explícita):** `npm.cmd run edicion` + `npm.cmd test` (con servidor local en `127.0.0.1:3000`).
 
 ## Ejecución y bloqueos

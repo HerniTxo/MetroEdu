@@ -15,10 +15,12 @@ function montarEje(cilindro,g,simple,x) {
     const z=s*(g.track_gauge/2+56);
     cilindro(oscuro,x,r,z,r,112,'z');
     cilindro(acero,x,r,z-s*55,r+18,22,'z');
-    cilindro(metal,x,r,z+s*59,r-42,14,'z');
-    cilindro(oscuro,x,r,z+s*70,r-80,14,'z');
-    cilindro(acero,x,r,z+s*95,143,90,'z');
-    if (!simple) cilindro(metal,x,r,z+s*225,92,155,'z');
+    if (!simple) {
+      cilindro(metal,x,r,z+s*59,r-42,14,'z');
+      cilindro(oscuro,x,r,z+s*70,r-80,14,'z');
+      cilindro(acero,x,r,z+s*95,143,90,'z');
+      cilindro(metal,x,r,z+s*225,92,155,'z');
+    }
   }
   cilindro(acero,x,r,0,g.brake_disc_diameter/2,68,'z');
   if (!simple) for (const s of lados) cilindro(metal,x,r,s*36,187,10,'z');
@@ -28,14 +30,14 @@ function bogie({caja,cilindro,g,a,m,simple}) {
   for (const s of lados) {
     caja(oscuro,0,475,s*775,a.largo,245,230);
     cilindro(negro,0,720,s*g.secondary_suspension_bellows_spacing/2,225,230);
-    cilindro(acero,0,850,s*g.secondary_suspension_bellows_spacing/2,235,38);
+    if (!simple) cilindro(acero,0,850,s*g.secondary_suspension_bellows_spacing/2,235,38);
     caja(acero,s*540,520,0,210,220,1500);
     if (m.motorizado) cilindro(acero,s*720,415,s*180,175,580,'x');
     for (const t of lados) {
       const x=t*g.bogie_wheelbase/2;
       caja(acero,x,425,s*810,380,325,255);
-      cilindro(oscuro,x,420,s*949,124,36,'z');
       if (!simple) {
+        cilindro(oscuro,x,420,s*949,124,36,'z');
         cilindro(metal,x,420,s*970,70,20,'z');
         for (const k of lados) cilindro(negro,x+k*285,590,s*775,89,205);
       }

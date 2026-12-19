@@ -16,7 +16,7 @@ const nombres={
   cab_esc:'Armario de dotación'
 };
 
-export function equiparInterior(coche,instalar,montajes){
+export function equiparInterior(coche,instalar,montajes,vincularUso=()=>{}){
   const modelo=datos.cars[coche.modelo];
   if(modelo.length!==coche.longitud) throw Error('Longitud interior incompatible en '+coche.id);
   const fuente=base+coche.modelo;
@@ -74,6 +74,7 @@ export function equiparInterior(coche,instalar,montajes){
         const repetido=codigos.indexOf(codigo)!==codigos.lastIndexOf(codigo);
         const ficha=fichas?.[codigo];
         const termico=instalar(codigo || 'Sin rótulo','termico-bt','Térmico modular','armarios',{
+          idObjeto:'termico-modular',
           padre:cuadro, lado:armario.lado, fuente,
           detalle:rotulo, estado:'Según transcripción', apartado:4,
           claveMontaje:codigo?(repetido?codigo+'-'+orden:codigo):'sin-rotulo-'+(i+1)+'-'+(j+1)
@@ -109,9 +110,12 @@ export function equiparInterior(coche,instalar,montajes){
       {x:[1240,1660],y:[-250,250],z:[suelo,2220]},4);
     agregar('tabique','tabique','Tabique de cabina','cabina',
       {x:tabique,y:[-pared,pared],z:[suelo,3350]},4);
-    agregar('paso','paso','Puerta de comunicación con el salón','cabina',
+    const paso=agregar('paso','paso','Puerta de comunicación con el salón','cabina',
       {x:[tabique-48,tabique],y:[-mitad,mitad],z:[suelo,2950]},4,
       {fuente:pupitre.fuente.replace('planta_suelo.svg#cabinets_cab','secciones_transversales.svg#shell_walls_windows')});
+    for(const idUso of ['manilla-puerta','bombin-llave-t','pegatina-prohibido-paso','pegatina-prohibiciones-salon','pegatina-utzi-atea-libre']){
+      vincularUso(idUso,paso.id);
+    }
     coche.interior.accesoExterior=coche.id+'-cabina';
     coche.interior.zonaPMR=modelo.pmr_zone;
   }
@@ -135,31 +139,43 @@ export function equiparInterior(coche,instalar,montajes){
       }
     }
   });
+  const serie600=coche.serie===600;
+  const numeroCoche=Number(coche.numero.slice(1));
   for(const campo of ['unlock_panels','alarms']){
     const alarma=campo==='alarms';
     modelo[campo].forEach(([x,side,codigo,detalle],i)=>{
-      const izq=side==='left', fondo=alarma?80:70;
+      const izq=side==='left', fondo=50;
       const y=izq?[pared-fondo,pared]:[-pared,-pared+fondo];
       const puerta=alarma?(modelo.is_m?[2,3,6]:[1,4,5])[i]:Number(codigo.at(-1));
+      const idObjeto=alarma
+        ?(serie600?'tirador-emergencia-600':'tirador-emergencia')
+        :(serie600?'desbloqueo-puertas-600':'desbloqueo-puertas');
       const equipo=agregar(codigo,alarma?'interfono':'desbloqueo',
         alarma?'Tirador de alarma e interfono':'Panel de desbloqueo interior','paredes',
-        {x:[x-75,x+75],y,z:alarma?[1980,2280]:[2240,2500]},5,
-        {lado:izq?'izquierdo':'derecho',detalle,fuente:fuente+'/'+campo+'/'+i});
+        {x:[x-(alarma?90:91),x+(alarma?90:91)],y,z:alarma?[2200,2470]:[2210,2470]},5,
+        {lado:izq?'izquierdo':'derecho',detalle,fuente:fuente+'/'+campo+'/'+i,idObjeto});
       equipo.puerta=coche.id+'-p'+puerta;
+      if(!alarma){
+        equipo.numeroCoche=numeroCoche;
+        equipo.numeroPuerta=puerta;
+        vincularUso(serie600?'pegatina-desbloqueo-puertas-600':'pegatina-desbloqueo-puertas',equipo.id);
+      }
     });
   }
   modelo.doors_x.forEach((x,i)=>{
     for(const [j,lado] of lados.entries()){
       const puerta='p'+(2*i+j+1);
+      const serie600=coche.serie===600;
       // El sufijo histórico conserva enlaces y notas de las instalaciones.
-      const extremo=(j===0)===(coche.serie===600)?'-e2':'-e1';
+      const extremo=(j===0)===serie600?'-e2':'-e1';
+      const dx=serie600?posicionPulsador.x:-49;
       const boton=agregar('apertura-'+puerta+extremo,'apertura',
-        'Pulsador de puerta','paredes',
-        {x:x+(j?-1:1)*posicionPulsador.x,y:j?-pared:pared,z:posicionPulsador.z},5,
-        {lado,estado:'Geometría aproximada a partir de fotografías'});
+        serie600?'Pulsador de puerta (600)':'Pulsador de puerta (500/550)','paredes',
+        {x:x+(j?-1:1)*dx,y:j?-pared:pared,z:serie600?posicionPulsador.z:2135},5,
+        {lado,estado:'Geometría aproximada a partir de fotografías',idObjeto:serie600?'pulsador-puerta':'pulsador-puerta-500'});
       boton.puerta=coche.id+'-'+puerta;
       montajes.get(boton.puerta).pulsador=boton.id;
-      boton.hoja='izquierda';
+      boton.hoja=serie600?'izquierda':'derecha';
       boton.simboloAlzado={x,z:2050,original:true};
     }
   });

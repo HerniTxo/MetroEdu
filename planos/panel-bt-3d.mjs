@@ -35,36 +35,69 @@ export function conmutarTermico(termico){
   return subido;
 }
 
-export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alto,plantillas=new Map()}={}){
+export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alto}={}){
   const grupo=new T.Group();
   const {filas,ancho:anchoPlano,alto:altoPlano}=distribucion;
-  const piezas=new Map();
-  const escala=detalle?1:Math.min(ancho/anchoPlano,alto/altoPlano);
-  const caja=detalle?null:primitivas(grupo).caja;
-  if(caja)caja(frentePanel,0,0,-9,ancho,alto,18);
-  for(const {termico,x,y,ancho:hueco} of filas.flat()){
-    if(!plantillas.has(termico.polos)){
-      plantillas.set(termico.polos,modelo(T,{polos:termico.polos,subido:true},{simple:!detalle}));
-    }
-    const pieza=plantillas.get(termico.polos).clone();
-    if(detalle){
+  if(detalle){
+    const piezas=new Map(), plantillas=new Map();
+    const matPilotoSubido=new T.MeshStandardMaterial({color:'#70231d',roughness:.48});
+    const matPilotoBajado=new T.MeshStandardMaterial({color:'#234731',roughness:.48});
+    for(const {termico,x,y} of filas.flat()){
+      if(!plantillas.has(termico.polos)){
+        plantillas.set(termico.polos,modelo(T,{polos:termico.polos,subido:true},{simple:false}));
+      }
+      const pieza=plantillas.get(termico.polos).clone();
       pieza.scale.setScalar(pasoPolo);
       pieza.position.set(x,y,0);
-    }else{
-      const cx=(x-anchoPlano/2)*escala, cy=(y-altoPlano/2)*escala;
-      pieza.scale.setScalar(pasoPolo*escala/1000);
-      pieza.position.set(cx/1000,cy/1000,32/1000);
-      for(const [desplazamiento,placa] of [[48,termico.placaSuperior],[-59,termico.placaInferior]]){
-        if(placa)caja(0x151518,cx,cy+desplazamiento*escala,5,(hueco-9)*escala,19*escala,5);
-      }
-      if(termico.placaRoja)caja(0xa70726,cx,cy+74*escala,5,(hueco-9)*escala,19*escala,5);
+      grupo.add(pieza);
+      const pilotos=[];
+      pieza.traverse(n=>{if(n.name==='piloto')pilotos.push(n);});
+      piezas.set(termico,{palanca:pieza.getObjectByName('accion'),pilotos});
     }
-    grupo.add(pieza);
-    piezas.set(termico,pieza.getObjectByName('accion'));
+    const actualizar=()=>{
+      for(const [termico,{palanca,pilotos}] of piezas){
+        const subido=estaSubido(termico);
+        palanca.rotation.x=subido?-.56:.56;
+        for(const piloto of pilotos)piloto.material=subido?matPilotoSubido:matPilotoBajado;
+      }
+    };
+    actualizar();
+    return {grupo,actualizar};
   }
-  const actualizar=()=>{
-    for(const [termico,palanca] of piezas)palanca.rotation.x=estaSubido(termico)?-.56:.56;
-  };
-  actualizar();
-  return {grupo,actualizar};
+  const termicos=filas.flat();
+  const escala=Math.min(ancho/anchoPlano,alto/altoPlano);
+  const s=pasoPolo*escala/1000;
+  const ctx=primitivas?primitivas(grupo):null;
+  const cubo=ctx?ctx.forma('cubo',()=>new T.BoxGeometry()):new T.BoxGeometry();
+  const matBloques=ctx?ctx.material(0xffffff):new T.MeshStandardMaterial({color:0xffffff,roughness:.48});
+  const piezasBloque=[];
+  const agregar=(color,px,py,pz,sx,sy,sz)=>piezasBloque.push([color,px,py,pz,sx,sy,sz]);
+  agregar(frentePanel,0,0,-9/1000,ancho/1000,alto/1000,18/1000);
+  for(const {termico,x,y,ancho:hueco} of termicos){
+    const cx=(x-anchoPlano/2)*escala/1000, cy=(y-altoPlano/2)*escala/1000;
+    const n=termico.polos;
+    agregar(0xe6dfce,cx,cy,1/1000,n*s,2.55*s,2/1000);
+    agregar(0xc8261a,cx,cy+1.095*s,2.5/1000,(n-.018)*s,.205*s,1/1000);
+    agregar(0x202126,cx,cy,2.5/1000,(n-.247)*s,.243*s,1/1000);
+    if(termico.placaSuperior)
+      agregar(0x151518,cx,cy+48*escala/1000,1.5/1000,(hueco-9)*escala/1000,19*escala/1000,1/1000);
+    if(termico.placaInferior)
+      agregar(0x151518,cx,cy-59*escala/1000,1.5/1000,(hueco-9)*escala/1000,19*escala/1000,1/1000);
+    if(termico.placaRoja)
+      agregar(0xa70726,cx,cy+74*escala/1000,1.5/1000,(hueco-9)*escala/1000,19*escala/1000,1/1000);
+  }
+  const matriz=new T.Matrix4(), pos=new T.Vector3(), quat=new T.Quaternion();
+  const dim=new T.Vector3(), color=new T.Color();
+  const bloques=new T.InstancedMesh(cubo,matBloques,piezasBloque.length);
+  piezasBloque.forEach(([hex,px,py,pz,sx,sy,sz],i)=>{
+    matriz.compose(pos.set(px,py,pz),quat.identity(),dim.set(sx,sy,sz));
+    bloques.setMatrixAt(i,matriz);
+    bloques.setColorAt(i,color.setHex(hex));
+  });
+  bloques.instanceMatrix.needsUpdate=true;
+  if(bloques.instanceColor)bloques.instanceColor.needsUpdate=true;
+  bloques.computeBoundingBox();
+  bloques.computeBoundingSphere();
+  grupo.add(bloques);
+  return {grupo,actualizar:()=>{}};
 }

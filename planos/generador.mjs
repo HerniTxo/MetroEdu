@@ -9,6 +9,7 @@ import { crearAsientoDoble, objetoAsientoDoble, anchoAsientoDoble, planoTraseroA
   alturaSuperficieAsiento } from '../models/asiento-doble.mjs';
 import { liberarPieza } from '../motor/grafica.mjs';
 import {esPanelNeumatico,montarPanelNeumatico} from './panel-neumatico.mjs';
+import {crearMaterialPegatina} from '../models/pegatina.js';
 
 const constructoresCubierta = new Map([[objetoTechoNR, crearTechoNR], [objetoTechoM, crearTechoM]]);
 
@@ -35,20 +36,20 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   const g=datos.shared_geometry;
   const {material,liberarMateriales}=crearMateriales(T);
   const formas=new Map();
-  const paneles=new Set();
-  const plantillasBT=new Map();
+  const materialesPegatina=new Map();
   const panelesNeumaticos=new Set();
   const techos=new Set();
-  const instanciasRejilla=new Set();
+  const instancias=new Set();
+  const piezasPropias=new Set();
   let asientoDoble;
   function panelBT(id){
     const cuadro=catalogo.montajes.get(id);
     const {ancho,chaflan}=catalogo.montajes.get(cuadro.padre).armarioModular;
     const distribucion=distribuirPanel(cuadro,catalogo);
-    const {grupo,actualizar}=montarPanelBT(T,distribucion,{primitivas,ancho:ancho-chaflan-68,alto:575,plantillas:plantillasBT});
+    const {grupo}=montarPanelBT(T,distribucion,{primitivas,ancho:ancho-chaflan-68,alto:575});
+    grupo.traverse(n=>{if(n.isInstancedMesh)instancias.add(n)});
     grupo.name=id;
     grupo.userData={id,objeto:cuadro.objeto,fuente:cuadro.fuente,estado:cuadro.estado,panelSimplificado:true};
-    paneles.add(actualizar);
     return grupo;
   }
   function forma(id, crear) {
@@ -72,7 +73,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       grupo.position.set(x/1000,y/1000,z/1000);
       grupo.rotation.y=giro;
       grupo.scale.setScalar(.001);
-      grupo.traverse(n=>{if(n.isInstancedMesh)instanciasRejilla.add(n)});
+      grupo.traverse(n=>{if(n.isInstancedMesh)instancias.add(n)});
       raiz.add(grupo);
       return grupo;
     }
@@ -89,7 +90,17 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       const pieza=caja(color,...medio.toArray(),grosor,delta.length(),grosor);
       pieza.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),delta.normalize());
     }
-    return {caja,cilindro,barra,rejilla,raiz,material,forma,simple,T,g};
+    function pegatina({imagen,ancho,alto,transp=false,dobleCara=false}){
+      const clave=`${imagen}|${transp}|${dobleCara}`;
+      if(!materialesPegatina.has(clave)){
+        materialesPegatina.set(clave,crearMaterialPegatina(T,{imagen,transp,dobleCara}));
+      }
+      const mesh=new T.Mesh(forma('pegatina',()=>new T.PlaneGeometry(1,1)),materialesPegatina.get(clave));
+      mesh.scale.set(ancho,alto,1);
+      mesh.name=imagen;
+      return mesh;
+    }
+    return {caja,cilindro,barra,rejilla,pegatina,raiz,material,forma,simple,T,g};
   }
   function pieza(id) {
     const m=catalogo.montajes.get(id);
@@ -133,13 +144,15 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       visual.add(asiento);
     }else if(esPanelNeumatico(m)){
       ancla.userData.panelSimplificado=true;
-      const {raiz,sincronizar}=montarPanelNeumatico(T,a,m.id);
+      const {raiz}=montarPanelNeumatico(T,a);
       panelesNeumaticos.add(raiz);
       visual.add(raiz);
-      paneles.add(sincronizar);
-    }else construir({...primitivas(visual),a,m,panelBT});
+    }else construir({...primitivas(visual),a,m,panelBT,registrarRecurso:x=>piezasPropias.add(x)});
     if (!visual.children.length) throw Error('Pieza sin geometría: '+id);
-    if(m.hoja) ancla.userData.componente='pulsador';
+    if(m.hoja){
+      ancla.userData.componente='pulsador';
+      ancla.userData.hoja=m.hoja;
+    }
     if(m.pulsador){
       const boton=pieza(m.pulsador);
       ancla.attach(boton);
@@ -184,17 +197,20 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       liberarPieza(techo);
     }
     techos.clear();
-    for (const instancia of instanciasRejilla) instancia.dispose();
-    instanciasRejilla.clear();
+    for (const instancia of instancias) instancia.dispose();
+    instancias.clear();
     for (const recurso of formas.values()) recurso.dispose();
     formas.clear();
-    for(const plantilla of plantillasBT.values())liberarPieza(plantilla);
-    plantillasBT.clear();
+    for (const mat of materialesPegatina.values()) {
+      mat.map?.dispose();
+      mat.dispose();
+    }
+    materialesPegatina.clear();
     for(const panel of panelesNeumaticos)liberarPieza(panel);
     panelesNeumaticos.clear();
-    paneles.clear();
+    for(const propia of piezasPropias)liberarPieza(propia);
+    piezasPropias.clear();
     liberarMateriales();
   }
-  return {pieza,conjunto,perfil,primitivas,forma,liberar,
-    actualizarPaneles:()=>{for(const actualizar of paneles)actualizar()}};
+  return {pieza,conjunto,perfil,primitivas,forma,liberar,actualizarPaneles:()=>{}};
 }

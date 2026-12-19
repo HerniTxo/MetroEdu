@@ -14,13 +14,14 @@ import {objetoTechoNR} from '../models/techo-n-r.mjs';
 import {objetoTechoM} from '../models/techo-m.mjs';
 import {movimientoPantografo} from '../models/pantografo-captacion.mjs';
 import {panelDelBloque,vistaPanelNeumatico} from '../planos/panel-neumatico.mjs';
+import {alCargarPegatina} from '../models/pegatina.js';
 
 const locator=document.getElementById('locator');
 const image=document.querySelector('#image');
 const cam=new T.OrthographicCamera();
 const scene=new T.Scene();
 iluminarPieza(T,scene);
-let tren,oclusion,sesion;
+let tren,oclusion,sesion,quitarAvisoPegatina;
 let capas,pulsador,apertura,root,renderer,cleanup,box,center,radius,axis,pantografo;
 const nodes=new Map();
 const tapiceria=new Set();
@@ -30,6 +31,8 @@ export function reset(){
   view={seleccion:'',foco:null,capasOcultas:[],yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,progresoPuerta:0,pulsacion:0,hidden:[],ghost:[],solo:''};
 }
 export function dispose(){
+  quitarAvisoPegatina?.();
+  quitarAvisoPegatina=null;
   locator.hidden=true;
   cleanup?.();
   sesion?.cerrarSesion();
@@ -60,6 +63,7 @@ export async function build(item,mode,data,cat){
     await probar(item);
     return options;
   }
+  quitarAvisoPegatina=alCargarPegatina(()=>{if(renderer&&root&&view)draw();});
   if(item.construir){
     root=item.construir(T);
     cleanup=()=>{
@@ -124,8 +128,8 @@ export async function build(item,mode,data,cat){
   }
   register(root,'1');
   indice=referencias(nodes,mode);
-  if(item.pulsador){
-    const aplicar=mode==='Coche'?tren.puertas.get(item.id)?.aplicar:controlarApertura(root);
+  if(item.pulsador||item.codigo==='paso'){
+    const aplicar=mode==='Coche'?tren.puertas.get(item.id)?.aplicar:item.pulsador?controlarApertura(root):null;
     let anterior=0;
     apertura=valor=>{
       if(valor===anterior||!aplicar)return;
@@ -134,7 +138,7 @@ export async function build(item,mode,data,cat){
     };
   }
   if((item.pulsador||item.hoja)&&mode!=='Coche')pulsador=controlarPulsador(root);
-  if(mode!=='Coche')axis=root.getObjectByName('puerta-armario')||root.getObjectByName('metacrilato');
+  if(mode!=='Coche')axis=root.getObjectByName('puerta-armario')||root.getObjectByName('puerta-paso')||root.getObjectByName('metacrilato');
   reset();
   if(mode==='Coche') view.yaw=item.lado==='derecho'?Math.PI:0;
   return options;
@@ -180,7 +184,7 @@ export function draw(selected,cara,pulsacion=view?.pulsacion){
   const {zoom,x,y,yaw,pitch,time}=view;
   if(!root||!renderer)return;
   apertura?.(view.progresoPuerta??0);
-  pulsador?.(cara,pulsacion/100);
+  if(cara)pulsador?.(cara,pulsacion/100);
   pantografo?.(time/100);
   if(axis){
     if(axis.name==='metacrilato')axis.rotation.x=-1.89*time/100;

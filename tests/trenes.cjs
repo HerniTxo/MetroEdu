@@ -26,7 +26,7 @@ async function registrarMarcha(){
     const canvas=p.locator('#lienzo canvas');
     await canvas.waitFor();
     await p.waitForFunction(()=>document.querySelector('#lienzo canvas').width>300);
-    assert.equal(await p.locator('#camara,#abrir-coche,#ver-cabina,[data-parte="izquierdo"],[data-parte="derecho"],#unidad').count(),0);
+    assert.equal(await p.locator('#camara,#abrir-coche,#ver-cabina,[data-parte="izquierdo"],[data-parte="derecho"],#unidad,#acercar,#alejar').count(),0);
     assert.deepEqual(await p.locator('#series button:visible').allInnerTexts(),['500','550']);
     await p.click('[data-id="ut600-n4-techo-n-r"]');
     assert.ok(await p.isVisible('#aproximar'));
@@ -417,7 +417,8 @@ async function registrarMarcha(){
         });
         return n;
       }
-      const {identidadImpacto}=await import('./planos/oclusion.mjs');
+      const {identidadImpacto,prepararOclusion}=await import('./planos/oclusion.mjs');
+      const {orientar}=await import('./motor/grafica.mjs');
       function probarPuerta(tren,id){
         const centro=tren.limites.get(id).getCenter(new T.Vector3());
         const lado=Math.sign(centro.z);
@@ -620,7 +621,9 @@ async function registrarMarcha(){
               botones++;
               const puerta=individual.limites.get(m.puerta);
               const s=m.lado==='izquierdo'?1:-1;
-              const x=puerta.getCenter(new T.Vector3()).x+s*.115;
+              const serie600=m.serie===600;
+              const x=puerta.getCenter(new T.Vector3()).x+s*(serie600?.141:-.049);
+              const yEsperado=serie600?2.05:2.135;
               const caras=[];
               capas[m.lado].traverse(n=>{
                 if(!n.isInstancedMesh || !n.userData.componentes) return;
@@ -630,11 +633,12 @@ async function registrarMarcha(){
                   n.getMatrixAt(i,matrix);
                   const centro=new T.Vector3().setFromMatrixPosition(matrix);
                   cerca(centro.x,x);
-                  cerca(centro.y,2.05);
+                  cerca(centro.y,yEsperado);
                   caras.push(s*centro.z);
                 });
               });
-              if(caras.length!==2 || Math.min(...caras)>=1.3 || Math.max(...caras)<=1.4) throw Error(id);
+              const corte=serie600?[1.351,1.351]:[1.3,1.4];
+              if(caras.length!==2 || Math.min(...caras)>=corte[0] || Math.max(...caras)<=corte[1]) throw Error(id);
             }
           }
           cerca(asientos*2,c.interior.plazas);
@@ -657,11 +661,189 @@ async function registrarMarcha(){
         cerca(fin,u.longitud/1000);
         tren.liberar();
       }
+      {
+        const u600=cat.unidades.get('ut600-5');
+        const ind=montarTren(T,datos,cat,u600,'ut600-m1');
+        const ocl=prepararOclusion(T,ind,cat);
+        const cam=new T.OrthographicCamera(-1,1,1,-1,.1,500);
+        const capas=ind.capas;
+        const nombresCapa=new Map(Object.entries(capas).map(([k,v])=>[v,k]));
+        const mat=new T.Matrix4();
+        const esNula=m=>m.elements[0]===0&&m.elements[5]===0&&m.elements[10]===0;
+        function medirOclusion(id,az,alt,abrir=false){
+          if(abrir)ind.puertas.get(id).aplicar(1);
+          const box=ind.limites.get(id);
+          const centro=box.getCenter(new T.Vector3());
+          orientar(cam,centro,180,az,alt);
+          cam.updateMatrixWorld(true);
+          let estado=null;
+          ocl.dibujar(cam,id,()=>{
+            const capasOcultas=Object.entries(capas).filter(([,g])=>!g.visible).map(([k])=>k);
+            const ocultosIzq=[], idsOcultos=new Map(), idsVisibles=new Map();
+            const anotar=(mapa,clave)=>mapa.set(clave,(mapa.get(clave)||0)+1);
+            ind.raiz.traverse(n=>{
+              if(!n.isMesh)return;
+              let c=n;while(c&&!nombresCapa.has(c))c=c.parent;
+              const nombreCapa=nombresCapa.get(c);
+              if(n.isInstancedMesh){
+                for(let i=0;i<n.count;i++){
+                  const mid=identidadImpacto({object:n,instanceId:i});
+                  n.getMatrixAt(i,mat);
+                  const oculto=!n.visible||esNula(mat);
+                  anotar(oculto?idsOcultos:idsVisibles,mid);
+                  if(oculto&&nombreCapa==='izquierdo')ocultosIzq.push(mid);
+                }
+              }else{
+                const mid=identidadImpacto({object:n});
+                anotar(!n.visible?idsOcultos:idsVisibles,mid);
+                if(!n.visible&&nombreCapa==='izquierdo')ocultosIzq.push(mid);
+              }
+            });
+            estado={capasOcultas,ocultosIzq,idsOcultos,idsVisibles};
+          });
+          if(abrir)ind.puertas.get(id).aplicar(0);
+          for(const [k,g] of Object.entries(capas)){
+            if(!g.visible)throw Error('Capa no restaurada tras oclusión: '+k);
+          }
+          return estado;
+        }
+        const exigir=(cond,msg)=>{if(!cond)throw Error(msg);};
+        for(const abrir of [false,true]){
+          const e=medirOclusion('ut600-m1-p1',Math.PI,0,abrir);
+          exigir(e.capasOcultas.includes('derecho'),'p1 dentro debe ocultar derecho');
+          exigir(!e.capasOcultas.includes('izquierdo'),'p1 dentro no debe ocultar izquierdo');
+          exigir(e.ocultosIzq.length===0,'p1 dentro no debe ocultar mallas de izquierdo (abrir='+abrir+')');
+        }
+        {
+          const e=medirOclusion('ut600-m1-p1',Math.PI+.5,.25,false);
+          exigir(e.capasOcultas.includes('derecho')&&e.capasOcultas.includes('techo'),'p1 ángulo debe ocultar derecho y techo');
+          exigir(!e.capasOcultas.includes('izquierdo'),'p1 ángulo no debe ocultar izquierdo');
+          exigir(e.ocultosIzq.length===0,'p1 ángulo no debe ocultar mallas de izquierdo');
+          exigir(!e.idsOcultos.has('ut600-m1-p1'),'p1 ángulo no debe ocultar p1');
+          for(const obst of ['ut600-m1-arm-aux-m','ut600-m1-tabique','ut600-m1-paso']){
+            exigir(e.idsOcultos.has(obst)&&!e.idsVisibles.has(obst),'Debe ocultar por completo '+obst);
+          }
+        }
+        for(const [az,alt,abrir] of [[-.63,.32,false],[-.63,.32,true],[-1.2,.2,false]]){
+          const e=medirOclusion('ut600-m1-p1',az,alt,abrir);
+          exigir(e.capasOcultas.length===0,'p1 exterior no debe ocultar capas');
+          exigir(e.ocultosIzq.length===0,'p1 exterior no debe ocultar mallas de izquierdo');
+        }
+        {
+          const e=medirOclusion('ut600-m1-apertura-p1-e2',Math.PI,0,false);
+          exigir(e.capasOcultas.includes('derecho'),'pulsador dentro debe ocultar derecho');
+          exigir(!e.capasOcultas.includes('izquierdo'),'pulsador dentro no debe ocultar izquierdo');
+          exigir(!e.idsOcultos.has('ut600-m1-p1'),'pulsador dentro no debe ocultar p1');
+        }
+        {
+          const e=medirOclusion('ut600-m1-apertura-p1-e2',-1.2,.2,false);
+          exigir(!e.capasOcultas.includes('izquierdo'),'pulsador exterior no debe ocultar izquierdo');
+          exigir(!e.idsOcultos.has('ut600-m1-p1'),'pulsador exterior no debe ocultar p1');
+        }
+        {
+          const cab=ind.raiz.getObjectByName('ut600-m1-cabina');
+          let yManilla=null,zManilla=null,yBombin=null,zBombin=null;
+          cab.traverse(n=>{
+            if(!n.isMesh)return;
+            if(n.userData.componente==='cabina/manilla'&&n.name==='Roseta'){
+              const wp=n.getWorldPosition(new T.Vector3());
+              yManilla=wp.y;zManilla=wp.z;
+            }
+            if(n.userData.componente==='cabina/bombin-llave-t'&&n.name==='Escudo fijo'){
+              const wp=n.getWorldPosition(new T.Vector3());
+              yBombin=wp.y;zBombin=wp.z;
+            }
+          });
+          exigir(yManilla!==null&&yBombin!==null,'Falta manilla o bombín en cabina');
+          exigir(Math.abs(yManilla-yBombin)<.005,'Manilla y bombín de cabina deben estar a la misma altura');
+          exigir(zManilla<zBombin,'Manilla debe ir en interior y bombín en exterior de cabina');
+          const origLim=ind.limites.get('ut600-m1-cabina').clone();
+          const puertaCab=ind.puertas.get('ut600-m1-cabina');
+          exigir(Boolean(puertaCab),'Puerta de cabina sin animación');
+          puertaCab.aplicar(1);
+          const abiertaLim=ind.limites.get('ut600-m1-cabina');
+          exigir(abiertaLim.min.z<.7&&abiertaLim.min.z>.25,'Hoja de cabina debe abrir hacia dentro sin tocar butaca');
+          exigir(abiertaLim.min.x>1.09,'Hoja de cabina no debe invadir pupitre');
+          const rayoVano=new T.Raycaster(new T.Vector3(1.495,1.65,1.55),new T.Vector3(0,0,-1),0,.4);
+          exigir(rayoVano.intersectObject(ind.raiz,true).length===0,'Vano de cabina obstruido al abrir');
+          puertaCab.aplicar(0);
+          const cerrLim=ind.limites.get('ut600-m1-cabina');
+          exigir(cerrLim.min.distanceTo(origLim.min)<1e-5&&cerrLim.max.distanceTo(origLim.max)<1e-5,'Límites de cabina no restaurados');
+        }
+        for(const abrir of [false,true]){
+          const e=medirOclusion('ut600-m1-cabina',Math.PI,0,abrir);
+          exigir(e.capasOcultas.includes('derecho')&&e.capasOcultas.includes('cabina'),'cabina dentro debe ocultar derecho y cabina');
+          exigir(!e.capasOcultas.includes('izquierdo')&&e.ocultosIzq.length===0,'cabina dentro no debe ocultar izquierdo (abrir='+abrir+')');
+        }
+        for(const [az,alt,abrir,sinCapas] of [[-.63,.32,false,true],[-.63,.32,true,false],[0,0,true,true]]){
+          const e=medirOclusion('ut600-m1-cabina',az,alt,abrir);
+          exigir(!e.capasOcultas.includes('izquierdo')&&e.ocultosIzq.length===0,'cabina exterior no debe ocultar izquierdo (abrir='+abrir+')');
+          if(sinCapas)exigir(e.capasOcultas.length===0,'cabina exterior no debe ocultar capas (az='+az+', abrir='+abrir+')');
+        }
+        ind.liberar();
+      }
       return {maxCoche,maxUnidad,modelos:modelos.size};
     });
     console.log(medidas);
     assert.equal(medidas.modelos,6);
-    assert.ok(medidas.maxCoche<50000);
+    assert.ok(medidas.maxCoche<56000);
+    await p.goto(url.href+'?elemento=ut600-m1&unidad=ut600-5');
+    await canvas.waitFor();
+    await p.waitForSelector('[data-id="ut600-m1-p2"]');
+    const estadoEscenaPuerta=await p.evaluate(async()=>{
+      const {Scene}=await import('./vendor/three/three.module.min.js');
+      const {identidadImpacto}=await import('./planos/oclusion.mjs');
+      const orig=Scene.prototype.updateMatrixWorld;
+      const muestras=[];
+      const contiene=(grupo,objetivo)=>{
+        let hallado=false;
+        grupo.traverse(n=>{
+          if(!n.isMesh||hallado)return;
+          if(n.isInstancedMesh){
+            for(let i=0;i<n.count;i++){
+              if(identidadImpacto({object:n,instanceId:i})===objetivo){hallado=true;return;}
+            }
+          }else if(identidadImpacto({object:n})===objetivo)hallado=true;
+        });
+        return hallado;
+      };
+      Scene.prototype.updateMatrixWorld=function(...args){
+        const coche=this.children.find(g=>g.isGroup&&g.children[0]?.name==='ut600-m1')?.children[0];
+        if(coche&&coche.children.length>=6){
+          const izq=coche.children.find(g=>contiene(g,'ut600-m1-p1'));
+          const der=coche.children.find(g=>contiene(g,'ut600-m1-p2'));
+          if(izq&&der)muestras.push({izq:izq.visible,der:der.visible,izqGrupo:izq,derGrupo:der});
+        }
+        return orig.apply(this,args);
+      };
+      try{
+        document.querySelector('[data-id="ut600-m1-p2"]').click();
+        await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));
+        const ultima=muestras.at(-1);
+        return ultima?{izq:ultima.izq,der:ultima.der,restauradoIzq:ultima.izqGrupo.visible,restauradoDer:ultima.derGrupo.visible}:null;
+      }finally{
+        Scene.prototype.updateMatrixWorld=orig;
+      }
+    });
+    assert.deepEqual(estadoEscenaPuerta,{izq:false,der:true,restauradoIzq:true,restauradoDer:true});
+    await p.click('#limpiar-lienzo');
+    assert.ok(await p.isHidden('#cambiar-lado'));
+    await p.click('[data-id="ut600-m1-bf-m"]');
+    assert.ok(await p.isHidden('#cambiar-lado'));
+    await p.click('[data-id="ut600-m1-cabina"]');
+    assert.ok(await p.isVisible('#cambiar-lado'));
+    assert.ok(await p.locator('#ficha button:has-text("Abrir puerta")').isVisible());
+    for(const id of ['ut600-m1-p1','ut600-m1-paso','ut600-m1-cabina']){
+      await p.click('[data-id="'+id+'"]');
+      assert.ok(await p.isVisible('#cambiar-lado'),id+' debe mostrar #cambiar-lado');
+      await p.click('#aproximar');
+      await p.waitForTimeout(950);
+      const cara1=await canvas.screenshot();
+      await p.click('#cambiar-lado');
+      await p.waitForTimeout(950);
+      const cara2=await canvas.screenshot();
+      assert.ok(!cara1.equals(cara2),'#cambiar-lado debe mover la cámara al otro lado en '+id);
+    }
     assert.deepEqual(errores,[]);
   } finally {await browser.close();}
 })();

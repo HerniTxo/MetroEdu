@@ -10,7 +10,7 @@ const url=new URL('buscar.html',process.env.CATALOGO_URL||'http://127.0.0.1:3000
     p.on('pageerror',e=>errores.push(e.message));
     await p.goto(url.href+'?q=puerta+de+viajeros&serie=600&coche=M1');
     await p.waitForSelector('#resultados summary');
-    assert.equal(await p.locator('#navegacion a').count(),5);
+    assert.equal(await p.locator('#navegacion a').count(),6);
     assert.equal(await p.locator('#navegacion a[aria-current]').innerText(),'Buscar');
     assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     assert.ok(!await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/three.module|\.pdf|\.webp/.test(r.name))));

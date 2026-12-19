@@ -1,5 +1,6 @@
 const destinos=[
   ['planos.html','Trenes','buscar-planos'],
+  ['catalogo/','Catálogo','catalogo-nav'],
   ['manual/','Manual de averías','manual-nav'],
   ['buscar.html','Buscar','buscar-nav'],
   ['documentacion.html','Documentación','dossier'],
@@ -12,23 +13,9 @@ export function cabecera(){
   nav.setAttribute('aria-label','Aula Técnica');
   const marca=document.createElement('strong');
   marca.textContent='MetroEdu';
-  marca.style.userSelect='none';
-  marca.style.webkitUserSelect='none';
   const raiz=new URL('.',import.meta.url);
   const actual=location.pathname.replace(/index\.html$/,'');
   const prefijo=actual===raiz.pathname+'manual/'?'../':'./';
-  let espera;
-  const cancelar=()=>{clearTimeout(espera);espera=null;};
-  marca.addEventListener('pointerdown',e=>{
-    if(e.pointerType==='mouse'&&e.button!==0)return;
-    cancelar();
-    espera=setTimeout(()=>{
-      espera=null;
-      location.href=prefijo+'estudio/';
-    },650);
-  });
-  for(const tipo of ['pointerup','pointercancel','pointerleave'])marca.addEventListener(tipo,cancelar);
-  marca.addEventListener('contextmenu',e=>e.preventDefault());
   nav.append(marca);
   for(const [ruta,nombre,id] of destinos){
     const enlace=document.createElement('a');

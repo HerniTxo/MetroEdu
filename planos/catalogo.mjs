@@ -51,7 +51,7 @@ export function crearCatalogo(datos, biblioteca) {
     return item;
   }
   for (const ficha of biblioteca) registrar(objetos, {
-    ...ficha, categoria: 'Mandos e instrumentación', fuente: 'models/elementos.json', instalaciones: []
+    categoria: 'Mandos e instrumentación', ...ficha, fuente: 'models/elementos.json', instalaciones: []
   });
 
   function equipar(coche, modelo) {
@@ -77,6 +77,11 @@ export function crearCatalogo(datos, biblioteca) {
       if (padre) padre.hijos.push(montaje.id);
       else coche.zonas[zona].push(montaje.id);
       return montaje;
+    }
+
+    function vincularUso(idObjeto, montajeId) {
+      const def = objetos.get(idObjeto);
+      if (def && !def.instalaciones.includes(montajeId)) def.instalaciones.push(montajeId);
     }
 
     for (const [zona, lista] of [['cubierta','roof_items'], ['bajos','under_items']]) {
@@ -117,18 +122,26 @@ export function crearCatalogo(datos, biblioteca) {
     modelo.doors_x.forEach((x,i) => {
       for (const signo of [1,-1]) {
         const w = g.passenger_door_width/2;
-        instalar('P' + (2*i + (signo === 1 ? 1 : 2)), tipoPuertaViajeros,
+        const puerta = instalar('P' + (2*i + (signo === 1 ? 1 : 2)), tipoPuertaViajeros,
           'Puerta de viajeros', 'caja', {
             posicion:{ x:[x-w,x+w], y:signo*g.half_width, z:[g.floor_height_z,g.window_top_z] },
             lado:signo === 1 ? 'izquierdo' : 'derecho', fuente:base + '/doors_x/' + i,
             estado:'Contorno SVG', detalle:'Altura nominal de paso ' + g.passenger_door_height + ' mm'
           });
+        for (const idPegatina of ['pegatina-seguridad-puerta','pegatina-pulsador-puerta-izq','pegatina-pulsador-puerta-der']) {
+          vincularUso(idPegatina, puerta.id);
+        }
+        if (modelo.is_m && ['P1','P2'].includes(puerta.codigo)) vincularUso('pegatina-pmr-puerta', puerta.id);
       }
     });
-    if (modelo.is_m) instalar('cabina','puerta-cabina','Puerta exterior de cabina','caja',{
-      lado:'izquierdo', posicion:{x:[1120,1870],y:g.half_width,z:[1050,3220]},
-      fuente:'Planos_3D_coches/SVG/cad_line/' + modelo.folder + '/alzado_izquierdo.svg', estado:'Contorno SVG'
-    });
+    if (modelo.is_m){
+      const acceso=instalar('cabina','puerta-cabina','Puerta exterior de cabina','caja',{
+        lado:'izquierdo', posicion:{x:[1120,1870],y:g.half_width,z:[1050,3220]},
+        fuente:'Planos_3D_coches/SVG/cad_line/' + modelo.folder + '/alzado_izquierdo.svg', estado:'Contorno SVG'
+      });
+      vincularUso('manilla-puerta',acceso.id);
+      vincularUso('bombin-llave-t',acceso.id);
+    }
     modelo.bogie_centers.forEach((x,i) => {
       const l = modelo.bogie_frame_length/2;
       const bogie=instalar('B'+(i+1),'bogie',tipos.bogie,'bogies',{
@@ -137,7 +150,7 @@ export function crearCatalogo(datos, biblioteca) {
       bogie.motorizado=letra!=='R';
     });
     coche.exteriores=Object.values(coche.zonas).flat();
-    equiparInterior(coche,instalar,montajes);
+    equiparInterior(coche,instalar,montajes,vincularUso);
   }
 
   for (const serie of [500,550,600]) {

@@ -22,7 +22,7 @@ export function prepararOclusion(T,tren,catalogo){
   function pertenece(id,seleccion){
     if(id===seleccion) return true;
     for(let m=catalogo.montajes.get(id);m;m=catalogo.montajes.get(m.padre)){
-      if(m.id===seleccion || m.puerta===seleccion || m.coche===seleccion) return true;
+      if(m.id===seleccion || m.puerta===seleccion || m.pulsador===seleccion || m.coche===seleccion) return true;
     }
     return false;
   }
@@ -63,7 +63,10 @@ export function prepararOclusion(T,tren,catalogo){
     ray.far=distancia-.005;
     tren.raiz.updateMatrixWorld(true);
     const piezaActual=catalogo.montajes.get(seleccion);
-    const ampliar=!piezaActual||piezaActual.pulsador||piezaActual.armarioModular;
+    const soporte=tren.soporte(seleccion);
+    const puertaLateral=Boolean(piezaActual?.pulsador||piezaActual?.hoja||piezaActual?.codigo==='cabina');
+    const ampliar=!piezaActual||piezaActual.pulsador||piezaActual.armarioModular||
+      piezaActual.codigo==='cabina'||piezaActual.codigo==='paso';
     for(const x of ampliar?[-ancho,0,ancho]:[0])for(const y of ampliar?[-alto,0,alto]:[0]){
       ray.set(centro.clone().addScaledVector(derecha,x).addScaledVector(arriba,y),direccion);
       for(const hit of ray.intersectObject(tren.raiz,true)){
@@ -72,12 +75,17 @@ export function prepararOclusion(T,tren,catalogo){
         if(pertenece(id,seleccion))break;
         let capa=hit.object;
         while(capa&&!capas.has(capa))capa=capa.parent;
-        if(capa&&capa!==tren.soporte(seleccion))ocultos.add(capa);
+        // Las puertas de viajeros y sus pulsadores conservan siempre su propio costado.
+        if(puertaLateral&&capa&&capa===soporte)continue;
+        if(capa&&capa!==soporte){
+          ocultos.add(capa);
+          continue;
+        }
         const montaje=catalogo.montajes.get(id);
         const conjunto=montaje?.puerta??id;
         const pieza=catalogo.montajes.get(conjunto);
-        if(pieza?.armarioModular||pieza?.pulsador)obstaculos.add(conjunto);
-        else if(!capa||capa===tren.soporte(seleccion))quitar(hit.object,hit.instanceId);
+        if(pieza?.armarioModular||pieza?.pulsador||pieza?.modelo3d)obstaculos.add(conjunto);
+        else if(!capa||capa===soporte)quitar(hit.object,hit.instanceId);
       }
     }
     // Eliminar también los detalles del armario o puerta que bloquea la vista.

@@ -47,7 +47,7 @@ function print(x,y,z,w,h,paint){
  if(!simple)box(lever,x,0,.397,.62,.264,.378,0x151619,.038)
  if(!simple){
  box(group,x,-.68,.46,.39,.188,.031,0x938875)
- box(group,x,-.675,.478,.337,.135,.017,colorPiloto(ficha.subido),.006)
+ box(group,x,-.675,.478,.337,.135,.017,colorPiloto(ficha.subido),.006).name='piloto'
  for(const y of [-.99,-1.16])box(group,x,y,.413,.981,.145,.12,ivory,.034)
  }
  }

@@ -17,7 +17,7 @@ const fichas = require('../models/elementos.json');
         continue;
       }
       await page.waitForSelector('#vista canvas');
-      assert.equal(page.url(),new URL('estudio/#termico-modular/Prueba',base).href);
+      assert.equal(page.url(),new URL('catalogo/#termico-modular/Prueba',base).href);
       assert.equal(await page.locator('iframe').count(),0);
       assert.ok(await page.locator('#items button').count()>=fichas.length);
     }

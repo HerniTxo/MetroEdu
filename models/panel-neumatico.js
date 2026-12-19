@@ -44,6 +44,75 @@ export function modelo(T, ficha = {}, {simple = false} = {}) {
   const raiz = new T.Group();
   raiz.scale.setScalar(.01);
 
+  const {ancho, alto} = medidasPanelNeumatico;
+
+  if (simple) {
+    const datosCajas = [[0x454b50, 0, 0, -5, ancho, alto, 10]];
+    const datosCilindros = [];
+    for (const parte of componentes) {
+      const {x, y, color, bobina, presostato, perfil} = parte;
+      const px = x - 645, py = 422.5 - y;
+      if (color) {
+        datosCajas.push([0xb3b9bb, px, py, 5.125, 65, 100, 9.75]);
+        datosCajas.push([color, px, py, 22, 24, 78, 12]);
+      } else if (presostato) {
+        datosCajas.push([0xaeb7bb, px, py - presostato / 2, 13, presostato, presostato, 26]);
+        datosCilindros.push([0x626d73, px, py - presostato / 2, 28, presostato * .43, 4, true]);
+      } else if (perfil) {
+        const secciones = perfiles[perfil];
+        const eje = secciones[0][0] / 2 + 5;
+        let borde = 0;
+        for (const [diametro, altoSec, acabado] of secciones) {
+          datosCilindros.push([acabado, px, py - borde - altoSec / 2, eje, diametro / 2, altoSec, false]);
+          borde += altoSec;
+        }
+      } else {
+        const [w, h, d] = parte.caja;
+        datosCajas.push([bobina ? 0xaeb8bd : 0xc0c8cc, px, py - h / 2, d / 2, w, h, d]);
+        if (bobina) datosCajas.push([0x909da3, px, py - h - 5, d * .3, w * .44, 10, d * .6]);
+      }
+    }
+
+    const matriz = new T.Matrix4(), pos = new T.Vector3(), quat = new T.Quaternion();
+    const dim = new T.Vector3(), tinte = new T.Color();
+    const ejeX = new T.Vector3(1, 0, 0);
+
+    const cajas = new T.InstancedMesh(
+      new T.BoxGeometry(1, 1, 1),
+      new T.MeshStandardMaterial({color: 0xffffff, metalness: .28, roughness: .46}),
+      datosCajas.length
+    );
+    datosCajas.forEach(([c, x, y, z, w, h, d], i) => {
+      matriz.compose(pos.set(x, y, z), quat.identity(), dim.set(w, h, d));
+      cajas.setMatrixAt(i, matriz);
+      cajas.setColorAt(i, tinte.set(c));
+    });
+    cajas.instanceMatrix.needsUpdate = true;
+    if (cajas.instanceColor) cajas.instanceColor.needsUpdate = true;
+    cajas.computeBoundingBox();
+    cajas.computeBoundingSphere();
+
+    const cilindros = new T.InstancedMesh(
+      new T.CylinderGeometry(1, 1, 1, 12),
+      new T.MeshStandardMaterial({color: 0xffffff, metalness: .28, roughness: .46}),
+      datosCilindros.length
+    );
+    datosCilindros.forEach(([hex, x, y, z, r, h, rotX], i) => {
+      if (rotX) quat.setFromAxisAngle(ejeX, Math.PI / 2);
+      else quat.identity();
+      matriz.compose(pos.set(x, y, z), quat, dim.set(r, h, r));
+      cilindros.setMatrixAt(i, matriz);
+      cilindros.setColorAt(i, tinte.setHex(hex));
+    });
+    cilindros.instanceMatrix.needsUpdate = true;
+    if (cilindros.instanceColor) cilindros.instanceColor.needsUpdate = true;
+    cilindros.computeBoundingBox();
+    cilindros.computeBoundingSphere();
+
+    raiz.add(cajas, cilindros);
+    return {raiz, actualizar() {}};
+  }
+
   function malla(grupo, geometria, color, x, y, z) {
     const pieza = new T.Mesh(geometria, new T.MeshStandardMaterial({color, metalness: .28, roughness: .46}));
     pieza.position.set(x, y, z);
@@ -56,65 +125,52 @@ export function modelo(T, ficha = {}, {simple = false} = {}) {
   }
 
   function disco(grupo, radio, fondo, color, x, y, z) {
-    const geometria = new T.CylinderGeometry(radio, radio, fondo, simple ? 12 : 32);
+    const geometria = new T.CylinderGeometry(radio, radio, fondo, 32);
     geometria.rotateX(Math.PI / 2);
     malla(grupo, geometria, color, x, y, z);
   }
 
-  const {ancho, alto} = medidasPanelNeumatico;
   caja(raiz, ancho, alto, 10, 0x454b50, 0, -5).name = 'placa-panel';
-  const manetas = new Map();
   for (const parte of componentes) {
     const {id, nombre, x, y, color, bobina, presostato, perfil} = parte;
     const grupo = color ? llaveDePaso(T, {
       colorManeta: color, anguloManeta: ficha.llavesCerradas?.has(id) ? 90 : 0
-    }, {simple}) : new T.Group();
-    if (!simple) {
-      grupo.name = id + ' · ' + nombre;
-      grupo.userData.componente = id;
-      grupo.userData.referenciaPanel = id;
-    }
+    }) : new T.Group();
+    grupo.name = id + ' · ' + nombre;
+    grupo.userData.componente = id;
+    grupo.userData.referenciaPanel = id;
     grupo.position.set(x - 645, 422.5 - y, 0);
     raiz.add(grupo);
 
     if (color) {
       grupo.scale.set(65 / .95, 100 / 1.5, 65);
       grupo.position.z = 10;
-      const maneta = grupo.getObjectByName('maneta');
-      manetas.set(id, maneta);
-      if (simple) maneta.traverse(nodo => { nodo.userData.agrupar = false; });
-      else grupo.traverse(nodo => {
+      grupo.traverse(nodo => {
         if (nodo !== grupo) delete nodo.userData.componente;
       });
     } else if (presostato) {
       caja(grupo, presostato, presostato, 26, 0xaeb7bb, -presostato / 2, 13);
       disco(grupo, presostato * .43, 4, 0x626d73, 0, -presostato / 2, 28);
-      if (!simple) disco(grupo, presostato * .12, 3, 0xc6cdd0, 0, -presostato / 2, 31.5);
+      disco(grupo, presostato * .12, 3, 0xc6cdd0, 0, -presostato / 2, 31.5);
     } else if (perfil) {
       const secciones = perfiles[perfil];
       const eje = secciones[0][0] / 2 + 5;
       let borde = 0;
       for (const [diametro, alto, acabado] of secciones) {
         const radio = diametro / 2;
-        malla(grupo, new T.CylinderGeometry(radio, radio, alto, simple ? 12 : 32), acabado, 0, -borde - alto / 2, eje);
+        malla(grupo, new T.CylinderGeometry(radio, radio, alto, 32), acabado, 0, -borde - alto / 2, eje);
         borde += alto;
       }
     } else {
       const [ancho, alto, fondo] = parte.caja;
       caja(grupo, ancho, alto, fondo, bobina ? 0xaeb8bd : 0xc0c8cc, -alto / 2, fondo / 2);
       if (bobina) caja(grupo, ancho * .44, 10, fondo * .6, 0x909da3, -alto - 5, fondo * .3);
-      if (simple) continue;
       for (const xTornillo of [-ancho / 2 + 7, ancho / 2 - 7]) {
         for (const yTornillo of [-7, -alto + 7]) {
           disco(grupo, 2.7, 2, 0x657178, xTornillo, yTornillo, fondo + 1);
         }
       }
     }
-  }
-  if (simple) {
-    return {raiz, actualizar(cerradas) {
-      for (const [id, maneta] of manetas) maneta.rotation.z = cerradas.has(id) ? -Math.PI / 2 : 0;
-    }};
   }
   return raiz;
 }

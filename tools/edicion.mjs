@@ -9,10 +9,13 @@ const archivos=new Set(['Aula Técnica.html','manifest.webmanifest','metro-192.p
   'vendor/three/three.module.min.js','models/elementos.json','planos/encuadres.json',
   'Planos_3D_coches/cotas_maestras.json','Planos_Interiores_3D/cotas_interiores_maestras.json',
   'manual/guia.json','manual/referencias.json']);
-for(const carpeta of ['','manual/','estudio/','planos/','models/','motor/','datos/']){
+for(const carpeta of ['','manual/','catalogo/','planos/','models/','motor/','datos/']){
   for(const nombre of readdirSync(new URL(carpeta,raiz))){
     if(/\.(html|m?js|css)$/.test(nombre)&&!['sw.js','edicion.js'].includes(nombre))archivos.add(carpeta+nombre);
   }
+}
+for(const nombre of readdirSync(new URL('models/pegatinas/',raiz))){
+  if(nombre.endsWith('.webp'))archivos.add('models/pegatinas/'+nombre);
 }
 const fotos=['1.webp','34.webp',...guia.chapters.flatMap(c=>c.content.filter(b=>b.kind==='image').map(b=>b.value))];
 for(const foto of fotos)archivos.add('manual/'+guia.edition+'/'+foto);

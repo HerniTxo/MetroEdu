@@ -60,7 +60,7 @@ self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const u=new URL(e.request.url);
   u.search='';u.hash='';
-  if(u.href===raiz||u.href===url('manual/')||u.href===url('estudio/'))u.pathname+='index.html';
+  if(u.href===raiz||u.href===url('manual/')||u.href===url('catalogo/'))u.pathname+='index.html';
   const r=rutas.get(u.href),doc=extras.get(u.href);
   if(!r&&!doc)return;
   e.respondWith((async()=>{

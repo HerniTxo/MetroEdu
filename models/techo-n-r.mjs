@@ -1,5 +1,4 @@
-import {crearRejilla} from './rejilla.mjs';
-import {crearCarenado, crearVentilador} from './cubierta.mjs';
+import {crearCarenado, crearVentiladoresCubierta, crearRejillasCubierta} from './cubierta.mjs';
 import {negroCarroceria} from './librea-tren.mjs';
 
 export const objetoTechoNR = 'tren-techo-exterior-n-r';
@@ -22,27 +21,9 @@ export function crearTechoNR(T) {
   base.position.y = 15;
   raiz.add(cubierta, base);
 
-  const rotor = crearVentilador(T, metal, sombra, aspas);
-  for (const x of [-655, 470]) for (const z of [-315, 310]) {
-    const unidad = rotor.clone();
-    unidad.name = 'Ventilador ' + (raiz.children.length - 1);
-    unidad.position.set(x, 400, z);
-    raiz.add(unidad);
-  }
-
-  for (const lado of [-1, 1]) {
-    const costado = lado < 0 ? 'izquierdo' : 'derecho';
-    const pendiente = Math.atan2(322, 443);
-    for (const [i, [inicio, fin]] of tramos.entries()) {
-      const rejilla = crearRejilla(T, {ancho: fin - inicio, alto: 440, marco: 14,
-        paso: 44, espesor: 15, fondo: 12, metal, sombra});
-      rejilla.name = 'Rejilla · lado ' + costado + ' · ' + (i + 1);
-      rejilla.position.set((inicio + fin) / 2, 197, lado * 860);
-      rejilla.rotation.y = lado < 0 ? Math.PI : 0;
-      rejilla.rotateX(pendiente - Math.PI / 2);
-      raiz.add(rejilla);
-    }
-  }
+  raiz.add(crearVentiladoresCubierta(T, [[-655, -315], [-655, 310], [470, -315], [470, 310]],
+    {escala: 1, metal, sombra, aspas}));
+  raiz.add(crearRejillasCubierta(T, tramos, {metal, sombra}));
   return raiz;
 }
 

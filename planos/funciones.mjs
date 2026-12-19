@@ -14,8 +14,6 @@ export const funciones={
   'bloque-neumatico':'Agrupa el panel neumático y los depósitos de aire. Los coches N incorporan la bomba con su motor.',
   'aux-panel':'Agrupa los mandos neumáticos de las bocinas, el silbato y el enganche.',
   'interior-apertura':'Solicita la apertura de la puerta de viajeros.',
-  'interior-desbloqueo':'Permite desbloquear la puerta de viajeros desde el interior.',
-  'interior-interfono':'Reúne el tirador de alarma y el interfono.',
   'interior-pupitre':'Reúne los mandos y la instrumentación de control de la conducción.',
   'interior-paso':'Comunica la cabina con el salón.',
   'interior-cab_esc':'Guarda la dotación de evacuación de la unidad.',

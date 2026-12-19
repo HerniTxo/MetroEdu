@@ -73,12 +73,22 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
               grupo.updateMatrixWorld(true);
               const carcasa=new T.Box3().setFromObject(grupo.getObjectByName('Carcasa del panel'));
               const panel=grupo.getObjectByName(montaje.hijos[0]);
-              const placa=new T.Box3().setFromObject(panel.getObjectByName('placa-panel'));
-              const medidas=placa.getSize(new T.Vector3());
-              comprobar(panel.userData.panelSimplificado,id);
+              let cajas, mallasPanel=0;
               panel.traverse(nodo=>{
                 comprobar(!nodo.userData.componente && !nodo.userData.referenciaPanel,id);
+                if(nodo.isMesh){
+                  mallasPanel++;
+                  comprobar(nodo.isInstancedMesh,id);
+                  if(nodo.geometry.type==='BoxGeometry')cajas=nodo;
+                }
               });
+              comprobar(mallasPanel===2,id+' esperaba 2 mallas y tiene '+mallasPanel);
+              const mPlaca=new T.Matrix4();
+              cajas.getMatrixAt(0,mPlaca);
+              cajas.geometry.computeBoundingBox();
+              const placa=cajas.geometry.boundingBox.clone().applyMatrix4(mPlaca).applyMatrix4(cajas.matrixWorld);
+              const medidas=placa.getSize(new T.Vector3());
+              comprobar(panel.userData.panelSimplificado,id);
               comprobar(Math.abs(medidas.x/medidas.y-880/555)<1e-6&&
                 Math.abs(medidas.y-(montaje.posicion.z[1]-montaje.posicion.z[0])*.00105)<1e-6,
               'Ampliación proporcional del panel: '+id);
@@ -121,7 +131,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const variantes=new Map();
       const motor=crearGenerador(T,datos,cat,{variantes});
       const {indexarComponentes}=await import('/motor/componentes.mjs');
-      const {conmutarTermico}=await import('/planos/panel-bt-3d.mjs');
+      const {conmutarTermico,distribuirPanel,montarPanelBT}=await import('/planos/panel-bt-3d.mjs');
       for(const m of cat.montajes.values()){
         if(!m.cuadroBT)continue;
         const armario=motor.pieza(m.id);
@@ -131,17 +141,29 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
         const panel=armario.getObjectByName(cuadro.id);
         comprobar(panel?.userData.panelSimplificado,cuadro.id);
         comprobar(motor.conjunto(cuadro.id)!==null,cuadro.id);
+        let mallasPanel=0;
         panel.traverse(nodo=>{
           comprobar(!nodo.userData.componente && (nodo===panel || !nodo.userData.id),cuadro.id);
+          if(nodo.isMesh){
+            mallasPanel++;
+            comprobar(nodo.isInstancedMesh,cuadro.id);
+          }
         });
+        comprobar(mallasPanel===1,cuadro.id+' esperaba 1 malla y tiene '+mallasPanel);
         const id=cuadro.filas[0][0];
         const termico=cat.montajes.get(id);
-        const palanca=panel.getObjectByName('accion');
+        const {grupo:detalle,actualizar}=montarPanelBT(T,distribuirPanel(cuadro,cat),{detalle:true});
+        const palanca=detalle.getObjectByName('accion');
+        const piloto=detalle.getObjectByName('piloto');
         const pose=palanca.rotation.x;
+        comprobar(piloto.material.color.getHex()===0x70231d,'Piloto subido: '+id);
         conmutarTermico(termico);
-        motor.actualizarPaneles();
+        actualizar();
         comprobar(palanca.rotation.x===-pose,id);
+        comprobar(piloto.material.color.getHex()===0x234731,'Piloto bajado: '+id);
         conmutarTermico(termico);
+        actualizar();
+        comprobar(piloto.material.color.getHex()===0x70231d,'Piloto restaurado: '+id);
       }
       const a=motor.pieza('ut500-m1-p1');
       const b=motor.pieza('ut500-m1-p2');

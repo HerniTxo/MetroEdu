@@ -37,6 +37,7 @@ export function iluminarPieza(T, escena) {
 export function liberarPieza(objeto) {
   const recursos = new Set();
   objeto?.traverse(nodo => {
+    if (nodo.isInstancedMesh) recursos.add(nodo);
     if (nodo.geometry) recursos.add(nodo.geometry);
     for (const material of [nodo.material].flat()) {
       if (!material) continue;

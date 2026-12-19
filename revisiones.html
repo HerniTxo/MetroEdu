@@ -6,9 +6,9 @@
 <link rel="apple-touch-icon" href="./metro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Revisiones · Aula Técnica</title>
-<script type="module" src="./barra-version.mjs?v=35"></script>
-<script src="theme.js?v=35"></script>
-<link rel="stylesheet" href="styles.css?v=35">
+<script type="module" src="./barra-version.mjs?v=36"></script>
+<script src="theme.js?v=36"></script>
+<link rel="stylesheet" href="styles.css?v=36">
 <style>
 main{max-width:850px;padding-block:24px}
 nav{display:flex;flex-wrap:wrap;gap:12px}
@@ -25,42 +25,35 @@ h1{margin-block:24px}
 <body>
 <main>
 <h1>Revisiones</h1>
-<ol class="card revisiones">
-<li id="ut500-m-fila-3">
-<h2>Pendiente · Recuento de la fila 3</h2>
-<small>505-M3 · Armario BT</small>
-<p>La nota menciona un monopolar sin identificación en la fila 3. La transcripción recoge nueve térmicos y todos llevan código. Confirmar con la foto si hay un décimo térmico.</p>
-<div class="enlaces">
-<a href="planos.html?elemento=ut500-m3-arm-bt-m-cuadro-termicos">Cuadro del M3 de la serie 500</a>
-</div>
-</li>
-<li id="ut550-m-alumbrado-exterior">
-<h2>Pendiente · Rótulos de alumbrado exterior</h2>
-<small>555-M3 · Armario BT</small>
-<p>La transcripción muestra «ALUMBRADO EXTERIOR» en 1-Q103 y 1-Q110. Confirmar ambos rótulos en la foto y, si coinciden, comprobar en el esquema qué distingue los dos circuitos.</p>
-<div class="enlaces">
-<a href="planos.html?elemento=ut550-m3-arm-bt-m-cuadro-termicos-1-q103">1-Q103</a>
-<a href="planos.html?elemento=ut550-m3-arm-bt-m-cuadro-termicos-1-q110">1-Q110</a>
-</div>
-</li>
-<li id="ut600-m-sin-rotulo">
-<h2>Pendiente · Monopolar sin rótulo</h2>
-<small>609-M3 · Armario BT</small>
-<p>El último térmico de la fila 3 aparece sin placas en la transcripción. Comprobar si el esquema permite identificar su referencia y función.</p>
-<div class="enlaces">
-<a href="planos.html?elemento=ut600-m3-arm-bt-m-cuadro-termicos-sin-rotulo-3-17">Fila 3, posición 17</a>
-</div>
-</li>
-<li id="ut600-n-06q03">
-<h2>Pendiente · Rótulo de 06Q03</h2>
-<small>609-N4 · Armario BT</small>
-<p>La transcripción dice «ALUMBRADO NO NOEMERGENCIA». Comprobar en la foto si el primer «NO» está repetido en la placa.</p>
-<div class="enlaces">
-<a href="planos.html?elemento=ut600-n4-arm-bt-n-cuadro-termicos-06q03">06Q03</a>
-</div>
-</li>
-</ol>
+<ol id="lista-revisiones" class="card revisiones"></ol>
 <footer><span>Metro Bilbao · Aula Técnica</span><label><input id="dark-mode" type="checkbox"> Modo oscuro</label></footer>
 </main>
+<script type="module">
+import {revisiones} from './datos/revisiones.mjs?v=36';
+const lista=document.getElementById('lista-revisiones');
+for(const rev of revisiones){
+  const li=document.createElement('li');
+  li.id=rev.id;
+  const h2=document.createElement('h2');
+  h2.textContent=rev.estado+' · '+rev.titulo;
+  const small=document.createElement('small');
+  small.textContent=rev.meta;
+  const p=document.createElement('p');
+  p.textContent=rev.detalle;
+  li.append(h2,small,p);
+  if(rev.enlaces?.length){
+    const enlaces=document.createElement('div');
+    enlaces.className='enlaces';
+    for(const [texto,href] of rev.enlaces){
+      const a=document.createElement('a');
+      a.href=href;
+      a.textContent=texto;
+      enlaces.append(a);
+    }
+    li.append(enlaces);
+  }
+  lista.append(li);
+}
+</script>
 </body>
 </html>

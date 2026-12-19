@@ -1,5 +1,4 @@
-import {crearCarenado, crearVentilador} from './cubierta.mjs';
-import {crearRejilla} from './rejilla.mjs';
+import {crearCarenado, crearVentiladoresCubierta, crearRejillasCubierta} from './cubierta.mjs';
 import {contactoPantografo, crearPantografoCaptacion} from './pantografo-captacion.mjs';
 import {negroCarroceria} from './librea-tren.mjs';
 
@@ -92,15 +91,8 @@ export function crearTechoM(T) {
   antena.add(pie, mastil);
   raiz.add(antena);
 
-  const rotor = crearVentilador(T, metal, sombra, aspas);
-  let numero = 0;
-  for (const x of [376, 1376]) for (const z of [-275, 275]) {
-    const unidad = rotor.clone();
-    unidad.name = 'Ventilador ' + ++numero;
-    unidad.position.set(x, 400, z);
-    unidad.scale.set(.89, 1, .89);
-    raiz.add(unidad);
-  }
+  raiz.add(crearVentiladoresCubierta(T, [[376, -275], [376, 275], [1376, -275], [1376, 275]],
+    {escala: .89, metal, sombra, aspas}));
   const geometriaResistencia=new T.BoxGeometry(2378,86,934);
   for (const [i,x] of [-4316,2990].entries()) {
     const bloque=new T.Mesh(geometriaResistencia,resistencias);
@@ -108,17 +100,6 @@ export function crearTechoM(T) {
     identificar(bloque,'resistencia-'+(i+1));
     raiz.add(bloque);
   }
-  for (const lado of [-1, 1]) {
-    const costado = lado < 0 ? 'izquierdo' : 'derecho';
-    for (const [i, [inicio, fin]] of tramos.entries()) {
-      const rejilla = crearRejilla(T, {ancho: fin - inicio, alto: 440, marco: 14,
-        paso: 44, espesor: 15, fondo: 12, metal, sombra});
-      rejilla.name = 'Rejilla · lado ' + costado + ' · ' + (i + 1);
-      rejilla.position.set((inicio + fin) / 2, 197, lado * 860);
-      rejilla.rotation.y = lado < 0 ? Math.PI : 0;
-      rejilla.rotateX(Math.atan2(322, 443) - Math.PI / 2);
-      raiz.add(rejilla);
-    }
-  }
+  raiz.add(crearRejillasCubierta(T, tramos, {metal, sombra}));
   return raiz;
 }

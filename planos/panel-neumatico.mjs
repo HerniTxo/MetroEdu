@@ -10,11 +10,11 @@ export function panelDelBloque(montaje, catalogo) {
   return montaje.hijos.map(id => catalogo.montajes.get(id)).find(esPanelNeumatico);
 }
 
-export function destinoPanelNeumatico(id, unidad, desdeEstudio = false) {
-  const url = new URL('../estudio/', import.meta.url);
+export function destinoPanelNeumatico(id, unidad, desdeCatalogo = false) {
+  const url = new URL('../catalogo/', import.meta.url);
   url.searchParams.set('montaje', id);
   if (unidad) url.searchParams.set('unidad', unidad);
-  if (desdeEstudio) url.searchParams.set('volver', 'estudio');
+  if (desdeCatalogo) url.searchParams.set('volver', 'catalogo');
   url.hash = 'panel-neumatico/Prueba';
   return url.href;
 }
@@ -39,13 +39,11 @@ export function guardarLlaves(id, cerradas) {
   try { sessionStorage.setItem(clave(id), [...cerradas].join(',')); } catch {}
 }
 
-export function montarPanelNeumatico(T, a, id) {
+export function montarPanelNeumatico(T, a) {
   const {ancho, alto} = medidasPanelNeumatico;
   const escala = Math.min(a.largo / ancho, a.alto / alto) / 1000;
-  const {raiz, actualizar} = modelo(T, {}, {simple: true});
+  const {raiz} = modelo(T, {}, {simple: true});
   raiz.scale.setScalar(escala);
   raiz.position.z = a.ancho / 2000 + 10 * escala;
-  const sincronizar = () => actualizar(leerLlaves(id));
-  sincronizar();
-  return {raiz, sincronizar};
+  return {raiz, sincronizar: () => {}};
 }

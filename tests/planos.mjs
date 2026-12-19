@@ -22,7 +22,13 @@ assert.equal(resistencias.instalaciones.length,2*pantografos[0].usos.length);
 assert.ok(objetos.get('tren-antena-cubierta-m').soloEnTren);
 assert.equal(buscar(modelos,{q:'UT500-M1-P1'})[0].usos.length,1);
 assert.equal(buscar(modelos,{q:'asientos',serie:500,coche:'ut600-m1'}).length,0);
-assert.ok(buscar(modelos,{q:'termico modular'}).length>=2);
+assert.equal(objetos.has('tren-termico-bt'),false);
+const termicosBuscados=buscar(modelos,{q:'termico modular'});
+assert.equal(termicosBuscados.length,1);
+assert.equal(termicosBuscados[0].f.id,'termico-modular');
+assert.equal(termicosBuscados[0].f.tipo,'Ficha 3D');
+assert.equal(termicosBuscados[0].f.grupo,'Protecciones eléctricas');
+assert.equal(termicosBuscados[0].usos.length,530);
 assert.ok(buscar(modelos,{q:'puerta viajeros',accion:'Pulsar',serie:600}).some(r=>r.f.id==='tren-puerta-viajeros'));
 assert.ok(buscar(modelos,{q:'voltimetro'}).some(r=>r.f.id==='voltimetro'&&!r.usos.length));
 const pupitres=modelos.filter(f=>f.id.startsWith('tren-interior-pupitre'));
@@ -107,16 +113,20 @@ for(const c of coches.values()){
     }
   }
   assert.equal(piezas('cab_aa')[0].chaflan,c.letra==='R'?160:0);
-  assert.equal(piezas('desbloqueo').length,6);
-  assert.equal(piezas('apertura').length,6);
-  for(const b of piezas('apertura')){
+  const idDesbloqueo=c.serie===600?'desbloqueo-puertas-600':'desbloqueo-puertas';
+  const idTirador=c.serie===600?'tirador-emergencia-600':'tirador-emergencia';
+  assert.equal(dentro.filter(m=>m.objeto===idDesbloqueo).length,6);
+  const aperturas=dentro.filter(m=>m.hoja);
+  assert.equal(aperturas.length,6);
+  for(const b of aperturas){
     const delta=b.posicion.x-b.simboloAlzado.x;
-    assert.equal(delta,115*(b.lado==='izquierdo'?1:-1));
-    assert.equal(b.hoja,'izquierda');
-    assert.equal(b.posicion.z,2050);
+    const serie600=b.serie===600;
+    assert.equal(delta,(serie600?115:-49)*(b.lado==='izquierdo'?1:-1));
+    assert.equal(b.hoja,serie600?'izquierda':'derecha');
+    assert.equal(b.posicion.z,serie600?2050:2135);
   }
   for(const m of dentro.filter(m=>m.puerta)) assert.equal(montajes.get(m.puerta).lado,m.lado,m.id);
-  assert.deepEqual(piezas('interfono').map(m=>montajes.get(m.puerta).codigo),
+  assert.deepEqual(dentro.filter(m=>m.objeto===idTirador).map(m=>montajes.get(m.puerta).codigo),
     c.letra==='M'?['P2','P3','P6']:['P1','P4','P5']);
   assert.equal(c.interior.plazas,c.letra==='M'?24:32);
   assert.equal(piezas('asiento-doble').reduce((n,a)=>n+a.plazas,0),c.interior.plazas);
@@ -132,10 +142,22 @@ assert.equal(new Set([...coches.values()].map(c=>c.modelo)).size, 6);
 assert.equal(new Set([...objetos.keys(),...montajes.keys(),...coches.keys(),...unidades.keys()]).size,
   objetos.size + montajes.size + coches.size + unidades.size);
 
+assert.equal(objetos.has('tren-interior-desbloqueo'),false);
+assert.equal(objetos.has('tren-interior-interfono'),false);
+const usosEsperados=new Map([
+  ['pulsador-puerta',30],['pulsador-puerta-500',54],['manilla-puerta',12],['bombin-llave-t',12],
+  ['desbloqueo-puertas',54],['desbloqueo-puertas-600',30],
+  ['pegatina-desbloqueo-puertas',54],['pegatina-desbloqueo-puertas-600',30],
+  ['tirador-emergencia',27],['tirador-emergencia-600',15],
+  ['pegatina-prohibido-paso',6],['pegatina-prohibiciones-salon',6],['pegatina-utzi-atea-libre',6],
+  ['pegatina-seguridad-puerta',84],['pegatina-pulsador-puerta-izq',84],['pegatina-pulsador-puerta-der',84],
+  ['pegatina-pmr-puerta',12],['termico-modular',530]
+]);
 for (const ficha of fichas) {
   const objeto = objetos.get(ficha.id);
   assert.equal(objeto.nombre, ficha.nombre);
-  if(!ficha.pantografoCaptacion)assert.deepEqual(objeto.instalaciones, []);
+  if(usosEsperados.has(ficha.id))assert.equal(objeto.instalaciones.length,usosEsperados.get(ficha.id),ficha.id);
+  else if(!ficha.pantografoCaptacion)assert.deepEqual(objeto.instalaciones, []);
 }
 for (const item of montajes.values()) {
   const def = objetos.get(item.objeto);

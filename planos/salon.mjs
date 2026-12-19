@@ -1,15 +1,38 @@
+import {modelo as tiradorEmergencia} from '../models/tirador-emergencia.js';
+import {modelo as desbloqueoPuertas} from '../models/desbloqueo-puertas.js';
+
 // Milímetros relativos al centro del montaje. +Z local mira hacia el exterior.
-export function construirSalon({m,a,caja,cilindro}){
-  const fondo=0x293b4a, metal=0xbecad1;
-  const frente=-a.ancho/2;
-  caja(metal,0,0,0,a.largo,a.alto,a.ancho);
-  if(m.objeto==='tren-interior-interfono'){
-    caja(0xc62628,0,64,frente-4,132,142,10);
-    caja(0xffdeab,0,65,frente-18,104,28,24);
-    for(let i=0;i<5;i++) caja(fondo,0,-40-i*17,frente-2,86,6,6);
-  }else{
-    caja(0xf0ad22,0,0,frente-3,130,236,8);
-    cilindro(fondo,0,0,frente-10,32,14,'z');
-    caja(0xd33428,0,0,frente-22,84,23,14);
+export function construirSalon({T,m,a,raiz,pegatina,registrarRecurso}){
+  const esTirador=m.objeto==='tirador-emergencia'||m.objeto==='tirador-emergencia-600';
+  const esDesbloqueo=m.objeto==='desbloqueo-puertas'||m.objeto==='desbloqueo-puertas-600';
+  if(!esTirador&&!esDesbloqueo)return;
+
+  const serie600=m.serie===600;
+  const fondoModelo=esTirador?54:52;
+  const altoModelo=esTirador?420:400;
+  const escala=(a.alto/1000)/altoModelo;
+
+  const pieza=esTirador
+    ?tiradorEmergencia(T,{tapaAbierta:false,accionado:false,varianteTirador:serie600?'600':'500',simple:true})
+    :desbloqueoPuertas(T,{
+      tapaAbierta:false,bombinActivo:false,palancaActiva:false,
+      numeroCoche:m.numeroCoche,numeroPuerta:m.numeroPuerta,varianteDesbloqueo:serie600?'600':'500',simple:true
+    });
+  pieza.rotation.y=Math.PI;
+  pieza.scale.setScalar(escala);
+  pieza.position.set(0,0,a.ancho/2000-fondoModelo*escala);
+  raiz.add(pieza);
+  registrarRecurso?.(pieza);
+
+  if(esDesbloqueo){
+    const anchoPeg=.165, altoPeg=anchoPeg/1.7;
+    const mesh=pegatina({
+      imagen:serie600?'desbloqueo-puertas-600.webp':'desbloqueo-puertas.webp',
+      ancho:anchoPeg,alto:altoPeg,transp:true
+    });
+    mesh.rotation.y=Math.PI;
+    const offsetY=(a.alto/2000)+.015+altoPeg/2;
+    mesh.position.set(0,serie600?-offsetY:offsetY,a.ancho/2000-.004);
+    raiz.add(mesh);
   }
 }
