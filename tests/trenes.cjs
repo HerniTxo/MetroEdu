@@ -833,16 +833,39 @@ async function registrarMarcha(){
     await p.click('[data-id="ut600-m1-cabina"]');
     assert.ok(await p.isVisible('#cambiar-lado'));
     assert.ok(await p.locator('#ficha button:has-text("Abrir puerta")').isVisible());
-    for(const id of ['ut600-m1-p1','ut600-m1-paso','ut600-m1-cabina']){
-      await p.click('[data-id="'+id+'"]');
-      assert.ok(await p.isVisible('#cambiar-lado'),id+' debe mostrar #cambiar-lado');
-      await p.click('#aproximar');
-      await p.waitForTimeout(950);
-      const cara1=await canvas.screenshot();
-      await p.click('#cambiar-lado');
-      await p.waitForTimeout(950);
-      const cara2=await canvas.screenshot();
-      assert.ok(!cara1.equals(cara2),'#cambiar-lado debe mover la cámara al otro lado en '+id);
+    await p.evaluate(async()=>{
+      const {OrthographicCamera,Vector3}=await import('./vendor/three/three.module.min.js');
+      const orig=OrthographicCamera.prototype.updateMatrixWorld;
+      window.dirsCam=[];
+      const v=new Vector3();
+      OrthographicCamera.prototype.updateMatrixWorld=function(...args){
+        const r=orig.apply(this,args);
+        if(document.querySelector('#lienzo canvas')){
+          this.getWorldDirection(v);
+          window.dirsCam.push(v.y);
+        }
+        return r;
+      };
+      window.restaurarDirsCam=()=>{OrthographicCamera.prototype.updateMatrixWorld=orig;};
+    });
+    try{
+      for(const id of ['ut600-m1-p1','ut600-m1-paso','ut600-m1-cabina']){
+        await p.click('[data-id="'+id+'"]');
+        assert.ok(await p.isVisible('#cambiar-lado'),id+' debe mostrar #cambiar-lado');
+        await p.click('#aproximar');
+        await p.waitForTimeout(950);
+        const y1=await p.evaluate(()=>window.dirsCam.at(-1));
+        assert.ok(Math.abs(y1+Math.sin(.17))<1e-3,'Inclinación vertical incorrecta al aproximar '+id+': '+y1);
+        const cara1=await canvas.screenshot();
+        await p.click('#cambiar-lado');
+        await p.waitForTimeout(950);
+        const y2=await p.evaluate(()=>window.dirsCam.at(-1));
+        assert.ok(Math.abs(y2+Math.sin(.17))<1e-3,'Inclinación vertical incorrecta al voltear '+id+': '+y2);
+        const cara2=await canvas.screenshot();
+        assert.ok(!cara1.equals(cara2),'#cambiar-lado debe mover la cámara al otro lado en '+id);
+      }
+    }finally{
+      await p.evaluate(()=>window.restaurarDirsCam?.());
     }
     assert.deepEqual(errores,[]);
   } finally {await browser.close();}

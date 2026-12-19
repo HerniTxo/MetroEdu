@@ -56,7 +56,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   }
   function enfocarPuerta(m,box,dentro){
     const clave=m.objeto+(dentro?'.interior':'.exterior');
-    const vistaPuerta=encuadres[clave]??{yaw:dentro?Math.PI:0,pitch:0,x:0,y:0,zoom:1};
+    const vistaPuerta=encuadres[clave]??{yaw:dentro?Math.PI:0,pitch:.17,x:0,y:0,zoom:1};
     const angulo=giroPuerta(m)+vistaPuerta.yaw;
     const escala=box.getBoundingSphere(new T.Sphere()).radius*2.16/
       Math.min(marco.clientWidth,marco.clientHeight);
