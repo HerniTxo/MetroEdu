@@ -17,6 +17,7 @@ Visor educativo 3D en web estática para explorar trenes CAF de Metro Bilbao (ar
 
 ## Documentación bajo demanda (NO leer al inicio)
 Consulta únicamente el archivo que corresponda al área modificada:
+- [docs/modelado-desde-fotos.md](docs/modelado-desde-fotos.md): al recibir fotos para incorporar una pieza o un panel 3D desde Codex Cloud.
 - [docs/arquitectura.md](docs/arquitectura.md): contratos globales, acceso a datos y renderizado.
 - [docs/objetos-catalogo.md](docs/objetos-catalogo.md): al crear o modificar fichas de `catalogo.html` o `models/elementos.json`.
 - [docs/desarrollo.md](docs/desarrollo.md): configuración de entorno, servidor local y pruebas.
