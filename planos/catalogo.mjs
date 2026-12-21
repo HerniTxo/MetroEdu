@@ -131,7 +131,12 @@ export function crearCatalogo(datos, biblioteca) {
         for (const idPegatina of ['pegatina-seguridad-puerta','pegatina-pulsador-puerta-izq','pegatina-pulsador-puerta-der']) {
           vincularUso(idPegatina, puerta.id);
         }
-        if (modelo.is_m && ['P1','P2'].includes(puerta.codigo)) vincularUso('pegatina-pmr-puerta', puerta.id);
+        if(modelo.is_m&&i===0){
+          if(serie===500||serie===550){
+            puerta.pegatinaBaja=signo===1?'pegatina-suelo-silla-ruedas':'pegatina-cristal-cochecito';
+            vincularUso(puerta.pegatinaBaja,puerta.id);
+          }else vincularUso('pegatina-pmr-puerta',puerta.id);
+        }
       }
     });
     if (modelo.is_m){

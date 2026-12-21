@@ -34,6 +34,44 @@
     "ondas": true
   },
   {
+    "id": "piloto-redondo-grande",
+    "nombre": "Piloto redondo grande",
+    "categoria": "Mandos e instrumentación",
+    "modulo": "indicadores-redondos.js",
+    "ubicacion": "Pieza suelta",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de foto",
+    "aroMetalico": true,
+    "colorPiloto": "rojo",
+    "encendido": true,
+    "encuadre": { "pitch": 0.13, "yaw": -0.3, "zoom": 1 }
+  },
+  {
+    "id": "piloto-redondo-pequeno",
+    "nombre": "Piloto redondo pequeño",
+    "categoria": "Mandos e instrumentación",
+    "modulo": "indicadores-redondos.js",
+    "ubicacion": "Pieza suelta",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de foto",
+    "colorPiloto": "rojo",
+    "encendido": false,
+    "encuadre": { "pitch": 0.28, "yaw": -0.36, "zoom": 1 }
+  },
+  {
+    "id": "zumbador-redondo",
+    "nombre": "Zumbador redondo",
+    "categoria": "Mandos e instrumentación",
+    "modulo": "indicadores-redondos.js",
+    "ubicacion": "Pieza suelta",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de foto",
+    "encuadre": { "pitch": 0.13, "yaw": -0.3, "zoom": 1 }
+  },
+  {
     "id": "termico-modular",
     "nombre": "Térmico modular",
     "modulo": "termico.js",
@@ -820,6 +858,19 @@
     "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
   },
   {
+    "id": "pegatina-cristal-cochecito",
+    "nombre": "Pegatina de cristal · Cochecito y silla de paseo",
+    "categoria": "Pegatinas",
+    "modulo": "pegatina.js",
+    "ubicacion": "Cristal de la puerta P2 · Coches M",
+    "series": [500, 550],
+    "escala": "Proporciones estimadas a partir de foto",
+    "imagen": "cristal-cochecito.webp",
+    "proporcion": 2.048,
+    "transp": true,
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
     "id": "pegatina-suelo-cochecito",
     "nombre": "Pegatina de suelo · Cochecito infantil",
     "categoria": "Pegatinas",
@@ -873,6 +924,51 @@
     "imagen": "armario-escalera-simple.webp",
     "proporcion": 0.95238,
     "transp": true,
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
+    "id": "pegatina-armario-pasarela",
+    "nombre": "Pegatina de armario · Pasarela",
+    "categoria": "Pegatinas",
+    "modulo": "pegatina.js",
+    "ubicacion": "Armario de dotación · Coche R5 · Serie 500",
+    "series": [500],
+    "escala": "Proporciones estimadas a partir de foto",
+    "imagen": "armario-pasarela.webp",
+    "proporcion": 0.95238,
+    "transp": true,
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
+    "id": "tapa-extintor-abc",
+    "nombre": "Tapa de extintor · Polvo ABC (roja)",
+    "categoria": "Equipamiento de seguridad",
+    "modulo": "tapa-extintor.js",
+    "ubicacion": "Pieza suelta",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de foto",
+    "pictogramaColor": "#cc1232",
+    "rotulos": {
+      "euskera": ["ITZALGAILU", "Edukia: ABC hautsa", "Larrialdietan estalkia puskatu"],
+      "castellano": ["EXTINTOR", "Contenido: Polvo ABC", "En caso de emergencia romper la tapa"]
+    },
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
+    "id": "tapa-extintor-fuegos-electricos",
+    "nombre": "Tapa de extintor · Fuegos eléctricos (verde)",
+    "categoria": "Equipamiento de seguridad",
+    "modulo": "tapa-extintor.js",
+    "ubicacion": "Pieza suelta",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de foto",
+    "pictogramaColor": "#008264",
+    "rotulos": {
+      "euskera": ["SU ELEKTRIKOAK"],
+      "castellano": ["FUEGOS ELÉCTRICOS", "Contenido: H₂O", "En caso de emergencia romper la tapa"]
+    },
     "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
   },
   {

@@ -202,7 +202,7 @@ function sincronizarOpciones() {
 
 function accionModelo() {
   if (!ficha) return null;
-  if (ficha.id === 'piloto-rectangular') return 'encendido';
+  if (ficha.id === 'piloto-rectangular' || 'colorPiloto' in ficha) return 'encendido';
   if ('subido' in ficha) return 'subido';
   if (ficha.mando === 'acusticas') return 'sonido';
   if (ficha.mando === 'retrovisor' && ficha.posicion !== 'abajo') return 'mantener';
@@ -686,7 +686,13 @@ async function mostrar(error = '', reutilizarLlave = false) {
 
   el('luz').ariaPressed = String(ficha.encendido);
   el('luz').textContent = ficha.encendido ? 'Apagar piloto' : 'Encender piloto';
-  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),'encendido' in ficha ? ficha.encendido?'Encendido':'Apagado' : ''].join(' '));
+  for(const boton of el('color-piloto').querySelectorAll('button')){
+    boton.ariaPressed=String(boton.dataset.color===ficha.colorPiloto);
+  }
+  for(const boton of el('aro-piloto').querySelectorAll('button')){
+    boton.ariaPressed=String((boton.dataset.aro==='si')===ficha.aroMetalico);
+  }
+  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.colorPiloto,'encendido' in ficha ? ficha.encendido?'Encendido':'Apagado' : ''].filter(Boolean).join(' '));
   if (reutilizarLlave && pieza?.userData.moverLlave && vista.contains(renderer.domElement)) {
     pieza.userData.moverLlave(ficha.angulo, ficha.insercion);
     dibujar();
@@ -895,7 +901,7 @@ export async function probar(base){
     for (const id of ['polos','superior','inferior']) el(id).value = base[id];
   }
 
-  if (base.inversor || base.llave || base.colorManeta || base.panelNeumatico || base.display || base.pantografoCaptacion || base.tiradorEmergencia || base.desbloqueoPuertas || base.pulsadorMomentaneo || 'giroFrontal' in base || 'subido' in base || base.imagen || base.id === 'manilla-puerta') el('rotulo').hidden = true;
+  if (base.inversor || base.llave || base.colorManeta || base.panelNeumatico || base.display || base.pantografoCaptacion || base.tiradorEmergencia || base.desbloqueoPuertas || base.pulsadorMomentaneo || 'giroFrontal' in base || 'subido' in base || base.imagen || base.id === 'manilla-puerta' || base.modulo === 'indicadores-redondos.js') el('rotulo').hidden = true;
   el('ondas').hidden = !zumbador;
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
@@ -910,6 +916,8 @@ export async function probar(base){
   panY = 0;
   vista.toggleAttribute('data-directo', Boolean('giroFrontal' in base || base.pulsadorMomentaneo || base.tiradorEmergencia || base.desbloqueoPuertas || base.llave || base.colorManeta || base.panelNeumatico || base.selector || base.mando || instrumento || base.id === 'alojamiento-inversor'));
   el('luz').hidden = !('encendido' in base);
+  el('color-piloto').hidden = !('colorPiloto' in base);
+  el('aro-piloto').hidden = !('aroMetalico' in base);
   if (base.inversor) Object.assign(ficha,{marcha:0,insertado:false});
   prepararOpciones();
   return campos();
@@ -1322,6 +1330,18 @@ function enlazarControles(){
   el('frente').onclick=()=>{if(pieza){encuadrar();dibujar()}};
   el('giro').onclick=()=>{if(pieza){encuadrar(encuadres[ficha.id]??inicial);dibujar()}};
   el('luz').onclick = () => { ficha.encendido = !ficha.encendido; mostrar(); };
+  for(const boton of el('color-piloto').querySelectorAll('button')){
+    boton.onclick=()=>{
+      ficha.colorPiloto=boton.dataset.color;
+      mostrar();
+    };
+  }
+  for(const boton of el('aro-piloto').querySelectorAll('button')){
+    boton.onclick=()=>{
+      ficha.aroMetalico=boton.dataset.aro==='si';
+      mostrar();
+    };
+  }
   for (const id of ['color','a','b','c']) el(id).oninput = () => {
     ficha.color = el('color').value;
     ficha.texto = [el('a').value, el('b').value, el('c').value].filter(Boolean);

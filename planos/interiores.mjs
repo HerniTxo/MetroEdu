@@ -59,6 +59,20 @@ export function equiparInterior(coche,instalar,montajes,vincularUso=()=>{}){
       plegable:frontal && tipo==='cab_aux',
       chaflan:armario.chaflan
     };
+    if(tipo==='cab_esc'){
+      if(coche.letra==='M')armario.pegatinaArmario='pegatina-armario-escalera-con-apoyo';
+      if(coche.numero==='N2'||coche.numero==='N4')armario.pegatinaArmario='pegatina-armario-escalera-simple';
+      const pasarela=coche.serie===500&&coche.numero==='R5';
+      if(pasarela){
+        armario.pegatinaArmario='pegatina-armario-pasarela';
+        vincularUso(armario.pegatinaArmario,armario.id);
+      }
+      if(coche.serie===500||coche.serie===550){
+        if(coche.letra==='M')armario.tapaExtintor='tapa-extintor-fuegos-electricos';
+        if(coche.letra==='N'||pasarela)armario.tapaExtintor='tapa-extintor-abc';
+        if(armario.tapaExtintor)vincularUso(armario.tapaExtintor,armario.id);
+      }
+    }
     const serie600=coche.serie===600;
     const config=configuracionesBT[coche.serie]?.[coche.letra];
     if(tipo==='cab_bt' && config){

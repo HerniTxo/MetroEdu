@@ -151,7 +151,8 @@ const usosEsperados=new Map([
   ['tirador-emergencia',27],['tirador-emergencia-600',15],
   ['pegatina-prohibido-paso',6],['pegatina-prohibiciones-salon',6],['pegatina-utzi-atea-libre',6],
   ['pegatina-seguridad-puerta',84],['pegatina-pulsador-puerta-izq',84],['pegatina-pulsador-puerta-der',84],
-  ['pegatina-pmr-puerta',12],['termico-modular',530]
+  ['pegatina-pmr-puerta',4],['pegatina-suelo-silla-ruedas',4],['pegatina-cristal-cochecito',4],['termico-modular',530],
+  ['pegatina-armario-pasarela',1],['tapa-extintor-abc',5],['tapa-extintor-fuegos-electricos',4]
 ]);
 for (const ficha of fichas) {
   const objeto = objetos.get(ficha.id);

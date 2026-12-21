@@ -109,7 +109,7 @@ function cabina(ctx) {
 
 export function puerta(ctx){
   if(ctx.m.codigo==='cabina')return cabina(ctx);
-  const {T,raiz,m,a,caja,g,pegatina,registrarRecurso}=ctx;
+  const {T,raiz,m,a,caja,g,pegatina,pegatinaCatalogo,registrarRecurso}=ctx;
   const {desde,hasta}=franjaLateral;
   const origen=a.origen[2];
   const exterior=caraExteriorPuerta;
@@ -158,7 +158,15 @@ export function puerta(ctx){
   };
   for(const [cara,z,rotY] of [['exterior',zCristal+3,0],['interior',zCristal-3,Math.PI]]){
     ponerPegatina('hoja-b','pegatina-seguridad-'+cara,'seguridad-puerta.webp',124,413,cristalCerca+100,2580,z,rotY,false);
-    if(/-m\d+$/.test(m.coche)&&['P1','P2'].includes(m.codigo)){
+    if(m.pegatinaBaja){
+      const rotulo=pegatinaCatalogo?.(m.pegatinaBaja,.09);
+      if(rotulo){
+        rotulo.position.set(-(cristalCerca+cristalLejos)/2000,(cristalAbajo+110-origen)/1000,z/1000);
+        rotulo.rotation.y=rotY;
+        rotulo.userData.componente='hoja-a/pegatina-baja-'+cara;
+        raiz.add(rotulo);
+      }
+    }else if(/-m\d+$/.test(m.coche)&&['P1','P2'].includes(m.codigo)){
       ponerPegatina('hoja-a','pegatina-pmr-'+cara,'pmr-puerta.webp',128,243,-(cristalCerca+115),2620,z,rotY,false);
     }
   }

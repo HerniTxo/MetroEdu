@@ -10,6 +10,7 @@ import { crearAsientoDoble, crearTapizadoAsiento, objetoAsientoDoble, anchoAsien
 import { liberarPieza } from '../motor/grafica.mjs';
 import {esPanelNeumatico,montarPanelNeumatico} from './panel-neumatico.mjs';
 import {crearMaterialPegatina} from '../models/pegatina.js';
+import {modelo as crearTapaExtintor} from '../models/tapa-extintor.js';
 
 const constructoresCubierta = new Map([[objetoTechoNR, crearTechoNR], [objetoTechoM, crearTechoM]]);
 
@@ -37,6 +38,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   const {material,liberarMateriales}=crearMateriales(T);
   const formas=new Map();
   const materialesPegatina=new Map();
+  const tapasExtintor=new Map();
   const panelesNeumaticos=new Set();
   const techos=new Set();
   const instancias=new Set();
@@ -56,6 +58,18 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   function forma(id, crear) {
     if (!formas.has(id)) formas.set(id,crear());
     return formas.get(id);
+  }
+  function tapaExtintor(id) {
+    const ficha=catalogo.objetos.get(id);
+    if(!ficha)return null;
+    if(!tapasExtintor.has(id))tapasExtintor.set(id,crearTapaExtintor(T,ficha));
+    const tapa=tapasExtintor.get(id).clone();
+    tapa.name=id;
+    tapa.traverse(n=>{
+      n.userData.integrado=true;
+      if(n.isMesh)n.raycast=()=>{};
+    });
+    return tapa;
   }
   function primitivas(raiz) {
     function malla(geo,color,x,y,z,w,h,d) {
@@ -110,7 +124,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     }
     return {caja,cilindro,barra,rejilla,pegatina,pegatinaCatalogo,raiz,material,forma,simple,T,g};
   }
-  function pieza(id) {
+  function pieza(id,{diferirRotulo=montar=>montar()}={}) {
     const m=catalogo.montajes.get(id);
     if (!m) throw Error('Montaje desconocido: '+id);
     if(m.objeto==='tren-cuadro-termicos-bt')return panelBT(id);
@@ -166,7 +180,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       const {raiz}=montarPanelNeumatico(T,a);
       panelesNeumaticos.add(raiz);
       visual.add(raiz);
-    }else construir({...primitivas(visual),a,m,panelBT,registrarRecurso:x=>piezasPropias.add(x)});
+    }else construir({...primitivas(visual),a,m,panelBT,tapaExtintor,diferirRotulo,registrarRecurso:x=>piezasPropias.add(x)});
     if (!visual.children.length) throw Error('Pieza sin geometría: '+id);
     if(m.hoja){
       ancla.userData.componente='pulsador';
@@ -227,6 +241,8 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       mat.dispose();
     }
     materialesPegatina.clear();
+    for (const tapa of tapasExtintor.values()) liberarPieza(tapa);
+    tapasExtintor.clear();
     for(const panel of panelesNeumaticos)liberarPieza(panel);
     panelesNeumaticos.clear();
     for(const propia of piezasPropias)liberarPieza(propia);

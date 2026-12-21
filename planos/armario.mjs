@@ -1,4 +1,12 @@
+import {dimensionesTapaExtintor} from '../models/tapa-extintor.js';
+
 const metal=0xc6ced4;
+
+// Proporciones aproximadas del frontal del R5, estimadas en la foto completa.
+const frontalDotacion={
+  pegatina:{altoPorAncho:.24,centroDesdeArriba:.37},
+  extintor:{anchoRelativo:.66,altoRelativo:.45,centroDesdeArriba:.71}
+};
 
 export function encuadreArmario({armarioModular,lado},panel=false){
   const frontal=armarioModular.frente==='E1'?-Math.PI/2:lado==='izquierdo'?Math.PI:0;
@@ -12,7 +20,7 @@ export function girarPuertaArmario(puerta,angulo){
   if(lateral) lateral.rotation.y=Math.PI/2*angulo/puerta.userData.anguloAbierto;
 }
 
-export function montarArmario({T,raiz,caja,m,panelBT},color,{ancho,alto,fondo,bisagra,frente,desplazamientoX,chaflan=0,plegable=false},tapa){
+export function montarArmario({T,raiz,caja,m,panelBT,pegatinaCatalogo,tapaExtintor,diferirRotulo},color,{ancho,alto,fondo,bisagra,frente,desplazamientoX,chaflan=0,plegable=false},tapa){
   if(frente==='E1') raiz.rotation.y=Math.PI/2;
   const x=ancho/2,z=fondo/2;
   caja(color,0,0,z-9,ancho,alto,18);
@@ -36,10 +44,31 @@ export function montarArmario({T,raiz,caja,m,panelBT},color,{ancho,alto,fondo,bi
   pivote.userData.anguloAbierto=-lado*Math.PI*(desplazamientoX?.5:.56);
   const anchoPuerta=ancho-chaflan;
   pivote.position.set((chaflan/2+lado*(anchoPuerta/2-18))/1000,0,-z/1000);
-  pivote.add(caja(color,lado*(18-anchoPuerta/2),0,0,anchoPuerta-36,alto-34,18));
+  const hoja=caja(color,lado*(18-anchoPuerta/2),0,0,anchoPuerta-36,alto-34,18);
+  pivote.add(hoja);
   pivote.add(caja(metal,lado*(82-anchoPuerta),0,-21,22,190,28));
-  pivote.children[0].userData.componente='puerta-armario/panel';
+  hoja.userData.componente='puerta-armario/panel';
   pivote.children[1].userData.componente='puerta-armario/tirador';
+  if(m.pegatinaArmario)diferirRotulo(()=>{
+    const {altoPorAncho,centroDesdeArriba}=frontalDotacion.pegatina;
+    const rotulo=pegatinaCatalogo(m.pegatinaArmario,hoja.scale.x*altoPorAncho);
+    if(!rotulo)return;
+    rotulo.position.set(hoja.position.x,hoja.scale.y*(.5-centroDesdeArriba),-.010);
+    rotulo.rotation.y=Math.PI;
+    rotulo.raycast=()=>{};
+    pivote.add(rotulo);
+  });
+  if(m.tapaExtintor)diferirRotulo(()=>{
+    const cubierta=tapaExtintor(m.tapaExtintor);
+    if(!cubierta)return;
+    const {anchoRelativo,altoRelativo,centroDesdeArriba}=frontalDotacion.extintor;
+    const escalaX=hoja.scale.x*anchoRelativo/dimensionesTapaExtintor.ancho;
+    const escalaY=hoja.scale.y*altoRelativo/dimensionesTapaExtintor.alto;
+    cubierta.scale.set(escalaX,escalaY,Math.min(escalaX,escalaY));
+    cubierta.position.set(hoja.position.x,hoja.scale.y*(.5-centroDesdeArriba),-.011);
+    cubierta.rotation.y=Math.PI;
+    pivote.add(cubierta);
+  });
   if(plegable){
     const lateral=new T.Group();
     lateral.name='hoja-lateral';
