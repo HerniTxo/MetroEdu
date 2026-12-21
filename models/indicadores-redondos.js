@@ -1,10 +1,40 @@
 // Perfiles aproximados en mm. La superficie de montaje está en Z=0.
-function torneado(T,raiz,nombre,perfil,material,segmentos=48){
+function torneado(T,raiz,nombre,perfil,material,segmentos=24){
   const geometria=new T.LatheGeometry(perfil.map(([radio,z])=>new T.Vector2(radio,z)),segmentos);
   geometria.rotateX(Math.PI/2);
   const malla=new T.Mesh(geometria,material);
   malla.name=nombre;
   raiz.add(malla);
+  return malla;
+}
+
+function crearRanurasRejilla(T,z,material){
+  const posiciones=[];
+  const pasos=10;
+  for(const [radio,desfase] of [[4,0],[6.55,Math.PI/7],[9.1,0],[11.3,Math.PI/7]]){
+    const rInt=radio-.45,rExt=radio+.45;
+    for(let i=0;i<3;i++){
+      const inicio=i*2*Math.PI/3+desfase+.06;
+      const arco=2*Math.PI/3-.12;
+      for(let s=0;s<pasos;s++){
+        const a0=inicio+arco*s/pasos;
+        const a1=inicio+arco*(s+1)/pasos;
+        const c0=Math.cos(a0),s0=Math.sin(a0),c1=Math.cos(a1),s1=Math.sin(a1);
+        posiciones.push(
+          rInt*c0,rInt*s0,z, rExt*c0,rExt*s0,z, rExt*c1,rExt*s1,z,
+          rInt*c0,rInt*s0,z, rExt*c1,rExt*s1,z, rInt*c1,rInt*s1,z
+        );
+      }
+    }
+  }
+  const geometria=new T.BufferGeometry();
+  geometria.setAttribute('position',new T.Float32BufferAttribute(posiciones,3));
+  const normales=new Float32Array(posiciones.length);
+  for(let i=2;i<normales.length;i+=3)normales[i]=1;
+  geometria.setAttribute('normal',new T.BufferAttribute(normales,3));
+  geometria.computeBoundingSphere();
+  const malla=new T.Mesh(geometria,material);
+  malla.name='Ranuras de la rejilla';
   return malla;
 }
 
@@ -17,15 +47,7 @@ export function crearZumbadorRedondo(T){
   torneado(T,raiz,'Interior de la rejilla',[[0,4.5],[12.6,4.5],[12.6,4.9],[0,4.9]],sombra);
   torneado(T,raiz,'Borde de la rejilla',[[12,4.9],[13.2,4.9],[13.2,6.1],[12.3,6.6],[12,6.3],[12,4.9]],rejilla);
   torneado(T,raiz,'Abertura central',[[1.1,4.9],[2.5,4.9],[2.5,6.1],[1.7,6.5],[1.1,6.2],[1.1,4.9]],rejilla);
-  for(const [radio,desfase] of [[4,0],[6.55,Math.PI/7],[9.1,0],[11.3,Math.PI/7]]){
-    for(let i=0;i<3;i++){
-      const inicio=i*2*Math.PI/3+desfase+.06;
-      const aro=new T.Mesh(new T.RingGeometry(radio-.45,radio+.45,24,1,inicio,2*Math.PI/3-.12),rejilla);
-      aro.name='Ranura de la rejilla';
-      aro.position.z=6.15;
-      raiz.add(aro);
-    }
-  }
+  raiz.add(crearRanurasRejilla(T,6.15,rejilla));
   return raiz;
 }
 
@@ -55,8 +77,8 @@ export function crearPilotoRedondo(T,{aroMetalico=true,encendido=true,colorPilot
     torneado(T,raiz,'Aro metálico',[[12,0],[17.7,0],[18.2,.6],[18.2,1.9],[17.5,2.6],[12,2.6],[12,0]],acero);
   }
   const radio=11.9,base=2.6;
-  const cupula=Array.from({length:16},(_,i)=>{
-    const angulo=i*Math.PI/32;
+  const cupula=Array.from({length:8},(_,i)=>{
+    const angulo=i*Math.PI/16;
     return [radio*Math.cos(angulo),base+radio*Math.sin(angulo)];
   });
   torneado(T,raiz,'Lente',[[0,1.7],[radio,1.7],...cupula,[0,base+radio]],lente);

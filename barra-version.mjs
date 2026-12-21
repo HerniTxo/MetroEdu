@@ -33,9 +33,15 @@ async function mostrarBarra() {
     if (!barra) return;
     document.body.prepend(barra);
   }
+  const avisarBarra=()=>{
+    document.documentElement.dataset.barraVersionLista='1';
+    window.dispatchEvent(new Event('barra-version-lista'));
+  };
   const hoja = document.createElement('link');
   hoja.rel = 'stylesheet';
   hoja.href = new URL('barra-version.css' + new URL(import.meta.url).search, raiz);
+  hoja.addEventListener('load', avisarBarra, {once:true});
+  hoja.addEventListener('error', avisarBarra, {once:true});
   document.head.append(hoja);
   barra.querySelector('#recargar-web').addEventListener('click', actualizar);
   await prepararInstalacion(barra.firstElementChild);

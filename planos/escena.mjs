@@ -125,9 +125,14 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     },(puerta.duracion??900)*Math.abs(hasta-desde),puerta.curva??(k=>k));
     return puerta.abierta;
   }
+  function pantografoElevado(id){
+    const pantografo=tren.pantografos.get(id);
+    return pantografo?.elevado ?? (pantografo?.progreso ?? 0) > .5;
+  }
   function moverPantografo(id,elevar){
     const pantografo=tren.pantografos.get(id);
     if(!pantografo)return;
+    pantografo.elevado=Boolean(elevar);
     const desde=pantografo.progreso, hasta=elevar?1:0;
     if(!giros.has(id)) giros.set(id,movimiento());
     giros.get(id).iniciar(k=>{
@@ -137,6 +142,13 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
       if(seleccionado===id)resalte.box.copy(box).expandByScalar(.035);
       pedir();
     },1200);
+  }
+  function alternarPantografo(id){
+    const pantografo=tren.pantografos.get(id);
+    if(!pantografo)return false;
+    const elevar=!pantografoElevado(id);
+    moverPantografo(id,elevar);
+    return elevar;
   }
   function escalaDeEncuadre(limites,angulo,elevacion){
     const w=marco.clientWidth,h=marco.clientHeight;
@@ -507,7 +519,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     pedir();
   }
   return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,enfocar,voltearPuerta,panelEncuadrado,orientar:vista,cambiarComposicion,encuadrarCambio,
-    get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,alternarPuerta,moverPantografo,recorrerArmario,cancelarRecorrido,
+    get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,alternarPuerta,moverPantografo,alternarPantografo,pantografoElevado,recorrerArmario,cancelarRecorrido,
     puertaAbierta:id=>tren.puertas.get(id)?.abierta??false,
     actualizarPaneles(){tren.actualizarPaneles();pedir();},
     visible:id=>tren.visible(id)};

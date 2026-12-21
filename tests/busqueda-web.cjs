@@ -16,7 +16,7 @@ const url=new URL('buscar.html',process.env.CATALOGO_URL||'http://127.0.0.1:3000
     assert.ok(!await p.evaluate(()=>performance.getEntriesByType('resource').some(r=>/three.module|\.pdf|\.webp/.test(r.name))));
     await p.locator('#resultados summary').first().click();
     await p.click('#ir-ut600-m1-p2');
-    await p.waitForSelector('[data-id="ut600-m1-p2"][aria-pressed=true]');
+    await p.waitForSelector('[data-id="ut600-m1-p2"][aria-pressed=true]',{state:'attached'});
     await p.goBack();
     await p.waitForSelector('#ir-ut600-m1-p2:focus');
     assert.equal(await p.inputValue('#q'),'puerta de viajeros');
@@ -47,6 +47,7 @@ const url=new URL('buscar.html',process.env.CATALOGO_URL||'http://127.0.0.1:3000
     await p.click('#buscar-planos');
     await p.waitForSelector('#lienzo canvas');
     await p.click('#series [data-serie="600"]');
+    await p.click('#resumen-lista');
     await p.click('[data-id="ut600-m1-p1"]');
     await p.click('#techo');
     await p.waitForTimeout(300);

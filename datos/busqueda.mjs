@@ -27,7 +27,8 @@ export async function crearIndice(){
   }
   for(const f of fichas){
     agregar({id:f.id,nombre:f.nombre,info:f.ubicacion,series:f.series,tipo:'Catálogo 3D',
-      prioridad:f.prioridad??2,href:'catalogo/#'+f.id+'/Prueba'},[f.texto].flat().join(' '));
+      categoria:f.categoria,prioridad:f.prioridad??2,href:'catalogo/#'+f.id+'/Prueba'},
+      [f.categoria,[f.texto].flat().join(' ')].filter(Boolean).join(' '));
   }
   for(const u of unidades.values()){
     agregar({id:u.id,nombre:'UT '+u.serie+' · '+u.coches.length+' coches',tipo:'Trenes',
@@ -43,8 +44,8 @@ export async function crearIndice(){
     const grupo=m.polos?m.objeto+'-'+clave(nombre):m.objeto;
     const info=['UT '+m.serie,c.numero,m.codigo,m.orden?'Posición '+m.orden:'',m.lado].filter(Boolean).join(' · ');
     agregar({id:m.id,grupo,nombre,info,tipo:'Trenes',codigo:m.codigo,serie:m.serie,coche:c.numero,
-      montaje:true,href:enlace(m.id),prioridad:m.prioridad??o.prioridad??2},
-      [o.nombre,o.categoria,o.funcion,m.detalle,m.cartel,...(m.funciones??[])].join(' '),
+      montaje:true,termico:Boolean(m.polos),href:enlace(m.id),prioridad:m.prioridad??o.prioridad??2},
+      [o.nombre,o.categoria,o.funcion,m.detalle,m.cartel,...(m.funciones??[]),...(m.observaciones??[])].join(' '),
       [m.objeto,...(m.nombresAlternativos??[])]);
   }
   for(const doc of documentos){
@@ -65,7 +66,8 @@ export function buscar(indice,{q='',serie='',coche='',tipo=''}={}){
   const temas=palabras.filter(p=>!intenciones.includes(p)&&!['de','del'].includes(p));
   const grupos=new Map();
   for(const item of indice){
-    if(tipo&&item.tipo!==tipo || coche&&item.coche!==coche)continue;
+    if(tipo==='Térmicos'?!item.termico:tipo==='Pegatinas'?!(item.tipo==='Catálogo 3D'&&item.categoria==='Pegatinas'):tipo&&item.tipo!==tipo)continue;
+    if(coche&&item.coche!==coche)continue;
     if(serie&&!(item.series??[item.serie]).includes(Number(serie)))continue;
     const guia=item.tipo==='Manual';
     const terminos=intencion&&guia?temas:palabras;

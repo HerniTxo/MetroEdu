@@ -6,7 +6,8 @@ function perfil(T, puntos) {
 
 function extruir(T, forma, fondo, bisel) {
   return new T.ExtrudeGeometry(forma, {
-    depth: fondo - 2 * bisel, bevelSize: bisel, bevelThickness: bisel, bevelSegments: 3
+    depth: fondo - 2 * bisel, bevelSize: bisel, bevelThickness: bisel,
+    bevelSegments: 1, curveSegments: 4
   }).translate(0, 0, bisel - fondo / 2);
 }
 
@@ -36,8 +37,25 @@ function pieza(grupo, T, nombre, geometria, material, posicion) {
 }
 
 function torno(T, puntos) {
-  return new T.LatheGeometry(puntos.map(([radio, z]) => new T.Vector2(radio, z)), 64)
+  return new T.LatheGeometry(puntos.map(([radio, z]) => new T.Vector2(radio, z)), 24)
     .rotateX(Math.PI / 2);
+}
+
+function instanciar(T, grupo, nombre, geometria, material, colocaciones) {
+  const malla = new T.InstancedMesh(geometria, material, colocaciones.length);
+  malla.name = nombre;
+  const apoyo = new T.Object3D();
+  colocaciones.forEach(([x, y, z, rx = 0, ry = 0, rz = 0], i) => {
+    apoyo.position.set(x, y, z);
+    apoyo.rotation.set(rx, ry, rz);
+    apoyo.updateMatrix();
+    malla.setMatrixAt(i, apoyo.matrix);
+  });
+  malla.instanceMatrix.needsUpdate = true;
+  malla.computeBoundingBox();
+  malla.computeBoundingSphere();
+  grupo.add(malla);
+  return malla;
 }
 
 function reflector(T) {
@@ -79,20 +97,16 @@ function crearLinterna(T, materiales) {
   grupo.name = 'Linterna';
   pieza(grupo, T, 'Carcasa', caja(T, 11.55, 11.1, 14.4, .58), plastico, [0, 7.48, -.6]);
   pieza(grupo, T, 'Tapa de la batería', caja(T, 12, 2.15, 14.95, .25), goma, [0, 1.075, -.6]);
-  const nervios = new T.Group();
-  nervios.name = 'Estrías de la tapa';
-  grupo.add(nervios);
-  const nervio = new T.BoxGeometry(.14, 1.6, .18);
+  const nerviosTapa = [];
   for (const lado of [-1, 1]) {
     for (let i = 0; i < 32; i++) {
-      pieza(nervios, T, '', nervio, aro, [lado * 5.99, 1.06, -7.33 + i * .42]);
+      nerviosTapa.push([lado * 5.99, 1.06, -7.33 + i * .42]);
     }
   }
   for (let i = 0; i < 26; i++) {
-    const malla = pieza(nervios, T, '', nervio, aro, [-5.55 + i * .44, 1.06, -8.06]);
-    malla.rotation.y = Math.PI / 2;
+    nerviosTapa.push([-5.55 + i * .44, 1.06, -8.06, 0, Math.PI / 2, 0]);
   }
-  nervios.children.forEach(n => { n.userData.integrado = true; });
+  instanciar(T, grupo, 'Estrías de la tapa', new T.BoxGeometry(.14, 1.6, .18), aro, nerviosTapa);
 
   const asa = perfil(T, [[-6.65, 12.86], [-6.65, 18.21], [-6.18, 18.87],
     [5.5, 18.87], [7.63, 16.69], [7.22, 14.05], [5.81, 13.8],
@@ -100,17 +114,12 @@ function crearLinterna(T, materiales) {
   pieza(grupo, T, 'Asa', extruir(T, asa, 2.88, .15).rotateY(-Math.PI / 2),
     aro, [0, 0, 0]);
 
-  const agarre = new T.Group();
-  agarre.name = 'Nervios del agarre';
-  grupo.add(agarre);
-  const nervioAsa = caja(T, 2.25, .36, .29, .065);
-  for (let i = 0; i < 21; i++) {
-    pieza(agarre, T, '', nervioAsa, goma, [0, 17.38, -4.74 + i * .47]).userData.integrado = true;
-  }
-  pieza(grupo, T, 'Placa superior', caja(T, 4.4, .075, 5.6, .03), metal, [0, 13.06, -.8]);
+  const nerviosAgarre = Array.from({length: 21}, (_, i) => [0, 17.38, -4.74 + i * .47]);
+  instanciar(T, grupo, 'Nervios del agarre', new T.BoxGeometry(2.25, .36, .29), goma, nerviosAgarre);
+  pieza(grupo, T, 'Placa superior', new T.BoxGeometry(4.4, .075, 5.6), metal, [0, 13.06, -.8]);
   for (const x of [-3.24, 3.24]) {
     pieza(grupo, T, x < 0 ? 'Pulsador' : 'Indicador',
-      new T.SphereGeometry(.57, 20, 10).scale(1, .41, 1), goma, [x, 13.015, 3.69]);
+      new T.SphereGeometry(.57, 12, 6).scale(1, .41, 1), goma, [x, 13.015, 3.69]);
   }
 
   const cabezal = new T.Group();
@@ -122,21 +131,16 @@ function crearLinterna(T, materiales) {
   pieza(cabezal, T, 'Aro frontal', torno(T, [[6.94, .72], [7.32, .88], [7.39, 3.41],
     [7.2, 3.87], [6.02, 3.87], [5.83, 3.62], [5.83, 2.97], [6.18, 2.57],
     [6.18, .72], [6.94, .72]]), goma, [0, 0, 0]);
-  const estrias = new T.Group();
-  estrias.name = 'Resaltes del aro';
-  cabezal.add(estrias);
-  const resalte = caja(T, .97, .35, 1.8, .12);
-  for (let i = 0; i < 26; i++) {
+  const resaltesAro = Array.from({length: 26}, (_, i) => {
     const angulo = i * 2 * Math.PI / 26;
-    const malla = pieza(estrias, T, '', resalte, aro, [-7.35 * Math.sin(angulo), 7.35 * Math.cos(angulo), 2.01]);
-    malla.rotation.z = angulo;
-    malla.userData.integrado = true;
-  }
+    return [-7.35 * Math.sin(angulo), 7.35 * Math.cos(angulo), 2.01, 0, 0, angulo];
+  });
+  instanciar(T, cabezal, 'Resaltes del aro', new T.BoxGeometry(.97, .35, 1.8), aro, resaltesAro);
   pieza(cabezal, T, 'Reflector facetado', reflector(T),
     new T.MeshStandardMaterial({vertexColors: true, roughness: .36, metalness: .28}), [0, 0, 3.26]);
-  pieza(cabezal, T, 'Bombilla', new T.SphereGeometry(1.05, 24, 12).scale(1, 1, .54),
+  pieza(cabezal, T, 'Bombilla', new T.SphereGeometry(1.05, 16, 8).scale(1, 1, .54),
     new T.MeshStandardMaterial({color: 0xe9e0bc, roughness: .3}), [0, 0, .94]);
-  pieza(cabezal, T, 'Cristal', new T.CircleGeometry(5.87, 64),
+  pieza(cabezal, T, 'Cristal', new T.CircleGeometry(5.87, 24),
     new T.MeshPhysicalMaterial({
       color: 0xb6d5f3, roughness: .12, transparent: true, opacity: .14, depthWrite: false
     }), [0, 0, 3.44]);
@@ -155,7 +159,7 @@ function crearCargador(T, {plastico, goma, metal}) {
   }
   pieza(grupo, T, 'Tope trasero', caja(T, 12.14, 1.98, .83, .25), plastico, [0, 4.91, -8.21]);
   pieza(grupo, T, 'Retén frontal', caja(T, 10.24, 1.4, 1.03, .27), goma, [0, 4.67, 7.21]);
-  pieza(grupo, T, 'Placa del cargador', caja(T, 4.64, 1.91, .068, .028), metal, [-6.64, 2.19, -.58])
+  pieza(grupo, T, 'Placa del cargador', new T.BoxGeometry(4.64, 1.91, .068), metal, [-6.64, 2.19, -.58])
     .rotation.y = -Math.PI / 2;
   return grupo;
 }

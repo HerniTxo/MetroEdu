@@ -27,7 +27,7 @@ function pintarExtintor(ctx,color){
 export function modelo(T,{pictogramaColor,rotulos}){
   const raiz=new T.Group();
   componente(raiz,cajaPanel(T,ancho,alto,9,0x979fae,7),'Tapa');
-  const impresion=superficie(T,ancho,alto);
+  const impresion=superficie(T,ancho,alto,1);
   pintarRotulo(impresion.ctx,rotulos.euskera,120);
   pintarRotulo(impresion.ctx,rotulos.castellano,245);
   pintarExtintor(impresion.ctx,pictogramaColor);
@@ -35,21 +35,19 @@ export function modelo(T,{pictogramaColor,rotulos}){
 
   const acero=new T.MeshStandardMaterial({color:0xbec4c6,metalness:.65,roughness:.36});
   const ranura=new T.MeshStandardMaterial({color:0x34383b,roughness:.7});
-  for(let i=0;i<15;i++){
-    const bisagra=new T.Mesh(new T.CylinderGeometry(3.2,3.2,39,12),acero);
-    componente(raiz,bisagra,'Bisagra').position.set(-ancho/2-2,(i-7)*40,-5);
-  }
+  const bisagra=new T.Mesh(new T.CylinderGeometry(3.2,3.2,600,10),acero);
+  componente(raiz,bisagra,'Bisagra').position.set(-ancho/2-2,0,-5);
 
   const x=ancho/2-43,y=-43;
   const placa=new T.Shape();
   placa.moveTo(41,25).lineTo(0,25).absarc(0,0,25,Math.PI/2,Math.PI*1.5)
     .lineTo(41,-25).closePath();
-  const placaCierre=new T.Mesh(new T.ExtrudeGeometry(placa,{depth:.8,bevelEnabled:false,curveSegments:16}),acero);
+  const placaCierre=new T.Mesh(new T.ExtrudeGeometry(placa,{depth:.8,bevelEnabled:false,curveSegments:8}),acero);
   componente(raiz,placaCierre,'Placa del cierre').position.set(x,y,.5);
-  const bombin=new T.Mesh(new T.CylinderGeometry(14,15,4,32),acero);
+  const bombin=new T.Mesh(new T.CylinderGeometry(14,15,4,16),acero);
   bombin.rotation.x=Math.PI/2;
   componente(raiz,bombin,'Bombín').position.set(x,y,3.1);
-  const boca=new T.Mesh(new T.CylinderGeometry(9,9,1,24),ranura);
+  const boca=new T.Mesh(new T.CylinderGeometry(9,9,1,14),ranura);
   boca.rotation.x=Math.PI/2;
   componente(raiz,boca,'Boca del bombín').position.set(x,y,5.3);
   const leva=new T.Mesh(new T.BoxGeometry(8,2.4,.7),acero);

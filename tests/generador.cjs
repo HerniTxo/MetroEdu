@@ -11,25 +11,9 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     p.on('pageerror',e=>errores.push(e.message));
     const id='ut500-m1-p1';
     await p.goto(url.href+'?elemento='+id);
-    await p.getByRole('button',{name:'Aislar pieza'}).click();
-    const canvas=p.locator('dialog canvas');
-    await canvas.waitFor();
-    assert.equal(await p.locator('#cotas-pieza').count(),0);
-    const antes=await canvas.screenshot();
-    await canvas.press('ArrowRight');
-    assert.ok(!antes.equals(await canvas.screenshot()));
-    const lienzoInicial=await canvas.elementHandle();
-    await p.keyboard.press('Escape');
-    await p.waitForSelector('dialog canvas',{state:'detached'});
     await p.waitForSelector('#lienzo canvas');
     assert.equal(await p.getAttribute('[data-id="'+id+'"]','aria-pressed'),'true');
-    assert.ok(await lienzoInicial.evaluate(n=>n===document.querySelector('#lienzo canvas')));
-    await p.getByRole('button',{name:'Aislar pieza'}).click();
-    await canvas.waitFor();
-    assert.ok(await lienzoInicial.evaluate(n=>n===document.querySelector('dialog canvas')));
-    await p.keyboard.press('Escape');
-    await p.waitForSelector('dialog canvas',{state:'detached'});
-    await lienzoInicial.dispose();
+    assert.equal(await p.locator('#pieza').count(),0);
 
     const resultado=await p.evaluate(async()=>{
       const T=await import('./vendor/three/three.module.min.js');

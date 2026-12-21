@@ -35,7 +35,7 @@ body { margin: 0; background: var(--bg); color: var(--text); }
 button { font: inherit; color: inherit; cursor: pointer; touch-action: manipulation; }
 button:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
 main { width: min(1320px, calc(100% - 48px)); margin: auto; }
-h1 { margin: 0; font-size: clamp(32px, 5vw, 48px); line-height: 1.12; letter-spacing: -.045em; }
+h1 { margin: 12px 0 10px; font-size: clamp(18px, 2.2vw, 22px); font-weight: 700; line-height: 1.2; letter-spacing: .01em; text-align: center; color: var(--accent); }
 .card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
 footer { display: flex; justify-content: space-between; gap: 16px; color: var(--muted); font-size: 12px; padding: 18px 0; }
 @media (max-width: 850px) { main { width: calc(100% - 24px); }

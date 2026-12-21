@@ -30,6 +30,7 @@ export function cabecera(){
 
 // El estado pertenece a cada entrada, incluso si hay dos pestañas con la misma URL.
 export function memoria(leer){
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
   function guardar(){
     const foco=document.activeElement;
     history.replaceState({...history.state,regreso:{...leer(),y:scrollY,foco:foco?.id}},'');
@@ -41,14 +42,28 @@ export function memoria(leer){
   return guardar;
 }
 export function regreso(){
+  if('scrollRestoration' in history)history.scrollRestoration='manual';
   const volver=history.state?.actualizando||performance.getEntriesByType('navigation')[0]?.type==='back_forward';
   if(history.state?.actualizando)history.replaceState({...history.state,actualizando:false},'');
   return volver?history.state?.regreso:null;
 }
 export function situar(estado){
   if(!estado)return;
+  const aplicar=()=>scrollTo(0,estado.y);
   requestAnimationFrame(()=>{
     document.getElementById(estado.foco)?.focus({preventScroll:true});
-    scrollTo(0,estado.y);
+    aplicar();
   });
+  if(typeof estado.y==='number'&&!document.documentElement.dataset.barraVersionLista){
+    const cancelar=()=>{
+      window.removeEventListener('barra-version-lista',reaplicar);
+      for(const ev of ['wheel','touchstart','keydown'])window.removeEventListener(ev,cancelar);
+    };
+    const reaplicar=()=>{
+      cancelar();
+      requestAnimationFrame(aplicar);
+    };
+    window.addEventListener('barra-version-lista',reaplicar,{once:true});
+    for(const ev of ['wheel','touchstart','keydown'])window.addEventListener(ev,cancelar,{once:true,passive:true});
+  }
 }

@@ -4,7 +4,7 @@ const metal=0xc6ced4;
 
 // Proporciones aproximadas del frontal del R5, estimadas en la foto completa.
 const frontalDotacion={
-  pegatina:{altoPorAncho:.24,centroDesdeArriba:.37},
+  pegatina:{altoPorAncho:.24,centroDesdeArriba:.15},
   extintor:{anchoRelativo:.66,altoRelativo:.45,centroDesdeArriba:.71}
 };
 

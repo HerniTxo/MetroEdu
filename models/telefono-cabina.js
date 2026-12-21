@@ -3,8 +3,8 @@ function extruir(T, perfil, ancho, bisel, material, nombre) {
     depth: ancho - 2 * bisel,
     bevelSize: bisel,
     bevelThickness: bisel,
-    bevelSegments: 3,
-    curveSegments: 6
+    bevelSegments: 1,
+    curveSegments: 4
   });
   geometria.translate(0, 0, bisel - ancho / 2);
   const malla = new T.Mesh(geometria, material);
@@ -95,7 +95,7 @@ export function modelo(T) {
   boton.position.z = 2.37;
   auricular.add(boton);
 
-  const tornillo = new T.Mesh(new T.CylinderGeometry(.24, .27, .18, 16), metal);
+  const tornillo = new T.Mesh(new T.CylinderGeometry(.24, .27, .18, 12), metal);
   tornillo.name = 'Tornillo del soporte';
   tornillo.rotation.x = Math.PI / 2;
   tornillo.position.set(2.84, .71, 2.12);

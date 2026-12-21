@@ -47,6 +47,8 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
     await p.selectOption('#lamina','7');
     await p.getByRole('button',{name:'Abrir tren en 3D'}).tap();
     await p.waitForSelector('#lienzo canvas');
+    assert.equal(await p.locator('#panel-lista').evaluate(e=>e.open),false);
+    await p.locator('#resumen-lista').tap();
     assert.equal(await p.locator('#camara').count(),0);
     for(const modelo of Object.values(datos.cars)){
       const serie=modelo.is_600?600:500;
@@ -56,10 +58,10 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       await p.getByRole('button',{name:numero,exact:true}).tap();
       const id='ut'+serie+'-'+numero.toLowerCase();
       await p.locator('[data-id="'+id+'-p1"]').tap();
-      assert.match(await p.innerText('#ficha'),new RegExp(numero+' · Semiunidad'));
+      assert.match(await p.innerText('#vista-actual'),new RegExp('Coche '+numero));
       if(numero==='R5'){
         await p.locator('[data-id="'+id+'-bf-r"]').tap();
-        assert.match(await p.innerText('#ficha'),/Bloque neumático/);
+        assert.match(await p.innerText('#seleccion3d'),/Bloque neumático/);
       }
     }
     await p.check('#dark-mode');

@@ -27,7 +27,10 @@ async function registrarMarcha(){
     await canvas.waitFor();
     await p.waitForFunction(()=>document.querySelector('#lienzo canvas').width>300);
     assert.equal(await p.locator('#camara,#abrir-coche,#ver-cabina,[data-parte="izquierdo"],[data-parte="derecho"],#unidad,#acercar,#alejar').count(),0);
-    assert.deepEqual(await p.locator('#series button:visible').allInnerTexts(),['500','550']);
+    assert.deepEqual(await p.locator('#series button:visible').allInnerTexts(),['500','550','600']);
+    assert.equal(await p.getAttribute('#series [data-serie="600"]','aria-pressed'),'true');
+    assert.equal(await p.locator('#panel-lista').evaluate(e=>e.open),false);
+    await p.click('#resumen-lista');
     await p.click('[data-id="ut600-n4-techo-n-r"]');
     assert.ok(await p.isVisible('#aproximar'));
     const antesTecho=await canvas.screenshot();
@@ -95,14 +98,28 @@ async function registrarMarcha(){
       sale.x<0 && entra.x>0 && anchura>escalaCoche && anchura<anchuraUnidad));
     assert.ok(await lienzoInicial.evaluate(c=>c===document.querySelector('#lienzo canvas')));
     await p.goto(url.href+'?elemento=ut600-r5-bf-r&vista=2d');
-    await p.waitForSelector('[data-id="ut600-r5-bf-r"][aria-pressed="true"]');
+    await p.waitForSelector('[data-id="ut600-r5-bf-r"][aria-pressed="true"]',{state:'attached'});
+    await p.click('#resumen-lista');
     assert.match(await p.innerText('#seleccion3d'),/Bloque neumático/);
     await p.emulateMedia({reducedMotion:'reduce'});
+    await p.evaluate(async()=>{
+      window.escalas=[];
+      const { OrthographicCamera }=await import('./vendor/three/three.module.min.js');
+      const actualizar=OrthographicCamera.prototype.updateProjectionMatrix;
+      OrthographicCamera.prototype.updateProjectionMatrix=function(){
+        if(document.querySelector('#lienzo canvas')) window.escalas.push(this.right-this.left);
+        return actualizar.call(this);
+      };
+    });
     await p.click('[data-id="ut600-r5-p1"]');
+    const antesAprox=await canvas.screenshot();
+    await p.evaluate(()=>{window.escalas=[];});
     await p.click('#aproximar');
-    const directo=await canvas.screenshot();
-    await p.waitForTimeout(250);
-    assert.ok(!directo.equals(await canvas.screenshot()));
+    await p.waitForTimeout(950);
+    const transicionReducida=await p.evaluate(()=>window.escalas);
+    assert.ok(transicionReducida.length>=3 && new Set(transicionReducida.map(v=>v.toFixed(6))).size>=3,
+      'Aproximar debe animar varios fotogramas incluso con movimiento reducido');
+    assert.ok(!antesAprox.equals(await canvas.screenshot()));
     assert.equal(await p.locator('#animar').count(),0);
     await p.emulateMedia({reducedMotion:'no-preference'});
     await p.click('[data-id="ut600-r5-bf-r"]');
@@ -123,7 +140,8 @@ async function registrarMarcha(){
     await p.waitForFunction(()=>window.desfiles.some(([sale,entra])=>sale.coches===5 && entra.coches===5 && sale.x<0 && entra.x>0));
     assert.equal(await p.locator('#lista button').count(),5);
     assert.ok(await p.isVisible('#composicion'));
-    assert.equal(await p.locator('#composicion button:visible').getAttribute('data-coches'),'4');
+    assert.equal(await p.locator('#composicion button:visible').count(),2);
+    assert.equal(await p.getAttribute('#composicion [data-coches="5"]','aria-pressed'),'true');
     for(const cantidad of [4,5]){
       await p.click('#composicion [data-coches="'+cantidad+'"]');
       assert.equal(await p.locator('#lista button').count(),cantidad);
@@ -146,35 +164,37 @@ async function registrarMarcha(){
     assert.equal(await p.locator('#lista button').count(),4);
     await p.click('#individual');
     await canvas.waitFor();
+    assert.ok(await p.isVisible('#composicion'));
+    assert.deepEqual(await p.locator('#semis button').allInnerTexts(),['M1','N2','N4','M3']);
+    await p.click('#composicion [data-coches="5"]');
+    await canvas.waitFor();
     assert.deepEqual(await p.locator('#semis button').allInnerTexts(),['M1','N2','R5','N4','M3']);
+    await p.click('#composicion [data-coches="4"]');
+    await canvas.waitFor();
     await p.click('#completa');
     await canvas.waitFor();
     assert.equal(await p.locator('#lista button').count(),4);
     // Doble clic en unidad completa abre la vista individual del coche pulsado.
     await p.waitForTimeout(750);
     await canvas.dblclick();
-    await p.waitForSelector('#completa:visible');
-    await p.waitForSelector('#ficha h2');
-    assert.match(await p.innerText('#ficha'),/Coche /);
+    await p.waitForSelector('#individual[aria-pressed="true"]');
+    assert.match(await p.innerText('#seleccion3d'),/Coche /);
     const antes=await canvas.screenshot();
     await canvas.press('ArrowDown');
     assert.ok(!antes.equals(await canvas.screenshot()));
     // Comprobar la fila compacta en móvil sin desbordamiento ni saltos de línea.
     for(const ancho of [360,375]){
       await p.setViewportSize({width:ancho,height:812});
-      if(await p.isVisible('#individual')) await p.click('#individual');
+      if(await p.getAttribute('#individual','aria-pressed')!=='true') await p.click('#individual');
       await canvas.waitFor();
       assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-      const [modo,techo]=await Promise.all([p.locator('#completa').boundingBox(),p.locator('#techo').boundingBox()]);
-      assert.equal(modo.x,techo.x);
-      assert.ok(modo.y<techo.y);
+      const [lienzoBox,techoBox]=await Promise.all([p.locator('#lienzo').boundingBox(),p.locator('#techo').boundingBox()]);
+      assert.ok(techoBox.x>=lienzoBox.x && techoBox.y>=lienzoBox.y && techoBox.x<lienzoBox.x+40 && techoBox.y<lienzoBox.y+40);
       assert.deepEqual(await p.locator('#semis [role="group"]').evaluateAll(gs=>gs.map(g=>g.getAttribute('aria-label'))),
         ['Semiunidad 1','Semiunidad 2']);
       const ok=await p.locator('#barra-principal button:visible').evaluateAll(btns=>{
         const tops=btns.map(b=>b.getBoundingClientRect().top);
-        const rights=btns.map(b=>b.getBoundingClientRect().right);
-        const card=btns[0].closest('.controles-visor').getBoundingClientRect();
-        return btns.length>0 && Math.max(...tops)-Math.min(...tops)<=6 && Math.max(...rights)<=card.right+1;
+        return btns.length>0 && Math.max(...tops)-Math.min(...tops)<=6;
       });
       assert.ok(ok,'La barra debe caber en una línea en ancho '+ancho);
       await p.click('#completa');
@@ -184,8 +204,9 @@ async function registrarMarcha(){
     for(const [serie,hoja] of [[500,'e1'],[550,'e1'],[600,'e2']]){
       const id='ut'+serie+'-m1-apertura-p1-'+hoja;
       await p.goto(url.href+'?elemento='+id+'&vista=2d');
-      await p.waitForSelector('[data-id="'+id+'"][aria-pressed="true"]');
+      await p.waitForSelector('[data-id="'+id+'"][aria-pressed="true"]',{state:'attached'});
       assert.equal(await p.getAttribute('#techo','aria-pressed'),'false');
+      await p.click('#resumen-lista');
       await p.click('[data-id="ut'+serie+'-m1-pupitre"]');
       await p.click('[data-id="'+id+'"]');
       assert.equal(await p.getAttribute('[data-id="'+id+'"]','aria-pressed'),'true');
@@ -207,79 +228,6 @@ async function registrarMarcha(){
     });
     assert.match(await p.getAttribute('meta[name="viewport"]','content'),/user-scalable=no/);
     await p.click('[data-id="ut600-m1-bf-m"]');
-    await p.getByRole('button',{name:'Aislar pieza'}).click();
-    const preview=p.locator('dialog#pieza .escena canvas');
-    await preview.waitFor();
-    await p.evaluate(async()=>{
-      const c=document.querySelector('dialog#pieza .escena canvas');
-      const r=c.getBoundingClientRect();
-      const x=r.left+r.width/2, y=r.top+r.height/2;
-      await window.esperarFrame();
-      window.antesPellizco=window.camaras.at(-1);
-      window.camaras=[];
-      window.enviarToque(c,'touchstart',[[1,x-30,y]]);
-      window.enviarToque(c,'touchstart',[[1,x-30,y],[2,x+30,y]],[[2,x+30,y]]);
-      window.enviarToque(c,'touchmove',[[1,x-60,y],[2,x+60,y]]);
-      await window.esperarFrame();
-      window.trasPellizco=window.camaras.at(-1);
-      window.camaras=[];
-      window.enviarToque(c,'touchmove',[[1,x-20,y+20],[2,x+100,y+20]]);
-      await window.esperarFrame();
-      window.trasPan2=window.camaras.at(-1);
-    });
-    const resPreview=await p.evaluate(()=>({a:window.antesPellizco,p:window.trasPellizco,pan:window.trasPan2}));
-    assert.ok(resPreview.p && resPreview.pan);
-    assert.ok(!resPreview.a || resPreview.p.w<resPreview.a.w);
-    assert.ok(resPreview.pan.cx<resPreview.p.cx && resPreview.pan.cy>resPreview.p.cy);
-    const antesSoltarPreview=await preview.screenshot();
-    await p.evaluate(async()=>{
-      const c=document.querySelector('dialog#pieza .escena canvas');
-      const r=c.getBoundingClientRect();
-      const x=r.left+r.width/2, y=r.top+r.height/2;
-      window.enviarToque(c,'touchend',[[2,x+100,y+20]],[[1,x-20,y+20]]);
-      window.enviarToque(c,'touchmove',[[2,x+150,y+20]]);
-      await window.esperarFrame();
-    });
-    assert.ok(antesSoltarPreview.equals(await preview.screenshot()));
-    await p.evaluate(async()=>{
-      const c=document.querySelector('dialog#pieza .escena canvas');
-      const r=c.getBoundingClientRect();
-      const x=r.left+r.width/2, y=r.top+r.height/2;
-      window.enviarToque(c,'touchend',[],[[2,x+150,y+20]]);
-      window.enviarToque(c,'touchstart',[[3,x,y]]);
-      window.enviarToque(c,'touchmove',[[3,x+50,y]]);
-      window.enviarToque(c,'touchend',[],[[3,x+50,y]]);
-      await window.esperarFrame();
-    });
-    assert.ok(!antesSoltarPreview.equals(await preview.screenshot()));
-    const antesGiroPreview=await preview.screenshot();
-    await p.evaluate(async()=>{
-      const c=document.querySelector('dialog#pieza .escena canvas');
-      const r=c.getBoundingClientRect();
-      const x=r.left+r.width/2, y=r.top+r.height/2;
-      const a=.55;
-      window.enviarToque(c,'touchstart',[[4,x-50,y]]);
-      window.enviarToque(c,'touchstart',[[4,x-50,y],[5,x+50,y]],[[5,x+50,y]]);
-      window.enviarToque(c,'touchmove',[[4,x-50*Math.cos(a),y-50*Math.sin(a)],[5,x+50*Math.cos(a),y+50*Math.sin(a)]]);
-      window.enviarToque(c,'touchend',[],[[4,x-50*Math.cos(a),y-50*Math.sin(a)],[5,x+50*Math.cos(a),y+50*Math.sin(a)]]);
-      await window.esperarFrame();
-    });
-    assert.ok(!antesGiroPreview.equals(await preview.screenshot()),'El giro con dos dedos debe rotar la pieza en 3D');
-    await p.evaluate(async()=>{
-      const c=document.querySelector('dialog#pieza .escena canvas');
-      const r=c.getBoundingClientRect();
-      const x=r.left+r.width/2, y=r.top+r.height/2;
-      window.camaras=[];
-      window.enviarToque(c,'touchstart',[[6,x,y]]);
-      window.enviarToque(c,'touchend',[],[[6,x,y]]);
-      window.enviarToque(c,'touchstart',[[7,x,y]]);
-      window.enviarToque(c,'touchend',[],[[7,x,y]]);
-    });
-    await p.waitForTimeout(350);
-    const previewRecentrado=await p.evaluate(()=>window.camaras.at(-1));
-    assert.ok(previewRecentrado && Math.abs(previewRecentrado.w-resPreview.a.w)<1e-3 && Math.abs(previewRecentrado.cx)<1e-3);
-    await p.click('dialog#pieza form button');
-    await canvas.waitFor();
     await p.click('#encuadrar');
     await p.waitForTimeout(750);
     await p.evaluate(async()=>{
@@ -398,8 +346,7 @@ async function registrarMarcha(){
       window.enviarToque(c,'touchend',[],[[9,x,y]]);
     });
     await p.waitForSelector('#completa:visible');
-    await p.waitForSelector('#ficha h2');
-    assert.match(await p.innerText('#ficha'),/Coche /);
+    assert.match(await p.innerText('#seleccion3d'),/Coche /);
     const medidas=await p.evaluate(async()=>{
       const T=await import('./vendor/three/three.module.min.js');
       const {crearCatalogo}=await import('./planos/catalogo.mjs');
@@ -801,7 +748,8 @@ async function registrarMarcha(){
     assert.ok(medidas.maxCoche<56000);
     await p.goto(url.href+'?elemento=ut600-m1&unidad=ut600-5');
     await canvas.waitFor();
-    await p.waitForSelector('[data-id="ut600-m1-p2"]');
+    await p.waitForSelector('[data-id="ut600-m1-p2"]',{state:'attached'});
+    await p.click('#resumen-lista');
     const estadoEscenaPuerta=await p.evaluate(async()=>{
       const {Scene}=await import('./vendor/three/three.module.min.js');
       const {identidadImpacto}=await import('./planos/oclusion.mjs');
@@ -844,7 +792,8 @@ async function registrarMarcha(){
     assert.ok(await p.isHidden('#cambiar-lado'));
     await p.click('[data-id="ut600-m1-cabina"]');
     assert.ok(await p.isVisible('#cambiar-lado'));
-    assert.ok(await p.locator('#ficha button:has-text("Abrir puerta")').isVisible());
+    assert.ok(await p.isVisible('#accion-puerta'));
+    assert.equal(await p.getAttribute('#accion-puerta','aria-label'),'Abrir puerta');
     await p.evaluate(async()=>{
       const {OrthographicCamera,Vector3}=await import('./vendor/three/three.module.min.js');
       const orig=OrthographicCamera.prototype.updateMatrixWorld;
