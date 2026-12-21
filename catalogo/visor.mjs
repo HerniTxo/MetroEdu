@@ -238,6 +238,7 @@ export function draw(selected,cara,pulsacion=view?.pulsacion){
   render();
 }
 function render(){
+  tren?.prepararPegatinasSuelo();
   const pintar=()=>renderer.render(scene,cam);
   if(oclusion)oclusion.dibujar(cam,tren.puertas.has(view.seleccion)?null:view.seleccion,pintar);
   else pintar();

@@ -196,6 +196,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     escala=escalaBase/zoom;
     const x=desplazamiento.x,y=desplazamiento.y;
     proyectarFrontal(cam,w*escala/2,h*escala/2,x,y);
+    tren.prepararPegatinasSuelo();
     if(cambio){
       resalte.visible=false;
       renderer.render(escena,cam);

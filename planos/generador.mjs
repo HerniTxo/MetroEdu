@@ -5,8 +5,8 @@ import { distribuirPanel, montarPanelBT } from './panel-bt-3d.mjs';
 import { crearTechoNR, objetoTechoNR } from '../models/techo-n-r.mjs';
 import { crearTechoM, objetoTechoM } from '../models/techo-m.mjs';
 import { crearRejilla } from '../models/rejilla.mjs';
-import { crearAsientoDoble, objetoAsientoDoble, anchoAsientoDoble, planoTraseroAsiento,
-  alturaSuperficieAsiento, colorTapiceriaReservada, centroRotuloRespaldo } from '../models/asiento-doble.mjs';
+import { crearAsientoDoble, crearTapizadoAsiento, objetoAsientoDoble, anchoAsientoDoble, planoTraseroAsiento,
+  alturaSuperficieAsiento, rotuloRespaldoReservado } from '../models/asiento-doble.mjs';
 import { liberarPieza } from '../motor/grafica.mjs';
 import {esPanelNeumatico,montarPanelNeumatico} from './panel-neumatico.mjs';
 import {crearMaterialPegatina} from '../models/pegatina.js';
@@ -150,16 +150,13 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       asiento.position.set(-sentido*(a.largo/2000+planoTraseroAsiento),
         (m.alturaAsiento-a.origen[2])/1000-alturaSuperficieAsiento,0);
       if(m.reservado){
-        const tejido=asiento.getObjectByName('Tapizado');
-        if(!tapizadoReservado){
-          tapizadoReservado=tejido.material.clone();
-          tapizadoReservado.color.set(colorTapiceriaReservada);
-          delete tapizadoReservado.userData.tapiceria;
-        }
-        tejido.material=tapizadoReservado;
-        const rotulo=primitivas(asiento).pegatinaCatalogo('pegatina-asiento-reservado-respaldo',.065);
+        tapizadoReservado??=crearTapizadoAsiento(T,true);
+        asiento.remove(asiento.getObjectByName('Tapizado'));
+        asiento.add(tapizadoReservado.clone());
+        const {alto,y,z}=rotuloRespaldoReservado;
+        const rotulo=primitivas(asiento).pegatinaCatalogo('pegatina-asiento-reservado-respaldo',alto);
         if(rotulo){
-          rotulo.position.set(0,centroRotuloRespaldo.y,centroRotuloRespaldo.z);
+          rotulo.position.set(0,y,z);
           asiento.add(rotulo);
         }
       }
@@ -210,7 +207,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     return malla;
   }
   function liberar() {
-    tapizadoReservado?.dispose();
+    liberarPieza(tapizadoReservado);
     tapizadoReservado=null;
     if(asientoDoble){
       liberarPieza(asientoDoble);

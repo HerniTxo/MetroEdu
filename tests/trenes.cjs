@@ -417,7 +417,7 @@ async function registrarMarcha(){
         });
         return n;
       }
-      const {identidadImpacto,prepararOclusion}=await import('./planos/oclusion.mjs');
+      const {identidadImpacto,impactoVisible,prepararOclusion}=await import('./planos/oclusion.mjs');
       const {orientar}=await import('./motor/grafica.mjs');
       function probarPuerta(tren,id){
         const centro=tren.limites.get(id).getCenter(new T.Vector3());
@@ -487,10 +487,22 @@ async function registrarMarcha(){
       for(const u of cat.unidades.values()){
         const tren=montarTren(T,datos,cat,u);
         maxUnidad=Math.max(maxUnidad,contar(tren));
+        for(const techo of tren.techos) techo.visible=false;
         let fin=0;
         for(const [i,pos] of u.coches.entries()){
           const c=cat.coches.get(pos.id);
           const raiz=tren.raiz.children[i];
+          const suelo=raiz.getObjectByName('Suelo del salón');
+          const bancos=c.zonas.salon.filter(id=>cat.montajes.get(id).objeto==='tren-interior-asiento-doble');
+          const visibles=new Set();
+          raiz.traverse(n=>{
+            if(n.isMesh&&impactoVisible({object:n})){
+              if(n.isInstancedMesh) for(const id of n.userData.ids??[]) visibles.add(id);
+              else visibles.add(identidadImpacto({object:n}));
+            }
+          });
+          if(!suelo||!impactoVisible({object:suelo})||bancos.some(id=>!visibles.has(id)))
+            throw Error('Interior incompleto al ocultar el techo de '+c.id);
           const x=raiz.localToWorld(new T.Vector3()).x;
           const x2=raiz.localToWorld(new T.Vector3(c.longitud/1000,0,0)).x;
           cerca(Math.min(x,x2),i?fin+.64:0);

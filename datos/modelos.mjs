@@ -5,6 +5,7 @@ const permitidos = new Set([
   'desbloqueo-puertas.js',
   'display.js',
   'esfuercimetro.js',
+  'extintor.js',
   'inversor.js',
   'llave-cabina.js',
   'llave-de-paso.js',

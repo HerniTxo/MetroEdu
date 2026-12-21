@@ -54,7 +54,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
           'Altura del tapizado: '+id);
         asiento.children.forEach(malla=>geometriasAsientos.add(malla.geometry));
       }
-      comprobar(geometriasAsientos.size===2,'Geometría compartida de marco y tapizado');
+      comprobar(geometriasAsientos.size===3,'Geometría compartida de marco y dos variantes de tapizado');
       motorAsientos.liberar();
       const conteo=[];
       for(const simple of [false,true]) {

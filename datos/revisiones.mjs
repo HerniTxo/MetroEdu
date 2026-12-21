@@ -49,5 +49,26 @@ export const revisiones = [
     enlaces: [
       ['Pegatina asiento preferente', 'catalogo/#pegatina-asiento-preferente/Prueba']
     ]
+  },
+  {
+    id: 'animacion-aproximar-tren',
+    estado: 'Pendiente',
+    titulo: 'Verificar la animación de «Aproximar»',
+    meta: 'Visor del tren · Prueba automática',
+    detalle: 'En Chromium, con la preferencia de movimiento reducido activa, la prueba obtiene dos capturas iguales al pulsar «Aproximar» y esperar 250 ms entre ellas. También ocurre en la versión anterior. Registrar fotogramas durante la transición para comprobar si la primera captura se tomó cuando la animación ya había terminado.',
+    enlaces: [
+      ['Visor del tren', 'planos.html?elemento=ut600-r5']
+    ]
+  },
+  {
+    id: 'buscador-volver-posicion-manual',
+    estado: 'Pendiente',
+    titulo: 'Recuperar la posición del manual al volver del buscador',
+    meta: 'Buscador y manual · Prueba automática',
+    detalle: 'Al volver al manual con «Atrás», la prueba confirma que se conservan el capítulo y el texto de búsqueda, pero la posición no vuelve a los 200 píxeles de desplazamiento esperados. El fallo también se reproduce en la versión anterior con el servidor de desarrollo.',
+    enlaces: [
+      ['Buscador', 'buscar.html'],
+      ['Manual', 'manual/']
+    ]
   }
 ];
