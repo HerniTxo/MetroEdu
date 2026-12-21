@@ -185,7 +185,7 @@ function list(){
       uso.setAttribute('aria-label',uso.title);
       b.append(uso);
     }
-    pressed(b,item===target);
+    pressed(b,item?.id===target.id);
   }
   if(!$('items').childElementCount)$('items').textContent='Sin modelos para estos filtros.';
 }
@@ -281,6 +281,18 @@ async function openItem(f,next=modes(f)[0],volver,ubicar=true){
   stop();abrirPanel(false);status('');
   const frontalAntiguo=next==='2D';
   item=f;mode=frontalAntiguo?'3D':next;
+  const composiciones=f.composiciones??[];
+  const composicion=f.composicion??composiciones[0]?.id;
+  const selectorComposicion=$('composiciones');
+  const enfocarComposicion=selectorComposicion.contains(document.activeElement);
+  selectorComposicion.hidden=!composiciones.length;
+  selectorComposicion.replaceChildren();
+  for(const {id,nombre} of composiciones){
+    pressed(button(selectorComposicion,nombre,()=>{
+      if(id!==composicion)openItem({...f,composicion:id},mode,retorno);
+    }),id===composicion);
+  }
+  if(enfocarComposicion)selectorComposicion.querySelector('[aria-pressed="true"]')?.focus();
   $('variants').hidden=f.objeto!=='tren-bogie'&&f.objeto!=='tren-bloque-neumatico';
   $('motorVariant').value=motorizacion(f);
   installations(f);
@@ -344,7 +356,7 @@ async function openItem(f,next=modes(f)[0],volver,ubicar=true){
     }
     if(mode==='Coche')mostrarSeleccion();
     time(viewer.view.time);
-    history.replaceState(null,'','#'+f.id+'/'+mode);
+    history.replaceState(null,'','#'+f.id+'/'+mode+(composicion?'/'+composicion:''));
     return true;
   }catch(e){status('Error al abrir la pieza · '+e.message);console.error(e);return false}
   finally{loading=false}
@@ -460,7 +472,7 @@ new ResizeObserver(draw).observe(stage);
 document.onkeydown=e=>{
   if(e.key==='Escape'){if(mode==='Coche')seleccionar('');abrirPanel(false)}
 };
-const [id,requested]=location.hash.slice(1).split('/');
+const [id,requested,composicionSolicitada]=location.hash.slice(1).split('/');
 const contextoPanel=new URLSearchParams(location.search);
 function volverAlPanelMontado(montaje){
   if(contextoPanel.get('volver')==='catalogo'){
@@ -477,8 +489,13 @@ function volverAlPanelMontado(montaje){
 const modeloInicial=id==='techo-exterior-n-r'?objetoTechoNR:id==='techo-exterior-m'?objetoTechoM:id;
 const baseInicial=objects.get(id)||objects.get(models.find(f=>f.id===modeloInicial)?.montajes[0]?.id)||library[1];
 const montajeInicial=cat.montajes.get(contextoPanel.get('montaje'));
-const initial=baseInicial.panelNeumatico&&esPanelNeumatico(montajeInicial)?
-  {...baseInicial,montajePanel:montajeInicial.id}:baseInicial;
+let initial=baseInicial;
+if(baseInicial.panelNeumatico&&esPanelNeumatico(montajeInicial)){
+  initial={...initial,montajePanel:montajeInicial.id};
+}
+if(baseInicial.composiciones?.some(({id})=>id===composicionSolicitada)){
+  initial={...initial,composicion:composicionSolicitada};
+}
 if(initial.montajePanel){
   document.body.classList.add('panel-montado');
   document.title='Panel Neumático · MetroEdu';

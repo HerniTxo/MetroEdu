@@ -11,6 +11,16 @@
     "encendido": false
   },
   {
+    "id": "telefono-cabina",
+    "nombre": "Teléfono de cabina",
+    "modulo": "telefono-cabina.js",
+    "ubicacion": "Cabina · Pupitre de control del maquinista",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de las fotografías",
+    "encuadre": { "pitch": 0.53, "yaw": 0.48, "zoom": 1.3 }
+  },
+  {
     "id": "pulsador-cabina",
     "nombre": "Piloto pulsador de cabina",
     "modulo": "pulsador.js",
@@ -664,6 +674,36 @@
     "encuadre": { "pitch": 0.15, "yaw": -0.38, "zoom": 1 }
   },
   {
+    "id": "pegatina-freno-estacionamiento-liberado",
+    "nombre": "Pegatina de freno de estacionamiento liberado",
+    "categoria": "Pegatinas",
+    "modulo": "pegatina.js",
+    "ubicacion": "Cabina · Panel superior",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de la fotografía",
+    "imagen": "freno-estacionamiento-liberado.webp",
+    "proporcion": 1.523809523809524,
+    "transp": false,
+    "transcripcion": "FRENO\nESTACIONAMIENTO\nLIBERADO EN\nUNIDAD\nREMOLCADA CON\nCABLE Y APAGADA",
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
+    "id": "pegatina-puerta-cabina-propia-exterior-abierta",
+    "nombre": "Pegatina de puerta de cabina propia exterior abierta",
+    "categoria": "Pegatinas",
+    "modulo": "pegatina.js",
+    "ubicacion": "Cabina · Panel superior",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de la fotografía",
+    "imagen": "puerta-cabina-propia-exterior-abierta.webp",
+    "proporcion": 1.4222222222222223,
+    "transp": false,
+    "transcripcion": "PUERTA CABINA\nPROPIA EXTERIOR\nABIERTA",
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
     "id": "pegatina-prohibido-paso",
     "nombre": "Pegatina prohibido el paso",
     "categoria": "Pegatinas",
@@ -1068,5 +1108,19 @@
     "numeroCoche": 1,
     "numeroPuerta": 1,
     "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
+    "id": "linterna-cabina",
+    "nombre": "Linterna de cabina",
+    "modulo": "linterna-cabina.js",
+    "ubicacion": "Cabina del maquinista",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de las fotografías",
+    "composiciones": [
+      { "id": "con-base", "nombre": "En la base de carga" },
+      { "id": "suelta", "nombre": "Linterna suelta" }
+    ],
+    "encuadre": { "pitch": 0.3, "yaw": -0.74, "zoom": 1.28 }
   }
 ]
