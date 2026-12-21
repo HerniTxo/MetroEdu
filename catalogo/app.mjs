@@ -308,7 +308,7 @@ async function openItem(f,next=modes(f)[0],volver,ubicar=true){
   list();
   try{
     const options=await viewer.build(f,mode,data,cat);
-    $('upholstery').hidden=f.objeto!==objetoAsientoDoble;
+    $('upholstery').hidden=f.objeto!==objetoAsientoDoble||f.reservado;
     viewer.colorearTapiceria($('upholsteryColor').value);
     $('metrics').hidden=mode==='Prueba';
     const costes=viewer.coste();

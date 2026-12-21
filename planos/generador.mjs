@@ -6,7 +6,7 @@ import { crearTechoNR, objetoTechoNR } from '../models/techo-n-r.mjs';
 import { crearTechoM, objetoTechoM } from '../models/techo-m.mjs';
 import { crearRejilla } from '../models/rejilla.mjs';
 import { crearAsientoDoble, objetoAsientoDoble, anchoAsientoDoble, planoTraseroAsiento,
-  alturaSuperficieAsiento } from '../models/asiento-doble.mjs';
+  alturaSuperficieAsiento, colorTapiceriaReservada, centroRotuloRespaldo } from '../models/asiento-doble.mjs';
 import { liberarPieza } from '../motor/grafica.mjs';
 import {esPanelNeumatico,montarPanelNeumatico} from './panel-neumatico.mjs';
 import {crearMaterialPegatina} from '../models/pegatina.js';
@@ -42,6 +42,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   const instancias=new Set();
   const piezasPropias=new Set();
   let asientoDoble;
+  let tapizadoReservado;
   function panelBT(id){
     const cuadro=catalogo.montajes.get(id);
     const {ancho,chaflan}=catalogo.montajes.get(cuadro.padre).armarioModular;
@@ -100,7 +101,14 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       mesh.name=imagen;
       return mesh;
     }
-    return {caja,cilindro,barra,rejilla,pegatina,raiz,material,forma,simple,T,g};
+    function pegatinaCatalogo(id,alto){
+      const ficha=catalogo.objetos.get(id);
+      if(!ficha)return null;
+      const mesh=pegatina({...ficha,ancho:alto*ficha.proporcion,alto});
+      mesh.userData.integrado=true;
+      return mesh;
+    }
+    return {caja,cilindro,barra,rejilla,pegatina,pegatinaCatalogo,raiz,material,forma,simple,T,g};
   }
   function pieza(id) {
     const m=catalogo.montajes.get(id);
@@ -141,6 +149,20 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
       // Apoya la cara trasera en el extremo de la huella y conserva la cota de sentada.
       asiento.position.set(-sentido*(a.largo/2000+planoTraseroAsiento),
         (m.alturaAsiento-a.origen[2])/1000-alturaSuperficieAsiento,0);
+      if(m.reservado){
+        const tejido=asiento.getObjectByName('Tapizado');
+        if(!tapizadoReservado){
+          tapizadoReservado=tejido.material.clone();
+          tapizadoReservado.color.set(colorTapiceriaReservada);
+          delete tapizadoReservado.userData.tapiceria;
+        }
+        tejido.material=tapizadoReservado;
+        const rotulo=primitivas(asiento).pegatinaCatalogo('pegatina-asiento-reservado-respaldo',.065);
+        if(rotulo){
+          rotulo.position.set(0,centroRotuloRespaldo.y,centroRotuloRespaldo.z);
+          asiento.add(rotulo);
+        }
+      }
       visual.add(asiento);
     }else if(esPanelNeumatico(m)){
       ancla.userData.panelSimplificado=true;
@@ -188,6 +210,8 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     return malla;
   }
   function liberar() {
+    tapizadoReservado?.dispose();
+    tapizadoReservado=null;
     if(asientoDoble){
       liberarPieza(asientoDoble);
       asientoDoble=null;

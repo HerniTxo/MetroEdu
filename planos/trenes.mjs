@@ -303,7 +303,7 @@ function montarUniones({caja,cilindro,g,simple},modelo) {
   }
 }
 
-function carroceria(motor,raiz,modelo,serie,capas,techo) {
+function carroceria(motor,raiz,modelo,coche,capas,techo) {
   const ctx=motor.primitivas(raiz);
   const {T,caja,material,g}=ctx, l=modelo.length;
   const huecos=huecosLaterales(modelo,g.passenger_door_width/2);
@@ -315,9 +315,11 @@ function carroceria(motor,raiz,modelo,serie,capas,techo) {
   montarUniones(ctx,modelo);
   const lateral=s=>capas?motor.primitivas(s>0?capas.izquierdo:capas.derecho):ctx;
   const inicio=modelo.is_m?920:100;
+  const cristalReservado=coche.interior.cristalAsientosReservados;
   for (const s of lados) {
     const contexto=lateral(s);
     const {caja,raiz}=contexto;
+    const lado=s>0?'izquierdo':'derecho';
     revestirCostado(contexto,modelo,huecos[s>0?1:0],s);
     const {desde,hasta}=franjaLateral;
     const cortes=[desde,1960,3040,hasta];
@@ -327,8 +329,19 @@ function carroceria(motor,raiz,modelo,serie,capas,techo) {
         panelLateral(contexto,negro,a,b,abajo,arriba,s*1402,s);
     }
     for(const tramo of interiores.cars[modelo.code].ext_window_bays) {
-      for(const [a,b] of tramo.panes)
-        crearVentana(contexto,(a+b)/2,2500,s*1400,b-a,1080);
+      for(const [a,b] of tramo.panes){
+        const cristal=crearVentana(contexto,(a+b)/2,2500,s*1400,b-a,1080);
+        if(cristalReservado?.lado===lado&&cristalReservado.x>=a&&cristalReservado.x<b){
+          const rotulo=contexto.pegatinaCatalogo('pegatina-asiento-reservado-cristal',.075);
+          if(rotulo){
+            // Cara interior, a un milímetro del cristal y cerca de su borde inferior.
+            rotulo.position.set(cristalReservado.x/1000,2.15,cristal.position.z-s*.003);
+            rotulo.rotation.y=s>0?Math.PI:0;
+            rotulo.raycast=()=>{};
+            raiz.add(rotulo);
+          }
+        }
+      }
       if(tramo.opaque) {
         const [a,b]=tramo.opaque;
         caja(0x111418,(a+b)/2,2500,s*1407,b-a,1080,12);
@@ -344,7 +357,7 @@ function carroceria(motor,raiz,modelo,serie,capas,techo) {
       }
     }
   }
-  if (modelo.is_m) cabina(capas?motor.primitivas(capas.frontal):ctx,serie,motor,lateral);
+  if (modelo.is_m) cabina(capas?motor.primitivas(capas.frontal):ctx,coche.serie,motor,lateral);
 }
 
 function vincularPuerta(T,grupo,indices,limites,m){
@@ -431,7 +444,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
     const techo=capas?.techo??new T.Group();
     if(!capas) coche.add(techo);
     techos.push(techo);
-    carroceria(motor,capas?.base??coche,datos.cars[c.modelo],c.serie,capas,techo);
+    carroceria(motor,capas?.base??coche,datos.cars[c.modelo],c,capas,techo);
     for(const id of [...c.zonas.salon,...c.zonas.paredes,...c.zonas.cabina,...c.zonas.armarios]){
       const m=catalogo.montajes.get(id);
       if(!aislado || m.hoja) continue;

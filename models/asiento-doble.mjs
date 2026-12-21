@@ -16,8 +16,11 @@ function crearMalla(T, nombre, perfil, ancho, bisel, material) {
 
 export const objetoAsientoDoble = 'tren-interior-asiento-doble';
 export const colorTapiceriaAsiento = '#873b3e';
+export const colorTapiceriaReservada = '#666260';
 export const anchoAsientoDoble = .97;
 export const planoTraseroAsiento = -.220;
+// Centro de la franja del respaldo que queda por encima del tapizado.
+export const centroRotuloRespaldo = {y:.499,z:-.184};
 // Cota en el centro de la superficie acabada, incluido el bisel del tapizado.
 export const alturaSuperficieAsiento = .1195;
 

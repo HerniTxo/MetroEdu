@@ -767,6 +767,34 @@
     "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
   },
   {
+    "id": "pegatina-asiento-reservado-cristal",
+    "nombre": "Pegatina de asiento reservado (cristal)",
+    "categoria": "Pegatinas",
+    "modulo": "pegatina.js",
+    "ubicacion": "Cristal del salón de viajeros",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de foto",
+    "imagen": "asiento-reservado-cristal.webp",
+    "proporcion": 2.869,
+    "transp": true,
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
+    "id": "pegatina-asiento-reservado-respaldo",
+    "nombre": "Pegatina de asiento reservado (Gordeta / Reservado)",
+    "categoria": "Pegatinas",
+    "modulo": "pegatina.js",
+    "ubicacion": "Respaldo del asiento de viajeros",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones estimadas a partir de foto",
+    "imagen": "asiento-reservado-respaldo.webp",
+    "proporcion": 3.714,
+    "transp": true,
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
     "id": "reset-bateria",
     "nombre": "Reset de batería",
     "modulo": "reset-bateria.js",

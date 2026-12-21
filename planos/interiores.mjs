@@ -11,6 +11,12 @@ export const guiaInterior='Planos_Interiores_3D/README_Equipamiento_Interior.md'
 const base='Planos_Interiores_3D/cotas_interiores_maestras.json#/cars/';
 const g=datos.interior_envelope;
 const lados=['izquierdo','derecho'];
+// Primer grupo junto a P4 en la primera semiunidad y junto a P3 en la segunda.
+// Los números de grupo siguen el sentido local E1–E2 de cada coche.
+const gruposReservados={
+  M1:[2,'derecho'], N2:[3,'derecho'], R5:[3,'derecho'],
+  M3:[2,'izquierdo'], N4:[3,'izquierdo']
+};
 const nombres={
   cab_bt:'Armario BT',cab_aux:'Armario auxiliar',cab_aa:'Armario de climatización de viajeros',
   cab_esc:'Armario de dotación'
@@ -121,8 +127,11 @@ export function equiparInterior(coche,instalar,montajes,vincularUso=()=>{}){
   }
 
   const borde=g.aisle_between_seats/2;
+  const [numeroReservado,ladoReservado]=gruposReservados[coche.numero]??[];
   modelo.tertulias.forEach(([a,b],i)=>{
     for(const lado of lados){
+      const reservado=i+1===numeroReservado&&lado===ladoReservado;
+      if(reservado)coche.interior.cristalAsientosReservados={x:(a+b)/2,lado};
       const izq=lado==='izquierdo';
       const y=izq?[borde,borde+g.seat_bench_width]:[-borde-g.seat_bench_width,-borde];
       for(const sentido of [1,-1]){
@@ -136,6 +145,7 @@ export function equiparInterior(coche,instalar,montajes,vincularUso=()=>{}){
         asiento.sentido=sentido;
         asiento.plazas=2;
         asiento.alturaAsiento=g.seat_cushion_z;
+        if(reservado)asiento.reservado=true;
       }
     }
   });
