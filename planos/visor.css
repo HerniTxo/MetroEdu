@@ -54,6 +54,8 @@ label,summary,small,#ficha p{font-size:13px;color:var(--muted)}
 .barra{padding:12px 16px}
 .enlace-laminas{border:0;background:transparent;color:var(--accent);text-decoration:underline;padding-inline:0}
 .superficie-visor{position:relative}
+.etiquetas-coches{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+.etiqueta-coche{position:absolute;padding:2px 6px;border-radius:999px;font:700 11px/1.2 system-ui,sans-serif;color:var(--text);background:color-mix(in srgb,var(--panel) 84%,transparent);border:1px solid var(--border);box-shadow:0 1px 3px #0002;transform:translate(-50%,-100%);white-space:nowrap;transition:opacity .18s ease}
 .mandos-visor{position:absolute;inset:auto 10px 10px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;z-index:2}
 .mandos-visor .grupo{gap:4px}
 .mandos-visor button{pointer-events:auto;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;border-radius:50%;display:inline-grid;place-items:center;background:var(--panel);box-shadow:0 1px 3px #0002}

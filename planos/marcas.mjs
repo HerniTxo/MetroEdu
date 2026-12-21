@@ -3,8 +3,8 @@ export function marcasDeCoche(unidad,coche,aislado){
   const sentido=unidad.coches[i].sentido;
   return [[1,-sentido],[2,sentido]].flatMap(([extremo,paso])=>{
     const vecino=unidad.coches[i+paso]?.id.split('-').at(-1).toUpperCase();
-    if(!vecino || (aislado && coche.letra==='M')) return [];
-    const texto=!aislado?coche.numero:coche.letra==='R'?vecino:vecino[0];
+    if(!vecino) return [];
+    const texto=!aislado?coche.numero:vecino;
     return [{extremo,texto,vecino:aislado,x:extremo===1?1180:coche.longitud-1180}];
   });
 }

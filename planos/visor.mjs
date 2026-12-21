@@ -161,21 +161,32 @@ async function iniciar() {
     const posicion = unidad.coches.find(p=>catalogo.coches.get(p.id).numero===numero) || unidad.coches[0];
     coche = catalogo.coches.get(posicion.id);
     const cambiaModo=escenaTren && escenaTren.esUnidad!==completa;
-    if(deslizar && escenaTren && (cambiaModo || (completa?unidadAnterior!==unidad:anterior.id!==coche.id))){
+    const cambiaDotacionN2=!completa && !cambiaModo && anterior?.id===coche.id && unidadAnterior!==unidad && coche.numero==='N2';
+    if(deslizar && escenaTren && !cambiaModo && !completa && anterior?.id===coche.id && unidadAnterior!==unidad && !cambiaDotacionN2){
+      actualizarControles();
+      return;
+    }
+    if(deslizar && escenaTren && (cambiaModo || cambiaDotacionN2 || (completa?unidadAnterior!==unidad:anterior.id!==coche.id))){
       if(completa && !cambiaModo){
         destino=unidad.coches.some(({id})=>id===seleccion)?seleccion:null;
       }else if(!cambiaModo){
         const posible=montaje && catalogo.montajes.get(coche.id+montaje.id.slice(anterior.id.length));
         if(posible && (posible.objeto===montaje.objeto || (posible.pulsador && montaje.pulsador))) destino=posible.id;
       }
+      const armarioEstabaAbierto=Boolean(seleccion && armariosAbiertos.has(seleccion));
+      const mantenerArmario=armarioEstabaAbierto && Boolean(destino && catalogo.montajes.get(destino)?.armarioModular);
       escenaTren.cambiarComposicion(unidad,completa?null:coche.id,destino);
       ++turno;
       armariosAbiertos.clear();
+      if(mantenerArmario){
+        armariosAbiertos.add(destino);
+        escenaTren.abrirArmario(destino,true);
+      }
       actualizarControles();
       poblarLista();
       aplicarTecho();
       elegir3D(destino);
-      if(cambiaModo) escenaTren.encuadrarCambio();
+      if(cambiaModo || (!completa && !destino)) escenaTren.encuadrarCambio();
       return;
     }
     seleccion=destino;
@@ -190,7 +201,7 @@ async function iniciar() {
     return null;
   }
   function ocultarAcciones(){
-    for(const id of ['cambiar-lado','accion-puerta','abrir-bt-3d','accion-pantografo','accion-panel','accion-aislar-coche','ver-catalogo']){
+    for(const id of ['voltear-coche','cambiar-lado','accion-puerta','abrir-bt-3d','accion-pantografo','accion-panel','accion-aislar-coche','ver-catalogo']){
       const el=$(id);
       el.hidden=true;
       if(el.tagName==='BUTTON') el.onclick=null;
@@ -205,6 +216,18 @@ async function iniciar() {
       aislarBtn.hidden=false;
       aislarBtn.onclick=()=>aislar(elegido.numero);
       return;
+    }
+    if(!completa && escenaTren){
+      const puertaActiva=puertaSeleccionada(m);
+      if(puertaActiva){
+        const voltear=$('cambiar-lado');
+        voltear.hidden=false;
+        voltear.onclick=()=>escenaTren.voltearPuerta(puertaActiva);
+      }else{
+        const voltearCoche=$('voltear-coche');
+        voltearCoche.hidden=false;
+        voltearCoche.onclick=()=>escenaTren.voltearCoche();
+      }
     }
     if(!m)return;
     const solicitado=referencia?.original ?? m;
@@ -229,9 +252,6 @@ async function iniciar() {
     }
     const puertaActiva=puertaSeleccionada(m);
     if(puertaActiva){
-      const voltear=$('cambiar-lado');
-      voltear.hidden=false;
-      voltear.onclick=()=>escenaTren.voltearPuerta(puertaActiva);
       const puerta=$('accion-puerta');
       const aplicarEstado=abierta=>{
         const etiqueta=abierta?'Cerrar puerta':'Abrir puerta';
@@ -275,7 +295,7 @@ async function iniciar() {
     actualizar(solicitado);
     if(referencia) $('seleccion3d').textContent+=' · Referencia visual '+m.codigo;
     if(!m){
-      ocultarAcciones();
+      actualizarAcciones(null,null);
       return;
     }
     actualizarAcciones(m,null);
@@ -314,7 +334,7 @@ async function iniciar() {
     } else if (m) {
       ficha();
     } else {
-      ocultarAcciones();
+      actualizarAcciones(null,null);
       const titulo=completa ? 'Unidad completa' : 'Coche '+coche.numero;
       $('seleccion3d').textContent=titulo+' · UT '+unidad.serie;
     }

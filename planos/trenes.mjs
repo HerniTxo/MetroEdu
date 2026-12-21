@@ -560,6 +560,9 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
     if (!aislado) {
       coche.position.x=p.origenX/1000;
       coche.rotation.y=p.sentido===1?0:Math.PI;
+    } else if (p.sentido===-1) {
+      coche.position.x=modelo.length/1000;
+      coche.rotation.y=Math.PI;
     }
     raiz.add(coche);
     coche.updateMatrixWorld(true);

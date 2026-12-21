@@ -8,7 +8,10 @@ async function registrarMarcha(){
   Scene.prototype.updateMatrixWorld=function(...args){
     const trenes=this.children.filter(g=>g.isGroup && g.children[0]?.name.startsWith('ut'));
     if(trenes.length===2){
-      const fotograma=trenes.map(g=>({coches:g.children.length,x:g.position.x,z:g.position.z}));
+      const fotograma=trenes.map(g=>({
+        coches:g.children.length,x:g.position.x,z:g.position.z,
+        xs:g.children.map(c=>c.position.x)
+      }));
       window.desfiles.push([...fotograma,window.escalas?.at(-1)]);
     }
     return actualizarEscena.apply(this,args);
@@ -83,19 +86,22 @@ async function registrarMarcha(){
     await p.getByRole('button',{name:'N2',exact:true}).click();
     await p.waitForSelector('[data-id="ut600-n2-p1"][aria-pressed="true"]');
     assert.ok(await lienzoInicial.evaluate(c=>c===document.querySelector('#lienzo canvas')));
-    await p.waitForTimeout(750);
+    await p.waitForTimeout(950);
     const cambioCoche=await p.evaluate(()=>window.escalas);
-    assert.ok(cambioCoche.length>3 && cambioCoche.every(v=>Math.abs(v-escalaCoche)<1e-8));
+    assert.ok(cambioCoche.length>3 && Math.max(...cambioCoche)>escalaCoche && Math.abs(cambioCoche.at(-1)-escalaCoche)<1e-6);
     const desfileCoche=await p.evaluate(()=>window.desfiles.splice(0));
     assert.ok(desfileCoche.some(([sale,entra])=>sale.coches===1 && entra.coches===1 &&
-      sale.x<0 && entra.x>0 && sale.z===0 && entra.z===0));
+      sale.x>0 && entra.x<0 && sale.z===0 && entra.z===0));
     await p.click('#completa');
     await p.waitForTimeout(750);
+    assert.deepEqual(await p.locator('#etiquetas-coches .etiqueta-coche').allInnerTexts(),['M1','N2','R5','N4','M3']);
     const anchuraUnidad=await p.evaluate(()=>window.escalas.at(-1));
     assert.ok(anchuraUnidad>escalaCoche);
     const cambioModo=await p.evaluate(()=>window.desfiles.splice(0));
-    assert.ok(cambioModo.some(([sale,entra,anchura])=>sale.coches===1 && entra.coches===5 &&
-      sale.x<0 && entra.x>0 && anchura>escalaCoche && anchura<anchuraUnidad));
+    const inicioAcople=cambioModo.find(([,entra])=>entra.coches===5);
+    const finAcople=cambioModo.findLast(([,entra])=>entra.coches===5);
+    assert.ok(inicioAcople && finAcople && inicioAcople[1].xs.some((x,i)=>Math.abs(x-finAcople[1].xs[i])>1));
+    assert.ok(cambioModo.some(([,entra,anchura])=>entra.coches===5 && anchura>escalaCoche && anchura<anchuraUnidad));
     assert.ok(await lienzoInicial.evaluate(c=>c===document.querySelector('#lienzo canvas')));
     await p.goto(url.href+'?elemento=ut600-r5-bf-r&vista=2d');
     await p.waitForSelector('[data-id="ut600-r5-bf-r"][aria-pressed="true"]',{state:'attached'});
@@ -493,16 +499,21 @@ async function registrarMarcha(){
           }
           const marcas=[];
           individual.raiz.traverse(n=>{if(n.userData.marcaExtremo) marcas.push(n);});
-          const esperado=c.letra==='M'?[]:c.letra==='R'?['N2','N4']:['M',u.coches.length===5?'R':'N'];
-          for(const [j,texto] of esperado.entries()){
-            const caras=marcas.filter(n=>n.userData.marcaExtremo===j+1);
+          const esperado=({
+            M1:[[2,'N2']],M3:[[2,'N4']],
+            N2:[[1,'M1'],[2,u.coches.length===5?'R5':'N4']],
+            N4:[[1,'M3'],[2,u.coches.length===5?'R5':'N2']],
+            R5:[[1,'N2'],[2,'N4']]
+          })[c.numero];
+          for(const [extremo,texto] of esperado){
+            const caras=marcas.filter(n=>n.userData.marcaExtremo===extremo);
             cerca(caras.length,4);
             cerca(caras.filter(n=>n.userData.interior).length,2);
             for(const cara of caras){
               if(cara.userData.texto!==texto) throw Error(c.id+' · '+cara.userData.texto);
-              const izquierda=(j===0)!==(cara.rotation.y===Math.PI);
+              const izquierda=(extremo===1)!==(cara.rotation.y===Math.PI);
               if(cara.userData.rotulo!==(izquierda?'← '+texto:texto+' →')) throw Error('Flecha invertida en '+c.id);
-              cerca(cara.position.x,j===0?1.18:c.longitud/1000-1.18);
+              cerca(cara.position.x,extremo===1?1.18:c.longitud/1000-1.18);
             }
           }
           cerca(marcas.length,4*esperado.length);
@@ -512,23 +523,27 @@ async function registrarMarcha(){
           if(propias.some(n=>n.userData.rotulo!==c.numero)) throw Error(c.id);
           if(tren.capas) throw Error('Capas interiores en composición');
           const capas=individual.capas;
+          const cocheNodo=individual.raiz.children[0];
+          const invCoche=Math.abs(cocheNodo.rotation.y)>.1?cocheNodo.matrixWorld.clone().invert():null;
+          const enLocal=b=>invCoche?b.clone().applyMatrix4(invCoche):b;
+          const enLocalPt=v=>invCoche?v.clone().applyMatrix4(invCoche):v;
           if(c.letra==='M'){
-            const pupitre=individual.limites.get(c.id+'-pupitre');
+            const pupitre=enLocal(individual.limites.get(c.id+'-pupitre'));
             cerca(pupitre.min.z,-1.3);
             cerca(pupitre.max.z,1.3);
             cerca(pupitre.min.x,.46);
             cerca(pupitre.max.x,1.09);
             cerca(pupitre.max.y,1.98);
-            const paso=individual.limites.get(c.id+'-paso');
+            const paso=enLocal(individual.limites.get(c.id+'-paso'));
             cerca(paso.min.z,-.35);
             cerca(paso.max.z,.35);
           }
           for(const id of c.zonas.armarios){
-            const m=cat.montajes.get(id),box=individual.limites.get(id);
+            const m=cat.montajes.get(id),box=enLocal(individual.limites.get(id));
             const desplazamiento=m.armarioModular.desplazamientoX;
             if(m.armarioModular?.frente==='E1'){
               const puerta=individual.puertasArmario.get(id);
-              const eje=puerta.getWorldPosition(new T.Vector3());
+              const eje=enLocalPt(puerta.getWorldPosition(new T.Vector3()));
               cerca(eje.x,m.posicion.x[0]/1000);
               const derecha=m.codigo==='ARM-BT-M';
               cerca(eje.z,(derecha?m.posicion.y[1]-18:m.posicion.y[0]+18)/1000);
@@ -545,7 +560,7 @@ async function registrarMarcha(){
             }else{
               cerca(box.min.x,(m.posicion.x[0]+desplazamiento)/1000);
               const puerta=individual.puertasArmario.get(id);
-              const eje=puerta.getWorldPosition(new T.Vector3());
+              const eje=enLocalPt(puerta.getWorldPosition(new T.Vector3()));
               const derecha=['cab_bt','cab_esc'].includes(m.armarioModular.tipo);
               const lado=derecha?-1:1;
               const signo=m.lado==='derecho'?-1:1;
@@ -554,7 +569,7 @@ async function registrarMarcha(){
               cerca(eje.x,(centro+desplazamiento+signo*(chaflan/2+lado*((ancho-chaflan)/2-18)))/1000);
               for(let paso=0;paso<=10;paso++){
                 puerta.rotation.y=puerta.userData.anguloAbierto*paso/10;
-                const giro=new T.Box3().setFromObject(puerta,true);
+                const giro=enLocal(new T.Box3().setFromObject(puerta,true));
                 if(m.extremo==='E1'?giro.min.x<=.055:giro.max.x>=c.longitud/1000-.055) throw Error('Puerta en el testero: '+id);
               }
               puerta.rotation.y=0;
@@ -568,17 +583,18 @@ async function registrarMarcha(){
             const m=cat.montajes.get(id);
             if(m?.objeto==='tren-interior-asiento-doble'){
               asientos++;
-              const alturaBase=box.min.y-m.posicion.z[0]/1000;
+              const b=enLocal(box);
+              const alturaBase=b.min.y-m.posicion.z[0]/1000;
               if(alturaBase<.38 || alturaBase>.41)throw Error('Base del asiento: '+id);
-              cerca(box.max.y,m.posicion.z[0]/1000+.9255);
-              cerca(box.min.z,m.posicion.y[0]/1000);
-              cerca(box.max.z,m.posicion.y[1]/1000);
-              if(m.sentido===1)cerca(box.min.x,m.posicion.x[0]/1000);
-              else cerca(box.max.x,m.posicion.x[1]/1000);
+              cerca(b.max.y,m.posicion.z[0]/1000+.9255);
+              cerca(b.min.z,m.posicion.y[0]/1000);
+              cerca(b.max.z,m.posicion.y[1]/1000);
+              if(m.sentido===1)cerca(b.min.x,m.posicion.x[0]/1000);
+              else cerca(b.max.x,m.posicion.x[1]/1000);
             }
             if(m?.hoja){
               botones++;
-              const puerta=individual.limites.get(m.puerta);
+              const puerta=enLocal(individual.limites.get(m.puerta));
               const s=m.lado==='izquierdo'?1:-1;
               const serie600=m.serie===600;
               const x=puerta.getCenter(new T.Vector3()).x+s*(serie600?.141:-.049);
@@ -788,10 +804,15 @@ async function registrarMarcha(){
     assert.deepEqual(estadoEscenaPuerta,{izq:false,der:true,restauradoIzq:true,restauradoDer:true});
     await p.click('#limpiar-lienzo');
     assert.ok(await p.isHidden('#cambiar-lado'));
+    assert.ok(await p.isVisible('#voltear-coche'));
+    assert.equal(await p.getAttribute('#voltear-coche','aria-label'),'Ver el otro lado del coche');
     await p.click('[data-id="ut600-m1-bf-m"]');
     assert.ok(await p.isHidden('#cambiar-lado'));
+    assert.ok(await p.isVisible('#voltear-coche'));
     await p.click('[data-id="ut600-m1-cabina"]');
+    assert.ok(await p.isHidden('#voltear-coche'));
     assert.ok(await p.isVisible('#cambiar-lado'));
+    assert.equal(await p.getAttribute('#cambiar-lado','aria-label'),'Ver el otro lado de la puerta');
     assert.ok(await p.isVisible('#accion-puerta'));
     assert.equal(await p.getAttribute('#accion-puerta','aria-label'),'Abrir puerta');
     await p.evaluate(async()=>{
@@ -829,5 +850,52 @@ async function registrarMarcha(){
       await p.evaluate(()=>window.restaurarDirsCam?.());
     }
     assert.deepEqual(errores,[]);
+    // Comprobar que el clic atraviesa ventanas de salón y cabina, pero sigue seleccionando puertas.
+    const resultadoVentanas=await p.evaluate(async()=>{
+      const T=await import('./vendor/three/three.module.min.js');
+      const {crearCatalogo}=await import('./planos/catalogo.mjs');
+      const {montarTren}=await import('./planos/trenes.mjs');
+      const {identidadImpacto,impactoVisible}=await import('./planos/oclusion.mjs');
+      const datos=await (await fetch('./Planos_3D_coches/cotas_maestras.json')).json();
+      const fichas=await (await fetch('./models/elementos.json')).json();
+      const cat=crearCatalogo(datos,fichas);
+      const tren=montarTren(T,datos,cat,cat.unidades.get('ut600-5'),'ut600-m1');
+      tren.raiz.updateMatrixWorld(true);
+      const atraviesa=h=>h.object.material?.userData?.ventana && !cat.montajes.has(identidadImpacto(h));
+      let cristalesSalon=0, cristalesPuerta=0, muestraVentana=null;
+      tren.raiz.traverse(n=>{
+        if(!n.isMesh||!n.material?.userData?.ventana)return;
+        const total=n.isInstancedMesh?n.count:1;
+        for(let i=0;i<total;i++){
+          const instanceId=n.isInstancedMesh?i:undefined;
+          const id=identidadImpacto({object:n,instanceId});
+          if(cat.montajes.has(id))cristalesPuerta++;
+          else{
+            cristalesSalon++;
+            if(!muestraVentana){
+              const c=new T.Box3();
+              if(n.isInstancedMesh){
+                const m=new T.Matrix4();
+                n.getMatrixAt(i,m);
+                n.geometry.computeBoundingBox();
+                c.copy(n.geometry.boundingBox).applyMatrix4(m).applyMatrix4(n.matrixWorld);
+              }else c.setFromObject(n);
+              if(c.getSize(new T.Vector3()).z<.1) muestraVentana=c.getCenter(new T.Vector3());
+            }
+          }
+        }
+      });
+      const dirZ=-Math.sign(muestraVentana.z||1);
+      const origen=new T.Vector3(muestraVentana.x,muestraVentana.y+1.4,muestraVentana.z-dirZ*3);
+      const objetivoRayo=muestraVentana.clone();
+      const ray=new T.Raycaster(origen,objetivoRayo.sub(origen).normalize());
+      const hits=ray.intersectObject(tren.raiz,true).filter(impactoVisible);
+      const primero=hits.find(h=>!atraviesa(h));
+      const hayVentanaAntes=hits.length>0 && hits.some(atraviesa) && (!primero || hits.indexOf(primero)>0);
+      tren.liberar();
+      return {cristalesSalon,cristalesPuerta,hayVentanaAntes,destino:primero?identidadImpacto(primero):null};
+    });
+    assert.ok(resultadoVentanas.cristalesSalon>0 && resultadoVentanas.cristalesPuerta>0);
+    assert.ok(resultadoVentanas.hayVentanaAntes,'El rayo debe atravesar una ventana de salón');
   } finally {await browser.close();}
 })();

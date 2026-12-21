@@ -7,6 +7,7 @@ export function crearVentana({caja,material},x,y,z,ancho,alto,fondo=4){
   cristal.transparent=true;
   cristal.opacity=.27;
   cristal.depthWrite=false;
+  cristal.userData.ventana=true;
   ventana.material=cristal;
   ventana.name='Ventana';
   return ventana;
