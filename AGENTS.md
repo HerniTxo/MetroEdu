@@ -35,9 +35,9 @@ Consulta únicamente el archivo que corresponda al área modificada:
   3. Ejecutar `npm.cmd run edicion` e incluir [edicion.js](edicion.js) en la subida.
 
 ## Validación por niveles
-- **Nivel 1 (por defecto tras cambios puntuales):** `npm.cmd run test:fast` (sin navegador) o el test concreto del módulo modificado.
+- **Nivel 1 (por defecto para cambios puntuales, también al publicarlos):** `npm.cmd run test:fast` (sin navegador) o el test concreto del módulo modificado.
 - **Nivel 2 (cambios en el Catálogo 3D):** `$env:PLAYWRIGHT_BROWSERS_PATH='0'; npm.cmd run test:catalogo`.
-- **Nivel 3 (cambios transversales, pre-publicación o petición explícita):** `npm.cmd run edicion` + `npm.cmd test` (con servidor local en `127.0.0.1:3000`).
+- **Nivel 3 (batería general):** `npm.cmd run edicion` + `npm.cmd test` (con servidor local en `127.0.0.1:3000`). Si un cambio transversal o un riesgo concreto justifica ejecutarla, avisa al usuario antes de empezar, explica el motivo y el tiempo estimado, y espera su confirmación. Si el usuario ya la pidió expresamente, basta con avisar antes de empezar.
 
 ## Ejecución y bloqueos
 - Empieza por la comprobación más corta que demuestre el resultado pedido y ejecuta el nivel de validación que corresponda. Si falla una prueba ajena al cambio, anota el fallo y valida por separado lo que sí cambió. Amplía el diagnóstico solo si hace falta para entregar el resultado.
