@@ -40,6 +40,11 @@ Consulta únicamente el archivo que corresponda al área modificada:
 - **Nivel 3 (cambios transversales, pre-publicación o petición explícita):** `npm.cmd run edicion` + `npm.cmd test` (con servidor local en `127.0.0.1:3000`).
 
 ## Ejecución y bloqueos
-- Reutiliza scripts existentes; no repitas comandos ni instalaciones sin cambios en sus entradas.
+- Empieza por la comprobación más corta que demuestre el resultado pedido y ejecuta el nivel de validación que corresponda. Si falla una prueba ajena al cambio, anota el fallo y valida por separado lo que sí cambió. Amplía el diagnóstico solo si hace falta para entregar el resultado.
+- Reutiliza los scripts existentes. Tras un fallo, reintenta solo si hay evidencia nueva o si vas a cambiar algo que pueda resolver la causa. Si el mismo bloqueo aparece dos veces, cierra esa vía, sigue con lo que sí puedas completar e informa de qué queda pendiente. Si hay una alternativa, explica qué va a comprobar antes de ejecutarla.
+- Evita lanzar procesos duplicados o consultar repetidamente un proceso que sigue en marcha. Agrupa las comprobaciones independientes y espera señales de avance, como una fase completada, un error nuevo o la salida del proceso.
 - No ocultes fallos ni declares pruebas no ejecutadas. No corrijas fallos preexistentes ajenos salvo autorización.
-- Si un intento falla repetidamente por la misma causa, cambia de hipótesis antes de reintentar.
+
+## Seguimiento de tareas largas
+- Antes de iniciar un paso que pueda tardar más de un minuto, avisa qué vas a hacer, por qué hace falta y cuánto prevés que tarde, si puedes estimarlo.
+- Mientras dure, informa al usuario al cambiar de fase, al encontrar un bloqueo y, como máximo, cada minuto. Si sigues esperando, indica qué está en marcha, cuál fue el último avance y qué falta para poder cerrar el paso. Mantén las actualizaciones breves.
