@@ -6,11 +6,11 @@
 <link rel="apple-touch-icon" href="./metro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Planos y trenes · Aula Técnica</title>
-<script type="module" src="./barra-version.mjs?v=47"></script>
-<script src="theme.js?v=47"></script>
-<link rel="stylesheet" href="styles.css?v=47">
-<link rel="stylesheet" href="planos/visor.css?v=47">
-<link rel="stylesheet" href="motor/bordes-visor.css?v=47">
+<script type="module" src="./barra-version.mjs?v=48"></script>
+<script src="theme.js?v=48"></script>
+<link rel="stylesheet" href="styles.css?v=48">
+<link rel="stylesheet" href="planos/visor.css?v=48">
+<link rel="stylesheet" href="motor/bordes-visor.css?v=48">
 </head>
 <body>
 <main>
@@ -22,10 +22,6 @@
 <div class="controles-visor">
 <div class="titulo-visor">
 <p id="vista-actual" aria-live="polite"></p>
-</div>
-<div id="barra-principal" class="barra-fila">
-<div id="series" class="grupo" role="group" aria-label="Cambiar de serie"><button type="button" data-serie="500">500</button><button type="button" data-serie="550">550</button><button type="button" data-serie="600">600</button></div>
-<div id="semis" class="grupo" role="group" aria-label="Coches"></div>
 <div class="grupo barra-derecha">
 <div id="composicion" class="grupo" role="group" aria-label="Cambiar composición UT 500" hidden>
 <button type="button" data-coches="4" aria-label="Mostrar 4 coches" title="Mostrar 4 coches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="9" height="8" rx="2"/><rect x="13" y="8" width="9" height="8" rx="2"/><path d="M11 13h2"/></svg><span>4</span></button>
@@ -36,6 +32,10 @@
 <button id="completa" type="button" aria-label="Mostrar unidad completa" title="Mostrar unidad completa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="8" width="9" height="8" rx="2"/><rect x="13" y="8" width="9" height="8" rx="2"/><path d="M11 13h2"/></svg></button>
 </div>
 </div>
+</div>
+<div id="barra-principal" class="barra-fila">
+<div id="series" class="grupo" role="group" aria-label="Cambiar de serie"><button type="button" data-serie="500">500</button><button type="button" data-serie="550">550</button><button type="button" data-serie="600">600</button></div>
+<div id="semis" class="grupo" role="group" aria-label="Coches"></div>
 </div>
 </div>
 <div class="superficie-visor bordes-visor"><div id="lienzo" class="gestos-visor"></div>
@@ -78,5 +78,5 @@
 <a id="enlace-bt">Enlace al cuadro</a>
 </section>
 </dialog>
-<script type="module" src="planos/visor.mjs?v=47"></script>
+<script type="module" src="planos/visor.mjs?v=48"></script>
 </body></html>

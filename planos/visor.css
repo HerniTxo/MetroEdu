@@ -34,14 +34,14 @@ button[aria-pressed=true],button[aria-pressed=true]:hover{background:var(--accen
 button:disabled{opacity:.45}
 .grupo{gap:4px;flex-wrap:nowrap}
 .controles-visor{display:grid;gap:4px;padding:6px 10px;border-bottom:1px solid var(--border)}
-.titulo-visor{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.titulo-visor{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap}
+.titulo-visor .grupo{gap:2px;flex:none}
 #vista-actual{margin:0;font-size:12px;line-height:1.2;font-weight:600;color:var(--muted)}
 .barra-fila{gap:6px;flex-wrap:nowrap}
-#barra-principal{justify-content:flex-start;align-items:flex-end;overflow-x:auto;scrollbar-width:none}
+#barra-principal{justify-content:space-between;align-items:flex-end;overflow-x:auto;scrollbar-width:none}
 #barra-principal .grupo{gap:2px;flex:none}
-#series{padding-inline-end:6px;border-inline-end:1px solid var(--border)}
 #barra-principal #semis{gap:6px;flex-wrap:nowrap}
-.barra-derecha{margin-inline-start:auto;gap:6px!important;align-items:flex-end}
+.barra-derecha{margin-inline-start:auto;gap:6px!important;align-items:center}
 .semiunidades-coche{display:grid;gap:2px}
 .semiunidades-coche>span{font-size:10px;line-height:1.15;color:var(--muted);white-space:nowrap}
 .controles-visor button{flex:none;min-width:34px;min-height:34px;padding:4px 6px;font-size:13px;white-space:nowrap}
@@ -93,7 +93,7 @@ input{accent-color:var(--accent);width:18px;height:18px}
  #barra-principal{gap:4px}
  #barra-principal #semis{gap:4px}
  .barra-derecha{gap:4px!important}
- #series,#composicion{padding-inline-end:4px}
+ #composicion{padding-inline-end:4px}
  .controles-visor button{min-width:26px;min-height:30px;padding:3px 4px;font-size:11px}
  #alcance button{width:28px}
  .controles-visor svg{width:15px;height:15px}
