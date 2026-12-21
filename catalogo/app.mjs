@@ -85,6 +85,7 @@ function restoreFrame(){
   const angle=panel?vistaPanelNeumatico.yaw:saved?.yaw??item.encuadre?.yaw??(techo?.22:inside?Math.PI:0);
   const pitch=panel?vistaPanelNeumatico.pitch:item.encuadre?.pitch??(techo?1.18:0);
   Object.assign(viewer.view,{pitch},panel?null:saved,{yaw:orientation()+angle});
+  if(!saved)viewer.encuadrarPieza();
   time(0);
 }
 $('side').onchange=()=>{
@@ -345,6 +346,7 @@ async function openItem(f,next=modes(f)[0],volver,ubicar=true){
     if(mode==='Coche'&&ubicar)localizarMontaje(f,esPanelNeumatico(f));
     if(frontalAntiguo){
       viewer.reset();
+      viewer.encuadrarPieza();
     }else if(volver?.vista){
       Object.assign(viewer.view,structuredClone(volver.vista));
       abrirPuerta=(viewer.view.progresoPuerta??0)>.5;

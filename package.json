@@ -9,8 +9,8 @@
     "start": "python tools/dev-server.py",
     "check:content": "node tools/check-content.cjs",
     "test:fast": "npm run check:content && node tests/datos.mjs && node tests/referencias.mjs && node tests/busqueda.mjs && node tests/planos.mjs",
-    "test:catalogo": "node tests/catalogo-3d.cjs",
-    "test": "npm run check:content && node tests/datos.mjs && node tests/referencias.mjs && node tests/busqueda.mjs && node tests/planos.mjs && node tests/inicio.cjs && node tests/catalogo.cjs && node tests/planos-web.cjs && node tests/generador.cjs && node tests/trenes.cjs && node tests/navegacion.cjs && node tests/validacion.cjs && node tests/busqueda-web.cjs && npm run test:offline"
+    "test:catalogo": "node tests/encuadre-catalogo.cjs && node tests/catalogo-3d.cjs",
+    "test": "npm run check:content && node tests/datos.mjs && node tests/referencias.mjs && node tests/busqueda.mjs && node tests/planos.mjs && node tests/encuadre-catalogo.cjs && node tests/inicio.cjs && node tests/catalogo.cjs && node tests/planos-web.cjs && node tests/generador.cjs && node tests/trenes.cjs && node tests/navegacion.cjs && node tests/validacion.cjs && node tests/busqueda-web.cjs && npm run test:offline"
   },
   "devDependencies": {
     "playwright": "1.66.0"

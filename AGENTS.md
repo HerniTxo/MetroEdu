@@ -25,6 +25,8 @@ Consulta únicamente el archivo que corresponda al área modificada:
 
 ## Reglas no evidentes
 - **Composiciones de objetos:** si un objeto tiene varias composiciones, su ficha debe permitir elegir cada una directamente.
+- **Controles de las fichas:** añade solo las opciones que el usuario haya pedido para ese objeto. Conserva los controles comunes de navegación y cámara. La edición de color, rótulos, tarjetas y otros mandos específicos debe habilitarse expresamente en las fichas que la necesiten.
+- **Proporción del visor:** en 3D y Prueba, el lienzo debe ocupar toda el área disponible. Calcula la proyección con el ancho y alto reales del visor al redimensionarlo. Usa la misma escala en horizontal y vertical y encuadra la pieza o pegatina completa, con margen. Comprueba en pantallas anchas y estrechas, también al cambiar de composición. Ejecuta `npm run test:catalogo` al añadir una ficha o modificar el visor y conserva la prueba de encuadre.
 - **Propiedad y rigor:** solo el usuario declara reutilizable un objeto. Respeta las fuentes locales y la separación entre el Aula pública y el Estudio. No inventes manuales, referencias técnicas ni relaciones de diagnóstico sin fuentes verificadas.
 - **Animaciones:** mantener activas las animaciones con cualquier ajuste de movimiento reducido del sistema.
 - **Publicación en GitHub (`origin/main` → `HerniTxo/MetroEdu`):** solo cuando el usuario la solicite. Al subir:

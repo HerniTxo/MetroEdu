@@ -28,6 +28,11 @@ export function proyectarFrontal(camara, semiancho, semialto, x, y) {
   camara.updateProjectionMatrix();
 }
 
+// Un mismo número de unidades por píxel en ambos ejes, con margen alrededor de la pieza.
+export function escalaEncuadre(medidas, ancho, alto) {
+  return .54 * Math.max(medidas.x / ancho, medidas.y / alto);
+}
+
 export function iluminarPieza(T, escena) {
   const luz = new T.DirectionalLight(0xfffaf0, 2.1);
   luz.position.set(4, 8, 6);

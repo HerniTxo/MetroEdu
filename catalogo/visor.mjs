@@ -5,7 +5,7 @@ import {controlarApertura,controlarPulsador} from '../planos/modelos-puerta.mjs'
 import {probar,cerrarPrueba} from './prueba.mjs';
 import {prepararOclusion,componenteImpacto} from '../planos/oclusion.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
-import {ajustarResolucion, iluminarPieza, liberarPieza, orientar, proyectarFrontal} from '../motor/grafica.mjs';
+import {ajustarResolucion, escalaEncuadre, iluminarPieza, liberarPieza, orientar, proyectarFrontal} from '../motor/grafica.mjs';
 import {recursoModelo} from '../datos/modelos.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import {crearGenerador} from '../planos/generador.mjs';
@@ -23,12 +23,19 @@ const scene=new T.Scene();
 iluminarPieza(T,scene);
 let tren,oclusion,sesion,quitarAvisoPegatina;
 let capas,pulsador,apertura,root,renderer,cleanup,box,center,radius,axis,pantografo;
+let limitesPieza,medidasPieza;
 const nodes=new Map();
 const tapiceria=new Set();
 export let indice;
 export let view;
 export function reset(){
   view={seleccion:'',foco:null,capasOcultas:[],yaw:root?.children[0]?.rotation.y||0,pitch:0,zoom:1,x:0,y:0,time:0,progresoPuerta:0,pulsacion:0,hidden:[],ghost:[],solo:''};
+  medidasPieza=null;
+}
+export function encuadrarPieza(){
+  if(!limitesPieza)return;
+  orientar(cam,center,radius*5,view.yaw,view.pitch);
+  medidasPieza=limitesPieza.clone().applyMatrix4(cam.matrixWorldInverse).getSize(new T.Vector3());
 }
 export function dispose(){
   quitarAvisoPegatina?.();
@@ -49,6 +56,7 @@ export function dispose(){
   tapiceria.clear();
   indice=referencias(nodes,null);
   pulsador=apertura=root=axis=box=pantografo=null;
+  limitesPieza=medidasPieza=null;
   image.replaceChildren();
 }
 export async function build(item,mode,data,cat){
@@ -108,6 +116,7 @@ export async function build(item,mode,data,cat){
   const encuadre=frontal?new T.Box3().setFromObject(frontal):bounds;
   center=encuadre.getCenter(new T.Vector3());
   radius=encuadre.getBoundingSphere(new T.Sphere()).radius;
+  if(mode==='3D'&&(item.modulo||item.construir))limitesPieza=encuadre;
   box=new T.Box3Helper(bounds.clone(),0x009a89);
   box.material.depthTest=false;
   box.renderOrder=100;
@@ -209,7 +218,7 @@ export function draw(selected,cara,pulsacion=view?.pulsacion){
   const w=image.clientWidth,h=image.clientHeight;
   if(!w||!h)return;
   ajustarResolucion(renderer,w,h);
-  const scale=radius*1.08/Math.min(w,h)/zoom;
+  const scale=(medidasPieza?escalaEncuadre(medidasPieza,w,h):radius*1.08/Math.min(w,h))/zoom;
   cam.near=.001;
   cam.far=radius*12;
   orientar(cam,view.foco?new T.Vector3().fromArray(view.foco):center,radius*5,yaw,pitch);

@@ -245,7 +245,14 @@ const assert = require('node:assert/strict');
     await page.click('#apagar-botonera');
     const tecla=page.locator('#teclas-alternativas [data-id=automatico]');
     const caja=await canvasInstrumento.boundingBox();
-    await page.mouse.click(caja.x+caja.width*.132,caja.y+caja.height*.224);
+    const {teclas}=await import('../models/botonera-ut500.js');
+    const [,xTecla,yTecla,anchoTecla,altoTecla]=teclas.find(([id])=>id==='automatico');
+    // El panel de 1240 × 686 tiene un bisel de 2 unidades por lado.
+    const pixelesPorUnidad=Math.min(caja.width/1244,caja.height/690)/1.08;
+    await page.mouse.click(
+      caja.x+caja.width/2+(xTecla+anchoTecla/2-620)*pixelesPorUnidad,
+      caja.y+caja.height/2+(yTecla+altoTecla/2-343)*pixelesPorUnidad
+    );
     assert.equal(await tecla.getAttribute('aria-pressed'),'true');
     await page.click('#teclas-alternativas summary');
     await tecla.press('Enter');

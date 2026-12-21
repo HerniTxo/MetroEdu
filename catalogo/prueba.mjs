@@ -1,7 +1,7 @@
 import {identificarPivotes,indexarComponentes} from '../motor/componentes.mjs';
 import {controlarCamara} from '../motor/controles.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
-import {ajustarResolucion, orientar, proyectarFrontal, liberarPieza, iluminarPieza} from '../motor/grafica.mjs';
+import {ajustarResolucion, escalaEncuadre, orientar, proyectarFrontal, liberarPieza, iluminarPieza} from '../motor/grafica.mjs';
 import {recursoModelo} from '../datos/modelos.mjs';
 import {prepararPanel} from './panel-neumatico.mjs';
 import {movimiento} from '../planos/movimiento.mjs';
@@ -14,7 +14,7 @@ const el = id => document.getElementById(id);
 const consulta = new URL(import.meta.url).search;
 const vista = el('vista');
 let ficha={}, cerrar, modulo, revision = 0;
-let panelNeumatico, observadorPanel, alturaPantografo=0;
+let panelNeumatico, alturaPantografo=0;
 const maniobraPantografo=movimiento();
 let T, renderer, escena, pieza, x, y, zoom3D = 1, panX = 0, panY = 0;
 const duracionMovimiento = 300;
@@ -393,21 +393,24 @@ function animarPiezas(nueva, turno) {
   return true;
 }
 
+function escalaMundo(w, h) {
+  const {medidas, radio} = camaraGuardada;
+  const escala = medidas
+    ? escalaEncuadre(medidas, w, h)
+    : radio * 1.08 / Math.min(h, w / 1.6);
+  return 2 * escala / zoom3D;
+}
+
 function dibujar() {
-  if (!pieza) return;
-  if (camaraGuardada) {
-    const {centro, radio, ortografica} = camaraGuardada;
-    const w=vista.clientWidth,h=vista.clientHeight;
-    if(ficha.panelEquipo&&(!w||!h))return;
-    const aspecto=ficha.panelEquipo?w/h:1.6;
-    if(ficha.panelEquipo)ajustarResolucion(renderer,w,h);
-    const alto=radio*1.08*Math.max(.55,1.6/aspecto)/zoom3D;
-    const ancho=alto*aspecto;
-    orientar(ortografica, centro, radio*5, -y, x);
-    proyectarFrontal(ortografica, ancho, alto, panX, panY);
-    renderer.render(escena, ortografica);
-    return;
-  }
+  if (!pieza || !camaraGuardada) return;
+  const w=vista.clientWidth,h=vista.clientHeight;
+  if(!w||!h)return;
+  const {centro, radio, ortografica} = camaraGuardada;
+  ajustarResolucion(renderer,w,h);
+  const escala=escalaMundo(w,h)/2;
+  orientar(ortografica, centro, radio*5, -y, x);
+  proyectarFrontal(ortografica, w*escala, h*escala, panX, panY);
+  renderer.render(escena, ortografica);
 }
 
 function sinWebGL(error){
@@ -420,21 +423,21 @@ function preparar() {
   const sesion = abrirSesion(T);
   cerrar=sesion.cerrarSesion;
   renderer = sesion.renderer;
-  renderer.setSize(960, 600, false);
+  const observador = new ResizeObserver(() => sesion.solicitarDibujo(dibujar));
+  observador.observe(vista);
+  sesion.eventos.signal.addEventListener('abort', () => observador.disconnect(), {once:true});
   escena = new T.Scene();
   iluminarPieza(T,escena);
   const canvas = renderer.domElement;
   canvas.tabIndex = 0;
   canvas.setAttribute('aria-label', 'Girar con las flechas');
-  function escalaMundo() {
-    const aspecto=ficha.panelEquipo?canvas.clientWidth/Math.max(1,canvas.clientHeight):1.6;
-    return 2.16*camaraGuardada.radio*Math.max(.55,1.6/aspecto)/zoom3D/Math.max(1,canvas.clientHeight);
-  }
   function aplicarPellizco3D(factor, mx, my, mdx, mdy, giro = 0) {
     if (giro) y += giro;
-    const escalaAnterior = escalaMundo();
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    if(!w||!h)return;
+    const escalaAnterior = escalaMundo(w,h);
     zoom3D = Math.min(4, Math.max(.5, zoom3D * factor));
-    const escalaNueva = escalaMundo();
+    const escalaNueva = escalaMundo(w,h);
     const limite=camaraGuardada.radio*2;
     panX = Math.max(-limite, Math.min(limite, panX + mx * (escalaAnterior - escalaNueva) - mdx * escalaNueva));
     panY = Math.max(-limite, Math.min(limite, panY + my * (escalaAnterior - escalaNueva) - mdy * escalaNueva));
@@ -533,16 +536,18 @@ function vistaEnlazada(predeterminada){
 function encuadrar(guardada){
   const limites=camaraGuardada?.limites??new T.Box3().setFromObject(pieza);
   const esfera=limites.getBoundingSphere(new T.Sphere());
-  const radio=esfera.radius;
-  const size=limites.getSize(new T.Vector3());
-  const frontal=radio*2/Math.max(size.y,size.x/1.6);
-  const vistaInicial={pitch:0,yaw:0,x:0,y:0,zoom:frontal,...guardada};
+  const {center:centro,radius:radio}=esfera;
+  const vistaInicial={pitch:0,yaw:0,x:0,y:0,zoom:1,...guardada};
+  const manual=Boolean(guardada&&guardada===encuadres[ficha.id]);
   x=vistaInicial.pitch;
   y=-vistaInicial.yaw;
-  zoom3D=vistaInicial.zoom;
-  panX=-vistaInicial.x*radio*2.16*1.6/zoom3D;
-  panY=vistaInicial.y*radio*2.16/zoom3D;
-  camaraGuardada={limites,centro:esfera.center,radio,ortografica:new T.OrthographicCamera(-1,1,1,-1,.001,radio*12),
+  zoom3D=manual?vistaInicial.zoom:1;
+  panX=manual?-vistaInicial.x*radio*2.16*1.6/zoom3D:0;
+  panY=manual?vistaInicial.y*radio*2.16/zoom3D:0;
+  const ortografica=new T.OrthographicCamera(-1,1,1,-1,.001,radio*12);
+  orientar(ortografica,centro,radio*5,-y,x);
+  const medidas=manual?null:limites.clone().applyMatrix4(ortografica.matrixWorldInverse).getSize(new T.Vector3());
+  camaraGuardada={limites,centro,radio,ortografica,medidas,
     zoomInicial:zoom3D,panXInicial:panX,panYInicial:panY};
 }
 
@@ -732,9 +737,6 @@ export function cerrarPrueba(){
   quitarAvisoPegatina = null;
   maniobraPantografo.cancelar();
   alturaPantografo=0;
-  observadorPanel?.disconnect();
-  observadorPanel=null;
-  vista.classList.remove('panel-equipo');
   cancelarPulsacion();
   pararAudio();
   panelNeumatico?.cerrar();
@@ -768,11 +770,6 @@ export async function probar(base){
     el('desbloqueo-coche').value=String(ficha.numeroCoche??2);
     el('desbloqueo-puerta').value=String(ficha.numeroPuerta??6);
     actualizarDesbloqueo();
-  }
-  if(base.panelEquipo){
-    vista.classList.add('panel-equipo');
-    observadorPanel=new ResizeObserver(dibujar);
-    observadorPanel.observe(vista);
   }
   const nuevo=await import(recursoModelo(base.modulo,consulta));
   if(turno!==revision)return;
@@ -896,12 +893,11 @@ export async function probar(base){
     el('texto-placa').value = base.texto;
   }
   el('termico').hidden = !base.polos;
-  el('rotulo').hidden = zumbador || instrumento || redondo || Boolean(base.mando) || Boolean(base.selector) || Boolean(base.seta) || Boolean(base.polos);
+  el('rotulo').hidden = !(['piloto.js','pulsador.js'].includes(base.modulo) && base.color && Array.isArray(base.texto));
   if (base.polos) {
     for (const id of ['polos','superior','inferior']) el(id).value = base[id];
   }
 
-  if (base.inversor || base.llave || base.colorManeta || base.panelNeumatico || base.display || base.pantografoCaptacion || base.tiradorEmergencia || base.desbloqueoPuertas || base.pulsadorMomentaneo || 'giroFrontal' in base || 'subido' in base || base.imagen || base.id === 'manilla-puerta' || base.modulo === 'indicadores-redondos.js') el('rotulo').hidden = true;
   el('ondas').hidden = !zumbador;
   el('tapa').querySelector('[value=sin]').hidden = zumbador;
   el('tecla').hidden = !base.tapa;
@@ -1088,9 +1084,7 @@ el('desbloqueo-puerta').onchange=({target})=>{
 };
 
 function campos() {
-  if (el('rotulo').hidden || !ficha.texto) return mostrar();
-  if ('giroFrontal' in ficha || ficha.pantografoCaptacion || ficha.tiradorEmergencia || ficha.desbloqueoPuertas || ficha.display || ficha.pulsadorMomentaneo || ficha.colorManeta || ficha.panelNeumatico) return mostrar();
-  if (ficha.inversor || ficha.llave || ficha.mando || ficha.selector || ficha.teclasActivas || ficha.presiones || ficha.seta || ficha.placa || ficha.medida || typeof ficha.actual === 'number' || ficha.polos || 'subido' in ficha || typeof ficha.ondas === 'boolean') return mostrar();
+  if (el('rotulo').hidden) return mostrar();
   el('color').value = ficha.color;
   el('a').value = ficha.texto[0] || '';
   el('b').value = ficha.texto[1] || '';
