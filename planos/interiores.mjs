@@ -21,6 +21,10 @@ const nombres={
   cab_bt:'Armario BT',cab_aux:'Armario auxiliar',cab_aa:'Armario de climatización de viajeros',
   cab_esc:'Armario de dotación'
 };
+const frontalPasarela={
+  pegatinaArmario:'pegatina-armario-pasarela',
+  tapaExtintor:'tapa-extintor-abc'
+};
 
 export function equiparInterior(coche,instalar,montajes,vincularUso=()=>{}){
   const modelo=datos.cars[coche.modelo];
@@ -64,12 +68,12 @@ export function equiparInterior(coche,instalar,montajes,vincularUso=()=>{}){
       if(coche.numero==='N2'||coche.numero==='N4')armario.pegatinaArmario='pegatina-armario-escalera-simple';
       const pasarela=coche.serie===500&&coche.numero==='R5';
       if(pasarela){
-        armario.pegatinaArmario='pegatina-armario-pasarela';
+        Object.assign(armario,frontalPasarela);
         vincularUso(armario.pegatinaArmario,armario.id);
       }
       if(coche.serie===500||coche.serie===550){
         if(coche.letra==='M')armario.tapaExtintor='tapa-extintor-fuegos-electricos';
-        if(coche.letra==='N'||pasarela)armario.tapaExtintor='tapa-extintor-abc';
+        if(coche.letra==='N')armario.tapaExtintor='tapa-extintor-abc';
         if(armario.tapaExtintor)vincularUso(armario.tapaExtintor,armario.id);
       }
     }
@@ -206,7 +210,9 @@ export function equiparInterior(coche,instalar,montajes,vincularUso=()=>{}){
 }
 
 export function dotacion(numero,cantidad){
-  if(numero.startsWith('M')) return 'Escalera amarilla con barandilla';
-  if(numero==='R5' || (numero==='N2' && cantidad===4)) return 'Plataforma de traspaso entre unidades';
-  return 'Escalera negra sin barandilla';
+  if(numero.startsWith('M')) return {nombre:'Escalera amarilla con barandilla'};
+  if(numero==='N2'&&cantidad===4){
+    return {nombre:'Plataforma de traspaso entre unidades',frontal:frontalPasarela};
+  }
+  return {nombre:numero==='R5'?'Plataforma de traspaso entre unidades':'Escalera negra sin barandilla'};
 }

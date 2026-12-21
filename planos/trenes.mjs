@@ -487,7 +487,8 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
       if(m.hoja || (!aislado && m.objeto!==objetoAsientoDoble && !m.pegatinaArmario)) continue;
       const parte=m.zona==='paredes'?m.lado:['pupitre','butaca'].includes(m.codigo)?'cabina':'base';
       const soporte=capas?.[parte]??coche;
-      const grupo=motor.pieza(id,{diferirRotulo:montar=>rotulos.push(montar)});
+      const frontalDotacion=id===p.dotacion.armario?p.dotacion.frontal:undefined;
+      const grupo=motor.pieza(id,{frontalDotacion,diferirRotulo:montar=>rotulos.push(montar)});
       soporte.add(grupo);
       if(m.armarioModular) puertasArmario.set(id,grupo.getObjectByName('puerta-armario'));
       if(m.codigo==='paso'){

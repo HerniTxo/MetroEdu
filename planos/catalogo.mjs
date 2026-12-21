@@ -180,7 +180,7 @@ export function crearCatalogo(datos, biblioteca) {
         const inicio = unidad.longitud + (unidad.coches.length ? g.inter_car_gap : 0);
         unidad.longitud = inicio + modelo.length;
         unidad.coches.push({id, semiunidad:semi.numero, sentido, origenX:sentido === 1 ? inicio : unidad.longitud,
-          dotacion:{armario:id+'-arm-esc',nombre:dotacion(numero,cantidad),fuente:guiaInterior+' §5'}});
+          dotacion:{armario:id+'-arm-esc',...dotacion(numero,cantidad),fuente:guiaInterior+' §5'}});
       }
       unidad.plazas=unidad.coches.reduce((suma,p)=>suma+coches.get(p.id).interior.plazas,0);
     }

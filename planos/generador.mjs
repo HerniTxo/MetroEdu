@@ -124,9 +124,10 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     }
     return {caja,cilindro,barra,rejilla,pegatina,pegatinaCatalogo,raiz,material,forma,simple,T,g};
   }
-  function pieza(id,{diferirRotulo=montar=>montar()}={}) {
-    const m=catalogo.montajes.get(id);
-    if (!m) throw Error('Montaje desconocido: '+id);
+  function pieza(id,{diferirRotulo=montar=>montar(),frontalDotacion}={}) {
+    const montaje=catalogo.montajes.get(id);
+    if (!montaje) throw Error('Montaje desconocido: '+id);
+    const m=frontalDotacion?{...montaje,...frontalDotacion}:montaje;
     if(m.objeto==='tren-cuadro-termicos-bt')return panelBT(id);
     const a=anclaje(m,g);
     if (!a) return null;

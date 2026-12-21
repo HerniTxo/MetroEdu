@@ -134,7 +134,12 @@ for(const c of coches.values()){
 for(const u of unidades.values()){
   const cuatro=u.coches.length===4;
   assert.equal(u.plazas,cuatro?112:144);
-  assert.match(u.coches[1].dotacion.nombre,cuatro?/Plataforma/:/negra/);
+  const n2=u.coches[1].dotacion;
+  assert.match(n2.nombre,cuatro?/Plataforma/:/negra/);
+  assert.deepEqual(n2.frontal,cuatro?{
+    pegatinaArmario:'pegatina-armario-pasarela',tapaExtintor:'tapa-extintor-abc'
+  }:undefined,u.id);
+  assert.equal(montajes.get(n2.armario).pegatinaArmario,'pegatina-armario-escalera-simple');
   if(!cuatro) assert.match(u.coches[2].dotacion.nombre,/Plataforma/);
   for(const p of u.coches) assert.equal(montajes.get(p.dotacion.armario).coche,p.id);
 }
