@@ -4,6 +4,8 @@ import {abrirSesion} from '../motor/sesion.mjs';
 import {iluminarPieza,liberarPieza,ajustarResolucion} from '../motor/grafica.mjs';
 import {destino} from './navegacion.mjs';
 import {navegarPanel} from './panel-navegable.mjs';
+import {estadoAccesoriosBT,montarAccesoriosBT} from './accesorios-bt.mjs';
+import {movimiento} from './movimiento.mjs';
 
 const $ = id => document.getElementById(id);
 
@@ -14,19 +16,24 @@ function crear(tag, texto, clase){
   return nodo;
 }
 
-function montarFrente(panel,distribucion){
+function montarFrente(panel,distribucion,estado){
   const sesion=abrirSesion(T);
   const {canvas,renderer}=sesion;
   const escena=new T.Scene();
+  const animacion=movimiento();
+  let cerrada=false;
+  let transicionAccesorios;
   function liberar(){
+    cerrada=true;
+    animacion.cancelar();
     liberarPieza(escena);
     sesion.cerrarSesion();
   }
   try{
     iluminarPieza(T,escena);
     const {ancho,alto}=distribucion;
-    const camara=new T.OrthographicCamera(0,ancho,alto,0,1,300);
-    camara.position.z=150;
+    const camara=new T.OrthographicCamera(0,ancho,alto,0,1,600);
+    camara.position.z=300;
     const {grupo,actualizar}=montarPanelBT(T,distribucion,{detalle:true});
     escena.add(grupo);
     canvas.tabIndex=-1;
@@ -38,7 +45,28 @@ function montarFrente(panel,distribucion){
       renderer.render(escena,camara);
     }
     dibujar();
-    return {liberar,dibujar};
+    if(distribucion.accesorios){
+      montarAccesoriosBT(T,distribucion).then(({grupo:inferior,errores,transicion})=>{
+        if(cerrada)liberarPieza(inferior);
+        else{
+          escena.add(inferior);
+          transicionAccesorios=transicion;
+          transicionAccesorios(estado)(1);
+          panel.classList.toggle('accesorios-bt-3d',errores.length===0);
+          dibujar();
+          for(const error of errores)console.error(error);
+        }
+      }).catch(error=>console.error(error));
+    }
+    function actualizarAccesorios(){
+      if(!transicionAccesorios)return;
+      const aplicar=transicionAccesorios(estado);
+      animacion.iniciar(t=>{
+        aplicar(t);
+        dibujar();
+      });
+    }
+    return {liberar,dibujar,actualizarAccesorios};
   }catch(error){
     liberar();
     throw error;
@@ -53,8 +81,10 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
   const rotulo=$('seleccion-bt'), enlace=$('enlace-bt');
   const ficha=$('ficha-termico-bt');
   const mando=$('mando-termico-bt');
+  const controlTension=$('control-tension-bt'), tension=$('tension-bt'), lectura=$('lectura-tension-bt');
+  const estado=distribucion.accesorios?estadoAccesoriosBT(cuadro):null;
   const entradas=new Map();
-  let parpadeo, escena, elegido;
+  let parpadeo, escena, elegido, equipo;
   const panel=crear('div',null,'panel-bt');
   panel.style.width=distribucion.ancho+'px';
   panel.style.height=distribucion.alto+'px';
@@ -62,14 +92,41 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
   const navegador=navegarPanel(dibujo,panel,{ajustar:$('ajustar-bt')});
   $('nombre-armario-bt').textContent=cuadro.nombre ?? 'Cuadro de térmicos · UT '+armario.serie+' · '+catalogo.coches.get(armario.coche).numero;
   function actualizarMando(){
-    mando.hidden=!elegido;
-    mando.textContent=elegido&&estaSubido(elegido)?'Bajar palanca':'Subir palanca';
+    const control=equipo?.control;
+    controlTension.hidden=control!=='tension';
+    mando.hidden=!elegido&&(!control||control==='tension');
+    if(elegido)mando.textContent=estaSubido(elegido)?'Bajar palanca':'Subir palanca';
+    if(!equipo)return;
+    rotulo.textContent=equipo.id+' · '+equipo.nombre;
+    if(control==='modo'){
+      rotulo.textContent+=estado.modo?' · Especial (1)':' · Normal (0)';
+      mando.textContent=estado.modo?'Cambiar a Normal':'Cambiar a Especial';
+    }else if(control==='tapaAbierta'){
+      rotulo.textContent+=estado.tapaAbierta?' · Tapa abierta':' · Tapa cerrada';
+      mando.textContent=estado.tapaAbierta?'Cerrar tapa':'Abrir tapa';
+    }else{
+      tension.value=estado.tension;
+      lectura.value=estado.tension.toLocaleString('es-ES')+' V';
+    }
   }
   mando.onclick=()=>{
-    if(!elegido)return;
-    conmutarTermico(elegido);
+    if(elegido){
+      conmutarTermico(elegido);
+      escena?.dibujar();
+    }else if(equipo?.control==='modo'){
+      estado.modo=1-estado.modo;
+      escena?.actualizarAccesorios();
+    }else if(equipo?.control==='tapaAbierta'){
+      estado.tapaAbierta=!estado.tapaAbierta;
+      escena?.actualizarAccesorios();
+    }
     actualizarMando();
-    escena?.dibujar();
+  };
+  tension.oninput=()=>{
+    if(equipo?.control!=='tension')return;
+    estado.tension=tension.valueAsNumber;
+    actualizarMando();
+    escena?.actualizarAccesorios();
   };
   function seleccionar(id, desplazar=false){
     for(const [clave,{pieza}] of entradas){
@@ -79,10 +136,11 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
     }
     const termico=catalogo.montajes.get(id);
     elegido=termico;
-    actualizarMando();
+    equipo=entradas.get(id)?.accesorio;
     rotulo.textContent=termico ? [termico.codigo,termico.detalle].filter(Boolean).join(' · ')+
       (termico.orden?' · Posición '+termico.orden:'')+
       (termico.cartel?' · Cartel «'+termico.cartel+'»':'') : '';
+    actualizarMando();
     ficha.replaceChildren();
     if(termico?.nombresAlternativos.length)
       ficha.append(crear('strong',termico.nombresAlternativos.join(' · ')));
@@ -153,19 +211,43 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
     }
     panel.append(fila);
   });
+  if(distribucion.accesorios){
+    const base=crear('div',null,'accesorios-bt');
+    base.style.height=distribucion.accesorios.alto+'px';
+    base.setAttribute('role','group');
+    base.setAttribute('aria-label','Equipos debajo de los térmicos');
+    for(const accesorio of distribucion.accesorios.piezas){
+      const {id,nombre,lineas,x,y,placaY,ancho,alto,placaAlto}=accesorio;
+      const placa=crear('span',lineas.join('\n'),'placa-accesorio-bt');
+      placa.setAttribute('aria-hidden','true');
+      Object.assign(placa.style,{left:x-ancho/2+'px',bottom:placaY-placaAlto/2+'px',
+        width:ancho+'px',height:placaAlto+'px'});
+      const pieza=crear('button',null,'equipo-bt');
+      const inferior=y-alto/2;
+      pieza.type='button';
+      pieza.setAttribute('aria-label',id+' · '+nombre);
+      Object.assign(pieza.style,{left:x-ancho/2+'px',bottom:inferior+'px',
+        width:ancho+'px',height:placaY+placaAlto/2-inferior+'px'});
+      pieza.onclick=e=>{if(navegador.permiteClic(e))seleccionar(id);};
+      base.append(placa,pieza);
+      entradas.set(id,{pieza,accesorio});
+    }
+    panel.append(base);
+  }
 
   dialogo.onclose=()=>{
     dialogo.onclose=null;
     navegador.cancelar();
     parpadeo?.cancel();
     mando.onclick=null;
+    tension.oninput=null;
     escena?.liberar();
     panel.remove();
     volver();
   };
 
   if(!dialogo.open) dialogo.showModal();
-  try{escena=montarFrente(panel,distribucion);}
+  try{escena=montarFrente(panel,distribucion,estado);}
   catch(error){
     console.error(error);
     $('nombre-armario-bt').textContent+=' · Vista 3D no disponible';

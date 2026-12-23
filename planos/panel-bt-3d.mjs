@@ -1,4 +1,5 @@
 import {modelo} from '../models/termico.js';
+import {distribuirAccesoriosBT,instanciarAccesoriosBT} from './accesorios-bt.mjs';
 
 const estados=new WeakMap();
 export const pasoPolo=28;
@@ -18,11 +19,13 @@ export function distribuirPanel(cuadro,catalogo){
   });
   const ancho=Math.max(...filas.filter(fila=>fila.length)
     .map(fila=>fila.at(-1).izquierda+fila.at(-1).ancho+8));
-  const alto=filas.length*altoFila;
+  const altoTermicos=filas.length*altoFila;
+  const accesorios=cuadro.accesoriosBT?distribuirAccesoriosBT(ancho):null;
+  const alto=altoTermicos+(accesorios?.alto??0);
   for(const [i,fila] of filas.entries()){
     for(const hueco of fila)hueco.y=alto-i*altoFila-99;
   }
-  return {filas,ancho,alto};
+  return {filas,ancho,alto,altoTermicos,accesorios};
 }
 
 export function estaSubido(termico){
@@ -65,16 +68,21 @@ export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alt
     return {grupo,actualizar};
   }
   const termicos=filas.flat();
-  const escala=Math.min(ancho/anchoPlano,alto/altoPlano);
+  const {altoTermicos}=distribucion;
+  const escala=Math.min(ancho/anchoPlano,alto/altoTermicos);
+  const extra=(altoPlano-altoTermicos)*escala;
+  const centroY=altoPlano-altoTermicos/2;
   const s=pasoPolo*escala/1000;
   const ctx=primitivas?primitivas(grupo):null;
   const cubo=ctx?ctx.forma('cubo',()=>new T.BoxGeometry()):new T.BoxGeometry();
   const matBloques=ctx?ctx.material(0xffffff):new T.MeshStandardMaterial({color:0xffffff,roughness:.48});
   const piezasBloque=[];
   const agregar=(color,px,py,pz,sx,sy,sz)=>piezasBloque.push([color,px,py,pz,sx,sy,sz]);
-  agregar(frentePanel,0,0,-9/1000,ancho/1000,alto/1000,18/1000);
+  const proyectarX=x=>(x-anchoPlano/2)*escala/1000;
+  const proyectarY=y=>(y-centroY)*escala/1000;
+  agregar(frentePanel,0,-extra/2000,-9/1000,ancho/1000,(alto+extra)/1000,18/1000);
   for(const {termico,x,y,ancho:hueco} of termicos){
-    const cx=(x-anchoPlano/2)*escala/1000, cy=(y-altoPlano/2)*escala/1000;
+    const cx=proyectarX(x), cy=proyectarY(y);
     const n=termico.polos;
     agregar(0xe6dfce,cx,cy,1/1000,n*s,2.55*s,2/1000);
     agregar(0xc8261a,cx,cy+1.095*s,2.5/1000,(n-.018)*s,.205*s,1/1000);
@@ -86,6 +94,7 @@ export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alt
     if(termico.placaRoja)
       agregar(0xa70726,cx,cy+74*escala/1000,1.5/1000,(hueco-9)*escala/1000,19*escala/1000,1/1000);
   }
+  instanciarAccesoriosBT(distribucion,agregar,proyectarX,proyectarY,escala/1000);
   const matriz=new T.Matrix4(), pos=new T.Vector3(), quat=new T.Quaternion();
   const dim=new T.Vector3(), color=new T.Color();
   const bloques=new T.InstancedMesh(cubo,matBloques,piezasBloque.length);

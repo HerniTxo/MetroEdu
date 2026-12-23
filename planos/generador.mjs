@@ -11,6 +11,7 @@ import { liberarPieza } from '../motor/grafica.mjs';
 import {esPanelNeumatico,montarPanelNeumatico} from './panel-neumatico.mjs';
 import {crearMaterialPegatina} from '../models/pegatina.js';
 import {modelo as crearTapaExtintor} from '../models/tapa-extintor.js';
+import {crearPupitre,idPupitre,posicionPupitre} from '../models/pupitre-ut500.js';
 
 const constructoresCubierta = new Map([[objetoTechoNR, crearTechoNR], [objetoTechoM, crearTechoM]]);
 
@@ -33,7 +34,7 @@ export function anclaje(m, g) {
 
 // Una sesión comparte los recursos de todas sus piezas. Las fábricas solo reciben
 // el grupo visual, separado del anclaje que mantiene la posición y la identidad.
-export function crearGenerador(T, datos, catalogo, {simple=false, variantes=variantes3D}={}) {
+export function crearGenerador(T, datos, catalogo, {simple=false, variantes=variantes3D,alCargar=()=>{}}={}) {
   const g=datos.shared_geometry;
   const {material,liberarMateriales}=crearMateriales(T);
   const formas=new Map();
@@ -45,6 +46,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
   const piezasPropias=new Set();
   let asientoDoble;
   let tapizadoReservado;
+  let liberado=false;
   function panelBT(id){
     const cuadro=catalogo.montajes.get(id);
     const {ancho,chaflan}=catalogo.montajes.get(cuadro.padre).armarioModular;
@@ -176,6 +178,19 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
         }
       }
       visual.add(asiento);
+    }else if(m.objeto===idPupitre){
+      const {raiz,montarElementos}=crearPupitre(T);
+      const {x,izquierda,derecha}=posicionPupitre;
+      raiz.position.set(-(izquierda+derecha)/2000,-a.alto/2000,(x-a.origen[0])/1000);
+      raiz.scale.setScalar(.001);
+      ancla.userData.panelSimplificado=true;
+      visual.add(raiz);
+      piezasPropias.add(raiz);
+      if(!simple&&catalogo.objetos.get(idPupitre)?.modulo){
+        montarElementos(catalogo.objetos,()=>!liberado)
+          .then(()=>{if(!liberado)alCargar()})
+          .catch(error=>console.error('Pupitre de cabina',error));
+      }
     }else if(esPanelNeumatico(m)){
       ancla.userData.panelSimplificado=true;
       const {raiz}=montarPanelNeumatico(T,a);
@@ -222,6 +237,7 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
     return malla;
   }
   function liberar() {
+    liberado=true;
     liberarPieza(tapizadoReservado);
     tapizadoReservado=null;
     if(asientoDoble){

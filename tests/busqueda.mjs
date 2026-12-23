@@ -6,7 +6,7 @@ import {documentos} from '../datos/documentos.mjs';
 const indice=await crearIndice();
 const consulta=(q,filtros={})=>buscar(indice,{q,...filtros});
 assert.equal(new Set(indice.map(i=>i.id)).size,indice.length);
-assert.equal(indice.filter(i=>i.montaje).length,1278);
+assert.equal(indice.filter(i=>i.montaje).length,1276);
 assert.equal(consulta('TECHO-N-R')[0].instalaciones.length,8);
 assert.equal(consulta('TECHO-M')[0].instalaciones.length,6);
 assert.ok(indice.filter(i=>i.montaje).every(i=>!/pararrayos|01f01|pna-z|zapatas de limpieza/i.test(i.texto)));
@@ -31,6 +31,12 @@ for(const coche of ['N2','N4'])for(const [q,n] of [['74Q01',17],['74Q02',18]]){
   assert.equal(filas.length,1);
   assert.ok(filas[0].info.includes('Posición '+n));
 }
+for(const coche of ['M1','M3'])for(const [q,patron] of [['90Q03',/pantografo/i],['90Q04',/BOCINA/i],['90Q05',/LED/i],['90Q06',/PILOTOS/i],['90Q07',/ESPEJO/i]]){
+  const grupo=consulta(q,{serie:'600',coche})[0];
+  assert.equal(grupo.instalaciones.length,1);
+  assert.match(grupo.texto,patron);
+}
+assert.ok(indice.every(i=>!i.id.includes('sin-rotulo-3-17')));
 const puertas=consulta('puerta de viajeros',{serie:'600',coche:'M1'})[0];
 assert.equal(puertas.instalaciones.length,6);
 assert.ok(puertas.instalaciones.every(m=>m.id.startsWith('ut600-m1-')));

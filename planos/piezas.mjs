@@ -1,3 +1,4 @@
+import {montarTiradores} from './tiradores-bogie.mjs';
 import {construirPulsadorPuerta} from '../models/pulsador-puerta.mjs';
 import { puerta } from './puerta.mjs';
 import { construirSalon } from './salon.mjs';
@@ -26,7 +27,8 @@ function montarEje(cilindro,g,simple,x) {
   if (!simple) for (const s of lados) cilindro(metal,x,r,s*36,187,10,'z');
 }
 
-function bogie({caja,cilindro,g,a,m,simple}) {
+function bogie(ctx) {
+  const {caja,cilindro,g,a,m,simple}=ctx;
   for (const s of lados) {
     caja(oscuro,0,475,s*775,a.largo,245,230);
     cilindro(negro,0,720,s*g.secondary_suspension_bellows_spacing/2,225,230);
@@ -44,6 +46,7 @@ function bogie({caja,cilindro,g,a,m,simple}) {
     }
   }
   for (const s of lados) montarEje(cilindro,g,simple,s*g.bogie_wheelbase/2);
+  montarTiradores(ctx);
 }
 
 const cofresVentilados = new Set([

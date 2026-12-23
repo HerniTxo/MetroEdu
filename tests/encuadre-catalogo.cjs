@@ -58,10 +58,11 @@ const { chromium } = require('playwright');
       assert.ok(datos.margen >= 2 && datos.ocupacion > .73, ficha + ' debe verse entero y bien aprovechado: ' + JSON.stringify(datos));
     }
 
-    const ids = ['telefono-cabina', 'linterna-cabina', 'pegatina-freno-estacionamiento-liberado', 'pegatina-seguridad-puerta'];
+    const ids = ['telefono-cabina', 'linterna-cabina', 'pegatina-freno-estacionamiento-liberado', 'pegatina-seguridad-puerta', 'modo-socorro', 'modo-degradado', 'enchufe-con-tapa', 'botonera-puertas-pasajeros', 'selector-persiana', 'panel-iris-550', 'manipulador-ut500'];
+    const solo3D = ['pupitre-ut500', 'ikusi-ut500', 'tetra-ut500', 'iris-ut500'];
     for (const modo of ['Prueba', '3D']) {
       const contenedor = modo === 'Prueba' ? '#vista' : '#image';
-      for (const id of ids) {
+      for (const id of modo === '3D' ? [...ids, ...solo3D] : ids) {
         await pagina.setViewportSize({width: 1280, height: 900});
         await pagina.goto('http://127.0.0.1:' + puerto + '/catalogo/?modo=' + modo + '&ficha=' + id + '#' + id + '/' + modo);
         await pagina.waitForURL(new RegExp('#' + id + '/' + modo + '(/con-base)?$'));
@@ -76,6 +77,62 @@ const { chromium } = require('playwright');
             await pagina.setViewportSize({width, height});
             await pagina.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
             await comprobar(contenedor, [modo, id, composicion, width, height].join(' '));
+            if (modo === 'Prueba' && id === 'selector-persiana') {
+              const neutro = pagina.getByRole('button', {name:'0', exact:true});
+              for (const nombre of ['Subir', 'Bajar']) {
+                const boton = pagina.getByRole('button', {name:nombre, exact:true});
+                await boton.focus();
+                await pagina.keyboard.down('Space');
+                assert.equal(await boton.getAttribute('aria-pressed'),'true');
+                assert.equal(await neutro.getAttribute('aria-pressed'),'false');
+                await pagina.waitForTimeout(330); // Medir con el selector girado hasta su tope.
+                await comprobar(contenedor, id + ' en ' + nombre);
+                await pagina.keyboard.up('Space');
+                assert.equal(await neutro.getAttribute('aria-pressed'),'true');
+                assert.equal(await boton.getAttribute('aria-pressed'),'false');
+              }
+            }
+            if (modo === 'Prueba' && id === 'botonera-puertas-pasajeros') {
+              const detalle = pagina.locator('#teclas-alternativas');
+              await detalle.locator('summary').click();
+              const teclas = await detalle.getByRole('button').all();
+              assert.equal(teclas.length, 4);
+              for (const tecla of teclas) {
+                await tecla.focus();
+                await pagina.keyboard.down('Space');
+                assert.equal(await tecla.getAttribute('aria-pressed'), 'true');
+                await pagina.keyboard.up('Space');
+                assert.equal(await tecla.getAttribute('aria-pressed'), 'false');
+              }
+              await detalle.locator('summary').click();
+            }
+            if (modo === 'Prueba' && id === 'enchufe-con-tapa') {
+              const tapa = pagina.locator('#tapa-abatible');
+              await pagina.locator('#vista canvas').click();
+              assert.equal(await tapa.getAttribute('aria-expanded'), 'true');
+              await pagina.waitForTimeout(330); // Medir con la tapa al final de su recorrido.
+              await comprobar(contenedor, id + ' con tapa levantada');
+              await tapa.click();
+              assert.equal(await tapa.getAttribute('aria-expanded'), 'false');
+              await pagina.waitForTimeout(330);
+            }
+            if (modo === 'Prueba' && ['modo-socorro', 'modo-degradado'].includes(id)) {
+              const tapa = pagina.locator('#tapa-abatible');
+              const posiciones = pagina.locator('#posiciones-giro button');
+              assert.equal(await posiciones.last().isDisabled(), true);
+              await tapa.click();
+              for (const posicion of (await posiciones.all()).slice(1)) {
+                await posicion.click();
+                assert.equal(await posicion.getAttribute('aria-pressed'), 'true');
+                assert.equal(await tapa.isDisabled(), true);
+                assert.equal(await tapa.getAttribute('aria-expanded'), 'true');
+              }
+              await comprobar(contenedor, id + ' con tapa levantada');
+              await posiciones.first().click();
+              await tapa.click();
+              assert.equal(await tapa.getAttribute('aria-expanded'), 'false');
+              assert.equal(await posiciones.last().isDisabled(), true);
+            }
           }
         }
       }

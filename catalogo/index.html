@@ -147,6 +147,7 @@
 <label>Coche<select id="desbloqueo-coche"><option value="1">C1</option><option value="2">C2</option><option value="3">C3</option><option value="4">C4</option><option value="5">C5</option></select></label>
 <label>Puerta<select id="desbloqueo-puerta"><option value="1">P1</option><option value="2">P2</option><option value="3">P3</option><option value="4">P4</option><option value="5">P5</option><option value="6">P6</option></select></label>
 </nav>
+<button id="tapa-abatible" type="button" aria-expanded="false" hidden>Abrir tapa</button>
 <nav id="posiciones-giro" class="opciones" aria-label="Posición del selector" hidden></nav>
 <fieldset id="rotulos-selector" hidden><legend>Rótulos</legend></fieldset>
 <button id="girar-frontal" type="button" aria-pressed="false" hidden>Girar bombín</button>
@@ -187,6 +188,10 @@
 <nav id="testActions" hidden><button id="togglePassengerDoor" hidden>Abrir puerta</button><button id="toggleCabinet" hidden>Abrir</button><button id="pressDoor">Pulsar</button></nav>
 <nav id="selection" hidden><b id="selectedName"></b><button id="openPart">Abrir ficha</button><button id="focusPart">Encuadrar pieza</button><button id="clearPart" aria-label="Deseleccionar">✕</button></nav>
 <nav id="actions"><button id="locate" hidden>Localizar de nuevo</button><button id="fit">Encuadrar</button></nav>
+<nav id="elementosPupitre" aria-label="Elementos del pupitre" hidden>
+<select id="elementoPupitre" aria-label="Elemento del pupitre"></select><button id="abrirElementoPupitre" disabled>Abrir ficha</button>
+<button id="tapaManualPupitre" aria-expanded="false" hidden>Abrir tapa</button><button id="pulsarElementoPupitre" hidden>Pulsar</button>
+</nav>
 <nav id="parts"><select id="part" aria-label="Componente"></select><button id="solo">Aislar</button><button id="ghost">Transparentar</button><button id="hide">Ocultar</button><button id="reset">Mostrar todo</button></nav>
 <nav id="motion"><button id="play">▶</button><button id="foldPantograph" hidden>Plegar</button><label id="track" for="time"></label><input id="time" type="range" min="0" max="100" value="0"><output id="percent"></output><select id="speed" aria-label="Velocidad"><option>0.25</option><option>0.5</option><option selected>1</option><option>2</option></select></nav>
 <p id="status" role="status"></p>

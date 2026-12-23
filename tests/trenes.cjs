@@ -372,6 +372,7 @@ async function registrarMarcha(){
       }
       const {identidadImpacto,impactoVisible,prepararOclusion}=await import('./planos/oclusion.mjs');
       const {orientar}=await import('./motor/grafica.mjs');
+      const {parabrisas,proa}=await import('./planos/frontal-m.mjs');
       function probarPuerta(tren,id){
         const centro=tren.limites.get(id).getCenter(new T.Vector3());
         const lado=Math.sign(centro.z);
@@ -529,11 +530,18 @@ async function registrarMarcha(){
           const enLocalPt=v=>invCoche?v.clone().applyMatrix4(invCoche):v;
           if(c.letra==='M'){
             const pupitre=enLocal(individual.limites.get(c.id+'-pupitre'));
-            cerca(pupitre.min.z,-1.3);
-            cerca(pupitre.max.z,1.3);
-            cerca(pupitre.min.x,.46);
-            cerca(pupitre.max.x,1.09);
-            cerca(pupitre.max.y,1.98);
+            if(c.serie===500){
+              cerca(pupitre.min.x,(proa(parabrisas.abajo)+20)/1000);
+              cerca(pupitre.min.z,-1.26);
+              cerca(pupitre.max.z,1.26);
+              if(pupitre.max.x>1.10||pupitre.max.y>1.95)throw Error('Pupitre fuera de la cabina '+c.id);
+            }else{
+              cerca(pupitre.min.z,-1.3);
+              cerca(pupitre.max.z,1.3);
+              cerca(pupitre.min.x,.46);
+              cerca(pupitre.max.x,1.09);
+              cerca(pupitre.max.y,1.98);
+            }
             const paso=enLocal(individual.limites.get(c.id+'-paso'));
             cerca(paso.min.z,-.35);
             cerca(paso.max.z,.35);

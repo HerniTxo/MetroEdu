@@ -15,6 +15,7 @@ import {objetoTechoM} from '../models/techo-m.mjs';
 import {movimientoPantografo} from '../models/pantografo-captacion.mjs';
 import {panelDelBloque,vistaPanelNeumatico} from '../planos/panel-neumatico.mjs';
 import {alCargarPegatina} from '../models/pegatina.js';
+import {idPupitre} from '../models/pupitre-ut500.js';
 
 const locator=document.getElementById('locator');
 const image=document.querySelector('#image');
@@ -85,7 +86,7 @@ export async function build(item,mode,data,cat){
     cleanup=()=>liberarPieza(root);
   }else if(mode==='Coche'){
     const unit=[...cat.unidades.values()].find(u=>u.coches.some(c=>c.id===item.coche));
-    const train=montarTren(T,data,cat,unit,item.coche);
+    const train=montarTren(T,data,cat,unit,item.coche,{alCargar:()=>{if(renderer&&tren===train)draw();}});
     tren=train;
     oclusion=prepararOclusion(T,train,cat);
     capas=train.capas;
@@ -128,7 +129,7 @@ export async function build(item,mode,data,cat){
       node.userData.estudio=path;
       const label=node.userData.id===item.pulsador&&item.pulsador?'Pulsador de puerta':
         node.name||node.userData.componente?.replaceAll('/',' ');
-      options.push([path,(label||node.geometry.type.replace('Geometry',''))+' · '+path]);
+      options.push([path,(label||node.geometry.type.replace('Geometry',''))+' · '+path,node.userData.elementoPupitre]);
     }else if(mode==='3D'&&node.userData.integrado&&node.parent?.userData.estudio){
       nodes.set(path,node);
       node.userData.estudio = node.parent.userData.estudio;
@@ -147,7 +148,7 @@ export async function build(item,mode,data,cat){
     };
   }
   if((item.pulsador||item.hoja)&&mode!=='Coche')pulsador=controlarPulsador(root);
-  if(mode!=='Coche')axis=root.getObjectByName('puerta-armario')||root.getObjectByName('puerta-paso')||root.getObjectByName('metacrilato');
+  if(mode!=='Coche'&&!item.soloVista3D)axis=root.getObjectByName('puerta-armario')||root.getObjectByName('puerta-paso')||root.getObjectByName('metacrilato');
   reset();
   if(mode==='Coche') view.yaw=item.lado==='derecho'?Math.PI:0;
   return options;
@@ -167,12 +168,14 @@ export function localizar(m,cerca=false,panel){
   const cubiertaCompleta=m.objeto===objetoTechoNR||m.objeto===objetoTechoM;
   const bajo=['bajos','bogies'].includes(m.zona);
   const lado=m.lado==='derecho'?Math.PI:0;
+  const pupitre=m.objeto===idPupitre;
+  const giroPupitre=pupitre?tren.raiz.getObjectByName(m.coche).rotation.y:0;
   const zoomTecho=cubiertaCompleta?Math.max(1,Math.min(1.8,image.clientWidth/image.clientHeight)):1;
   Object.assign(view,{
     seleccion:m.id,solo:'',hidden:[],ghost:[],x:0,y:0,
     capasOcultas:interior||m.zona==='paredes'?['techo']:[],
-    yaw:interior||m.zona==='paredes'?lado+Math.PI:lado+(panel?vistaPanelNeumatico.yaw:cubiertaCompleta?.22:0),
-    pitch:interior?1.12:cubiertaCompleta?.72:techo?1.4:panel?vistaPanelNeumatico.pitch:bajo?-.85:.12,
+    yaw:pupitre?Math.PI/2+giroPupitre:interior||m.zona==='paredes'?lado+Math.PI:lado+(panel?vistaPanelNeumatico.yaw:cubiertaCompleta?.22:0),
+    pitch:pupitre?.58:interior?1.12:cubiertaCompleta?.72:techo?1.4:panel?vistaPanelNeumatico.pitch:bajo?-.85:.12,
     foco:cerca?limites.getCenter(new T.Vector3()).toArray():null,
     zoom:cerca?Math.min(50,radius/Math.max(.35,limites.getBoundingSphere(new T.Sphere()).radius*1.35)):zoomTecho
   });
@@ -266,6 +269,10 @@ export function coste(){
   return [mallas+' mallas',formas.size+' geometrías',materiales.size+' materiales',
     triangulos.toLocaleString('es-ES')+' triángulos'].join(' · ');
 }
+export function mandoPupitre(clave){
+  const pieza=nodes.get(clave);
+  return {tecla:pieza?.getObjectByName('accion'),tapa:pieza?.getObjectByName('metacrilato')};
+}
 export function pick(x,y){
   if(!root)return {};
   const ray=new T.Raycaster();
@@ -278,7 +285,10 @@ export function pick(x,y){
   const node=hit.object;
   let pieza=node.userData.integrado&&node.userData.estudio?node.parent:node;
   let parent=node;
-  while(parent&&(!parent.userData.id||parent.userData.parteCubierta))parent=parent.parent;
+  while(parent&&(!parent.userData.id||parent.userData.parteCubierta)){
+    if(parent.userData.elementoPupitre&&parent.userData.estudio)pieza=parent;
+    parent=parent.parent;
+  }
   if(parent?.userData.panelSimplificado)pieza=parent;
   const local=pieza.worldToLocal(hit.point.clone());
   if(pieza===node&&node.isInstancedMesh){
@@ -287,7 +297,8 @@ export function pick(x,y){
     local.applyMatrix4(matrix.invert());
   }
   return {key:pieza.userData.estudio,rutaParte:pieza===node?componenteImpacto(hit):pieza.name,local:local.toArray(),mundo:hit.point.toArray(),
-    montaje:node.userData.ids?.[hit.instanceId]||parent?.userData.id};
+    montaje:node.userData.ids?.[hit.instanceId]||parent?.userData.id,elementoPupitre:pieza.userData.elementoPupitre,
+    tiradorBogie:node.userData.tiradorBogie?node:null};
 }
 export async function capture(rect){
   const canvas=document.createElement('canvas');

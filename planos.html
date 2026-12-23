@@ -6,11 +6,11 @@
 <link rel="apple-touch-icon" href="./metro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Planos y trenes · Aula Técnica</title>
-<script type="module" src="./barra-version.mjs?v=48"></script>
-<script src="theme.js?v=48"></script>
-<link rel="stylesheet" href="styles.css?v=48">
-<link rel="stylesheet" href="planos/visor.css?v=48">
-<link rel="stylesheet" href="motor/bordes-visor.css?v=48">
+<script type="module" src="./barra-version.mjs?v=49"></script>
+<script src="theme.js?v=49"></script>
+<link rel="stylesheet" href="styles.css?v=49">
+<link rel="stylesheet" href="planos/visor.css?v=49">
+<link rel="stylesheet" href="motor/bordes-visor.css?v=49">
 </head>
 <body>
 <main>
@@ -72,11 +72,16 @@
 <button id="ajustar-bt" type="button">Ajustar</button>
 <button id="mando-termico-bt" type="button" hidden>Bajar palanca</button>
 </div>
+<div id="control-tension-bt" hidden>
+<label for="tension-bt">Tensión de batería</label>
+<output id="lectura-tension-bt" for="tension-bt"></output>
+<input id="tension-bt" type="range" min="0" max="150" step="0.5">
+</div>
 <div class="bordes-visor"><div id="dibujo-bt" class="gestos-visor" tabindex="0" role="region" aria-label="Cuadro de tres filas"></div></div>
 <p id="seleccion-bt" role="status"></p>
 <div id="ficha-termico-bt" hidden></div>
 <a id="enlace-bt">Enlace al cuadro</a>
 </section>
 </dialog>
-<script type="module" src="planos/visor.mjs?v=48"></script>
+<script type="module" src="planos/visor.mjs?v=49"></script>
 </body></html>

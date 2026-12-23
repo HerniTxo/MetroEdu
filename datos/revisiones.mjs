@@ -1,15 +1,5 @@
 export const revisiones = [
   {
-    id: 'ut600-m-sin-rotulo',
-    estado: 'Pendiente',
-    titulo: 'Monopolar sin rótulo',
-    meta: '609-M3 · Armario BT',
-    detalle: 'El último térmico de la fila 3 aparece sin placas en la transcripción. Comprobar si el esquema permite identificar su referencia y función.',
-    enlaces: [
-      ['Fila 3, posición 17', 'planos.html?elemento=ut600-m3-arm-bt-m-cuadro-termicos-sin-rotulo-3-17']
-    ]
-  },
-  {
     id: 'ut600-n-06q03',
     estado: 'Pendiente',
     titulo: 'Rótulo de 06Q03',

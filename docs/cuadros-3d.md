@@ -15,11 +15,13 @@ Cada serie y tipo de coche tiene su propia configuración. Los coches del mismo 
 | 500 | R | 520-R | 4, 10, 4 | 18 |
 | 550 | M | 555-M3 | 20, 20, 9 | 49 |
 | 550 | N | 562-N2 | 12, 13, 8 | 33 |
-| 600 | M | 609-M3 | 16, 16, 17, 0, 7 | 56 |
+| 600 | M | 609-M3 | 16, 16, 16, 0, 7 | 55 |
 | 600 | N | 609-N4 | 10, 14, 4 | 28 |
 | 600 | R | 600-R5 | 2, 11, 3 | 16 |
 
-El M de la serie 600 conserva el térmico sin rótulo al final de la fila 3 y el espacio vacío de la fila 4.
+El M de la serie 600 conserva el espacio vacío de la fila 4.
+
+Debajo de la última fila del M de la UT 600, el visor muestra el tramo fotografiado con la anulación ATP (46S10), el voltímetro de batería (10P01) y el enchufe A.C. (06X02). Las placas y los equipos comparten la distribución entre el visor del cuadro y el tren. El visor usa los modelos de biblioteca y la vista del tren genera sus siluetas dentro de la misma malla instanciada del cuadro.
 
 ## Corrección de la UT 600
 

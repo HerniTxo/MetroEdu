@@ -1,3 +1,5 @@
+import {idPupitre} from '../models/pupitre-ut500.js';
+
 export function impactoVisible({object}){
   for(let nodo=object;nodo;nodo=nodo.parent) if(!nodo.visible) return false;
   return true;
@@ -65,7 +67,7 @@ export function prepararOclusion(T,tren,catalogo){
     const piezaActual=catalogo.montajes.get(seleccion);
     const soporte=tren.soporte(seleccion);
     const puertaLateral=Boolean(piezaActual?.pulsador||piezaActual?.hoja||piezaActual?.codigo==='cabina');
-    const ampliar=!piezaActual||piezaActual.pulsador||piezaActual.armarioModular||
+    const ampliar=!piezaActual||piezaActual.pulsador||piezaActual.armarioModular||piezaActual.objeto===idPupitre||
       piezaActual.codigo==='cabina'||piezaActual.codigo==='paso';
     for(const x of ampliar?[-ancho,0,ancho]:[0])for(const y of ampliar?[-alto,0,alto]:[0]){
       ray.set(centro.clone().addScaledVector(derecha,x).addScaledVector(arriba,y),direccion);

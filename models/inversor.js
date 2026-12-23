@@ -1,6 +1,8 @@
 // Ambas fichas construyen la misma llave en coordenadas locales.
 export function modelo(T,ficha){
- const montado=ficha.id==='alojamiento-inversor'
+ const fijo=Boolean(ficha.manipulador)
+ const montado=fijo||ficha.id==='alojamiento-inversor'
+ const reducido=Boolean(ficha.detalleReducido)
   function group(parent){
    const g=new T.Group()
    parent.add(g)
@@ -29,7 +31,7 @@ export function modelo(T,ficha){
    return obj
   }
   function solid(parent,shape,depth,r,material){
-   const geo=new T.ExtrudeGeometry(shape,{depth,bevelSize:r,bevelThickness:r,bevelSegments:5,curveSegments:24})
+   const geo=new T.ExtrudeGeometry(shape,{depth,bevelSize:r,bevelThickness:r,bevelSegments:reducido?1:5,curveSegments:reducido?4:24})
    geo.translate(0,0,-depth/2)
    return mesh(parent,geo,material)
   }
@@ -45,7 +47,7 @@ export function modelo(T,ficha){
   fork.bezierCurveTo(-.8,.42,-.59,-.54,-.25,-.54)
   const blade=solid(key,fork,.16,.022,metal)
   function pin(radius,length,y,z,material){
-   const o=mesh(key,new T.CylinderGeometry(radius,radius,length,64),material,0,y,z)
+   const o=mesh(key,new T.CylinderGeometry(radius,radius,length,reducido?16:64),material,0,y,z)
    o.rotation.x=Math.PI/2
   }
   pin(.095,.174,.31,.181,metal)
@@ -69,7 +71,7 @@ export function modelo(T,ficha){
   profile.quadraticCurveTo(-.49,1.24,-.36,1.24)
   solid(key,profile,1.12,.15,rubber).rotation.y=-Math.PI/2
   for (let i=0;i<11;i++){
-   const bar=mesh(key,new T.CapsuleGeometry(.032,1.08,6,12),rubber,0,3.55,.06+i*.098)
+   const bar=mesh(key,reducido?new T.BoxGeometry(.032,1.08,.055):new T.CapsuleGeometry(.032,1.08,6,12),rubber,0,3.55,.06+i*.098)
    bar.rotation.z=Math.PI/2
   }
   for(let i=0;i<6;i++){
@@ -94,8 +96,9 @@ export function modelo(T,ficha){
   const width=x=>.39*Math.sqrt(Math.max(0,1-(x/1.66)**4))*(1+.19*Math.cos(3*x))
   function strip(edge1,edge2,material){
    const points=[],indices=[]
-   for(let i=0;i<=440;i++){
-    const x=(i-220)/100
+   const pasos=reducido?32:440
+   for(let i=0;i<=pasos;i++){
+    const x=i/pasos*4.4-2.2
     points.push(x,...edge1(x),x,...edge2(x))
     const j=i*2
     if(i)indices.push(j-2,j-1,j,j,j-1,j+1)
@@ -114,7 +117,7 @@ export function modelo(T,ficha){
    strip(x=>[height(x),side*rim(x)],x=>[height(x),side*.91],blue)
    strip(x=>[height(x),side*rim(x)],x=>[Math.max(0,height(x)-.025),side*width(x)],worn)
    strip(x=>[Math.max(0,height(x)-.025),side*width(x)],x=>[Math.max(0,height(x)-.14),side*width(x)],black)
-   for(let i=0;i<900;i++){
+   for(let i=0;i<(reducido?0:900);i++){
     const x=3.31*(muestra()-.5),y=height(x)-.04-muestra()*.11
     const gap=.61*Math.exp(-((x/.65)**4))+.07+muestra()*.14
     bristles.push(x,y,side*width(x),x+.08*muestra(),y-.1*muestra(),side*width(x)*gap)
@@ -136,14 +139,15 @@ export function modelo(T,ficha){
   if(montado){
     base.name=base.userData.componente='alojamiento'
     pivot.name=pivot.userData.componente='pivote'
-    key.visible=Boolean(ficha.insertado)
+    key.visible=fijo||Boolean(ficha.insertado)
     key.position.y=.55
     pivot.rotation.x=-(ficha.marcha||0)*.61
     world.userData.transicion=({insertado,marcha})=>{
       const y=key.visible?key.position.y:1.9,a=pivot.rotation.x
-      const destino=insertado?.55:1.9
+      const instalado=fijo||insertado
+      const destino=instalado?.55:1.9
       return t=>{
-        key.visible=insertado||t<1
+        key.visible=instalado||t<1
         key.position.y=key.visible?y+(destino-y)*t:.55
         pivot.rotation.x=t===1?-marcha*.61:a+(-marcha*.61-a)*t
       }

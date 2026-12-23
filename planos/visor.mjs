@@ -234,7 +234,7 @@ async function iniciar() {
     const obj=catalogo.objetos.get(solicitado.objeto);
     if(obj?.fuente==='models/elementos.json'){
       const enlace=$('ver-catalogo');
-      enlace.href='catalogo/#'+encodeURIComponent(solicitado.objeto)+'/Prueba';
+      enlace.href='catalogo/#'+encodeURIComponent(solicitado.objeto)+(obj.soloVista3D?'/3D':'/Prueba');
       enlace.hidden=false;
     }
     if(!escenaTren)return;

@@ -1,7 +1,7 @@
-function crear(T){
+function crear(T,reducido){
  const raiz=new T.Group(),cabeza=new T.Group();raiz.add(cabeza);
  function torno(parent,perfil,color,roughness){
-  const m=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),96),new T.MeshPhysicalMaterial({color,roughness,clearcoat:.65,side:T.DoubleSide}));
+  const m=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),reducido?20:96),new T.MeshPhysicalMaterial({color,roughness,clearcoat:.65,side:T.DoubleSide}));
   m.rotation.x=Math.PI/2;parent.add(m);
  }
  torno(raiz,[[0,.03],[.77,.03],[.795,.071],[.779,.14],[.709,.19],[.699,.56],[.66,.60],[.65,.45]],0x251d1a,.44);
@@ -17,7 +17,7 @@ function crear(T){
 }
 
 export function modelo(T, ficha) {
- const seta = crear(T);
+ const seta = crear(T,ficha.detalleReducido);
  seta.cabeza.name = 'accion';
  seta.cambiar(ficha.pulsado);
  return seta.raiz;

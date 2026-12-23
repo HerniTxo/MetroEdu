@@ -1,6 +1,6 @@
 import {montarPlacaRedondeada} from './selector-configurable.js';
 
-export function modelo(T,{giroFrontal=43}={}){
+export function modelo(T,{giroFrontal=43,placaAnulacion=false}={}){
   const raiz=new T.Group();
   const giro=new T.Group();
   giro.name='accion';
@@ -44,8 +44,12 @@ export function modelo(T,{giroFrontal=43}={}){
     triangulo.moveTo(-ancho/2,raizY).lineTo(ancho/2,raizY).lineTo(0,punta).closePath();
     montar(new T.ShapeGeometry(triangulo),material,nombre).position.z=z;
   }
-  flecha(.19,.356,.495,.220,blanco,'Borde de flecha');
-  flecha(.155,.365,.475,.221,rojo,'Flecha roja');
+  if(placaAnulacion){
+    montar(new T.PlaneGeometry(.072,.095),blanco,'Índice').position.set(0,.413,.220);
+  }else{
+    flecha(.19,.356,.495,.220,blanco,'Borde de flecha');
+    flecha(.155,.365,.475,.221,rojo,'Flecha roja');
+  }
 
   montar(new T.BoxGeometry(.045,.236,.34),acero,'Vástago de la llave').position.z=.416;
   const cabeza=new T.Shape();
@@ -65,8 +69,13 @@ export function modelo(T,{giroFrontal=43}={}){
   ctx.font='bold 43px sans-serif';
   ctx.textAlign='center';
   ctx.textBaseline='middle';
-  for(const [x,lineas] of [[121,['ATP / ATO','ACTIVOS']],[391,['MODO','ESPECIAL']]]){
-    lineas.forEach((texto,i)=>ctx.fillText(texto,x,76+49*i,218));
+  if(placaAnulacion){
+    ctx.fillText('0',256,58);
+    ctx.fillText('1',426,140);
+  }else{
+    for(const [x,lineas] of [[121,['ATP / ATO','ACTIVOS']],[391,['MODO','ESPECIAL']]]){
+      lineas.forEach((texto,i)=>ctx.fillText(texto,x,76+49*i,218));
+    }
   }
   const textura=new T.CanvasTexture(mapa);
   textura.colorSpace=T.SRGBColorSpace;

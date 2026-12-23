@@ -10,12 +10,14 @@ import { movimiento } from './movimiento.mjs';
 import { identidadImpacto, impactoVisible, prepararOclusion } from './oclusion.mjs';
 import {panelDelBloque,vistaPanelNeumatico} from './panel-neumatico.mjs';
 import {alCargarPegatina} from '../models/pegatina.js';
+import {idPupitre} from '../models/pupitre-ut500.js';
+import {alternarTirador} from './tiradores-bogie.mjs';
 
 export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   const marco=document.getElementById('lienzo');
   const etiquetasContenedor=document.getElementById('etiquetas-coches');
   const duracionCambio=650;
-  let tren=montarTren(T,datos,catalogo,unidad,aislado);
+  let tren=montarTren(T,datos,catalogo,unidad,aislado,{alCargar:pedir});
   let sesion,canvas,renderer;
   let etiquetasCoches=[];
   let oclusion=prepararOclusion(T,tren,catalogo);
@@ -381,7 +383,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
       const az=m.lado==='izquierdo'?Math.PI:0;
       const angulo=m.zona==='salon'?[az-.38+giro,1.08]:
         m.zona==='armarios'?[(m.armarioModular?.frente==='E1'?-Math.PI/2:az)+giro,0]:
-        m.zona==='cabina'?[Math.PI/2+giro,m.codigo==='paso'||m.codigo==='tabique'?.32:1.15]:[az+giro,.08];
+        m.zona==='cabina'?[Math.PI/2+giro,m.objeto===idPupitre?.58:m.codigo==='paso'||m.codigo==='tabique'?.32:1.15]:[az+giro,.08];
       return transicion(hasta,...angulo,850,1,new T.Vector2(),false,escalaDeEncuadre(hasta,...angulo));
     }
     const tipo=({cubierta:'arriba',bajos:'abajo'})[m?.zona] ??
@@ -432,12 +434,16 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     return !id || !catalogo.montajes.has(id);
   }
   const ray=new T.Raycaster();
-  function pulsar(e) {
+  function pulsar(e,accionar=true) {
     if(cambio) return;
     const r=canvas.getBoundingClientRect();
     ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),cam);
     const hit=ray.intersectObject(tren.raiz,true).find(h=>impactoVisible(h) && oclusion.visible(h) && !esVentanaAtravesable(h));
     if(!hit){elegir(null);return;}
+    if(hit.object.userData.tiradorBogie){
+      if(accionar)alternarTirador(hit.object,pedir);
+      return false;
+    }
     const impacto=identidadImpacto(hit);
     const montaje=catalogo.montajes.get(impacto);
     const id=montaje?.hoja?montaje.puerta:impacto;
@@ -497,7 +503,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
         viaje=null;
       },
       pulsar,
-      doble(e){ if(pulsar(e)) acercar?.(); else vista('libre'); },
+      doble(e){ const id=pulsar(e,false); if(id)acercar?.(); else if(id!==false)vista('libre'); },
       girar(dx,dy){ girar(-dx*.008,dy*.008); },
       desplazar(dx,dy){
         desplazamiento.x-=dx*escala;
@@ -565,7 +571,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     return modelo.is_m || modelo.doors_x[0]<modelo.length/2 ? -1 : 1;
   }
   function cambiarComposicion(unidadNueva,id,destino){
-    const entrante=montarTren(T,datos,catalogo,unidadNueva,id);
+    const entrante=montarTren(T,datos,catalogo,unidadNueva,id,{alCargar:pedir});
     cancelarRecorrido();
     finalizarCambio();
     cancelarGiros();

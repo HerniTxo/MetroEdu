@@ -2,14 +2,14 @@ export const posiciones={AMBAS:0,PI:-90,PD:90,NEUTRO:180};
 export const pilotos=[[-1.95,.58,'Ámbar izquierdo'],[-1.95,-.20,'Verde izquierdo'],[1.95,.58,'Ámbar derecho'],[1.95,-.20,'Verde derecho']];
 const placas=[[0,-1.23,'AMBAS',0],[-1.23,0,'PI',-90],[1.23,0,'PD',90],[0,1.23,'NEUTRO',0]];
 const colores=[['#76451e','#ffa523'],['#355d27','#64ed3f']];
-function crear(T){
+function crear(T,reducido){
  const raiz=new T.Group(),maneta=new T.Group();maneta.name = 'accion';
  raiz.add(maneta);
  const mat=(color,roughness=.4,metalness=0)=>new T.MeshStandardMaterial({color,roughness,metalness,side:T.DoubleSide});
  const acero=mat(0x9b9d92,.34,.63),negro=mat(0x141513,.28);
  function mesh(parent,g,m,x=0,y=0,z=0){const o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
  function torno(parent,perfil,m,x=0,y=0,z=0){
-  const o=mesh(parent,new T.LatheGeometry(perfil.map(([r,a])=>new T.Vector2(r,a)),72),m,x,y,z);o.rotation.x=Math.PI/2;return o;
+  const o=mesh(parent,new T.LatheGeometry(perfil.map(([r,a])=>new T.Vector2(r,a)),reducido?20:72),m,x,y,z);o.rotation.x=Math.PI/2;return o;
  }
  const forma=new T.Shape();
  forma.moveTo(-1.43,-1.49);forma.lineTo(1.43,-1.49);forma.quadraticCurveTo(1.52,-1.49,1.52,-1.40);forma.lineTo(1.52,1.40);forma.quadraticCurveTo(1.52,1.49,1.43,1.49);forma.lineTo(-1.43,1.49);forma.quadraticCurveTo(-1.52,1.49,-1.52,1.40);forma.lineTo(-1.52,-1.40);forma.quadraticCurveTo(-1.52,-1.49,-1.43,-1.49);
@@ -27,10 +27,10 @@ function crear(T){
  for(const x of [-.273,.273])torno(maneta,[[.035,1.077],[.036,1.083],[0,1.083]],negro,x,0);
  const brazo=mesh(maneta,new T.CylinderGeometry(.156,.22,1.43,48),acero,0,.92,.79);brazo.rotation.x=-.14;
  const centroPomo = brazo.localToWorld(new T.Vector3(0, 1, 0));
- mesh(maneta, new T.SphereGeometry(.38,48,32), negro, ...centroPomo.toArray());
+ mesh(maneta, new T.SphereGeometry(.38,reducido?16:48,reducido?8:32), negro, ...centroPomo.toArray());
  const leds=pilotos.map(([x,y],i)=>{
   torno(raiz,[[0,0],[.122,0],[.144,.027],[.12,.068],[.083,.076]],acero,x,y);
-  const lente=mesh(raiz,new T.SphereGeometry(.082,32,20),mat(colores[i%2][0],.25),x,y,.062);
+  const lente=mesh(raiz,new T.SphereGeometry(.082,reducido?12:32,reducido?6:20),mat(colores[i%2][0],.25),x,y,.062);
   lente.scale.z=.55;return lente;
  });
  return {raiz,cambiar(pos,luces){
@@ -42,7 +42,7 @@ function crear(T){
 }
 
 export function modelo(T, ficha) {
- const pieza = crear(T);
+ const pieza = crear(T,ficha.detalleReducido);
  pieza.cambiar(ficha.posicion, ficha.pilotos);
  return pieza.raiz;
 }

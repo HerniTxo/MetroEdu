@@ -1,3 +1,4 @@
+import {marcarTiradores} from './tiradores-bogie.mjs';
 import {controlarApertura,plataCarroceria as plata,colorInteriorPuerta,colorZocaloInterior} from './modelos-puerta.mjs';
 import { crearGenerador } from './generador.mjs';
 import { crearMarcas3D, marcasDeCoche } from './marcas.mjs';
@@ -6,38 +7,15 @@ import interiores from '../datos/interiores.mjs';
 import {movimientoPantografo} from '../models/pantografo-captacion.mjs';
 import {negroCarroceria as negro, franjaLateral} from '../models/librea-tren.mjs';
 import {objetoAsientoDoble} from '../models/asiento-doble.mjs';
+import {idPupitre} from '../models/pupitre-ut500.js';
 
 import {crearVentana} from '../models/ventana.mjs';
+import {proa,parabrisas,pendienteFrontal,normalFrontal,inicioCurvaFrontal,alturaTecho} from './frontal-m.mjs';
 import {ventanaPuertaCabina} from './puerta.mjs';
 
 const naranja=0xea580c;
-const parabrisas={abajo:1810,arriba:3110,semiancho:990};
 const lados=[-1,1];
-const inicioCurvaFrontal=3350, alturaTecho=3550, avanceCurva=130;
-const pendienteFrontal=390/1690;
 const semianchoMascara=1080;
-const puntosFrontal=[[820,150],[900,40],[1050,0],[1200,0],[1800,130]];
-
-// Intersecciones del perfil YZ con el contorno delantero del alzado M.
-function proa(z) {
-  if(z>=1800){
-    const t=Math.max(0,Math.min(1,(z-inicioCurvaFrontal)/(alturaTecho-inicioCurvaFrontal)));
-    return 130+(z-1800)*pendienteFrontal+avanceCurva*(1-Math.sqrt(1-t*t));
-  }
-  const i=puntosFrontal.findIndex(([alto])=>alto>=z);
-  if (i===0) return puntosFrontal[0][1];
-  const [a,x]=puntosFrontal[i-1], [b,y]=puntosFrontal[i];
-  return x+(z-a)*(y-x)/(b-a);
-}
-
-function normalFrontal(z) {
-  const altura=alturaTecho-inicioCurvaFrontal;
-  const t=(Math.max(inicioCurvaFrontal,z)-inicioCurvaFrontal)/altura;
-  const coseno=Math.sqrt(Math.max(0,1-t*t));
-  const ny=pendienteFrontal*coseno+avanceCurva/altura*t;
-  const modulo=Math.hypot(coseno,ny);
-  return [-coseno/modulo,ny/modulo,0];
-}
 
 function tramosSinHuecos(huecos,inicio,fin){
   const tramos=[];
@@ -351,6 +329,7 @@ function carroceria(motor,raiz,modelo,coche,capas,techo) {
   const cristalReservado=coche.interior.cristalAsientosReservados;
   for (const s of lados) {
     const contexto=lateral(s);
+    marcarTiradores(contexto,modelo,s);
     const {caja,raiz}=contexto;
     const lado=s>0?'izquierdo':'derecho';
     revestirCostado(contexto,modelo,huecos[s>0?1:0],s);
@@ -458,8 +437,8 @@ function agrupar(T,raiz,indices) {
   }
 }
 
-export function montarTren(T,datos,catalogo,unidad,aislado=null) {
-  const motor=crearGenerador(T,datos,catalogo,{simple:!aislado});
+export function montarTren(T,datos,catalogo,unidad,aislado=null,{alCargar}={}) {
+  const motor=crearGenerador(T,datos,catalogo,{simple:!aislado,alCargar});
   const marcas=crearMarcas3D(T);
   const raiz=new T.Group(), limites=new Map();
   const capas=aislado?{base:new T.Group(),techo:new T.Group(),izquierdo:new T.Group(),derecho:new T.Group(),
@@ -484,7 +463,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null) {
     if(tienePegatinasSuelo(modelo,c.serie))rotulos.push(()=>montarPegatinasSuelo(motor,base,modelo));
     for(const id of [...c.zonas.salon,...c.zonas.paredes,...c.zonas.cabina,...c.zonas.armarios]){
       const m=catalogo.montajes.get(id);
-      if(m.hoja || (!aislado && m.objeto!==objetoAsientoDoble && !m.pegatinaArmario)) continue;
+      if(m.hoja || (!aislado && m.objeto!==objetoAsientoDoble && m.objeto!==idPupitre && !m.pegatinaArmario)) continue;
       const parte=m.zona==='paredes'?m.lado:['pupitre','butaca'].includes(m.codigo)?'cabina':'base';
       const soporte=capas?.[parte]??coche;
       const frontalDotacion=id===p.dotacion.armario?p.dotacion.frontal:undefined;

@@ -1,3 +1,4 @@
+import {alternarTirador} from '../planos/tiradores-bogie.mjs';
 import {controlarCamara} from '../motor/controles.mjs';
 import {leerContenido} from '../datos/contenidos.mjs';
 import {coleccion,buscar} from '../datos/coleccion.mjs';
@@ -9,6 +10,7 @@ import {objetoTechoM} from '../models/techo-m.mjs';
 import {destinoPanelNeumatico,esPanelNeumatico,objetoPanelNeumatico,panelDelBloque,vistaPanelNeumatico} from '../planos/panel-neumatico.mjs';
 import * as viewer from './visor.mjs';
 import {colorTapiceriaAsiento,objetoAsientoDoble} from '../models/asiento-doble.mjs';
+import {elementosPupitre,idPupitre} from '../models/pupitre-ut500.js';
 
 if(location.hash==='#revisiones'){
   location.replace('../revisiones.html');
@@ -30,6 +32,72 @@ const fichaPanel={
   panelNeumatico:true, instalaciones:[]
 };
 const objects=new Map(library.map(f=>[f.id,f]));
+const enlacesPupitre=new Map(elementosPupitre.map(pieza=>[pieza.id,pieza]));
+const clavesPupitre=new Map();
+const selectorPupitre=$('elementoPupitre');
+const maniobraPupitre=movimiento();
+let animandoPupitre=false;
+selectorPupitre.replaceChildren(new Option('Selecciona un elemento',''),...elementosPupitre.map(pieza=>
+  new Option(pieza.nombre??objects.get(pieza.ficha).nombre,pieza.id)));
+function seleccionarElementoPupitre(id){
+  selectorPupitre.value=id;
+  $('abrirElementoPupitre').disabled=!enlacesPupitre.has(id);
+  $('part').value=clavesPupitre.get(id)??'';
+  sincronizarMandoPupitre();
+  draw();
+}
+function mandoPupitre(){
+  const id=selectorPupitre.value;
+  const {tecla,tapa}=viewer.mandoPupitre(clavesPupitre.get(id));
+  return {tecla:enlacesPupitre.get(id)?.pulsable?tecla:null,tapa:id==='manual'?tapa:null};
+}
+function sincronizarMandoPupitre(){
+  const {tecla,tapa}=mandoPupitre();
+  const abierta=Boolean(tapa?.rotation.x<-.01);
+  $('tapaManualPupitre').hidden=!tapa;
+  $('tapaManualPupitre').disabled=animandoPupitre;
+  $('tapaManualPupitre').ariaExpanded=String(abierta);
+  $('tapaManualPupitre').textContent=abierta?'Cerrar tapa':'Abrir tapa';
+  $('pulsarElementoPupitre').hidden=!tecla;
+  $('pulsarElementoPupitre').disabled=animandoPupitre||Boolean(tapa&&!abierta);
+}
+function animarMandoPupitre(aplicar){
+  animandoPupitre=true;
+  sincronizarMandoPupitre();
+  maniobraPupitre.iniciar(t=>{
+    aplicar(t);
+    if(t===1){
+      animandoPupitre=false;
+      sincronizarMandoPupitre();
+    }
+    draw();
+  },280,t=>t);
+}
+$('tapaManualPupitre').onclick=()=>{
+  const {tapa}=mandoPupitre();
+  if(!tapa||animandoPupitre)return;
+  const inicio=tapa.rotation.x;
+  const fin=inicio<-.01?0:-1.89;
+  animarMandoPupitre(t=>{tapa.rotation.x=inicio+(fin-inicio)*(1-Math.cos(t*Math.PI))/2;});
+};
+$('pulsarElementoPupitre').onclick=()=>{
+  const {tecla,tapa}=mandoPupitre();
+  if(!tecla||animandoPupitre||tapa&&tapa.rotation.x===0)return;
+  const inicio=tecla.position.z;
+  const recorrido=enlacesPupitre.get(selectorPupitre.value).ficha==='arranque-ut500'?2.5:.31;
+  animarMandoPupitre(t=>{tecla.position.z=t===1?inicio:inicio-Math.sin(t*Math.PI)*recorrido;});
+};
+function abrirElementoPupitre(id){
+  const pieza=enlacesPupitre.get(id);
+  if(!pieza)return;
+  const destino=objects.get(pieza.ficha);
+  const url=new URL('./',location.href);
+  url.searchParams.set('desdePupitre',id);
+  url.hash=destino.id+'/'+(modes(destino).includes('Prueba')?'Prueba':'3D');
+  location.assign(url.href);
+}
+selectorPupitre.onchange=()=>seleccionarElementoPupitre(selectorPupitre.value);
+$('abrirElementoPupitre').onclick=()=>abrirElementoPupitre(selectorPupitre.value);
 objects.set(fichaPanel.id,fichaPanel);
 for(const m of cat.montajes.values()){
   if(esPanelNeumatico(m))objects.set(m.id,m);
@@ -257,10 +325,11 @@ $('play').onclick=()=>{
 };
 $('foldPantograph').onclick=()=>reproducir(0);
 function modes(f){
+  if(f.objeto===idPupitre)return ['Coche'];
   if(f.montajePanel)return ['Prueba'];
   if(f.panelNeumatico)return ['Prueba','3D'];
   const disponibles=['3D'];
-  if(f.modulo||f.pulsador||f.hoja||f.armarioModular)disponibles.push('Prueba');
+  if(f.modulo&&!f.soloVista3D||f.pulsador||f.hoja||f.armarioModular)disponibles.push('Prueba');
   if(f.coche)disponibles.push('Coche');
   return disponibles;
 }
@@ -282,6 +351,15 @@ async function openItem(f,next=modes(f)[0],volver,ubicar=true){
   stop();abrirPanel(false);status('');
   const frontalAntiguo=next==='2D';
   item=f;mode=frontalAntiguo?'3D':next;
+  const pupitre=f.id===idPupitre;
+  maniobraPupitre.cancelar();
+  animandoPupitre=false;
+  $('elementosPupitre').hidden=!pupitre;
+  selectorPupitre.value='';
+  $('abrirElementoPupitre').disabled=true;
+  clavesPupitre.clear();
+  sincronizarMandoPupitre();
+  $('parts').hidden=true;
   const composiciones=f.composiciones??[];
   const composicion=f.composicion??composiciones[0]?.id;
   const selectorComposicion=$('composiciones');
@@ -316,6 +394,14 @@ async function openItem(f,next=modes(f)[0],volver,ubicar=true){
     button($('views'),'Ver panel',()=>location.assign(destinoPanelNeumatico(f.id,null,true)));
   }
   if(montaje)button($('views'),'Volver al tren',()=>volverAlPanelMontado(montaje));
+  if(pupitre){
+    for(const id of cat.objetos.get(idPupitre).instalaciones){
+      const destino=objects.get(id);
+      button($('views'),'Cabina '+cat.coches.get(destino.coche).numero,()=>openItem(destino,'Coche'));
+    }
+  }
+  if(f.objeto===idPupitre)button($('views'),'Ver pupitre',()=>openItem(objects.get(idPupitre),'3D'));
+  if(f.desdePupitre)button($('views'),'Volver al pupitre',()=>location.assign('./#'+idPupitre+'/3D'));
   $('layers').hidden=mode!=='Coche';
   if(retorno)button($('views'),'Volver al coche',()=>openItem(retorno.item,'Coche',retorno));
   list();
@@ -328,7 +414,8 @@ async function openItem(f,next=modes(f)[0],volver,ubicar=true){
     const modelo=f.panelNeumatico?fichaPanel:cat.objetos.get(f.objeto??f.id);
     $('cost').textContent=(mode==='Coche'?'Coche completo, con capas ocultas incluidas':modelo.nombre+' · '+modelo.instalaciones.length+' instalaciones registradas')+
       ' · '+costes+'. Recuento de la escena, sin estimar el tiempo de dibujo.';
-    $('parts').hidden=!options.length||mode==='Prueba';
+    $('parts').hidden=pupitre||!options.length||mode==='Prueba';
+    for(const [clave,,id] of options)if(id)clavesPupitre.set(id,clave);
     for(const id of ['part','solo','ghost','hide'])$(id).hidden=mode==='Coche';
     $('part').replaceChildren(new Option('Objeto completo',''),...options.map(([k,name])=>new Option(name,k)));
     const movimientoActual=viewer.movement();
@@ -343,7 +430,7 @@ async function openItem(f,next=modes(f)[0],volver,ubicar=true){
     $('side').hidden=!f.pulsador&&!f.hoja;
     $('side').value='exterior';
     if(mode==='3D'||mode==='Prueba'&&!f.modulo)restoreFrame();
-    if(mode==='Coche'&&ubicar)localizarMontaje(f,esPanelNeumatico(f));
+    if(mode==='Coche'&&ubicar)localizarMontaje(f,esPanelNeumatico(f)||f.objeto===idPupitre);
     if(frontalAntiguo){
       viewer.reset();
       viewer.encuadrarPieza();
@@ -358,7 +445,10 @@ async function openItem(f,next=modes(f)[0],volver,ubicar=true){
     }
     if(mode==='Coche')mostrarSeleccion();
     time(viewer.view.time);
-    history.replaceState(null,'','#'+f.id+'/'+mode+(composicion?'/'+composicion:''));
+    const url=new URL(location.href);
+    if(!f.desdePupitre)url.searchParams.delete('desdePupitre');
+    url.hash=f.id+'/'+mode+(composicion?'/'+composicion:'');
+    history.replaceState(null,'',url);
     return true;
   }catch(e){status('Error al abrir la pieza · '+e.message);console.error(e);return false}
   finally{loading=false}
@@ -414,9 +504,14 @@ controlarCamara({canvas:stage,eventos:new AbortController()},{
       // dblclick redondea las coordenadas del último pointerup.
       if(e.type==='dblclick')return abrirSeleccion(true);
       const p=coords(e);
-      const m=viewer.pick(p.x,p.y).montaje;
+      const impacto=viewer.pick(p.x,p.y);
+      if(impacto.tiradorBogie)return;
+      const m=impacto.montaje;
       if(m&&m===viewer.view.seleccion)abrirSeleccion(true);
       else pulsar(e);
+    }else if(item.id===idPupitre){
+      const {x,y}=coords(e);
+      abrirElementoPupitre(viewer.pick(x,y).elementoPupitre);
     }else if(esPanelNeumatico(item))location.assign(destinoPanelNeumatico(item.id,null,true));
     else $('fit').click();
   },
@@ -446,6 +541,7 @@ function localizarMontaje(target,cerca=false){
 function abrirSeleccion(doble=false){
   const target=objects.get(viewer.view.seleccion);
   if(!target)return;
+  if(target.objeto===idPupitre)return openItem(objects.get(idPupitre),'3D');
   if(doble&&panelDelBloque(target,cat)){
     if(esPanelNeumatico(target)&&viewer.panelEncuadrado(target)){
       location.assign(destinoPanelNeumatico(target.id,null,true));
@@ -465,8 +561,10 @@ $('focusPart').onclick=()=>{localizarMontaje(objects.get(viewer.view.seleccion),
 function pulsar(e){
   const p=coords(e);
   hit=viewer.pick(p.x,p.y);
+  if(alternarTirador(hit.tiradorBogie,draw))return;
   if(mode==='Coche')return seleccionar(hit.montaje);
   if(mode==='Prueba')return;
+  if(item.id===idPupitre)return seleccionarElementoPupitre(hit.elementoPupitre??'');
   $('part').value=hit.key||'';
   draw();
 }
@@ -492,6 +590,10 @@ const modeloInicial=id==='techo-exterior-n-r'?objetoTechoNR:id==='techo-exterior
 const baseInicial=objects.get(id)||objects.get(models.find(f=>f.id===modeloInicial)?.montajes[0]?.id)||library[1];
 const montajeInicial=cat.montajes.get(contextoPanel.get('montaje'));
 let initial=baseInicial;
+const desdePupitre=enlacesPupitre.get(contextoPanel.get('desdePupitre'));
+if(desdePupitre?.ficha===id){
+  initial={...initial,...desdePupitre.ajuste, nombre:desdePupitre.nombre??initial.nombre, desdePupitre:true};
+}
 if(baseInicial.panelNeumatico&&esPanelNeumatico(montajeInicial)){
   initial={...initial,montajePanel:montajeInicial.id};
 }

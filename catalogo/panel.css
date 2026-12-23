@@ -24,7 +24,8 @@ aside input,aside select,#items button{width:100%;margin-bottom:7px}
 #stage{flex:1;min-width:0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:14px;background:radial-gradient(var(--panel),var(--line));touch-action:none;user-select:none}
 #image,canvas{display:block;width:100%;height:100%;border:0}
 #title{font-size:17px}
-#part,#time{flex:1;min-width:110px}
+#part,#time,#elementoPupitre{flex:1;min-width:110px}
+#elementosPupitre :is(select,button){min-height:44px}
 #actions,#views{justify-content:center}
 #composiciones button{min-height:44px}
 #status{color:var(--accent);margin:0}

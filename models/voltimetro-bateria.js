@@ -27,6 +27,10 @@ export function grados(valor){
   return -120+Math.max(0,Math.min(150,valor))*1.6;
 }
 
-export function modelo(T,{medida:{valor}}){
-  return indicador(T,escala,grados(valor),{centroY:250,longitud:440/3,radioEje:50});
+export async function modelo(T,{medida:{valor},retroiluminado=false}){
+  const frontal=retroiluminado?escala.replaceAll('#efd0a9','#ffd069')
+    .replaceAll('#f2d9b6','#ffdb83').replace('#333230','#553614').replace('#20211f','#35260e'):escala;
+  const pieza=await indicador(T,frontal,grados(valor),{centroY:250,longitud:440/3,radioEje:50});
+  if(retroiluminado)pieza.getObjectByName('aguja').material.color.setHex(0xffca52);
+  return pieza;
 }

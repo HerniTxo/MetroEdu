@@ -2,7 +2,7 @@ const placa='M-127 -115 Q0 -135 127 -115 Q135 -114 133 -104 L96 114 Q95 120 88 1
 const asa='M-19 31 L-17 172 C-17 198 17 198 17 172 L19 31Z'
 const flecha='M-28 100 Q-51 93 -64 73 L-66 84 -73 82 -70 60 -49 63 -50 70 -59 69 Q-47 85 -25 93Z'
 const ranura='M-53 -12 H-28 A31 31 0 1 1 -28 12 H-53Z'
-function construir(T,solo){
+function construir(T,solo,reducido){
  const raiz=new T.Group(),k=new T.Group()
  raiz.add(k)
  const mat=(color,metalness=.1,roughness=.38)=>new T.MeshStandardMaterial({color,metalness,roughness})
@@ -18,10 +18,10 @@ function construir(T,solo){
  case 'C':p.bezierCurveTo(n(),-n(),n(),-n(),n(),-n());break
  case 'Z':p.closePath()
  }return p}
- function extr(parent,p,m,z,h,b=.01){return add(parent,new T.ExtrudeGeometry(p,{depth:h,bevelSegments:5,bevelSize:b,bevelThickness:b,curveSegments:48}),m,0,0,z)}
- function disc(parent,r,h,z,m){const o=add(parent,new T.CylinderGeometry(r,r,h,96),m,0,0,z);o.rotation.x=Math.PI/2;return o}
+ function extr(parent,p,m,z,h,b=.01){return add(parent,new T.ExtrudeGeometry(p,{depth:h,bevelSegments:reducido?1:5,bevelSize:b,bevelThickness:b,curveSegments:reducido?8:48}),m,0,0,z)}
+ function disc(parent,r,h,z,m){const o=add(parent,new T.CylinderGeometry(r,r,h,reducido?24:96),m,0,0,z);o.rotation.x=Math.PI/2;return o}
  disc(k,.58,.14,0,black)
- add(k,new T.SphereGeometry(.59,80,48),black,0,0,.052).scale.z=.48
+ add(k,new T.SphereGeometry(.59,reducido?16:80,reducido?8:48),black,0,0,.052).scale.z=.48
  extr(k,path(asa),black,-.04,.32,.034)
  for(let i=-1;i<=1;i++)for(const z of [-.076,.316])add(k,new T.CapsuleGeometry(.016,.39-Math.abs(i)*.055,5,12),black,i*.064,-1.59,z)
  disc(k,.41,.054,-.092,black)
@@ -54,7 +54,7 @@ function construir(T,solo){
 
 export function modelo(T, ficha) {
  const solo = ficha.llave === 'individual';
- const pieza = construir(T, solo);
+ const pieza = construir(T, solo, ficha.detalleReducido);
  pieza.cambiar(ficha.angulo ?? 0, solo ? 1 : ficha.insercion ?? 0);
  if (solo && ficha.reverso) pieza.raiz.rotation.y = Math.PI;
  if (!solo) pieza.raiz.position.set(.32,.44,0);

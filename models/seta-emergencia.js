@@ -1,7 +1,7 @@
-function crear(T){
+function crear(T,reducido){
 const raiz=new T.Group(),cabeza=new T.Group();raiz.add(cabeza);
 function torno(parent,perfil,material){
- const o=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),96),material);
+ const o=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),reducido?20:96),material);
  o.rotation.x=Math.PI/2;parent.add(o);return o;
 }
 const material=(color,roughness)=>new T.MeshStandardMaterial({color,roughness,side:T.DoubleSide});
@@ -10,7 +10,7 @@ torno(raiz,[[0,0],[1.13,0],[1.17,.029],[1.16,.093],[1.13,.14],[1.04,.23],[.92,.3
 torno(raiz,[[.655,.38],[.655,.88]],material(0x59271d,.43));
 torno(cabeza,[[.62,.65],[.659,.668],[.687,.72],[.712,.91],[.711,1.055],[.69,1.125],[.637,1.18],[.547,1.217],[.395,1.238],[.2,1.246],[0,1.25]],material(0xb13722,.31));
 const ranura=material(0x632110,.69);
-for(let i=0;i<16;i++){
+for(let i=0;i<(reducido?0:16);i++){
  const a=i*Math.PI/8;
  const m=new T.Mesh(new T.BoxGeometry(.033,.035,.15),ranura);
  m.position.set(Math.cos(a)*.69,Math.sin(a)*.69,.815);m.rotation.z=a;cabeza.add(m);
@@ -46,7 +46,7 @@ return {raiz,cabeza,cambiar};
 }
 
 export function modelo(T, ficha) {
- const seta = crear(T);
+ const seta = crear(T,ficha.detalleReducido);
  seta.cambiar(ficha.pulsado);
  return seta.raiz;
 }

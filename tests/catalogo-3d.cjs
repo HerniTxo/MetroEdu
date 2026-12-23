@@ -63,7 +63,7 @@ with s.DevServer(('127.0.0.1',0),partial(s.DevHandler,directory=s.ROOT)) as http
     await p.waitForURL(origin + '/revisiones.html');
     await p.waitForSelector('#lista-revisiones li');
     assert.deepEqual(await p.locator('#lista-revisiones li').evaluateAll(filas=>filas.map(fila=>fila.id)), [
-      'ut600-m-sin-rotulo', 'ut600-n-06q03', 'R18'
+      'ut600-n-06q03', 'R18'
     ]);
 
     for (const id of ['velocimetro', 'presiones', 'esfuercimetro', 'voltimetro', 'botonera-ut500', 'inversor-individual', 'alojamiento-inversor']) {

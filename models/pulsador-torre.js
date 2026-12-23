@@ -2,10 +2,10 @@ const placa='#181617', roja='#831e20';
 const perfil=[[1.03,.015],[1.065,.07],[1.03,.14],[.96,.16],[.955,.65],[.947,.71],[.9,.75],[.749,.75],[.707,.714],[.707,.48]];
 const contorno='M-1.09 -1.6H1.09V0A1.09 1.09 0 0 1 -1.09 0Z';
 const limpiar=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
-function crear(T){
+function crear(T,reducido){
  const raiz=new T.Group();
  function torno(perfil,material){
-  const m=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),96),material);
+  const m=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),reducido?20:96),material);
   m.rotation.x=Math.PI/2;raiz.add(m);return m;
  }
  torno(perfil,new T.MeshStandardMaterial({color:0xbab9af,metalness:.48,roughness:.36,side:T.DoubleSide}));
@@ -49,7 +49,7 @@ function crear(T){
 }
 
 export function modelo(T, ficha) {
- const pulsador = crear(T);
+ const pulsador = crear(T,ficha.detalleReducido);
  pulsador.cambiar(ficha);
  return pulsador.raiz;
 }

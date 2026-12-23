@@ -176,6 +176,15 @@
     }
   },
   {
+    "id": "panel-iris-550",
+    "nombre": "Panel IRIS",
+    "modulo": "panel-iris-550.js",
+    "ubicacion": "Cabina · Panel de control",
+    "series": [550],
+    "escala": "Proporciones aproximadas a partir de la fotografía",
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
     "id": "panel-iris-cim",
     "nombre": "Panel IRIS-CIM",
     "modulo": "panel-cesis-iris.js",
@@ -345,6 +354,17 @@
     }
   },
   {
+    "id": "botonera-puertas-pasajeros",
+    "nombre": "Botonera de puertas de pasajeros",
+    "modulo": "botonera-puertas-pasajeros.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados a partir de la fotografía",
+    "teclasActivas": [],
+    "teclasMomentaneas": true
+  },
+  {
     "id": "botonera-ut500",
     "nombre": "Botonera plana de cabina",
     "modulo": "botonera-ut500.js",
@@ -355,6 +375,22 @@
       "manual",
       "bateria",
       "exterior"
+    ]
+  },
+  {
+    "id": "selector-persiana",
+    "nombre": "Mando de persiana",
+    "modulo": "selector-persiana.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados a partir de la fotografía",
+    "giroFrontal": 0,
+    "giroMomentaneo": true,
+    "posicionesGiro": [
+      { "rotulo": "Subir", "grados": 55 },
+      { "rotulo": "0", "grados": 0 },
+      { "rotulo": "Bajar", "grados": -55 }
     ]
   },
   {
@@ -589,6 +625,68 @@
       },
       {
         "rotulo": "EM",
+        "grados": -90
+      }
+    ]
+  },
+  {
+    "id": "enchufe-con-tapa",
+    "nombre": "Enchufe con tapa blanca",
+    "modulo": "enchufe-con-tapa.js",
+    "ubicacion": "Cuadro eléctrico",
+    "series": [
+      500,
+      550,
+      600
+    ],
+    "serieProvisional": true,
+    "escala": "Proporciones y recorrido aproximados a partir de fotografías",
+    "tapaAbatible": true
+  },
+  {
+    "id": "modo-socorro",
+    "nombre": "Modo Socorro",
+    "modulo": "selector-con-tapa.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [
+      600
+    ],
+    "escala": "Proporciones y recorrido aproximados a partir de fotografías",
+    "selectorConTapa": true,
+    "giroFrontal": 0,
+    "posicionesGiro": [
+      {
+        "rotulo": "NORMAL",
+        "grados": 0
+      },
+      {
+        "rotulo": "SOCORRO",
+        "grados": -90
+      }
+    ]
+  },
+  {
+    "id": "modo-degradado",
+    "nombre": "Modo Degradado",
+    "modulo": "selector-con-tapa.js",
+    "ubicacion": "Cabina · Pupitre de control",
+    "series": [
+      600
+    ],
+    "escala": "Proporciones y recorrido aproximados a partir de fotografías",
+    "selectorConTapa": true,
+    "giroFrontal": 0,
+    "posicionesGiro": [
+      {
+        "rotulo": "0",
+        "grados": 0
+      },
+      {
+        "rotulo": "EM1",
+        "grados": -45
+      },
+      {
+        "rotulo": "EM2",
         "grados": -90
       }
     ]
@@ -1122,5 +1220,63 @@
       { "id": "suelta", "nombre": "Linterna suelta" }
     ],
     "encuadre": { "pitch": 0.3, "yaw": -0.74, "zoom": 1.28 }
+  },
+  {
+    "id": "arranque-ut500",
+    "nombre": "Pulsador de arranque · UT 500",
+    "modulo": "pulsador-redondo.js",
+    "ubicacion": "Cabina · Junto al manipulador",
+    "series": [500],
+    "escala": "Proporciones y recorrido aproximados",
+    "arranque": true,
+    "pulsado": false
+  },
+  {
+    "id": "pupitre-ut500",
+    "nombre": "Pupitre de cabina · UT 500",
+    "modulo": "pupitre-ut500.js",
+    "ubicacion": "Cabina · Puesto de conducción",
+    "funcion": "Reúne los mandos y la instrumentación de control de la conducción.",
+    "series": [500],
+    "escala": "Proporciones estimadas a partir de tres fotografías de cabina",
+    "soloVista3D": true,
+    "encuadre": { "yaw": 0.06, "pitch": 0.48 }
+  },
+  {
+    "id": "ikusi-ut500",
+    "nombre": "Ikusi · UT 500",
+    "modulo": "paneles-pupitre-ut500.js",
+    "ubicacion": "Cabina · Ala izquierda del pupitre",
+    "series": [500],
+    "escala": "Proporciones estimadas a partir de la fotografía",
+    "soloVista3D": true
+  },
+  {
+    "id": "tetra-ut500",
+    "nombre": "TETRA · UT 500",
+    "modulo": "paneles-pupitre-ut500.js",
+    "ubicacion": "Cabina · Ala izquierda del pupitre",
+    "series": [500],
+    "escala": "Proporciones estimadas a partir de la fotografía",
+    "soloVista3D": true
+  },
+  {
+    "id": "iris-ut500",
+    "nombre": "IRIS · UT 500",
+    "modulo": "paneles-pupitre-ut500.js",
+    "ubicacion": "Cabina · Frontal del pupitre",
+    "series": [500],
+    "escala": "Proporciones estimadas a partir de la fotografía",
+    "soloVista3D": true
+  },
+  {
+    "id": "manipulador-ut500",
+    "nombre": "Manipulador · UT 500",
+    "modulo": "inversor.js",
+    "ubicacion": "Cabina · Lado derecho del pupitre",
+    "series": [500],
+    "escala": "Proporciones y recorrido aproximados",
+    "inversor": true,
+    "manipulador": true
   }
 ]

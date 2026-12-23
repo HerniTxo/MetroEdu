@@ -168,7 +168,7 @@ const base=new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:3
     await movil.close();
     for(const [id,n] of [
       ['ut500-m1-arm-bt-m-cuadro-termicos',49],['ut500-r5-arm-bt-r-cuadro-termicos',18],
-      ['ut550-n2-arm-bt-n-cuadro-termicos',33],['ut600-m3-arm-bt-m-cuadro-termicos',56],
+      ['ut550-n2-arm-bt-n-cuadro-termicos',33],['ut600-m3-arm-bt-m-cuadro-termicos',55],
       ['ut600-n2-arm-bt-n-cuadro-termicos',28],['ut600-r5-arm-bt-r-cuadro-termicos',16]
     ]){
       await abrir('?elemento='+id+'&vista=2d');

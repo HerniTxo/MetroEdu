@@ -28,12 +28,21 @@ assert.equal(termicosBuscados.length,1);
 assert.equal(termicosBuscados[0].f.id,'termico-modular');
 assert.equal(termicosBuscados[0].f.tipo,'Ficha 3D');
 assert.equal(termicosBuscados[0].f.grupo,'Protecciones eléctricas');
-assert.equal(termicosBuscados[0].usos.length,530);
+assert.equal(termicosBuscados[0].usos.length,528);
 assert.ok(buscar(modelos,{q:'puerta viajeros',accion:'Pulsar',serie:600}).some(r=>r.f.id==='tren-puerta-viajeros'));
 assert.ok(buscar(modelos,{q:'voltimetro'}).some(r=>r.f.id==='voltimetro'&&!r.usos.length));
 const pupitres=modelos.filter(f=>f.id.startsWith('tren-interior-pupitre'));
 assert.equal(pupitres.length,1);
-assert.deepEqual([...pupitres[0].series].sort(),[500,550,600]);
+assert.deepEqual([...pupitres[0].series].sort(),[550,600]);
+const pupitre500=objetos.get('pupitre-ut500');
+assert.deepEqual(pupitre500.series,[500]);
+assert.deepEqual(pupitre500.instalaciones.sort(),['ut500-m1-pupitre','ut500-m3-pupitre']);
+for(const id of pupitre500.instalaciones){
+  const montaje=montajes.get(id);
+  assert.equal(montaje.zona,'cabina');
+  assert.ok(montaje.posicion.x[0]<200&&montaje.posicion.x[1]<1240);
+  assert.ok(montaje.posicion.y[1]<1300);
+}
 for(const pupitre of pupitres[0].usos){
   assert.equal(pupitre.objeto,'tren-interior-pupitre');
   assert.deepEqual(pupitre.paneles,pupitres[0].usos[0].paneles);
@@ -48,7 +57,7 @@ for(const [ruta,hash] of Object.entries(leer('planos/huellas-interiores.json')))
 const filasBT={
   500:{M:[20,20,9],N:[12,12,9],R:[4,10,4]},
   550:{M:[20,20,9],N:[12,13,8]},
-  600:{M:[16,16,17,0,7],N:[10,14,4],R:[2,11,3]}
+  600:{M:[16,16,16,0,7],N:[10,14,4],R:[2,11,3]}
 };
 for(const c of coches.values()){
   if(c.letra==='N'||c.letra==='R'){
@@ -73,6 +82,8 @@ for(const c of coches.values()){
   assert.equal(cuadros.length,1);
   for(const cuadro of cuadros){
     const cabina=c.letra==='M';
+    const distribucion=distribuirPanel(cuadro,{montajes});
+    assert.equal(Boolean(distribucion.accesorios),c.serie===600&&cabina);
     assert.equal(montajes.get(cuadro.padre).codigo,'ARM-BT-'+c.letra);
     assert.deepEqual(cuadro.filas.map(fila=>fila.length),filasBT[c.serie][c.letra]);
     const termicos=cuadro.filas.flat().map(id=>montajes.get(id));
@@ -83,10 +94,15 @@ for(const c of coches.values()){
     }
     if(c.serie===600){
       if(cabina){
-        const distribucion=distribuirPanel(cuadro,{montajes});
         assert.ok(Number.isFinite(distribucion.ancho));
         assert.equal(distribucion.filas[3].length,0);
-        assert.equal(montajes.get(cuadro.filas[2].at(-1)).placaInferior,'');
+        assert.deepEqual(distribucion.accesorios.piezas.map(p=>p.id),['46S10','10P01','06X02']);
+        assert.ok(distribucion.filas[4].every(p=>p.y-59>distribucion.accesorios.alto));
+        assert.ok(distribucion.accesorios.piezas.every(p=>
+          p.placaY-p.placaAlto/2>p.y+p.alto/2 && p.y-p.alto/2>0));
+        assert.equal(montajes.get(cuadro.filas[2].at(-1)).placaInferior,'90Q07');
+        assert.deepEqual(cuadro.filas[2].slice(-7).map(id=>montajes.get(id).codigo),
+          ['90Q01','90Q02','90Q03','90Q04','90Q05','90Q06','90Q07']);
         assert.deepEqual(cuadro.filas[4].map(id=>montajes.get(id).codigo),
           ['06Q01','06Q02','06Q03','06Q05','06Q07','06Q09','06Q10']);
         assert.deepEqual(cuadro.grupoIndicacion.map(id=>montajes.get(id).codigo),['83Q01','83Q02','84Q01']);
@@ -156,8 +172,8 @@ const usosEsperados=new Map([
   ['tirador-emergencia',27],['tirador-emergencia-600',15],
   ['pegatina-prohibido-paso',6],['pegatina-prohibiciones-salon',6],['pegatina-utzi-atea-libre',6],
   ['pegatina-seguridad-puerta',84],['pegatina-pulsador-puerta-izq',84],['pegatina-pulsador-puerta-der',84],
-  ['pegatina-pmr-puerta',4],['pegatina-suelo-silla-ruedas',4],['pegatina-cristal-cochecito',4],['termico-modular',530],
-  ['pegatina-armario-pasarela',1],['tapa-extintor-abc',5],['tapa-extintor-fuegos-electricos',4]
+  ['pegatina-pmr-puerta',4],['pegatina-suelo-silla-ruedas',4],['pegatina-cristal-cochecito',4],['termico-modular',528],
+  ['pegatina-armario-pasarela',1],['tapa-extintor-abc',5],['tapa-extintor-fuegos-electricos',4],['pupitre-ut500',2]
 ]);
 for (const ficha of fichas) {
   const objeto = objetos.get(ficha.id);

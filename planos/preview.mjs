@@ -5,6 +5,7 @@ import {controlarApertura} from './modelos-puerta.mjs';
 import { movimiento } from './movimiento.mjs';
 import * as T from '../vendor/three/three.module.min.js';
 import { crearGenerador } from './generador.mjs';
+import { alternarTirador } from './tiradores-bogie.mjs';
 
 export function mostrarPieza(dialogo,datos,catalogo,m,volver) {
   const contenedor=dialogo.querySelector('.escena');
@@ -94,8 +95,15 @@ export function mostrarPieza(dialogo,datos,catalogo,m,volver) {
     b=altura;
     c=zoom;
   }
+  const ray=new T.Raycaster();
   controlarCamara({canvas,eventos},{
     iniciar(){ animacion.cancelar(); sincronizar(); },
+    pulsar(e){
+      if(m.zona!=='bogies')return;
+      const r=canvas.getBoundingClientRect();
+      ray.setFromCamera(new T.Vector2(2*(e.clientX-r.left)/r.width-1,1-2*(e.clientY-r.top)/r.height),camara);
+      alternarTirador(ray.intersectObject(pieza)[0]?.object,()=>{if(!eventos.signal.aborted)dibujar();});
+    },
     doble:recentrar,
     girar(dx,dy){
       azimut-=dx*.01;
