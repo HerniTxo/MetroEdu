@@ -1,6 +1,7 @@
 const destinos=[
   ['planos.html','Trenes','buscar-planos'],
   ['averias.html','Averías','averias-nav'],
+  ['averias2.html','Averías 2','averias2-nav'],
   ['catalogo/','Catálogo','catalogo-nav'],
   ['manual/','Manual de averías','manual-nav'],
   ['buscar.html','Buscar','buscar-nav'],
