@@ -865,6 +865,20 @@
     "encuadre": { "pitch": 0.12, "yaw": -0.25, "zoom": 1 }
   },
   {
+    "id": "pegatina-fuera-de-servicio",
+    "nombre": "Fuera de servicio · STOP (provisional)",
+    "categoria": "Pegatinas",
+    "modulo": "pegatina.js",
+    "ubicacion": "Puertas de viajeros · Diseño orientativo",
+    "series": [500, 550, 600],
+    "serieProvisional": true,
+    "escala": "Sin medidas verificadas",
+    "imagen": "stop-provisional.webp",
+    "proporcion": 1,
+    "transp": true,
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
+  },
+  {
     "id": "pegatina-seguridad-puerta",
     "nombre": "Pegatina seguridad puerta viajeros",
     "categoria": "Pegatinas",
