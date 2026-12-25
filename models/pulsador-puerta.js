@@ -1,4 +1,4 @@
-export function modelo(T,{pulsado=false,segmentos=24,lado=1,forma,material}={}){
+export function modelo(T,{pulsado=false,segmentos=24,lado=1,forma,material,simple=false}={}){
   const raiz=new T.Group();
   const usarForma=(id,crear)=>forma?forma(id,crear):crear();
   const usarMat=(color,clave,opts)=>material?material(color,clave):new T.MeshStandardMaterial({color,...opts});
@@ -6,13 +6,15 @@ export function modelo(T,{pulsado=false,segmentos=24,lado=1,forma,material}={}){
   const juntaMat=usarMat(0x1b1f23,'pulsador600-junta',{roughness:.65,metalness:.1});
   const metalMat=usarMat(0xd0d4d8,'pulsador600-metal',{roughness:.32,metalness:.68});
   const tactilMat=usarMat(0xc89b3c,'pulsador600-tactil',{roughness:.38,metalness:.5});
-  const flechaMat=new T.MeshStandardMaterial({
-    color:pulsado?0x22c55e:0x3b3d40,
-    emissive:pulsado?0x16a34a:0x000000,
-    emissiveIntensity:pulsado?1.5:0,
-    roughness:.35,
-    metalness:.2
-  });
+  const flechaMat=simple
+    ? usarMat(0x3b3d40,'pulsador600-flecha',{roughness:.35,metalness:.2})
+    : new T.MeshStandardMaterial({
+      color:pulsado?0x22c55e:0x3b3d40,
+      emissive:pulsado?0x16a34a:0x000000,
+      emissiveIntensity:pulsado?1.5:0,
+      roughness:.35,
+      metalness:.2
+    });
 
   // Escala 1 unidad = 100 mm; lado = 1 coloca la pletina de montaje hacia +X y el semicírculo hacia -X.
   const curvaSeg=Math.max(8,Math.round(segmentos*.7));

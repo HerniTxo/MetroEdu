@@ -23,7 +23,7 @@ export function modelo(T,{giroFrontal=43,placaAnulacion=false}={}){
     return pieza;
   }
   function torno(perfil,material,nombre){
-    const geometria=new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),48);
+    const geometria=new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),24);
     montar(geometria,material,nombre).rotation.x=Math.PI/2;
   }
   torno([[0,.01],[.55,.01],[.55,.13],[.53,.20],[.506,.218],[0,.218]],negro,'Base negra');
@@ -34,7 +34,7 @@ export function modelo(T,{giroFrontal=43,placaAnulacion=false}={}){
   const ranura=new T.Path();
   ranura.moveTo(-.04,-.146).lineTo(-.04,.146).lineTo(.04,.146).lineTo(.04,-.146).closePath();
   cara.holes.push(ranura);
-  const frontal=new T.ExtrudeGeometry(cara,{depth:.027,bevelEnabled:false,curveSegments:32});
+  const frontal=new T.ExtrudeGeometry(cara,{depth:.027,bevelEnabled:false,curveSegments:16});
   frontal.translate(0,0,.246);
   montar(frontal,acero,'Bombín');
   montar(new T.BoxGeometry(.083,.30,.008),negro,'Fondo de ranura').position.z=.247;
@@ -58,7 +58,7 @@ export function modelo(T,{giroFrontal=43,placaAnulacion=false}={}){
   orificio.absarc(.083,0,.086,0,Math.PI*2,true);
   cabeza.holes.push(orificio);
   const llave=new T.ExtrudeGeometry(cabeza,{depth:.041,bevelEnabled:true,
-    bevelThickness:.006,bevelSize:.006,bevelSegments:2,curveSegments:22});
+    bevelThickness:.006,bevelSize:.006,bevelSegments:1,curveSegments:12});
   llave.rotateY(-Math.PI/2);
   montar(llave,acero,'Cabeza de la llave').position.set(.0205,0,.71);
 

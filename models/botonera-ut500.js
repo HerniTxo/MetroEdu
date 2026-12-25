@@ -32,11 +32,12 @@ function svg(){
 
 export async function modelo(T,ficha){
   const {raiz}=await panel(T,1240,686,svg(),{botonera:true});
+  const matTecla=new T.MeshStandardMaterial({color:0x202121,roughness:.65});
   const pintar=teclas.map(([id,x,y,w,h,t])=>{
-    const tecla=componente(raiz,cajaPanel(T,w-4,h-4,9,0x202121,6),'tecla/'+id);
+    const tecla=componente(raiz,cajaPanel(T,w-4,h-4,9,0x202121,6,matTecla),'tecla/'+id);
     tecla.position.set(x+w/2-620,343-y-h/2,12);
     tecla.userData.tecla=id;
-    const {plano,ctx,map}=superficie(T,w,h);
+    const {plano,ctx,map}=superficie(T,w,h,1);
     componente(tecla,plano,'tecla/'+id+'/rotulo').position.z=1;
     plano.userData.tecla=id;
     const filas=t.split('|'), tam=Math.min(25,(w-14)/(Math.max(...filas.map(s=>s.length))*.76));

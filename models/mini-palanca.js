@@ -17,13 +17,13 @@ export function modelo(T,{giroFrontal=-28}={}){
 
   const perfil=[[0,-.16],[.73,-.16],[.77,-.13],[.77,-.04],[.74,0],
     [.57,0],[.57,.14],[.54,.18],[0,.18]];
-  const base=new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),48);
+  const base=new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),24);
   montar(base,acero,raiz,'Base metálica').rotation.x=Math.PI/2;
 
   const ranura=montar(new T.BoxGeometry(.24,.91,.008),negro,raiz,'Ranura');
   ranura.position.z=.183;
 
-  const vastago=new T.CylinderGeometry(.104,.104,.32,24);
+  const vastago=new T.CylinderGeometry(.104,.104,.32,16);
   vastago.rotateX(Math.PI/2);
   montar(vastago,acero,pivote,'Vástago').position.z=.12;
 
@@ -35,7 +35,7 @@ export function modelo(T,{giroFrontal=-28}={}){
     .lineTo(.145,.24).quadraticCurveTo(.14,.20,.09,.19)
     .lineTo(-.09,.19).quadraticCurveTo(-.14,.20,-.145,.24);
   const mango=new T.ExtrudeGeometry(forma,{depth:.20,bevelEnabled:true,
-    bevelSize:.025,bevelThickness:.022,bevelSegments:2,curveSegments:8});
+    bevelSize:.025,bevelThickness:.022,bevelSegments:1,curveSegments:6});
   mango.translate(0,0,-.10);
   mango.rotateX(Math.PI/2);
   montar(mango,negro,pivote,'Mango');

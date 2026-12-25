@@ -1,7 +1,6 @@
 const placa='M-127 -115 Q0 -135 127 -115 Q135 -114 133 -104 L96 114 Q95 120 88 120 H-88 Q-95 120 -96 114 L-133 -104 Q-135 -114 -127 -115Z'
 const asa='M-19 31 L-17 172 C-17 198 17 198 17 172 L19 31Z'
 const flecha='M-28 100 Q-51 93 -64 73 L-66 84 -73 82 -70 60 -49 63 -50 70 -59 69 Q-47 85 -25 93Z'
-const ranura='M-53 -12 H-28 A31 31 0 1 1 -28 12 H-53Z'
 function construir(T,solo,reducido){
  const raiz=new T.Group(),k=new T.Group()
  raiz.add(k)
@@ -18,12 +17,18 @@ function construir(T,solo,reducido){
  case 'C':p.bezierCurveTo(n(),-n(),n(),-n(),n(),-n());break
  case 'Z':p.closePath()
  }return p}
- function extr(parent,p,m,z,h,b=.01){return add(parent,new T.ExtrudeGeometry(p,{depth:h,bevelSegments:reducido?1:5,bevelSize:b,bevelThickness:b,curveSegments:reducido?8:48}),m,0,0,z)}
- function disc(parent,r,h,z,m){const o=add(parent,new T.CylinderGeometry(r,r,h,reducido?24:96),m,0,0,z);o.rotation.x=Math.PI/2;return o}
+ function extr(parent,p,m,z,h,b=.01){return add(parent,new T.ExtrudeGeometry(p,{depth:h,bevelSegments:1,bevelSize:b,bevelThickness:b,curveSegments:reducido?6:12}),m,0,0,z)}
+ function disc(parent,r,h,z,m){const o=add(parent,new T.CylinderGeometry(r,r,h,reducido?16:24),m,0,0,z);o.rotation.x=Math.PI/2;return o}
  disc(k,.58,.14,0,black)
- add(k,new T.SphereGeometry(.59,reducido?16:80,reducido?8:48),black,0,0,.052).scale.z=.48
+ add(k,new T.SphereGeometry(.59,reducido?12:20,reducido?6:12),black,0,0,.052).scale.z=.48
  extr(k,path(asa),black,-.04,.32,.034)
- for(let i=-1;i<=1;i++)for(const z of [-.076,.316])add(k,new T.CapsuleGeometry(.016,.39-Math.abs(i)*.055,5,12),black,i*.064,-1.59,z)
+ const agarres=new T.InstancedMesh(new T.CapsuleGeometry(.016,1,3,6),black,6),mAg=new T.Matrix4(),pAg=new T.Vector3(),qAg=new T.Quaternion(),sAg=new T.Vector3()
+ let idxAg=0
+ for(let i=-1;i<=1;i++)for(const z of [-.076,.316]){
+  mAg.compose(pAg.set(i*.064,-1.59,z),qAg,sAg.set(1,.39-Math.abs(i)*.055,1))
+  agarres.setMatrixAt(idxAg++,mAg)
+ }
+ agarres.instanceMatrix.needsUpdate=true;agarres.computeBoundingBox();agarres.computeBoundingSphere();k.add(agarres)
  disc(k,.41,.054,-.092,black)
  function arc(start,len,z,h){
  const shape=new T.Shape()
@@ -38,8 +43,8 @@ function construir(T,solo,reducido){
  const p=path(placa),hole=new T.Path();hole.absarc(0,-.28,.627,0,Math.PI*2,true);p.holes.push(hole)
  extr(raiz,p,mat(0x181818),-.055,.05)
  extr(raiz,path(flecha),ivory,.012,.002,.001)
- const cv=document.createElement('canvas');cv.width=1024;cv.height=160
- const ctx=cv.getContext('2d');ctx.font='bold 86px Arial';ctx.textAlign='center';ctx.fillStyle='#ffefd6';ctx.fillText('CABINA HABILITADA',512,112,1000)
+ const cv=document.createElement('canvas');cv.width=512;cv.height=80
+ const ctx=cv.getContext('2d');ctx.font='bold 43px Arial';ctx.textAlign='center';ctx.fillStyle='#ffefd6';ctx.fillText('CABINA HABILITADA',256,56,500)
  const map=new T.CanvasTexture(cv);map.colorSpace=T.SRGBColorSpace
  add(raiz,new T.PlaneGeometry(2.12,.331),new T.MeshBasicMaterial({map,transparent:true}),0,.86,.017)
  const base=new T.Group();raiz.add(base);base.position.y=-.28

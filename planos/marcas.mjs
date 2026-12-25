@@ -15,30 +15,6 @@ export function rotuloMarca({extremo,texto,vecino},invertida){
   return izquierda?'← '+texto:texto+' →';
 }
 
-export function marcarAlzado(padre,vista,unidad,coche,aislado){
-  if(!vista.includes('alzado')) return;
-  const invertida=vista.endsWith('derecho')||vista.endsWith('_izq');
-  for(const datos of marcasDeCoche(unidad,coche,aislado)){
-    const {extremo,x}=datos;
-    const marca=padre.ownerDocument.createElementNS(padre.namespaceURI,'text');
-    marca.dataset.marcaExtremo=extremo;
-    marca.setAttribute('x',invertida?coche.longitud-x:x);
-    marca.setAttribute('y','-1620');
-    marca.setAttribute('text-anchor','middle');
-    marca.setAttribute('dominant-baseline','central');
-    marca.setAttribute('font-family','sans-serif');
-    marca.setAttribute('font-size','500');
-    marca.setAttribute('font-weight','700');
-    marca.setAttribute('fill','#172430');
-    marca.setAttribute('stroke','#fff');
-    marca.setAttribute('stroke-width','24');
-    marca.setAttribute('paint-order','stroke');
-    marca.setAttribute('pointer-events','none');
-    marca.textContent=rotuloMarca(datos,invertida);
-    padre.append(marca);
-  }
-}
-
 export function crearMarcas3D(T){
   const materiales=new Map();
   const plano=new T.PlaneGeometry(1.52,.64);

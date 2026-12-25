@@ -3,10 +3,12 @@ function firma(nodo,anterior=false){
   const datos=[nodo.geometry?.type||nodo.type,...nodo.position.toArray(),
     ...nodo.quaternion.toArray(),...nodo.scale.toArray()];
   if(nodo.isInstancedMesh){
-    const miembros=nodo.userData.ids.map((id,i)=>[id,nodo.userData.componentes?.[i]]);
     datos.push(nodo.count,nodo.material.color?.getHex());
-    if(anterior)datos.push(...new Set(nodo.userData.ids));
-    else datos.push(JSON.stringify(miembros.sort()));
+    if(nodo.userData.ids){
+      const miembros=nodo.userData.ids.map((id,i)=>[id,nodo.userData.componentes?.[i]]);
+      if(anterior)datos.push(...new Set(nodo.userData.ids));
+      else datos.push(JSON.stringify(miembros.sort()));
+    }
   }
   return datos.map(v=>typeof v==='number'?+v.toFixed(6):v).join(',');
 }

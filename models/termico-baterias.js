@@ -12,7 +12,7 @@ export function modelo(T,ficha={}){
     const a=w/2-bisel, k=h/2-bisel;
     const s=new T.Shape();
     s.moveTo(-a,-k);s.lineTo(a,-k);s.lineTo(a,k);s.lineTo(-a,k);s.closePath();
-    const g=new T.ExtrudeGeometry(s,{depth:Math.max(.004,d-2*bisel),bevelEnabled:bisel>0,bevelSize:bisel,bevelThickness:bisel,bevelSegments:2});
+    const g=new T.ExtrudeGeometry(s,{depth:Math.max(.004,d-2*bisel),bevelEnabled:bisel>0,bevelSize:bisel,bevelThickness:bisel,bevelSegments:1});
     g.center();
     const m=new T.Mesh(g,mat);
     m.position.set(x,y,z);

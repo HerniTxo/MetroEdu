@@ -5,7 +5,7 @@ export function modelo(T,{pulsado=false}={}){
   const tecla=new T.MeshStandardMaterial({color:0x41423f,roughness:.5});
 
   function montar(perfil,material,nombre){
-    const geometria=new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),48);
+    const geometria=new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),20);
     const pieza=new T.Mesh(geometria,material);
     pieza.name=nombre;
     pieza.rotation.x=Math.PI/2;

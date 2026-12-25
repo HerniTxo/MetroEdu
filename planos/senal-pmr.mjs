@@ -5,27 +5,6 @@ const trazos=[
   [[1,-2],[7,-2]]
 ];
 
-export function pintarPMR(svg,zona){
-  const [a,b,c,d]=zona;
-  const asientos=svg.querySelector('#seats_pmr');
-  asientos?.querySelector(`rect[x="${a}"][y="${c}"]`)?.remove();
-  asientos?.querySelector('circle[r="180"]')?.remove();
-  const suelo=svg.querySelector('#shell_walls_windows');
-  if(!suelo) return;
-  function nodo(tag,atributos,padre=suelo){
-    const n=svg.ownerDocument.createElementNS(svg.namespaceURI,tag);
-    for(const [k,v] of Object.entries(atributos)) n.setAttribute(k,v);
-    padre.append(n);
-    return n;
-  }
-  nodo('rect',{x:a,y:c,width:b-a,height:d-c,fill:verde});
-  const figura=nodo('g',{transform:`translate(${(a+b)/2} ${(c+d)/2}) scale(23)`});
-  nodo('circle',{cx:0,cy:-9,r:2,fill:'#fff'},figura);
-  nodo('circle',{cx:-2,cy:3,r:6,fill:'none',stroke:'#fff','stroke-width':1.6},figura);
-  for(const puntos of trazos) nodo('polyline',{points:puntos.map(p=>p.join(',')).join(' '),
-    fill:'none',stroke:'#fff','stroke-width':1.6,'stroke-linecap':'round','stroke-linejoin':'round'},figura);
-}
-
 export function revestirPMR(motor,base,zona,piso){
   const [a,b,c,d]=zona;
   const x=(a+b)/2,z=(c+d)/2;

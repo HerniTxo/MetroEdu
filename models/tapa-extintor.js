@@ -13,6 +13,7 @@ function pintarRotulo(ctx,lineas,y){
 }
 
 function pintarExtintor(ctx,color){
+  if(typeof Path2D==='undefined')return;
   ctx.save();
   ctx.translate(130,382);
   ctx.fillStyle=color;
@@ -28,9 +29,11 @@ export function modelo(T,{pictogramaColor,rotulos}){
   const raiz=new T.Group();
   componente(raiz,cajaPanel(T,ancho,alto,9,0x979fae,7),'Tapa');
   const impresion=superficie(T,ancho,alto,1);
-  pintarRotulo(impresion.ctx,rotulos.euskera,120);
-  pintarRotulo(impresion.ctx,rotulos.castellano,245);
-  pintarExtintor(impresion.ctx,pictogramaColor);
+  if(impresion.ctx){
+    pintarRotulo(impresion.ctx,rotulos.euskera,120);
+    pintarRotulo(impresion.ctx,rotulos.castellano,245);
+    pintarExtintor(impresion.ctx,pictogramaColor);
+  }
   componente(raiz,impresion.plano,'Rótulos y pictograma').position.z=.35;
 
   const acero=new T.MeshStandardMaterial({color:0xbec4c6,metalness:.65,roughness:.36});

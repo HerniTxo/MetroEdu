@@ -31,7 +31,7 @@ export function modelo(T,ficha){
    return obj
   }
   function solid(parent,shape,depth,r,material){
-   const geo=new T.ExtrudeGeometry(shape,{depth,bevelSize:r,bevelThickness:r,bevelSegments:reducido?1:5,curveSegments:reducido?4:24})
+   const geo=new T.ExtrudeGeometry(shape,{depth,bevelSize:r,bevelThickness:r,bevelSegments:1,curveSegments:reducido?4:10})
    geo.translate(0,0,-depth/2)
    return mesh(parent,geo,material)
   }
@@ -47,7 +47,7 @@ export function modelo(T,ficha){
   fork.bezierCurveTo(-.8,.42,-.59,-.54,-.25,-.54)
   const blade=solid(key,fork,.16,.022,metal)
   function pin(radius,length,y,z,material){
-   const o=mesh(key,new T.CylinderGeometry(radius,radius,length,reducido?16:64),material,0,y,z)
+   const o=mesh(key,new T.CylinderGeometry(radius,radius,length,reducido?12:20),material,0,y,z)
    o.rotation.x=Math.PI/2
   }
   pin(.095,.174,.31,.181,metal)
@@ -56,7 +56,7 @@ export function modelo(T,ficha){
   coupling.add(blade,key.children[1],key.children[2])
   coupling.rotation.y=-Math.PI/2
   coupling.scale.z=.75
-  mesh(key,new T.CylinderGeometry(.187,.187,.12,48),metal,0,1.08,0)
+  mesh(key,new T.CylinderGeometry(.187,.187,.12,reducido?12:20),metal,0,1.08,0)
   const profile=new T.Shape()
   profile.moveTo(-.36,1.24)
   profile.lineTo(.29,1.24)
@@ -70,14 +70,27 @@ export function modelo(T,ficha){
   profile.lineTo(-.49,1.38)
   profile.quadraticCurveTo(-.49,1.24,-.36,1.24)
   solid(key,profile,1.12,.15,rubber).rotation.y=-Math.PI/2
-  for (let i=0;i<11;i++){
-   const bar=mesh(key,reducido?new T.BoxGeometry(.032,1.08,.055):new T.CapsuleGeometry(.032,1.08,6,12),rubber,0,3.55,.06+i*.098)
-   bar.rotation.z=Math.PI/2
+  const barGeo=reducido?new T.BoxGeometry(.032,1.08,.055):new T.CapsuleGeometry(.032,1.08,3,6)
+  const bars=new T.InstancedMesh(barGeo,rubber,11)
+  const dummy=new T.Object3D()
+  dummy.rotation.z=Math.PI/2
+  for(let i=0;i<11;i++){
+   dummy.position.set(0,3.55,.06+i*.098)
+   dummy.updateMatrix()
+   bars.setMatrixAt(i,dummy.matrix)
   }
+  bars.instanceMatrix.needsUpdate=true;bars.computeBoundingBox();bars.computeBoundingSphere()
+  key.add(bars)
+  const sideGeo=reducido?new T.BoxGeometry(.046,.53,.046):new T.CapsuleGeometry(.023,.53,3,6)
+  const sideBars=new T.InstancedMesh(sideGeo,rubber,6)
+  dummy.rotation.set(0,0,0)
   for(let i=0;i<6;i++){
-   const t=(i-2.5)*.24
-   mesh(key,new T.CapsuleGeometry(.023,.53,5,12),rubber,.568,1.91,.24+i*.047)
+   dummy.position.set(.568,1.91,.24+i*.047)
+   dummy.updateMatrix()
+   sideBars.setMatrixAt(i,dummy.matrix)
   }
+  sideBars.instanceMatrix.needsUpdate=true;sideBars.computeBoundingBox();sideBars.computeBoundingSphere()
+  key.add(sideBars)
   pin(.13,.05,1.86,.567,metal)
   pin(.082,.055,1.86,.57,black)
   mesh(key,new T.BoxGeometry(.14,.02,.012),metal,0,1.86,.602).rotation.z=.6
@@ -96,7 +109,7 @@ export function modelo(T,ficha){
   const width=x=>.39*Math.sqrt(Math.max(0,1-(x/1.66)**4))*(1+.19*Math.cos(3*x))
   function strip(edge1,edge2,material){
    const points=[],indices=[]
-   const pasos=reducido?32:440
+   const pasos=reducido?20:48
    for(let i=0;i<=pasos;i++){
     const x=i/pasos*4.4-2.2
     points.push(x,...edge1(x),x,...edge2(x))
@@ -117,7 +130,7 @@ export function modelo(T,ficha){
    strip(x=>[height(x),side*rim(x)],x=>[height(x),side*.91],blue)
    strip(x=>[height(x),side*rim(x)],x=>[Math.max(0,height(x)-.025),side*width(x)],worn)
    strip(x=>[Math.max(0,height(x)-.025),side*width(x)],x=>[Math.max(0,height(x)-.14),side*width(x)],black)
-   for(let i=0;i<(reducido?0:900);i++){
+   for(let i=0;i<(reducido?0:180);i++){
     const x=3.31*(muestra()-.5),y=height(x)-.04-muestra()*.11
     const gap=.61*Math.exp(-((x/.65)**4))+.07+muestra()*.14
     bristles.push(x,y,side*width(x),x+.08*muestra(),y-.1*muestra(),side*width(x)*gap)

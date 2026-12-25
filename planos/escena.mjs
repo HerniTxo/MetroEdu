@@ -88,6 +88,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
   resalteIntenso.visible=false;
   escena.add(resalteIntenso);
   let destacado=null;
+  let destacadoInicio=0;
+  const PULSO_DESTACADO_MS=3600;
   const centroIntenso=new T.Vector3(), tamIntenso=new T.Vector3();
   function actualizarDestacado(){
     const box=destacado?tren.limites.get(destacado):null;
@@ -321,9 +323,9 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
     proyectarFrontal(cam,w*escala/2,h*escala/2,x,y);
     actualizarEtiquetas(w,h);
     tren.prepararPegatinasInterior();
-    const pulsarIntenso=Boolean(destacado && resalteIntenso.visible);
-    if(pulsarIntenso){
-      matRellenoIntenso.opacity=.34+.22*(.5+.5*Math.sin(t*.0055));
+    const pulsarIntenso=Boolean(destacado && resalteIntenso.visible) && (t-destacadoInicio)<PULSO_DESTACADO_MS;
+    if(resalteIntenso.visible){
+      matRellenoIntenso.opacity=pulsarIntenso?.34+.22*(.5+.5*Math.sin(t*.0055)):.45;
     }
     if(cambio){
       resalte.visible=false;
@@ -363,6 +365,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
   }
   function destacar(id) {
     destacado=id||null;
+    if(destacado) destacadoInicio=performance.now();
     actualizarDestacado();
     pedir();
   }
@@ -668,6 +671,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
       reconstruirEtiquetas();
       total=limites;
       escena.add(entrante.raiz);
+      if(destacado) destacadoInicio=performance.now();
       actualizarDestacado();
       oclusion=prepararOclusion(T,tren,catalogo);
       pedir();

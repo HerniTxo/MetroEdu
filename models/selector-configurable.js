@@ -15,7 +15,7 @@ export function crearSelector(T,giroFrontal=0){
   }
 
   function perfilCircular(perfil,material,padre,nombre){
-    const pieza=montar(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),48),material,padre,nombre);
+    const pieza=montar(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),24),material,padre,nombre);
     pieza.rotation.x=Math.PI/2;
   }
   perfilCircular([[0,.032],[.515,.032],[.518,.085],[.491,.125],[0,.125]],negro,piezaMovil,'Disco');
@@ -27,7 +27,7 @@ export function crearSelector(T,giroFrontal=0){
     .lineTo(.45,.169).quadraticCurveTo(.47,.157,.47,.13)
     .lineTo(.47,.05).closePath();
   const mango=new T.ExtrudeGeometry(perfil,{depth:.32,bevelEnabled:true,
-    bevelSize:.018,bevelThickness:.018,bevelSegments:2,curveSegments:6});
+    bevelSize:.018,bevelThickness:.018,bevelSegments:1,curveSegments:6});
   mango.translate(0,0,-.16);
   mango.applyMatrix4(new T.Matrix4().makeBasis(
     new T.Vector3(0,1,0),new T.Vector3(0,0,1),new T.Vector3(1,0,0)));
@@ -62,7 +62,7 @@ export function modelo(T,{giroFrontal=0,panelSelector=null,posicionesGiro=[]}={}
     panel(ancho,alto,.21,-.026,.023,metal,'Placa');
   }
   const perfil=[[0,-.015],[.549,-.015],[.549,.017],[.535,.033],[0,.033]];
-  const cerquillo=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),48),
+  const cerquillo=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),24),
     emergencia||flg?negro:metal);
   cerquillo.rotation.x=Math.PI/2;
   cerquillo.scale.setScalar(escalaMando);
@@ -104,7 +104,7 @@ export function montarPlacaRedondeada(T,raiz,w,h,radio,z,espesor,material,nombre
     .lineTo(-l+radio,t).quadraticCurveTo(-l,t,-l,t-radio)
     .lineTo(-l,-t+radio).quadraticCurveTo(-l,-t,-l+radio,-t);
   const geo=new T.ExtrudeGeometry(forma,{depth:espesor,bevelEnabled:true,
-    bevelSize:.01,bevelThickness:.006,bevelSegments:2,curveSegments:8});
+    bevelSize:.01,bevelThickness:.006,bevelSegments:1,curveSegments:6});
   const mesh=new T.Mesh(geo,material);
   mesh.name=nombre;
   mesh.position.set(x,centroY,z);

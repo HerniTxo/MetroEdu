@@ -300,23 +300,3 @@ export function pick(x,y){
     montaje:node.userData.ids?.[hit.instanceId]||parent?.userData.id,elementoPupitre:pieza.userData.elementoPupitre,
     tiradorBogie:node.userData.tiradorBogie?node:null};
 }
-export async function capture(rect){
-  const canvas=document.createElement('canvas');
-  canvas.width=image.clientWidth;
-  canvas.height=image.clientHeight;
-  const ctx=canvas.getContext('2d');
-  ctx.fillStyle='#e7edf1';
-  ctx.fillRect(0,0,canvas.width,canvas.height);
-  if(root){
-    render();
-    ctx.drawImage(renderer.domElement,0,0,canvas.width,canvas.height);
-  }else return null;
-  if(rect){
-    ctx.strokeStyle='#ee6335';
-    ctx.lineWidth=3;
-    const {x,y,w,h}=rect;
-    if(w)ctx.strokeRect(x*canvas.width,y*canvas.height,w*canvas.width,h*canvas.height);
-    else {ctx.beginPath();ctx.arc(x*canvas.width,y*canvas.height,10,0,2*Math.PI);ctx.stroke();}
-  }
-  return canvas.toDataURL('image/jpeg',.9);
-}

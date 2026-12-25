@@ -1,11 +1,9 @@
 const placa='#181617', roja='#831e20';
 const perfil=[[1.03,.015],[1.065,.07],[1.03,.14],[.96,.16],[.955,.65],[.947,.71],[.9,.75],[.749,.75],[.707,.714],[.707,.48]];
-const contorno='M-1.09 -1.6H1.09V0A1.09 1.09 0 0 1 -1.09 0Z';
-const limpiar=s=>s.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
 function crear(T,reducido){
  const raiz=new T.Group();
  function torno(perfil,material){
-  const m=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),reducido?20:96),material);
+  const m=new T.Mesh(new T.LatheGeometry(perfil.map(([r,z])=>new T.Vector2(r,z)),reducido?16:24),material);
   m.rotation.x=Math.PI/2;raiz.add(m);return m;
  }
  torno(perfil,new T.MeshStandardMaterial({color:0xbab9af,metalness:.48,roughness:.36,side:T.DoubleSide}));
@@ -29,10 +27,10 @@ function crear(T,reducido){
  const vertices=[[-.88,1.02],[.88,1.02],[1.11,.65],[1.11,-.52],[.76,-.99],[-.76,-.99],[-1.11,-.52],[-1.11,.65]];
  const forma=new T.Shape(vertices.map(([x,y])=>new T.Vector2(x,y-1.08)));
  forma.closePath();
- const tapa=pieza(bisagra,new T.ExtrudeGeometry(forma,{depth:.085,bevelEnabled:true,bevelThickness:.033,bevelSize:.034,bevelSegments:2}),cristal,0,0,.62);
+ const tapa=pieza(bisagra,new T.ExtrudeGeometry(forma,{depth:.085,bevelEnabled:true,bevelThickness:.033,bevelSize:.034,bevelSegments:1}),cristal,0,0,.62);
  tapa.add(new T.LineSegments(new T.EdgesGeometry(tapa.geometry,35),new T.LineBasicMaterial({color:0xf0f6ff,transparent:true,opacity:.67})));
  pieza(bisagra,new T.BoxGeometry(.39,.17,.19),borde,0,-2.07,.66);
- const canvas=document.createElement('canvas');canvas.width=960;canvas.height=190;
+ const canvas=document.createElement('canvas');canvas.width=512;canvas.height=102;
  const ctx=canvas.getContext('2d'),map=new T.CanvasTexture(canvas);map.colorSpace=T.SRGBColorSpace;
  const rotulo=pieza(raiz,new T.PlaneGeometry(2.2,.43),new T.MeshBasicMaterial({map}),0,-1.47,.014);
  function cambiar(p){
@@ -41,9 +39,9 @@ function crear(T,reducido){
   lente.name = 'accion';
  lente.position.z=p.pulsado&&p.proteccion!=='cerrada'?-.16:0;
   lente.material.emissive.set(0xff1649);lente.material.emissiveIntensity=p.encendido?1.12:0;
-  ctx.fillStyle=p.placa==='roja'?roja:placa;ctx.fillRect(0,0,960,190);
-  ctx.strokeStyle='#c2b9ae';ctx.lineWidth=7;ctx.strokeRect(4,4,952,182);
-  ctx.font='74px sans-serif';ctx.fillStyle='#fff9ef';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.texto,480,95,890);map.needsUpdate=true;
+  ctx.fillStyle=p.placa==='roja'?roja:placa;ctx.fillRect(0,0,512,102);
+  ctx.strokeStyle='#c2b9ae';ctx.lineWidth=4;ctx.strokeRect(2,2,508,98);
+  ctx.font='39px sans-serif';ctx.fillStyle='#fff9ef';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(p.texto,256,51,475);map.needsUpdate=true;
  }
  return {raiz,cambiar,lente};
 }

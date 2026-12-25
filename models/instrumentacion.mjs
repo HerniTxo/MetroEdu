@@ -1,13 +1,13 @@
 // Coordenadas de las escalas originales. Frente en +Z, centro del panel en (0,0).
-export function cajaPanel(T,ancho,alto,fondo,color,radio=10){
+export function cajaPanel(T,ancho,alto,fondo,color,radio=10,material){
   const x=ancho/2,y=alto/2,r=radio;
   const forma=new T.Shape();
   forma.moveTo(-x+r,-y).lineTo(x-r,-y).quadraticCurveTo(x,-y,x,-y+r)
     .lineTo(x,y-r).quadraticCurveTo(x,y,x-r,y).lineTo(-x+r,y)
     .quadraticCurveTo(-x,y,-x,y-r).lineTo(-x,-y+r).quadraticCurveTo(-x,-y,-x+r,-y);
-  const geo=new T.ExtrudeGeometry(forma,{depth:fondo,curveSegments:4,bevelSegments:2,bevelSize:2,bevelThickness:2});
+  const geo=new T.ExtrudeGeometry(forma,{depth:fondo,curveSegments:4,bevelSegments:1,bevelSize:2,bevelThickness:2});
   geo.translate(0,0,-fondo-2);
-  return new T.Mesh(geo,new T.MeshStandardMaterial({color,roughness:.65}));
+  return new T.Mesh(geo,material??(color?.isMaterial?color:new T.MeshStandardMaterial({color,roughness:.65})));
 }
 
 export function componente(padre,nodo,id){
@@ -18,6 +18,12 @@ export function componente(padre,nodo,id){
 }
 
 export function superficie(T,ancho,alto,densidad=2){
+  if(typeof document==='undefined'){
+    const plano=new T.Mesh(new T.PlaneGeometry(ancho,alto),
+      new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0}));
+    plano.userData.superficie=[ancho,alto];
+    return {plano,ctx:null,map:null};
+  }
   const canvas=document.createElement('canvas');
   canvas.width=ancho*densidad;
   canvas.height=alto*densidad;
@@ -62,7 +68,7 @@ export async function indicador(T,rotulo,grados,{centroY=267,longitud=135,radioE
     new T.MeshBasicMaterial({color:0xf2e8d0})),'aguja');
   aguja.position.set(0,250-centroY,5);
   aguja.rotation.z=-grados*Math.PI/180;
-  const eje=componente(raiz,new T.Mesh(new T.CylinderGeometry(radioEje,radioEje+2,12,48),
+  const eje=componente(raiz,new T.Mesh(new T.CylinderGeometry(radioEje,radioEje+2,12,24),
     new T.MeshStandardMaterial({color:0x141414})),'eje');
   eje.rotation.x=Math.PI/2;
   eje.position.set(0,250-centroY,10);

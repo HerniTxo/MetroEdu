@@ -69,19 +69,19 @@ export function dibujarCaraPiloto(ctx, x, y, w, h, {
   const radioLuz = Math.max(iw, ih) * 0.68;
   const luz = ctx.createRadialGradient(cx, cy, 0, cx, cy, radioLuz);
   if (encendido) {
-    luz.addColorStop(0, 'rgba(255,255,255,0.92)');
-    luz.addColorStop(0.58, 'rgba(255,255,255,0.62)');
-    luz.addColorStop(1, 'rgba(255,255,255,0.12)');
+    luz.addColorStop(0, 'rgba(255,255,255,0.97)');
+    luz.addColorStop(0.58, 'rgba(255,255,255,0.78)');
+    luz.addColorStop(1, 'rgba(255,255,255,0.30)');
   } else {
-    luz.addColorStop(0, 'rgba(0,0,0,0.16)');
-    luz.addColorStop(0.62, 'rgba(0,0,0,0.21)');
-    luz.addColorStop(1, 'rgba(0,0,0,0.26)');
+    luz.addColorStop(0, 'rgba(8,10,14,0.46)');
+    luz.addColorStop(0.62, 'rgba(8,10,14,0.54)');
+    luz.addColorStop(1, 'rgba(8,10,14,0.62)');
   }
   ctx.fillStyle = luz;
   ctx.fillRect(ix, iy, iw, ih);
 
-  ctx.strokeStyle = encendido ? 'rgba(255,255,255,0.88)' : 'rgba(52,23,0,0.44)';
-  ctx.lineWidth = Math.max(1, Math.min(w, h) * 0.016);
+  ctx.strokeStyle = encendido ? 'rgba(255,255,255,0.98)' : 'rgba(20,16,12,0.52)';
+  ctx.lineWidth = Math.max(1, Math.min(w, h) * (encendido ? 0.026 : 0.016));
   ctx.strokeRect(ix + ctx.lineWidth / 2, iy + ctx.lineWidth / 2, iw - ctx.lineWidth, ih - ctx.lineWidth);
 
   // Filete superior de reflejo.

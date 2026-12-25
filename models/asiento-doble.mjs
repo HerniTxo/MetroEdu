@@ -4,8 +4,8 @@ function crearMalla(T, nombre, perfil, ancho, bisel, material) {
     bevelEnabled: bisel > 0,
     bevelSize: bisel,
     bevelThickness: bisel,
-    bevelSegments: 3,
-    curveSegments: 8
+    bevelSegments: 1,
+    curveSegments: 6
   });
   geometria.translate(0, 0, bisel - ancho / 2);
   geometria.rotateY(-Math.PI / 2);

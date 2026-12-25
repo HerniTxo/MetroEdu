@@ -186,7 +186,7 @@ export function modelo(T,{tapaAbierta=false,accionado=false,varianteTirador='500
     bloque(132,118,6,0,-137,-fondo+13,cajaMat);
 
     // Tornillo superior visible detrás del tirador rojo.
-    const tornillo=new T.Mesh(new T.CylinderGeometry(11,11,5,24),acero);
+    const tornillo=new T.Mesh(new T.CylinderGeometry(11,11,5,16),acero);
     tornillo.rotation.x=Math.PI/2;
     tornillo.position.set(0,180,-fondo+18);
     caja.add(tornillo);
@@ -203,10 +203,11 @@ export function modelo(T,{tapaAbierta=false,accionado=false,varianteTirador='500
     bloque(116,6,8,0,-46,2,lamaMat,rejilla);
     bloque(6,98,8,-55,0,2,lamaMat,rejilla);
     bloque(6,98,8,55,0,2,lamaMat,rejilla);
-    for(let i=0;i<11;i++){
-      const y=35-i*7;
-      bloque(104,4.5,6,0,y,2,lamaMat,rejilla);
-    }
+    const lamas=new T.InstancedMesh(new T.BoxGeometry(104,4.5,6),lamaMat,11);
+    const mL=new T.Matrix4();
+    for(let i=0;i<11;i++)lamas.setMatrixAt(i,mL.makeTranslation(0,35-i*7,2));
+    lamas.instanceMatrix.needsUpdate=true;lamas.computeBoundingBox();lamas.computeBoundingSphere();
+    rejilla.add(lamas);
     rejilla.position.set(0,-14,-22);
     componente(raiz,rejilla,'Rejilla interior');
 
@@ -219,9 +220,11 @@ export function modelo(T,{tapaAbierta=false,accionado=false,varianteTirador='500
     bloque(124,106,16,0,53,8,rojo,tiradorPivote);
     bloque(128,16,20,0,104,12,rojo,tiradorPivote);
     // 3 nervaduras horizontales discretas en el borde superior.
-    for(const yOff of [-4,0,4]){
-      bloque(126,1.6,1.8,0,104+yOff,22.4,rojoOscuro,tiradorPivote);
-    }
+    const nervaduras=new T.InstancedMesh(new T.BoxGeometry(126,1.6,1.8),rojoOscuro,3);
+    const mNerv=new T.Matrix4();
+    [-4,0,4].forEach((yOff,i)=>nervaduras.setMatrixAt(i,mNerv.makeTranslation(0,104+yOff,22.4)));
+    nervaduras.instanceMatrix.needsUpdate=true;nervaduras.computeBoundingBox();nervaduras.computeBoundingSphere();
+    tiradorPivote.add(nervaduras);
     componente(raiz,tiradorPivote,'Tirador');
 
     // Bombín de llave T inferior (gira 90° horario al accionarse el tirador).
@@ -236,35 +239,33 @@ export function modelo(T,{tapaAbierta=false,accionado=false,varianteTirador='500
     if(es600){
       const micro=new T.Group();
       const metalMicro=new T.MeshStandardMaterial({color:0xc6c0b8,metalness:.55,roughness:.38});
-      const cuerpo=new T.Mesh(new T.CylinderGeometry(14,15,6,32),metalMicro);
+      const cuerpo=new T.Mesh(new T.CylinderGeometry(14,15,6,16),metalMicro);
       cuerpo.rotation.x=Math.PI/2;
       micro.add(cuerpo);
-      const orificioGeo=new T.CylinderGeometry(1.5,1.5,1.2,12);
-      const centro=new T.Mesh(orificioGeo,huecoMat);
-      centro.rotation.x=Math.PI/2;
-      centro.position.z=3.1;
-      micro.add(centro);
+      const orificios=new T.InstancedMesh(new T.CylinderGeometry(1.5,1.5,1.2,8),huecoMat,7);
+      const mO=new T.Matrix4(), pO=new T.Vector3(), qO=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2), sO=new T.Vector3(1,1,1);
+      orificios.setMatrixAt(0,mO.compose(pO.set(0,0,3.1),qO,sO));
       for(let k=0;k<6;k++){
         const ang=k*Math.PI/3;
-        const orificio=new T.Mesh(orificioGeo,huecoMat);
-        orificio.rotation.x=Math.PI/2;
-        orificio.position.set(Math.cos(ang)*5.2,Math.sin(ang)*5.2,3.1);
-        micro.add(orificio);
+        orificios.setMatrixAt(k+1,mO.compose(pO.set(Math.cos(ang)*5.2,Math.sin(ang)*5.2,3.1),qO,sO));
       }
+      orificios.instanceMatrix.needsUpdate=true;orificios.computeBoundingBox();orificios.computeBoundingSphere();
+      micro.add(orificios);
       micro.position.set(28,-138,-22);
       componente(raiz,micro,'Micrófono');
     }
 
     // Bisagra metálica izquierda.
     const bisagra=new T.Group();
-    const ejeBisagra=new T.Mesh(new T.CylinderGeometry(4.5,4.5,360,20),acero);
+    const ejeBisagra=new T.Mesh(new T.CylinderGeometry(4.5,4.5,360,14),acero);
     ejeBisagra.position.set(-ancho/2+4,0,2);
     bisagra.add(ejeBisagra);
-    for(let y=-150;y<=150;y+=60){
-      const nudo=new T.Mesh(new T.CylinderGeometry(5.6,5.6,22,20),acero);
-      nudo.position.set(-ancho/2+4,y,2);
-      bisagra.add(nudo);
-    }
+    const nudoYs=[-150,-90,-30,30,90,150];
+    const nudos=new T.InstancedMesh(new T.CylinderGeometry(5.6,5.6,22,12),acero,nudoYs.length);
+    const mN=new T.Matrix4();
+    nudoYs.forEach((y,i)=>nudos.setMatrixAt(i,mN.makeTranslation(-ancho/2+4,y,2)));
+    nudos.instanceMatrix.needsUpdate=true;nudos.computeBoundingBox();nudos.computeBoundingSphere();
+    bisagra.add(nudos);
     componente(raiz,bisagra,'Bisagra');
   }
 
@@ -277,7 +278,7 @@ export function modelo(T,{tapaAbierta=false,accionado=false,varianteTirador='500
 
   const geoTapa=new T.ExtrudeGeometry(
     crearFormaRedondeada(T,anchoTapa,altoTapa,12,0),
-    simple?{depth:8,bevelEnabled:false,curveSegments:4}:{depth:8,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:2,curveSegments:12}
+    simple?{depth:8,bevelEnabled:false,curveSegments:4}:{depth:8,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:1,curveSegments:8}
   );
   const matTapa=new T.MeshStandardMaterial({
     color:0xeaf0f6,transparent:true,opacity:.72,roughness:.34,metalness:.02,depthWrite:false
@@ -299,8 +300,10 @@ export function modelo(T,{tapaAbierta=false,accionado=false,varianteTirador='500
   plano.material.side=T.DoubleSide;
   plano.position.set(anchoTapa/2,0,9.2);
   plano.renderOrder=3;
-  dibujarTapa(ctx,es600);
-  map.needsUpdate=true;
+  if(ctx){
+    dibujarTapa(ctx,es600);
+    map.needsUpdate=true;
+  }
   tapaPivote.add(plano);
 
   // Bombín de llave T fijo en la tapa (sin animación).

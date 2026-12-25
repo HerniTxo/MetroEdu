@@ -17,24 +17,28 @@ function crear(tag, texto, clase){
 }
 
 function montarFrente(panel,distribucion,estado){
-  const sesion=abrirSesion(T);
+  const {ancho,alto}=distribucion;
+  const dpr=Math.min(2,devicePixelRatio||1,Math.sqrt(2_400_000/Math.max(1,ancho*alto)));
+  const sesion=abrirSesion(T,dpr);
   const {canvas,renderer}=sesion;
   const escena=new T.Scene();
   const animacion=movimiento();
   let cerrada=false;
   let transicionAccesorios;
+  let liberarPanel;
   function liberar(){
     cerrada=true;
     animacion.cancelar();
+    liberarPanel?.();
     liberarPieza(escena);
     sesion.cerrarSesion();
   }
   try{
     iluminarPieza(T,escena);
-    const {ancho,alto}=distribucion;
     const camara=new T.OrthographicCamera(0,ancho,alto,0,1,600);
     camara.position.z=300;
-    const {grupo,actualizar}=montarPanelBT(T,distribucion,{detalle:true});
+    const {grupo,actualizar,liberar:liberarBT}=montarPanelBT(T,distribucion,{detalle:true});
+    liberarPanel=liberarBT;
     escena.add(grupo);
     canvas.tabIndex=-1;
     canvas.setAttribute('aria-label','Cuadro de térmicos en 3D · frontal fijo');

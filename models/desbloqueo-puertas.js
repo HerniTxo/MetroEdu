@@ -153,8 +153,10 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
 
     const rotulo=superficie(T,130,56,1);
     rotulo.plano.position.set(-46,132,-5.2);
-    dibujarRotulo(rotulo.ctx,c,p);
-    rotulo.map.needsUpdate=true;
+    if(rotulo.ctx){
+      dibujarRotulo(rotulo.ctx,c,p);
+      rotulo.map.needsUpdate=true;
+    }
     componente(raiz,rotulo.plano,'Rótulo coche/puerta');
 
     const interiorSimple=new T.Group();
@@ -181,13 +183,14 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
     bloque(ancho,12,fondo,0,-alto/2+6,-fondo/2);
 
     // 4 tornillos de esquina discretos.
-    const tornilloGeo=new T.CylinderGeometry(5,5,3,16);
-    for(const [tx,ty] of [[-114,172],[114,172],[-114,-172],[114,-172]]){
-      const tornillo=new T.Mesh(tornilloGeo,aceroOscuro);
-      tornillo.rotation.x=Math.PI/2;
-      tornillo.position.set(tx,ty,-fondo+11);
-      caja.add(tornillo);
-    }
+    const tornilloGeo=new T.CylinderGeometry(5,5,3,12);
+    const tornillos=new T.InstancedMesh(tornilloGeo,aceroOscuro,4);
+    const mT=new T.Matrix4(), pT=new T.Vector3(), qT=new T.Quaternion().setFromAxisAngle(new T.Vector3(1,0,0),Math.PI/2), sT=new T.Vector3(1,1,1);
+    [[-114,172],[114,172],[-114,-172],[114,-172]].forEach(([tx,ty],i)=>{
+      tornillos.setMatrixAt(i,mT.compose(pT.set(tx,ty,-fondo+11),qT,sT));
+    });
+    tornillos.instanceMatrix.needsUpdate=true;tornillos.computeBoundingBox();tornillos.computeBoundingSphere();
+    caja.add(tornillos);
 
     // Tope oscuro en la pared interior derecha.
     bloque(18,52,22,ancho/2-21,42,-fondo+24,topeMat);
@@ -195,7 +198,7 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
     // Placa ovalada/estadio solo en UT 500/550.
     if(!es600){
       const placaGeo=new T.ExtrudeGeometry(crearFormaEstadio(T,116,188),{
-        depth:4,bevelEnabled:true,bevelSize:1.2,bevelThickness:.8,bevelSegments:1,curveSegments:20
+        depth:4,bevelEnabled:true,bevelSize:1.2,bevelThickness:.8,bevelSegments:1,curveSegments:10
       });
       const placa=new T.Mesh(placaGeo,aceroPlaca);
       placa.position.set(-26,-26,-fondo+10);
@@ -207,8 +210,10 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
     // Rótulo editable de coche (C1-C5) y puerta (P1-P6).
     const rotulo=superficie(T,130,56,2);
     rotulo.plano.position.set(-46,132,-fondo+11.5);
-    dibujarRotulo(rotulo.ctx,c,p);
-    rotulo.map.needsUpdate=true;
+    if(rotulo.ctx){
+      dibujarRotulo(rotulo.ctx,c,p);
+      rotulo.map.needsUpdate=true;
+    }
     componente(raiz,rotulo.plano,'Rótulo coche/puerta');
 
     if(es600){
@@ -219,13 +224,13 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
       huecoCazoleta.absarc(0,0,36,0,Math.PI*2,true);
       formaBase.holes.push(huecoCazoleta);
       const geoBase=new T.ExtrudeGeometry(formaBase,{
-        depth:12,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:2,curveSegments:16
+        depth:12,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:1,curveSegments:10
       });
       const placaRoja=new T.Mesh(geoBase,rojo);
       baseRuleta.add(placaRoja);
 
       const fondoCazoleta=new T.Mesh(
-        new T.CylinderGeometry(37,37,2,28),
+        new T.CylinderGeometry(37,37,2,20),
         new T.MeshStandardMaterial({color:0xa81012,roughness:.45,metalness:.06})
       );
       fondoCazoleta.rotation.x=Math.PI/2;
@@ -233,20 +238,20 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
       baseRuleta.add(fondoCazoleta);
 
       const aroCentro=new T.Mesh(
-        new T.CylinderGeometry(20,20,4,24),
+        new T.CylinderGeometry(20,20,4,16),
         new T.MeshStandardMaterial({color:0x161718,roughness:.65})
       );
       aroCentro.rotation.x=Math.PI/2;
       aroCentro.position.z=3.5;
       baseRuleta.add(aroCentro);
 
-      const tornilloBaseGeo=new T.CylinderGeometry(6,6,3,16);
-      for(const [tx,ty] of [[-44,44],[44,44],[-44,-44],[44,-44]]){
-        const t=new T.Mesh(tornilloBaseGeo,aceroPlaca);
-        t.rotation.x=Math.PI/2;
-        t.position.set(tx,ty,13.5);
-        baseRuleta.add(t);
-      }
+      const tornilloBaseGeo=new T.CylinderGeometry(6,6,3,12);
+      const tornillosBase=new T.InstancedMesh(tornilloBaseGeo,aceroPlaca,4);
+      [[-44,44],[44,44],[-44,-44],[44,-44]].forEach(([tx,ty],i)=>{
+        tornillosBase.setMatrixAt(i,mT.compose(pT.set(tx,ty,13.5),qT,sT));
+      });
+      tornillosBase.instanceMatrix.needsUpdate=true;tornillosBase.computeBoundingBox();tornillosBase.computeBoundingSphere();
+      baseRuleta.add(tornillosBase);
       baseRuleta.position.set(0,-28,-fondo+11);
       componente(raiz,baseRuleta,'Base ruleta');
 
@@ -265,14 +270,14 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
         .lineTo(-36,5.5).quadraticCurveTo(-42,5,-42,0)
         .quadraticCurveTo(-42,-5,-36,-5.5);
       const aleta=new T.Mesh(
-        new T.ExtrudeGeometry(aletaShape,{depth:10,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:2,curveSegments:12}),
+        new T.ExtrudeGeometry(aletaShape,{depth:10,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:1,curveSegments:10}),
         rojo
       );
       aleta.position.z=0;
       aleta.userData.accionDesbloqueo='palanca';
       ruletaPivote.add(aleta);
 
-      const botonCentro=new T.Mesh(new T.CylinderGeometry(11,12,14,24),rojo);
+      const botonCentro=new T.Mesh(new T.CylinderGeometry(11,12,14,16),rojo);
       botonCentro.rotation.x=Math.PI/2;
       botonCentro.position.z=7;
       botonCentro.userData.accionDesbloqueo='palanca';
@@ -282,7 +287,7 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
     }else{
       // Bombín superior simple (independiente de la palanca).
       const bombinSupGrupo=new T.Group();
-      const casquilloSup=new T.Mesh(new T.CylinderGeometry(23,24,18,24),topeMat);
+      const casquilloSup=new T.Mesh(new T.CylinderGeometry(23,24,18,16),topeMat);
       casquilloSup.rotation.x=Math.PI/2;
       casquilloSup.position.z=-11;
       bombinSupGrupo.add(casquilloSup);
@@ -299,7 +304,7 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
       palancaPivote.position.set(-26,-56,-22);
       palancaPivote.rotation.z=palancaActiva?-Math.PI/2:0;
 
-      const casquilloInf=new T.Mesh(new T.CylinderGeometry(27,29,18,24),laton);
+      const casquilloInf=new T.Mesh(new T.CylinderGeometry(27,29,18,16),laton);
       casquilloInf.rotation.x=Math.PI/2;
       casquilloInf.position.z=-9;
       palancaPivote.add(casquilloInf);
@@ -311,7 +316,7 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
       agujero.absarc(0,0,20,0,Math.PI*2,true);
       formaPalanca.holes.push(agujero);
       const aroPalanca=new T.Mesh(
-        new T.ExtrudeGeometry(formaPalanca,{depth:10,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:1,curveSegments:24}),
+        new T.ExtrudeGeometry(formaPalanca,{depth:10,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:1,curveSegments:12}),
         rojo
       );
       aroPalanca.position.z=-3;
@@ -344,14 +349,15 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
 
     // Bisagra metálica izquierda.
     const bisagra=new T.Group();
-    const ejeBisagra=new T.Mesh(new T.CylinderGeometry(4.5,4.5,340,18),aceroPlaca);
+    const ejeBisagra=new T.Mesh(new T.CylinderGeometry(4.5,4.5,340,12),aceroPlaca);
     ejeBisagra.position.set(-ancho/2+4,0,2);
     bisagra.add(ejeBisagra);
-    for(let y=-140;y<=140;y+=56){
-      const nudo=new T.Mesh(new T.CylinderGeometry(5.6,5.6,20,18),aceroPlaca);
-      nudo.position.set(-ancho/2+4,y,2);
-      bisagra.add(nudo);
-    }
+    const nudoYs=[-140,-84,-28,28,84,140];
+    const nudos=new T.InstancedMesh(new T.CylinderGeometry(5.6,5.6,20,12),aceroPlaca,nudoYs.length);
+    const mN=new T.Matrix4();
+    nudoYs.forEach((y,i)=>nudos.setMatrixAt(i,mN.makeTranslation(-ancho/2+4,y,2)));
+    nudos.instanceMatrix.needsUpdate=true;nudos.computeBoundingBox();nudos.computeBoundingSphere();
+    bisagra.add(nudos);
     componente(raiz,bisagra,'Bisagra');
   }
 
@@ -363,7 +369,7 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
 
   const geoTapa=new T.ExtrudeGeometry(
     crearFormaRedondeada(T,anchoTapa,altoTapa,12,0),
-    simple?{depth:8,bevelEnabled:false,curveSegments:4}:{depth:8,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:2,curveSegments:12}
+    simple?{depth:8,bevelEnabled:false,curveSegments:4}:{depth:8,bevelEnabled:true,bevelSize:1.2,bevelThickness:1,bevelSegments:1,curveSegments:8}
   );
   const matTapa=new T.MeshStandardMaterial({
     color:0xeaf0f6,transparent:true,opacity:.72,roughness:.34,metalness:.02,depthWrite:false
@@ -385,8 +391,10 @@ export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=fal
   plano.material.side=T.DoubleSide;
   plano.position.set(anchoTapa/2,0,9.2);
   plano.renderOrder=3;
-  dibujarTapa(ctx);
-  map.needsUpdate=true;
+  if(ctx){
+    dibujarTapa(ctx);
+    map.needsUpdate=true;
+  }
   tapaPivote.add(plano);
 
   // Bombín de llave T fijo en la tapa (sin animación).

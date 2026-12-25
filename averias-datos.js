@@ -1,4 +1,4 @@
-/* Averías 2 · Datos verificados contra 98-MM-PR-083 v12 (19/10/2023) y 13-MM-PR-121 v5 (19/10/2023) */
+/* Averías · Datos verificados contra 98-MM-PR-083 v12 (19/10/2023) y 13-MM-PR-121 v5 (19/10/2023) */
 (() => {
   'use strict';
 
@@ -233,106 +233,90 @@
     }
   };
 
-  // Diagramas de flujo fieles a p. 7 (500/550) y p. 8 (600)
-  const FLOW_500 = `
-    <div class="av2-flow" role="region" aria-label="Diagrama de flujo apartado 3.1.2 UT 500 y 550">
-      <div class="av2-flow-title">Diagrama de actuación · UT 500 / 550</div>
-      <div class="av2-flow-node">Accionar mando de desbloqueo <small><button type="button" class="av2-anexo-btn" data-act="anexo:anexo1">Anexo 1</button></small></div>
-      <div class="av2-flow-arrow">↓</div>
-      <div class="av2-flow-node">Rearmar mando de desbloqueo <small><button type="button" class="av2-anexo-btn" data-act="anexo:anexo2">Anexo 2</button></small></div>
-      <div class="av2-flow-arrow">↓</div>
-      <div class="av2-flow-node decision">¿Cierra eléctricamente?</div>
-      <div class="av2-flow-split">
-        <div class="av2-flow-branch">
-          <span class="av2-branch-tag no">NO</span>
-          <div class="av2-flow-node">Realizar condena eléctrica <small><button type="button" class="av2-anexo-btn" data-act="anexo:anexo3">Anexo 3</button></small></div>
-          <div class="av2-flow-arrow">↓</div>
-          <div class="av2-flow-node">Cerrar a mano y asegurar que no se abre empujándola</div>
-        </div>
-        <div class="av2-flow-branch">
-          <span class="av2-branch-tag si">SÍ</span>
-          <div class="av2-flow-node">Realizar condena eléctrica <small><button type="button" class="av2-anexo-btn" data-act="anexo:anexo3">Anexo 3</button></small></div>
-        </div>
-      </div>
-      <div class="av2-flow-merge">↓ Convergen ambas ramas ↓</div>
-      <div class="av2-flow-node">Accionar mecanismo de condena mecánica de hojas<small>Puenteado el Lazo de Tracción (LZT) · <button type="button" class="av2-anexo-btn" data-act="anexo:anexo3">Anexo 3</button></small></div>
-      <div class="av2-flow-arrow">↓</div>
-      <div class="av2-flow-node">Colocar pegatinas de «puerta sin servicio» (ambas caras)</div>
-      <div class="av2-flow-arrow">↓</div>
-      <div class="av2-flow-node decision">¿Puerta da Lazo de Tracción?</div>
-      <div class="av2-flow-split">
-        <div class="av2-flow-branch">
-          <span class="av2-branch-tag no">NO</span>
-          <div class="av2-flow-node end-crit">Evacuar la UT y retirar con by-pass de Tracción (informar al PMC)</div>
-        </div>
-        <div class="av2-flow-branch">
-          <span class="av2-branch-tag si">SÍ</span>
-          <div class="av2-flow-node end-ok">FIN</div>
-        </div>
-      </div>
-    </div>`;
-
-  const FLOW_600 = `
-    <div class="av2-flow" role="region" aria-label="Diagrama de flujo apartado 3.1.2 UT 600">
-      <div class="av2-flow-title">Diagrama de actuación · UT 600</div>
-      <div class="av2-flow-node start">PUERTA NO CERRADA</div>
-      <div class="av2-flow-arrow">↓</div>
-      <div class="av2-flow-node">Accionar mando de desbloqueo <small><button type="button" class="av2-anexo-btn" data-act="anexo:anexo1">Anexo 1</button></small></div>
-      <div class="av2-flow-arrow">↓</div>
-      <div class="av2-flow-node">Rearmar mando de desbloqueo <small><button type="button" class="av2-anexo-btn" data-act="anexo:anexo2">Anexo 2</button></small></div>
-      <div class="av2-flow-arrow">↓</div>
-      <div class="av2-flow-node decision">¿Cierra eléctricamente?</div>
-      <div class="av2-flow-split">
-        <div class="av2-flow-branch">
-          <span class="av2-branch-tag si">SÍ</span>
-          <div class="av2-flow-node">Pasa directo a condenar y colocar pegatinas ↓</div>
-        </div>
-        <div class="av2-flow-branch">
-          <span class="av2-branch-tag no">NO</span>
-          <div class="av2-flow-node decision">¿Se puede cerrar a mano?</div>
-          <div class="av2-flow-node"><span class="av2-branch-tag si">SÍ</span> Cerrar a mano la puerta → condenar ↓</div>
-          <div class="av2-flow-node">
-            <span class="av2-branch-tag no">NO</span>
-            <small>1. Accionar desbloqueo <button type="button" class="av2-anexo-btn" data-act="anexo:anexo1">A1</button><br>2. Cerrar a mano la puerta<br>3. Rearmar desbloqueo <button type="button" class="av2-anexo-btn" data-act="anexo:anexo2">A2</button></small>
-          </div>
-          <div class="av2-flow-arrow">↓</div>
-          <div class="av2-flow-node decision">¿Se mantiene cerrada?</div>
-          <div class="av2-flow-node"><span class="av2-branch-tag si">SÍ</span> → condenar ↓</div>
-          <div class="av2-flow-node">
-            <span class="av2-branch-tag no">NO</span>
-            <small>1. Desconectar interruptor <button type="button" class="av2-anexo-btn" data-act="anexo:anexo5">A5</button><br>2. Accionar desbloqueo <button type="button" class="av2-anexo-btn" data-act="anexo:anexo1">A1</button><br>3. Cerrar a mano la puerta<br>4. Rearmar desbloqueo <button type="button" class="av2-anexo-btn" data-act="anexo:anexo2">A2</button></small>
-          </div>
-        </div>
-      </div>
-      <div class="av2-flow-merge">↓ Convergen todas las ramas ↓</div>
-      <div class="av2-flow-node">Condenar la puerta y colocar pegatinas <small><button type="button" class="av2-anexo-btn" data-act="anexo:anexo3">Anexo 3</button></small></div>
-      <div class="av2-flow-arrow">↓</div>
-      <div class="av2-flow-node decision">¿Puerta da Lazo de Tracción?</div>
-      <div class="av2-flow-split">
-        <div class="av2-flow-branch">
-          <span class="av2-branch-tag no">NO</span>
-          <div class="av2-flow-node end-crit">Evacuar la UT y retirar con by-pass de Tracción (informar al PMC)</div>
-        </div>
-        <div class="av2-flow-branch">
-          <span class="av2-branch-tag si">SÍ</span>
-          <div class="av2-flow-node end-ok">FIN</div>
-        </div>
-      </div>
-    </div>`;
-
   // Pasos del Modo Guiado (tono directo y accionable)
   function guiada(serie) {
     const seis = serie === '600';
     return {
       inicio: {
-        sec: 's3',
+        sec: '4-1',
         kicker: 'Puertas · UT ' + serie,
         titulo: '¿Qué ves en cabina o en la puerta?',
         texto: 'Elige el síntoma que coincide con la situación actual.',
         sintomas: true
       },
+      ninguna_abre: {
+        sec: '4-1',
+        kicker: 'No abre ninguna puerta',
+        titulo: '¿Afecta a todo un lado de la UT o a un solo coche?',
+        opciones: [
+          { t: 'No abre ninguna puerta de un lado de la UT', to: seis ? 'ninguna_lado_600' : 'ninguna_lado_500', cls: 'no' },
+          { t: 'No abre ninguna puerta de un coche', to: 'ninguna_coche' }
+        ]
+      },
+      ninguna_lado_500: {
+        sec: '4-1-1',
+        kicker: 'Un lado completo · UT ' + serie,
+        titulo: '¿Hay averías en IRIS?',
+        texto: 'Comprueba si en el IRIS aparece SICAS en emergencia o antibloqueo.',
+        opciones: [
+          { t: 'Sin averías en IRIS', to: 'ninguna_lado_sin_iris' },
+          { t: 'Con averías en IRIS (SICAS en emergencia o antibloqueo)', to: 'ninguna_lado_con_iris', cls: 'no' }
+        ]
+      },
+      ninguna_lado_sin_iris: {
+        sec: '4-1-1',
+        tipo: 'critica',
+        kicker: 'Un lado completo · Sin averías en IRIS',
+        titulo: 'Comprobaciones previas antes de retirar',
+        pasos: [
+          'Pon el inversor en <strong>0</strong> y pasa a <strong>manual</strong>.',
+          'Da <strong>dos vueltas completas</strong> al selector de puertas.',
+          'Comprueba el <button type="button" class="av2-ref-inline" data-act="ver-pieza:selector-emergencia">selector EM</button> en normal y que el botón de puertas de emergencia <strong>no esté introducido y luciendo</strong>.',
+          'Pasa <strong>ATP a modo especial</strong> (con autorización del PMC).',
+          'Realiza <strong>Reset UT</strong>.'
+        ],
+        alerta: { tipo: 'critica', titulo: 'Si no se soluciona', texto: 'Evacuar pasaje y retirar UT.' }
+      },
+      ninguna_lado_con_iris: {
+        sec: '4-1-1',
+        tipo: 'critica',
+        kicker: 'Un lado completo · Con averías en IRIS',
+        titulo: 'Antibloqueo o SICAS en emergencia',
+        pasos: [
+          '<strong>Con antibloqueo de cabina habilitada:</strong> resetea el térmico <button type="button" class="av2-ref-inline" data-act="ver-bt:1-Q109:M">1Q109 (antibloqueo)</button>.',
+          '<strong>SICAS en emergencia:</strong> realiza <strong>Reset UT</strong>. Si no se soluciona, consulta el apartado de SICAS (pendiente de incorporar).'
+        ],
+        alerta: { tipo: 'critica', titulo: 'Si no se soluciona', texto: 'Evacuar pasaje y retirar UT.' }
+      },
+      ninguna_lado_600: {
+        sec: '4-1',
+        tipo: 'critica',
+        kicker: 'Un lado completo · UT 600',
+        titulo: 'Comprobaciones previas antes de retirar',
+        pasos: [
+          'Pon el inversor en <strong>0</strong> y pasa a <strong>manual</strong>.',
+          'Comprueba <strong>antibloqueos en COSMOS</strong>.',
+          'Si los <button type="button" class="av2-ref-inline" data-act="ver-bt:50Q01,51Q01,51Q02,51Q03:M">térmicos de puertas (coche M y N)</button> de la semiunidad habilitada están caídos: <strong>rearma</strong>.',
+          'Pasa <strong>ATP a modo especial</strong> (con autorización del PMC).',
+          'Realiza reset de térmicos <button type="button" class="av2-ref-inline" data-act="ver-bt:46Q01,46Q02,46Q03:M">ATO/ATP, antena BTP y CTIU</button>.',
+          'Realiza <strong>Reset UT</strong>.'
+        ],
+        alerta: { tipo: 'critica', titulo: 'Si no se soluciona', texto: 'Evacuar pasaje y retirar UT.' }
+      },
+      ninguna_coche: {
+        sec: seis ? '4-1' : '4-1-2',
+        kicker: 'Un coche completo · UT ' + serie,
+        titulo: 'Comprueba los térmicos del coche afectado',
+        pasos: seis ? [
+          'Comprueba los <button type="button" class="av2-ref-inline" data-act="ver-bt:51Q01,51Q02,51Q03:M">térmicos de puertas</button> del coche afectado.'
+        ] : [
+          'Comprueba los térmicos <button type="button" class="av2-ref-inline" data-act="ver-bt:1-Q102,1-Q202,1-Q302:M">1Q102 (coche M) y 1Q202 (coche N)</button>.',
+          'Comprueba en <strong>IRIS</strong> si hay <strong>SICAS emergencia</strong> en el coche afectado.'
+        ],
+        alerta: { tipo: 'pmc', titulo: 'Aviso PMC', texto: 'Comunica la incidencia y el coche afectado al PMC.' }
+      },
       averia_lazo: {
-        sec: 's31',
+        sec: '4-3',
         kicker: 'Avería o no cierra',
         titulo: '¿Está encendido el piloto PUERTAS?',
         texto: seis
@@ -345,7 +329,7 @@
         ]
       },
       con_lazo: {
-        sec: 's311',
+        sec: '4-2',
         kicker: 'Hay lazo de tracción',
         titulo: '¿La puerta abre con normalidad?',
         texto: seis
@@ -358,14 +342,14 @@
         anexos: seis ? [] : []
       },
       res_con_lazo: {
-        sec: 's311',
+        sec: '4-2',
         tipo: 'ok',
         kicker: 'Actuación',
         titulo: 'No condenes la puerta',
         pasos: seis ? [
           'Informa al <strong>PMC</strong> de la incidencia.',
           'Espera a que el PMC te indique cuándo hacer el <strong>reset</strong> de la puerta afectada.',
-          'Haz el reset con el magnetotérmico correspondiente en Armario BT (<em>puertas 1 y 2</em>, <em>3 y 4</em> o <em>5 y 6</em>) o con el interruptor bajo capota (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo5">Anexo 5</button>).',
+          'Haz el reset con el <button type="button" class="av2-ref-inline" data-act="ver-bt:51Q01,51Q02,51Q03:M">térmico de puertas</button> en Armario BT (51Q01–51Q03) o con el interruptor bajo capota (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo5">Anexo 5</button>).',
           'Si el aviso sigue tras el reset, informa al PMC para el Parte de Avería y continúa en servicio.'
         ] : [
           'No realices ninguna actuación sobre la puerta (<strong>no condenar</strong>).',
@@ -376,7 +360,7 @@
         extra: 'codigos'
       },
       no_abre: {
-        sec: 's3111',
+        sec: '4-2',
         tipo: 'ok',
         kicker: 'Caso particular',
         titulo: 'Condena la puerta sin moverla a mano',
@@ -394,7 +378,7 @@
         extra: 'retirada_puertas'
       },
       sin_lazo_1: {
-        sec: 's312',
+        sec: '4-3',
         kicker: 'Sin lazo de tracción',
         titulo: '1. Desbloquea y rearma el mando',
         texto: seis
@@ -413,7 +397,7 @@
         ]
       },
       sl_elec_si_500: {
-        sec: 's312',
+        sec: '4-7',
         kicker: 'UT ' + serie + ' · Cierra eléctricamente',
         titulo: '2. Realiza la condena completa',
         pasos: [
@@ -429,7 +413,7 @@
         ]
       },
       sl_elec_no_500: {
-        sec: 's312',
+        sec: '4-3',
         kicker: 'UT ' + serie + ' · No cierra eléctricamente',
         titulo: '2. Condena eléctrica, cierre manual y fijación',
         pasos: [
@@ -446,7 +430,7 @@
         ]
       },
       sl_manual_600: {
-        sec: 's312',
+        sec: '4-3',
         kicker: 'UT 600 · No cierra eléctricamente',
         titulo: '¿Se puede cerrar a mano?',
         texto: 'Intenta llevar las hojas a la posición cerrada.',
@@ -457,7 +441,7 @@
         ]
       },
       sl_estab_600: {
-        sec: 's312',
+        sec: '4-3',
         kicker: 'UT 600 · Cierre manual',
         titulo: 'Desbloquea, cierra a mano y rearma',
         pasos: [
@@ -472,7 +456,7 @@
         ]
       },
       sl_desc_600: {
-        sec: 's312',
+        sec: '4-3',
         kicker: 'UT 600 · Desconexión eléctrica',
         titulo: 'Desconecta la puerta y ciérrala a mano',
         pasos: [
@@ -488,7 +472,7 @@
         ]
       },
       sl_condenar_600: {
-        sec: 's312',
+        sec: '4-7',
         kicker: 'UT 600 · Condena y comprobación',
         titulo: 'Condena la puerta y coloca pegatinas',
         pasos: [
@@ -503,7 +487,7 @@
         ]
       },
       res_lazo_ok: {
-        sec: 's35',
+        sec: '4-3',
         tipo: 'ok',
         kicker: 'Fin del procedimiento',
         titulo: 'Puerta condenada con Lazo establecido',
@@ -515,7 +499,7 @@
         extra: 'retirada_puertas'
       },
       res_sin_lazo: {
-        sec: 's312',
+        sec: '4-3',
         tipo: 'critica',
         kicker: 'Lazo abierto tras condena',
         titulo: 'Evacuar la UT y retirar con by-pass de Tracción',
@@ -523,11 +507,11 @@
         pasos: [
           'Comunica la situación al <strong>PMC</strong>.',
           'Evacua a los viajeros antes de retirar la UT.',
-          'Retira la unidad aplicando el By-Pass de Tracción conforme al procedimiento vigente.'
+          'Retira la unidad aplicando el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:bypass-traccion">By-Pass de Tracción</button> conforme al procedimiento vigente.'
         ]
       },
       excepcion_cierre: {
-        sec: 's3',
+        sec: null,
         tipo: 'critica',
         kicker: 'Excepción de seguridad',
         titulo: 'Evacuar la UT · Precaución por golpe en andén',
@@ -540,7 +524,7 @@
         ]
       },
       desbloqueada: {
-        sec: 's32',
+        sec: '4-4',
         kicker: 'Puerta desbloqueada',
         titulo: '¿Está la UT parada o en marcha?',
         texto: 'Suena el zumbador de intrusión y no hay lazo de tracción.',
@@ -550,10 +534,10 @@
         ]
       },
       desb_parada: {
-        sec: 's321',
+        sec: '4-4',
         kicker: 'UT parada',
         titulo: 'Rearma el mando de desbloqueo',
-        alerta: { tipo: 'critica', titulo: 'Prohibido By-Pass sin rearmar', texto: 'No uses el By-Pass de Tracción para salir de una estación con puerta desbloqueada sin haber acudido a rearmarla.' },
+        alerta: { tipo: 'critica', titulo: 'Prohibido By-Pass sin rearmar', texto: 'No uses el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:bypass-traccion">By-Pass de Tracción</button> para salir de una estación con puerta desbloqueada sin haber acudido a rearmarla.' },
         pasos: [
           seis
             ? 'Rearma el mando de desbloqueo <strong>desde el mismo lado</strong> donde se accionó (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo2">Anexo 2</button>).'
@@ -566,10 +550,10 @@
         ]
       },
       desb_marcha: {
-        sec: 's322',
+        sec: '4-4',
         kicker: 'UT en marcha',
         titulo: 'Detén la UT de inmediato',
-        alerta: { tipo: 'critica', titulo: 'Parada inmediata', texto: 'Por principio no se puede usar el By-Pass de Tracción con una puerta desbloqueada.' },
+        alerta: { tipo: 'critica', titulo: 'Parada inmediata', texto: 'Por principio no se puede usar el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:bypass-traccion">By-Pass de Tracción</button> con una puerta desbloqueada.' },
         pasos: [
           'Detén la UT de inmediato y actúa como en <strong>UT parada</strong> (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo2">Anexo 2</button>).',
           'Solo si fuera <strong>absolutamente imposible rearmarla</strong> (aglomeración, etc.): comunica al PMC. Con su autorización para llegar a la siguiente estación, avisa por megafonía y circula a <strong>máx. 10 km/h</strong> con el <strong>espejo retrovisor abierto</strong>.',
@@ -580,7 +564,7 @@
         ]
       },
       res_lazo_desb_ok: {
-        sec: 's321',
+        sec: '4-4',
         tipo: 'ok',
         kicker: 'Normalizado',
         titulo: 'Desbloqueo rearmado y lazo cerrado',
@@ -593,19 +577,24 @@
         ]
       },
       desconectada: {
-        sec: 's33',
+        sec: '4-5',
         kicker: seis ? 'No comunica' : 'Puerta desconectada',
-        titulo: 'Comprueba cierre físico y lazo',
+        titulo: seis ? 'Intenta reset primero; si persiste, condena' : 'Comprueba cierre físico y lazo',
         texto: seis
-          ? 'En COSMOS aparece rectángulo con interrogación (<span class="av2-swatch q">?</span>). Aunque los comandos van por cableado directo, <strong>se condena siempre</strong> por uniformidad con UT 500/550.'
+          ? 'En COSMOS aparece rectángulo con interrogación (<span class="av2-swatch q">?</span>). Primero intenta <strong>reset del térmico de puertas o tarjeta de puerta</strong>. Si sigue sin comunicar, comprueba cierre y lazo para condenarla.<div class="av2-proto-note">Nota: el procedimiento específico de 2023 indica condenar directamente por uniformidad con UT 500/550; criterio pendiente de confirmación.</div>'
           : 'No hay información de estado desde cabina. <strong>Se condena siempre</strong> la puerta afectada.',
+        pasos: seis ? [
+          'Si indica <em>«Tras 3 segundos de espera, puerta no abre»</em>, no actúes si no cambia a <em>no comunica</em>.',
+          'Si indica <em>«no comunica»</em>, realiza primero <strong>reset del <button type="button" class="av2-ref-inline" data-act="ver-bt:51Q01,51Q02,51Q03:M">térmico de puertas</button> o tarjeta de puerta</strong>.',
+          'Si la avería persiste, comprueba cierre físico y lazo para condenar la puerta.'
+        ] : undefined,
         opciones: [
-          { t: 'Puerta cerrada Y hay lazo', to: 'desc_caso_a', cls: 'yes' },
-          { t: 'Puerta abierta y/o NO hay lazo', to: 'desc_caso_b', cls: 'no' }
+          { t: 'Puerta cerrada Y hay lazo', sub: seis ? 'Si persiste tras reset' : '', to: 'desc_caso_a', cls: 'yes' },
+          { t: 'Puerta abierta y/o NO hay lazo', sub: seis ? 'Si persiste tras reset' : '', to: 'desc_caso_b', cls: 'no' }
         ]
       },
       desc_caso_a: {
-        sec: 's33',
+        sec: '4-5',
         kicker: 'Caso A',
         titulo: 'Condena directamente la puerta',
         pasos: [
@@ -619,7 +608,7 @@
         ]
       },
       desc_caso_b: {
-        sec: 's33',
+        sec: '4-5',
         kicker: 'Caso B',
         titulo: 'Cierra a mano y condena la puerta',
         pasos: [
@@ -635,7 +624,7 @@
         ]
       },
       desencajada: {
-        sec: 's34',
+        sec: null,
         tipo: 'critica',
         kicker: 'Puerta desencajada',
         titulo: 'Detener, sujetar con bridas y evacuar',
@@ -645,18 +634,18 @@
           'Sujeta las horquillas con las <strong>2 bridas</strong> del armario izquierdo bajo pupitre (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo6">Anexo 6</button>).',
           'Desconecta eléctricamente la puerta (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo5">Anexo 5</button>) para que actúe el trinquete.',
           'Coloca pegatinas de <strong>«Fuera de servicio»</strong>.',
-          'Comunica al PMC. Con su autorización para By-Pass de Tracción, avisa por megafonía y circula a <strong>máx. 10 km/h</strong> con el <strong>espejo retrovisor abierto</strong>.',
+          'Comunica al PMC. Con su autorización para <button type="button" class="av2-ref-inline" data-act="ver-pupitre:bypass-traccion">By-Pass de Tracción</button>, avisa por megafonía y circula a <strong>máx. 10 km/h</strong> con el <strong>espejo retrovisor abierto</strong>.',
           'En la siguiente estación, evacua la UT para retirarla.'
         ] : [
           'Cierra la puerta manualmente lo máximo posible.',
           'Sujeta la puerta con las <strong>2 piezas y 3 bridas</strong> del armario izquierdo bajo pupitre (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo4">Anexo 4</button>).',
           'Coloca pegatinas de <strong>«Fuera de servicio»</strong>.',
-          'Comunica al PMC. Con su autorización para By-Pass de Tracción, avisa por megafonía y circula a <strong>máx. 10 km/h</strong> con el <strong>espejo retrovisor abierto</strong>.',
+          'Comunica al PMC. Con su autorización para <button type="button" class="av2-ref-inline" data-act="ver-pupitre:bypass-traccion">By-Pass de Tracción</button>, avisa por megafonía y circula a <strong>máx. 10 km/h</strong> con el <strong>espejo retrovisor abierto</strong>.',
           'En la siguiente estación, evacua la UT para retirarla.'
         ]
       },
       rearme_inicio: {
-        sec: 's3',
+        sec: null,
         kicker: 'Rearme de puerta',
         titulo: '¿Qué mando necesitas rearmar?',
         texto: 'El desbloqueo y la condena tienen reglas y ubicaciones distintas.',
@@ -666,7 +655,7 @@
         ]
       },
       rearme_condena: {
-        sec: seis ? 'anexo4' : 's3',
+        sec: null,
         kicker: 'Rearme de condena',
         titulo: '¿Estaba la puerta previamente condenada?',
         alerta: { tipo: 'pmc', titulo: 'Regla general', texto: 'Si te encuentras una puerta previamente condenada durante el servicio, NO la rearmes sin autorización del PMC.' },
@@ -676,7 +665,7 @@
         ]
       },
       rearme_condena_pasos: {
-        sec: seis ? 'anexo4' : 'anexo3',
+        sec: null,
         tipo: seis ? 'ok' : 'info',
         kicker: seis ? 'Anexo 4 · UT 600' : 'Detalle pendiente · UT ' + serie,
         titulo: seis ? 'Rearme desde interior o exterior' : 'Detalle mecánico pendiente',
@@ -691,7 +680,7 @@
         anexos: seis ? ['anexo4'] : ['anexo3']
       },
       sin_comprobar: {
-        sec: 's3',
+        sec: null,
         tipo: 'info',
         kicker: 'Consulta en pausa',
         titulo: 'No decidas con datos incompletos',
@@ -707,6 +696,17 @@
   // Documentos del apartado "Documentos" (el campo `fuente` es solo interno y no se renderiza en pantalla)
   const DOCUMENTOS = [
     {
+      etiqueta: 'UT 500-550 / UT 600',
+      fuente: '16-FR-MN-001 · v3 · 2016',
+      titulo: 'Manual de actuación ante averías',
+      meta: 'Índice completo por series · Capítulo 4 (Puertas) disponible',
+      desc: 'Representación estructurada del manual dividido en dos bloques (UT 500-550 y UT 600), conservando su índice original de capítulos. Actualmente incorporada la sección 4. Puertas.',
+      estado: 'Puertas (4.1–4.7)',
+      accion: 'manual:500',
+      btn: 'Abrir UT 500-550',
+      extraBtn: { act: 'manual:600', t: 'UT 600' }
+    },
+    {
       etiqueta: 'Retirada',
       fuente: '08-MM-PR-136 · Mixta: v13 (04/09/2025) pp. 1–5 y v12 (19/10/2023) pp. 6–8',
       titulo: 'Criterios para la retirada de UTs a talleres',
@@ -717,53 +717,552 @@
       btn: 'Abrir tabla comparativa'
     },
     {
-      etiqueta: 'UT 500 / 550',
-      fuente: '98-MM-PR-083 · v12 · 19/10/2023 · 31 pp.',
-      titulo: 'Anomalías en puertas de viajeros · UT 500 / 550',
-      meta: 'Apartados 1–3.5 y Anexos 1–5 (TIM)',
-      desc: 'Procedimiento completo con diagrama de actuación, condena eléctrica/mecánica, sujeción desencajada y los 12 avisos TIM de cada serie.',
-      estado: 'Indexado',
-      accion: 'clasica:500',
-      btn: 'Abrir procedimiento UT 500',
-      extraBtn: { act: 'clasica:550', t: 'UT 550' }
-    },
-    {
-      etiqueta: 'UT 600',
-      fuente: '13-MM-PR-121 · v5 · 19/10/2023 · 35 pp.',
-      titulo: 'Anomalías en puertas de viajeros · UT 600',
-      meta: 'Apartados 1–3.5 y Anexos 1–7 (COSMOS)',
-      desc: 'Procedimiento completo con diagrama de actuación, desconexión eléctrica, rearme de condena, sujeción desencajada y 20 códigos COSMOS.',
-      estado: 'Indexado',
-      accion: 'clasica:600',
-      btn: 'Abrir procedimiento UT 600'
-    },
-    {
-      etiqueta: 'En preparación',
-      fuente: '96-OS-PR-136 y resto de carpeta local',
-      titulo: 'Otros procedimientos técnicos',
-      meta: 'Sin adaptar en este prototipo',
-      desc: 'By-Pass de tracción y urgencia, tracción-freno, neumáticos, balonas, FLG, SICAS, COSMOS degradado y TCUs.',
-      estado: 'Pendiente',
-      pendiente: true
+      etiqueta: 'TIM / COSMOS',
+      fuente: '98-MM-PR-083 v12 y 13-MM-PR-121 v5 (ampliable a otros capítulos)',
+      titulo: 'Códigos de averías (TIM / COSMOS)',
+      meta: 'UT 500 · UT 550 · UT 600 · Temática Puertas disponible',
+      desc: 'Buscador filtrable de mensajes y códigos de cabina por serie y temática. Actualmente incorporados los códigos de Puertas (12 TIM en 500/550 y 20 COSMOS en 600).',
+      estado: 'Puertas',
+      accion: 'codigos',
+      btn: 'Abrir buscador de códigos'
     }
   ];
 
-  // Anexos de la vista Guiada: parten del mismo contenido base que Clásica, pero son
-  // independientes para poder adaptarlos y mejorarlos sin alterar el reflejo fiel del manual original.
-  const ANEXOS_500_GUIADA = Object.fromEntries(Object.entries(ANEXOS_500).map(([k, v]) => [k, { ...v }]));
-  const ANEXOS_600_GUIADA = Object.fromEntries(Object.entries(ANEXOS_600).map(([k, v]) => [k, { ...v }]));
+  // Representación literal estructurada del Manual de actuación ante averías (16-FR-MN-001, v3 / 2016).
+  // Solo se incorpora por ahora el capítulo 4 (Puertas); el resto de capítulos aparecen en el índice como pendientes.
+  const MANUAL_AVERIAS = {
+    '500': {
+      titulo: 'UT 500-550',
+      indice: [
+        { t: '1. UT no arranca (arranque exterior)', nivel: 0, pendiente: true },
+        { t: '2. UT parada o no tracciona', nivel: 0, pendiente: true },
+        { t: '2.1 Con lazo de tracción', nivel: 1, pendiente: true },
+        { t: '2.1.1 Avería de pantógrafo, disyuntor, convertidor', nivel: 2, pendiente: true },
+        { t: '2.1.1.1 Sin tensión (avería pantógrafo)', nivel: 3, pendiente: true },
+        { t: '2.1.1.2 Con tensión y disyuntores caídos', nivel: 3, pendiente: true },
+        { t: '2.1.1.3 Con tensión y convertidores caídos', nivel: 3, pendiente: true },
+        { t: '2.1.2 Sin averías en iris', nivel: 2, pendiente: true },
+        { t: '2.2 Lazo tracción abierto', nivel: 1, pendiente: true },
+        { t: '2.2.1 Freno estacionamiento', nivel: 2, pendiente: true },
+        { t: '2.2.1.1 Con pilotos de freno de mano y puertas apagados', nivel: 3, pendiente: true },
+        { t: '2.2.2 Puertas', nivel: 2, pendiente: true },
+        { t: '2.2.2.1 Con piloto de puertas apagado y freno de manos encendido', nivel: 3, pendiente: true },
+        { t: '2.2.3 SICAS en emergencia', nivel: 2, pendiente: true },
+        { t: '2.3 Lazo urgencia abierto', nivel: 1, pendiente: true },
+        { t: '2.3.1 Seta emergencia', nivel: 2, pendiente: true },
+        { t: '2.3.2 Hombre muerto', nivel: 2, pendiente: true },
+        { t: '2.3.3 Presión baja TDP', nivel: 2, pendiente: true },
+        { t: '2.3.4 Avería manipulador', nivel: 2, pendiente: true },
+        { t: '2.3.5 Tirador alarma', nivel: 2, pendiente: true },
+        { t: '2.3.6 FLG', nivel: 2, pendiente: true },
+        { t: '2.3.7 ATP/ATO', nivel: 2, pendiente: true },
+        { t: '3. Freno', nivel: 0, pendiente: true },
+        { t: '3.1 Freno neumático', nivel: 1, pendiente: true },
+        { t: '3.1.1 Presión bogies', nivel: 2, pendiente: true },
+        { t: '3.1.2 Estacionamiento', nivel: 2, pendiente: true },
+        { t: '3.2 Freno eléctrico', nivel: 1, pendiente: true },
+        { id: '4', t: '4. Puertas', nivel: 0 },
+        { id: '4-1', t: '4.1 No abre ninguna puerta', nivel: 1 },
+        { id: '4-1-1', t: '4.1.1 No abre ninguna puerta de un lado de la UT', nivel: 2 },
+        { id: '4-1-2', t: '4.1.2 No abre ninguna puerta de un coche', nivel: 2 },
+        { id: '4-2', t: '4.2 Puerta no abre', nivel: 1 },
+        { id: '4-3', t: '4.3 No cierra', nivel: 1 },
+        { id: '4-4', t: '4.4 Puerta desbloqueada', nivel: 1 },
+        { id: '4-5', t: '4.5 Puerta desconectada', nivel: 1 },
+        { id: '4-6', t: '4.6 Desbloqueo de puertas', nivel: 1 },
+        { id: '4-7', t: '4.7 Condena puertas', nivel: 1 },
+        { t: '5. Sicas', nivel: 0, pendiente: true },
+        { t: '5.1 Sicas en modo B', nivel: 1, pendiente: true },
+        { t: '5.2 Sicas desconectado o emergencia', nivel: 1, pendiente: true },
+        { t: '6. TDP', nivel: 0, pendiente: true },
+        { t: '7. ATP (error leve, pérdida de códigos, error fatal)', nivel: 0, pendiente: true },
+        { t: '8. ATO', nivel: 0, pendiente: true },
+        { t: '9. IRIS', nivel: 0, pendiente: true },
+        { t: '10. Fugas', nivel: 0, pendiente: true },
+        { t: '10.1 Fuga entre semiunidades', nivel: 1, pendiente: true },
+        { t: '10.2 Fuga coche M', nivel: 1, pendiente: true },
+        { t: '10.3 Fuga coche N', nivel: 1, pendiente: true },
+        { t: '10.4 Fuga coche R', nivel: 1, pendiente: true },
+        { t: '10.5 Fuga en los dos coches N', nivel: 1, pendiente: true },
+        { t: '10.6 Fuga en coches M y N de distinta semiunidad (acoplando por M sin fuga)', nivel: 1, pendiente: true },
+        { t: '10.7 Fuga en coches N y R', nivel: 1, pendiente: true },
+        { t: '10.8 Fuga en zapata limpieza (UT 550)', nivel: 1, pendiente: true },
+        { t: '11. Remolcado', nivel: 0, pendiente: true },
+        { t: '11.1 Remolcado sin cable', nivel: 1, pendiente: true },
+        { t: '11.2 Remolcado con cable', nivel: 1, pendiente: true },
+        { t: '11.3 Remolcado con dos UT', nivel: 1, pendiente: true },
+        { t: 'Térmicos', nivel: 0, pendiente: true },
+        { t: 'En caso de no poder rearmar el magnetotérmico', nivel: 0, pendiente: true }
+      ],
+      secciones: [
+        {
+          id: '4-1',
+          titulo: '4.1 No abre ninguna puerta.',
+          nivel: 2,
+          html: ''
+        },
+        {
+          id: '4-1-1',
+          titulo: '4.1.1 No abre ninguna puerta de un lado de la UT.',
+          nivel: 3,
+          html: `
+            <div class="av2-case-grid">
+              <div class="av2-case-box">
+                <strong>Sin averías en IRIS</strong>
+                <ul class="av2-list">
+                  <li>Poner inversor en 0, pasar a manual.</li>
+                  <li>Dar dos vueltas completas al selector puertas.</li>
+                  <li>Comprobar selector EM en normal y botón puertas emergencia no esté introducido y luciendo.</li>
+                  <li>Pasar ATP a modo especial (autorización PMC).</li>
+                  <li>Reset UT.</li>
+                </ul>
+              </div>
+              <div class="av2-case-box">
+                <strong>Con averías en IRIS: SICAS en emergencia o antibloqueo</strong>
+                <ul class="av2-list">
+                  <li><strong>Con antibloqueo de cabina habilitada:</strong>
+                    <ul class="av2-manual-sublist"><li>Resetear térmico 1Q109 (antibloqueo).</li></ul>
+                  </li>
+                  <li><strong>SICAS en emergencia:</strong>
+                    <ul class="av2-manual-sublist">
+                      <li>Reset UT.</li>
+                      <li>Si no se soluciona ir a SICAS (capítulo 5, pendiente).</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div class="av2-alert critica"><strong>Actuación final</strong>Evacuar pasaje y retirar UT.</div>`
+        },
+        {
+          id: '4-1-2',
+          titulo: '4.1.2 No abre ninguna puerta de un coche.',
+          nivel: 3,
+          html: `
+            <ul class="av2-list">
+              <li>Comprobar térmicos 1Q102 en coche M y 1Q202 en coche N.</li>
+              <li>Comprobar en IRIS SICAS emergencia de coche afectado.</li>
+            </ul>`
+        },
+        {
+          id: '4-2',
+          titulo: '4.2 Puerta no abre',
+          nivel: 2,
+          html: `
+            <ul class="av2-list">
+              <li>Probar pulsador puerta.</li>
+              <li>Resetear térmico o tarjeta de puerta.</li>
+              <li>Si no funciona condenar puerta. <button type="button" class="av2-anexo-btn" data-act="mjump:4-7">4.7 Condena puertas</button></li>
+            </ul>`
+        },
+        {
+          id: '4-3',
+          titulo: '4.3 Puerta no cierra',
+          nivel: 2,
+          html: `
+            <ul class="av2-list">
+              <li>Dejar puertas habilitadas lado andén.</li>
+              <li>Coger manipulador y teléfono móvil y acudir a la puerta afectada.</li>
+              <li>Resetear térmico “control de puertas” (se cerrarán las puertas).</li>
+              <li>Desbloquear y rearmar desbloqueo de puerta.</li>
+              <li><strong>Si no cierra:</strong>
+                <ul class="av2-manual-sublist">
+                  <li>condena lateral.</li>
+                  <li>cerrar a mano.</li>
+                  <li>condena bajo capota.</li>
+                  <li>pegatinas fuera de servicio.</li>
+                </ul>
+              </li>
+              <li><strong>Comprobar lazo:</strong>
+                <ul class="av2-manual-sublist">
+                  <li>Si lazo continuar servicio.</li>
+                  <li>Si no lazo evacuar y retirar.</li>
+                </ul>
+              </li>
+            </ul>`
+        },
+        {
+          id: '4-4',
+          titulo: '4.4 Puerta desbloqueada',
+          nivel: 2,
+          html: `
+            <div class="av2-alert critica"><strong>Aviso</strong>Sonará zumbador en cabina.</div>
+            <ul class="av2-list">
+              <li>Si está en marcha, detenerse.</li>
+              <li>Rearmar mando.</li>
+              <li>Comprobar cierre y lazo de tracción.</li>
+            </ul>`
+        },
+        {
+          id: '4-5',
+          titulo: '4.5 Puerta desconectada',
+          nivel: 2,
+          html: `
+            <div class="av2-case-grid">
+              <div class="av2-case-box">
+                <strong>Si no da lazo de tracción:</strong>
+                <ul class="av2-list">
+                  <li>Desbloquear y rearmar desbloqueo de puerta.
+                    <ul class="av2-manual-sublist">
+                      <li><strong>Si no cierra:</strong> condena lateral; cerrar a mano; condena bajo capota; pegatinas fuera de servicio.</li>
+                    </ul>
+                  </li>
+                  <li>Comprobar lazo:
+                    <ul class="av2-manual-sublist">
+                      <li>Si lazo continuar servicio.</li>
+                      <li>Si no lazo evacuar y retirar.</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="av2-case-box">
+                <strong>Si da lazo de tracción:</strong>
+                <ul class="av2-list">
+                  <li>Condena lateral.</li>
+                  <li>condena bajo capota.</li>
+                  <li>pegatinas fuera de servicio.</li>
+                </ul>
+              </div>
+            </div>`
+        },
+        {
+          id: '4-6',
+          titulo: '4.6 Desbloqueo de puertas',
+          nivel: 2,
+          html: `
+            <div class="av2-case-grid">
+              <div class="av2-case-box">
+                <strong>Desde el interior de la UT</strong>
+                <figure class="av2-manual-fig">
+                  <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut500-46-desb-int.webp:Desbloqueo puerta, interior UT." aria-label="Ampliar: Desbloqueo puerta, interior UT.">
+                    <img src="manual/figuras/ut500-46-desb-int.webp" alt="Desbloqueo puerta, interior UT." loading="lazy">
+                  </button>
+                  <figcaption>Desbloqueo puerta, interior UT.</figcaption>
+                </figure>
+              </div>
+              <div class="av2-case-box">
+                <strong>Desde el exterior de la UT</strong>
+                <figure class="av2-manual-fig">
+                  <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut500-46-desb-ext.webp:Desbloqueo puerta, exterior UT." aria-label="Ampliar: Desbloqueo puerta, exterior UT.">
+                    <img src="manual/figuras/ut500-46-desb-ext.webp" alt="Desbloqueo puerta, exterior UT." loading="lazy">
+                  </button>
+                  <figcaption>Desbloqueo puerta, exterior UT.</figcaption>
+                </figure>
+                <div class="av2-alert pmc"><strong>Nota</strong>Si por error se ha condenado en vez de desbloqueado, no se puede volver a desbloquear desde aquí, debiendo ir al mando interior de la puerta para normalizarla previamente.</div>
+              </div>
+            </div>
+            <div class="av2-case-box" style="margin-top:8px">
+              <strong>Rearme de puerta de viajeros y viajeras desbloqueada.</strong>
+              <div class="av2-alert pmc"><strong>Atención</strong>Esta opción solo se puede realizar desde el interior de la UT.</div>
+              <figure class="av2-manual-fig av2-fig-single">
+                <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut500-46-rearme-int.webp:Rearme desbloqueo puerta, interior UT." aria-label="Ampliar: Rearme desbloqueo puerta, interior UT.">
+                  <img src="manual/figuras/ut500-46-rearme-int.webp" alt="Rearme desbloqueo puerta, interior UT." loading="lazy">
+                </button>
+                <figcaption>Rearme desbloqueo puerta, interior UT.</figcaption>
+              </figure>
+            </div>`
+        },
+        {
+          id: '4-7',
+          titulo: '4.7 Condena puertas',
+          nivel: 2,
+          html: `
+            <ul class="av2-list">
+              <li><strong>Condenar desde mando condena.</strong></li>
+              <li><strong>Asegurar puerta cerrada</strong>
+                <ul class="av2-manual-sublist">
+                  <li>Si no cierra: quitar condena, desbloquear, cerrar manualmente y normalizar desbloqueo y condenar.</li>
+                </ul>
+                <p style="margin:6px 0 0"><button type="button" class="av2-anexo-btn" data-act="mjump:4-6">4.6 Desbloqueo de puertas</button></p>
+              </li>
+            </ul>
+            <div class="av2-alert pmc"><strong>Nota</strong>Comprobar que la puerta una vez condenada no se abre.</div>
+            <figure class="av2-manual-fig av2-fig-single">
+              <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut500-47-condena-int.webp:Condena de puerta, interior UT." aria-label="Ampliar: Condena de puerta, interior UT.">
+                <img src="manual/figuras/ut500-47-condena-int.webp" alt="Condena de puerta, interior UT." loading="lazy">
+              </button>
+              <figcaption>Condena de puerta, interior UT.</figcaption>
+            </figure>
+            <ul class="av2-list" style="margin-top:10px">
+              <li><strong>Condena mecánica en capota puerta.</strong> (Pisa el micro y da lazo de tracción).</li>
+            </ul>
+            <figure class="av2-manual-fig av2-fig-wide">
+              <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut500-47-condena-capota.webp:Sentido de giro, accionamiento sistema de condena mecánico de hojas de puerta." aria-label="Ampliar: Sentido de giro, accionamiento sistema de condena mecánico de hojas de puerta.">
+                <img src="manual/figuras/ut500-47-condena-capota.webp" alt="Sentido de giro, accionamiento sistema de condena mecánico de hojas de puerta." loading="lazy">
+              </button>
+              <figcaption>Sentido de giro, accionamiento sistema de condena mecánico de hojas de puerta.</figcaption>
+            </figure>
+            <ul class="av2-list" style="margin-top:8px">
+              <li><strong>Colocar pegatina.</strong></li>
+            </ul>`
+        }
+      ]
+    },
+    '600': {
+      titulo: 'UT 600',
+      indice: [
+        { t: '1. UT no arranca (arranque exterior)', nivel: 0, pendiente: true },
+        { t: '2. UT parada o no tracciona', nivel: 0, pendiente: true },
+        { t: '2.1 Con lazo de tracción', nivel: 1, pendiente: true },
+        { t: '2.1.1 Avería de pantógrafo, disyuntor, convertidor', nivel: 2, pendiente: true },
+        { t: '2.1.1.1 Sin tensión (avería pantógrafo)', nivel: 3, pendiente: true },
+        { t: '2.1.1.2 Con tensión y disyuntores caídos', nivel: 3, pendiente: true },
+        { t: '2.1.1.3 Con tensión y convertidores caídos', nivel: 3, pendiente: true },
+        { t: '2.1.2 Sin averías en cosmos', nivel: 2, pendiente: true },
+        { t: '2.2 Lazo tracción abierto', nivel: 1, pendiente: true },
+        { t: '2.2.1 Freno estacionamiento', nivel: 2, pendiente: true },
+        { t: '2.2.1.1 Con piloto de freno de mano y puertas apagados', nivel: 3, pendiente: true },
+        { t: '2.2.2 Puertas', nivel: 2, pendiente: true },
+        { t: '2.2.2.1 Con piloto de puertas apagado y freno de mano encendido', nivel: 3, pendiente: true },
+        { t: '2.3 Lazo urgencia abierto', nivel: 1, pendiente: true },
+        { t: '2.3.1 Seta emergencia pulsada', nivel: 2, pendiente: true },
+        { t: '2.3.2 Hombre muerto', nivel: 2, pendiente: true },
+        { t: '2.3.3 Presión baja TDP', nivel: 2, pendiente: true },
+        { t: '2.3.4 Avería Manipulador', nivel: 2, pendiente: true },
+        { t: '2.3.5 Tirador alarma', nivel: 2, pendiente: true },
+        { t: '2.3.6 ATP/ATO', nivel: 2, pendiente: true },
+        { t: '3. Freno', nivel: 0, pendiente: true },
+        { t: '3.1 Freno neumático', nivel: 1, pendiente: true },
+        { t: '3.1.1 Presión boggies', nivel: 2, pendiente: true },
+        { t: '3.1.2 Estacionamiento', nivel: 2, pendiente: true },
+        { t: '3.2 Freno eléctrico', nivel: 1, pendiente: true },
+        { id: '4', t: '4. Puertas', nivel: 0 },
+        { id: '4-1', t: '4.1 No abre ninguna puerta', nivel: 1 },
+        { id: '4-2', t: '4.2 Puerta no abre', nivel: 1 },
+        { id: '4-3', t: '4.3 No cierra', nivel: 1 },
+        { id: '4-4', t: '4.4 Puerta desbloqueada', nivel: 1 },
+        { id: '4-5', t: '4.5 Puerta desconectada', nivel: 1 },
+        { id: '4-6', t: '4.6 Desbloqueo de puertas', nivel: 1 },
+        { id: '4-7', t: '4.7 Condena puertas', nivel: 1 },
+        { t: '5. TDP (Baja presión)', nivel: 0, pendiente: true },
+        { t: '6. ATP (Error leve, pérdida de códigos, error fatal)', nivel: 0, pendiente: true },
+        { t: '7. ATO', nivel: 0, pendiente: true },
+        { t: '8. Cosmos', nivel: 0, pendiente: true },
+        { t: '9. Ikusi', nivel: 0, pendiente: true },
+        { t: '10. TCU', nivel: 0, pendiente: true },
+        { t: '11. Fugas', nivel: 0, pendiente: true },
+        { t: '11.1 Fuga coche M', nivel: 1, pendiente: true },
+        { t: '11.2 Fuga coche N', nivel: 1, pendiente: true },
+        { t: '11.3 Fuga coche R', nivel: 1, pendiente: true },
+        { t: '11.4 Fuga en los dos coches N', nivel: 1, pendiente: true },
+        { t: '11.5 Fuga en coches M y N de distinta semiunidad (acoplando por M sin fuga)', nivel: 1, pendiente: true },
+        { t: '11.6 Fuga en coches N y R', nivel: 1, pendiente: true },
+        { t: '11.7 Fuga en zapata limpieza', nivel: 1, pendiente: true },
+        { t: '12. Remolcado', nivel: 0, pendiente: true },
+        { t: '12.1 Remolcado sin cable', nivel: 1, pendiente: true },
+        { t: '12.2 Remolcado con cable', nivel: 1, pendiente: true },
+        { t: '12.3 Remolcado con dos UT', nivel: 1, pendiente: true }
+      ],
+      secciones: [
+        {
+          id: '4-1',
+          titulo: '4.1 No abre ninguna puerta',
+          nivel: 2,
+          html: `
+            <div class="av2-case-grid">
+              <div class="av2-case-box">
+                <strong>No abre ninguna puerta de un lado de la UT.</strong>
+                <ul class="av2-list">
+                  <li>Poner inversor en 0, pasar a manual.</li>
+                  <li>Comprobar antibloqueos en cosmos.</li>
+                  <li>Si térmicos de coche M y N, de semiunidad habilitada, están caídos. Rearmar.</li>
+                  <li>Pasar ATP a modo especial (autorización PMC).</li>
+                  <li>Reset de térmicos ATO/ATP, antena BTP y CTIU.</li>
+                  <li>Reset UT.</li>
+                  <li>Evacuar pasaje y retirar UT.</li>
+                </ul>
+              </div>
+              <div class="av2-case-box">
+                <strong>No abre ninguna puerta de un coche.</strong>
+                <ul class="av2-list">
+                  <li>Comprobar los térmicos de puertas.</li>
+                </ul>
+              </div>
+            </div>`
+        },
+        {
+          id: '4-2',
+          titulo: '4.2 Puerta no abre',
+          nivel: 2,
+          html: `
+            <div class="av2-case-grid">
+              <div class="av2-case-box">
+                <strong>Si marca ?:</strong>
+                <ul class="av2-list">
+                  <li>Si indica “Tras 3 segundos de espera, puerta no abre”, no actuar si no cambia la avería a no comunica.</li>
+                  <li>Si indica “no comunica”, reset de térmico o tarjeta.</li>
+                </ul>
+              </div>
+              <div class="av2-case-box">
+                <strong>Si marca X:</strong>
+                <ul class="av2-list">
+                  <li>Reset de térmico o tarjeta de puerta.</li>
+                </ul>
+              </div>
+            </div>
+            <p style="margin-top:8px">Si no se quita la avería: condenar puerta. <button type="button" class="av2-anexo-btn" data-act="mjump:4-7">4.7 Condena puertas</button></p>`
+        },
+        {
+          id: '4-3',
+          titulo: '4.3 Puerta no cierra',
+          nivel: 2,
+          html: `
+            <ul class="av2-list">
+              <li>Dejar puertas habilitadas lado andén.</li>
+              <li>Coger manipulador y teléfono móvil y acudir a la puerta afectada.</li>
+              <li>Reset de térmico o tarjeta de puerta.</li>
+              <li>Desbloquear y rearmar desbloqueo de puerta.</li>
+              <li><strong>Si no cierra:</strong>
+                <ul class="av2-manual-sublist">
+                  <li>Desconectar puerta mediante interruptor.</li>
+                  <li>Desbloquear puerta.</li>
+                  <li>Cerrar a mano.</li>
+                  <li>Normalizar desbloqueo.</li>
+                  <li>Condenar puerta.</li>
+                  <li>Pegatinas fuera de servicio.</li>
+                </ul>
+              </li>
+              <li><strong>Comprobar lazo:</strong>
+                <ul class="av2-manual-sublist">
+                  <li>Si lazo, continuar servicio.</li>
+                  <li>Si no lazo evacuar y retirar.</li>
+                </ul>
+              </li>
+              <li>Si cierra, comprobar lazo: si no lazo condenar.</li>
+              <li>Si no cierra, condenar. <button type="button" class="av2-anexo-btn" data-act="mjump:4-7">4.7 Condena puertas</button></li>
+            </ul>`
+        },
+        {
+          id: '4-4',
+          titulo: '4.4 Puerta desbloqueada',
+          nivel: 2,
+          html: `
+            <div class="av2-alert critica"><strong>Aviso</strong>Sonará zumbador en cabina.</div>
+            <ul class="av2-list">
+              <li>Si está en marcha, detenerse.</li>
+              <li>Rearmar mando.</li>
+              <li>Comprobar cierre y lazo de tracción.</li>
+            </ul>`
+        },
+        {
+          id: '4-5',
+          titulo: '4.5 Puerta desconectada',
+          nivel: 2,
+          html: `
+            <div class="av2-case-grid">
+              <div class="av2-case-box">
+                <strong>Si no da lazo de tracción:</strong>
+                <ul class="av2-list">
+                  <li>Desbloquear y rearmar desbloqueo de puerta.
+                    <ul class="av2-manual-sublist">
+                      <li><strong>Si no cierra:</strong> Desconectar puerta mediante interruptor; Desbloquear puerta; Cerrar a mano; Normalizar desbloqueo; Condenar puerta; Pegatinas fuera de servicio.</li>
+                    </ul>
+                  </li>
+                  <li>Comprobar lazo:
+                    <ul class="av2-manual-sublist">
+                      <li>Si lazo continuar servicio.</li>
+                      <li>Si no lazo evacuar y retirar.</li>
+                    </ul>
+                  </li>
+                </ul>
+              </div>
+              <div class="av2-case-box">
+                <strong>Si da lazo de tracción:</strong>
+                <ul class="av2-list">
+                  <li>Condena de puerta.</li>
+                  <li>Pegatinas fuera de servicio.</li>
+                </ul>
+              </div>
+            </div>`
+        },
+        {
+          id: '4-6',
+          titulo: '4.6 Desbloqueo de puertas',
+          nivel: 2,
+          html: `
+            <div class="av2-case-grid">
+              <div class="av2-case-box">
+                <strong>Desde el interior de la UT</strong>
+                <figure class="av2-manual-fig">
+                  <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut600-46-desb-int.webp:Desbloqueo puerta, interior UT 600." aria-label="Ampliar: Desbloqueo puerta, interior UT 600.">
+                    <img src="manual/figuras/ut600-46-desb-int.webp" alt="Desbloqueo puerta, interior UT 600." loading="lazy">
+                  </button>
+                  <figcaption>Desbloqueo puerta, interior UT 600.</figcaption>
+                </figure>
+              </div>
+              <div class="av2-case-box">
+                <strong>Desde el exterior de la UT</strong>
+                <figure class="av2-manual-fig">
+                  <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut600-46-desb-ext.webp:Desbloqueo puerta, exterior UT." aria-label="Ampliar: Desbloqueo puerta, exterior UT.">
+                    <img src="manual/figuras/ut600-46-desb-ext.webp" alt="Desbloqueo puerta, exterior UT." loading="lazy">
+                  </button>
+                  <figcaption>Desbloqueo puerta, exterior UT.</figcaption>
+                </figure>
+                <div class="av2-alert pmc"><strong>Nota</strong>Solo se puede normalizar el desbloqueo desde donde se ha actuado.</div>
+              </div>
+            </div>
+            <div class="av2-case-box" style="margin-top:8px">
+              <strong>Rearme de puerta de viajeros y viajeras desbloqueada</strong>
+              <div class="av2-fig-grid-2">
+                <figure class="av2-manual-fig">
+                  <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut600-46-rearme-ext.webp:Rearme desbloqueo puerta exterior." aria-label="Ampliar: Rearme desbloqueo puerta exterior.">
+                    <img src="manual/figuras/ut600-46-rearme-ext.webp" alt="Rearme desbloqueo puerta exterior." loading="lazy">
+                  </button>
+                  <figcaption>Rearme desbloqueo puerta exterior.</figcaption>
+                </figure>
+                <figure class="av2-manual-fig">
+                  <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut600-46-rearme-int.webp:Rearme desbloqueo puerta interior." aria-label="Ampliar: Rearme desbloqueo puerta interior.">
+                    <img src="manual/figuras/ut600-46-rearme-int.webp" alt="Rearme desbloqueo puerta interior." loading="lazy">
+                  </button>
+                  <figcaption>Rearme desbloqueo puerta interior.</figcaption>
+                </figure>
+              </div>
+            </div>`
+        },
+        {
+          id: '4-7',
+          titulo: '4.7 Condena puertas',
+          nivel: 2,
+          html: `
+            <ul class="av2-list">
+              <li><strong>Asegurar puerta cerrada</strong> (si no cierra: desbloquear, cerrar manualmente y normalizar desbloqueo). <button type="button" class="av2-anexo-btn" data-act="mjump:4-6">4.6 Desbloqueo de puertas</button></li>
+              <li><strong>Condenar.</strong></li>
+            </ul>
+            <div class="av2-fig-grid-3">
+              <figure class="av2-manual-fig">
+                <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut600-47-condena-1.webp:Abrir tapas puerta situadas abajo a la derecha." aria-label="Ampliar: Abrir tapas puerta situadas abajo a la derecha.">
+                  <img src="manual/figuras/ut600-47-condena-1.webp" alt="Abrir tapas puerta situadas abajo a la derecha." loading="lazy">
+                </button>
+                <figcaption>1. Abrir tapas puerta situadas abajo a la derecha</figcaption>
+              </figure>
+              <figure class="av2-manual-fig">
+                <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut600-47-condena-2.webp:Introducir llave y girar." aria-label="Ampliar: Introducir llave y girar.">
+                  <img src="manual/figuras/ut600-47-condena-2.webp" alt="Introducir llave y girar." loading="lazy">
+                </button>
+                <figcaption>2. Introducir llave y girar</figcaption>
+              </figure>
+              <figure class="av2-manual-fig">
+                <button type="button" class="av2-fig-btn" data-act="ver-img:manual/figuras/ut600-47-condena-3.webp:Se enciende el pulsador en color rojo." aria-label="Ampliar: Se enciende el pulsador en color rojo.">
+                  <img src="manual/figuras/ut600-47-condena-3.webp" alt="Se enciende el pulsador en color rojo." loading="lazy">
+                </button>
+                <figcaption>3. Se enciende el pulsador en color rojo</figcaption>
+              </figure>
+            </div>
+            <div class="av2-alert pmc"><strong>Nota</strong>Comprobar que la puerta una vez condenada no se abre y colocar pegatina.</div>`
+        }
+      ]
+    }
+  };
 
+  // Los pendientes y revisiones se gestionan de forma unificada en datos/revisiones.mjs.
   window.AV2_DATOS = {
     TIM_500,
     TIM_550,
     COSMOS_600,
     ANEXOS_500,
     ANEXOS_600,
-    ANEXOS_500_GUIADA,
-    ANEXOS_600_GUIADA,
-    FLOW_500,
-    FLOW_600,
     guiada,
-    DOCUMENTOS
+    DOCUMENTOS,
+    MANUAL_AVERIAS
   };
 })();

@@ -1,208 +1,1477 @@
+/* Averías · Controlador de Puertas (Guiada y Clásica fiel al PDF), Documentos, Pendientes y Criterios de retirada */
 (() => {
-const panel=document.querySelector('#panel'),dialog=document.querySelector('#visor');
-try{document.documentElement.dataset.theme=localStorage.getItem('metroedu.theme')||'light'}catch{}
-const norm=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const match=(v,q)=>norm(q).trim().split(/\s+/).every(t=>(['ri','rft','rfj'].includes(t)?norm(v).split(/[^a-z0-9]+/).includes(t):norm(v).includes(t)));
-const btn=(a,t,c='option')=>'<button class="'+c+'" data-act="'+a+'">'+t+'</button>';
-const link=(a,t)=>btn(a,t,'link');
-const option=(a,t,d)=>btn(a,'<span>'+t+(d?'<small>'+d+'</small>':'')+'</span>');
-const notice=x=>x?'<div class="notice">'+x+'</div>':'';
-const tag=x=>'<div class="tag">'+x+'</div>';
-const search=(id,text,q='')=>'<input type="search" autocomplete="off" id="'+id+'" aria-label="'+text+'" placeholder="'+text+'" value="'+escape(q)+'">';
-const doc=s=>s==='600'?'13-MM-PR-121 · v5':'98-MM-PR-083 · v12';
-const configs=['500/550 · 4 coches','500 · 5 coches','600 · 5 coches'];
-const series=['500','550','600'];
-const fresh=serie=>({serie,view:'inicio',step:'estado',trail:[],anchor:'',query:''});
-let s=fresh('500');
-const initial=new URLSearchParams(location.search);
-if(series.includes(initial.get('serie')))s=fresh(initial.get('serie'));
-if(['docs','retirada','clasica','guiada'].includes(initial.get('vista'))) s.view=initial.get('vista');
-if(initial.get('caso')==='rearme')s.step='rearme';
-const recuperada=history.state?.f01;
-if(recuperada)s=recuperada;
-history.scrollRestoration='manual';
-const save=()=>history.replaceState({f01:s,y:scrollY,depth:history.state?.depth||0},'');
-const push=()=>{save();history.pushState({depth:history.state.depth+1},'','');};
-function show(view,anchor=''){
- s.view=view;s.anchor=anchor;s.query='';render();
-}
-function tabs(vals,active){return '<div class="tabs">'+vals.map(([a,t,k])=>'<button data-act="'+a+'" aria-pressed="'+(k===active)+'" class="'+(k===active?'on':'')+'">'+t+'</button>').join('')+'</div>'}
-function seriesTabs(){return tabs(series.map(t=>['ut:'+t,'UT '+t,t]),s.serie)}
-function doors(kind='puerta'){
- const red=kind==='rojo',top=kind==='capota',lock=kind==='llave'||kind==='desbloqueo';
- return '<svg viewBox="0 0 170 128" role="img" aria-label="Esquema ilustrativo de puerta de viajeros"><rect x="7" y="3" width="156" height="122" rx="14" fill="#173f50"/><rect x="16" y="11" width="138" height="10" rx="4" fill="'+(top?'#ffbf57':'#638391')+'"/>'+[18,87].map(x=>'<rect x="'+x+'" y="26" width="65" height="92" rx="5" fill="#bad5d8"/><rect x="'+(x+6)+'" y="33" width="53" height="50" rx="6" fill="#255365"/><path d="M'+(x+10)+' 69l30 -30h10l-30 30" fill="#47788a"/>').join('')+'<circle cx="103" cy="94" r="8" fill="'+(red?'#c83232':'#14796b')+'" stroke="white" stroke-width="2"/>'+(lock?'<rect x="5" y="43" width="27" height="55" rx="4" fill="#fbfcfc" stroke="#173f50"/><circle cx="18" cy="55" r="9" fill="#fabc4c"/><path d="M13 53h10M18 53v8" stroke="#173f50" stroke-width="3"/><circle cx="18" cy="82" r="8" fill="#ba3838"/>':'')+'</svg>'
-}
-const entryList=[
- ['start:estado','Consultar una avería','Cierre, fallo de puerta o pérdida de comunicación','lazo no abre no cierra desconectada'],
- ['loc','Localizar la condena','Mandos interiores, exteriores y capota','llave t trampilla mecanismo'],
- ['start:rearme','Rearme de puertas','Condena o desbloqueo','rearmar normalizar'],
- ['classic','Consulta clásica','Procedimiento completo del piloto F01','guia indice'],
- ['retirada','Criterios de retirada','40 supuestos · Tabla, observaciones y notas','talleres fosa 08-mm-pr-136 pmr']
-];
-function results(q){
- let list=entryList.filter(x=>match(x.join(' '),q)).map(([a,t,d])=>option(a,t,d));
- if(q.trim()){
-  for(const b of Object.values(fichaPuertas(s.serie)))if(!['aux','electricaManual'].includes(b.id)&&match([b.titulo,b.texto,b.aviso].join(' '),q))list.push(option('read:'+b.id,b.titulo,b.grupo));
-  const n=criteriosRetirada.filter(r=>checkRow(r,q)).length;
-  if(n)list.unshift(option('buscarRet','Tabla de retirada',n+' coincidencias en filas y notas'));
- }
- return list.join('')||'<p>Sin resultados. Prueba otro término.</p>';
-}
-function home(){
- return '<div class="grid"><article><div class="hero"><div>'+tag('F01 · Puertas de viajeros')+'<h1>Condena y rearme</h1><span>Consulta por serie</span></div>'+doors()+'</div>'+seriesTabs()+'<p>'+search('buscar','Buscar por síntoma, equipo o documento',s.query)+'</p><div id="resultados">'+results(s.query)+'</div></article><aside>'+tag('Biblioteca')+'<h2>Consulta directa</h2><p>Busca un criterio o una nota sin iniciar una avería.</p>'+option('docs','Documentos','Índice y tablas por sistema')+'<div class="source">'+tag('Alcance del piloto')+'<p class="sub">Puertas de viajeros · Series 500, 550 y 600. Gráficos provisionales y contenido en revisión.</p></div></aside></div>';
-}
-function library(){
- return '<div class="tools">'+link('back','‹ Volver')+tag('Biblioteca independiente')+'</div><h1>Documentos</h1><div class="grid"><article>'+search('biblioteca','Buscar en documentos, apartados y notas',s.query)+'<div id="resultados">'+libraryResults(s.query)+'</div></article><aside>'+tag('Cómo consultar')+'<h2>Sin abrir una avería</h2><p>La tabla de retirada compara las composiciones. Los procedimientos de puertas están organizados por temas.</p><p class="sub">Se indexa el contenido de F01. Otros capítulos y anexos siguen pendientes.</p></aside></div>';
-}
-function libraryResults(q){
- let out='';
- let n=criteriosRetirada.filter(r=>checkRow(r,q)).length;
- if(n||match('criterios retirada talleres 08-MM-PR-136',q))out+=option(n?'buscarRet':'retirada','Criterios para la retirada a talleres',(n||40)+' filas · 4 notas');
- for(const t of series){
-  const blocks=Object.values(fichaPuertas(t)).filter(b=>!['aux','electricaManual'].includes(b.id)&&match([b.titulo,b.texto,b.aviso,b.grupo].join(' '),q));
-  if(!q||match(t+' puertas condena rearme '+doc(t),q))out+=option('book:'+t,'Puertas de viajeros · UT '+t,'Condena y rearme');
-  else if(blocks.length)out+='<details><summary>UT '+t+' · '+blocks.length+' apartados</summary>'+blocks.map(b=>option('book:'+t+':'+b.id,b.titulo,b.grupo)).join('')+'</details>';
- }
- return out||'<p>No hay coincidencias en el contenido indexado.</p>';
-}
-const checkRow=(r,q,cols=[0,1,2])=>match([r.sistema,r.averia,r.detalle,r.nota?'nota '+r.nota+' '+notasRetirada[r.nota]:'',r.fosa?'fosa':'',...cols.map(i=>r.valores[i]+' '+tiposRetirada[r.valores[i]])].join(' '),q);
-function retirement(){
- return '<div class="tools">'+link('back','‹ Volver')+'</div><h1>Criterios de retirada a talleres</h1>'+notice('Criterios en revisión. La consulta no determina automáticamente la retirada.')+
- '<div class="sheet">'+search('tabla','Buscar avería, sistema, tipo o nota…',s.query)+'</div><div id="filas">'+rows()+'</div>';
-}
-function rows(){
- const cols=[0,1,2];
- const lista=criteriosRetirada.filter(r=>checkRow(r,s.query));
- return '<div class="tools"><b role="status">'+lista.length+' de 40 supuestos</b>'+link('notes','Notas 1–4')+'</div><p class="sub">RI inmediata · RFT fin de trayecto · RFJ fin de jornada.</p>'+
- (lista.map(r=>'<article class="criterion"><div>'+tag(r.sistema+(r.fosa?' · FOSA':''))+'<h3>'+r.averia+'</h3>'+(r.detalle?'<div>'+r.detalle+'</div>':'')+
- (r.nota?'<details class="nota"><summary>Nota '+r.nota+' · Ver condiciones</summary>'+notasRetirada[r.nota]+'</details>':'')+'</div><div class="codes">'+cols.map(i=>'<div><small>'+configs[i]+'</small><b class="badge '+r.valores[i]+'">'+(r.valores[i]==='?'?'Valorar':r.valores[i])+'</b></div>').join('')+'</div></article>').join('')||'<p>Sin coincidencias. Prueba otro término.</p>');
-}
-let ubicacion;
-function abrirLocalizacion(){
- ubicacion={size:s.serie==='500'?0:s.serie==='550'?4:5,car:'',door:''};
- modal('Localizar puerta · UT '+s.serie,'<div id="ubicacion"></div>');
- mostrarLocalizacion();
-}
-function mostrarLocalizacion(){
- const {size,car,door}=ubicacion;
- const coches=size===5?['M1','N2','R5','N4','M3']:['M1','N2','N4','M3'];
- const unidad='ut'+s.serie+'-'+size;
- const elemento='ut'+s.serie+'-'+car.toLowerCase()+'-'+door.toLowerCase();
- document.querySelector('#ubicacion').innerHTML=
-  (s.serie==='500'?'<p>Composición</p>'+tabs([['size:4','4 coches',4],['size:5','5 coches',5]],size):'')+
-  (size?'<p>Coche</p><div class="train">'+coches.map(c=>btn('car:'+c,c,c===car?'on':'')).join('')+'</div>':'')+
-  (car?'<p>Puerta</p><div class="train">'+[1,2,3,4,5,6].map(n=>btn('door:P'+n,'P'+n,'P'+n===door?'on':'')).join('')+'</div>':'')+
-  (door?'<p><a class="btn" target="_blank" rel="noopener" href="planos.html?vista=3d&amp;unidad='+unidad+'&amp;elemento='+elemento+'">Abrir puerta en Trenes ↗</a></p>':'');
-}
-function help(kind){
- if(!kind)return '';
- if(kind==='stop')return '<img class="stop" src="models/pegatinas/stop-provisional.webp" alt="STOP provisional">';
- const id=kind==='llave'||kind==='desbloqueo'?'desbloqueo-puertas'+(s.serie==='600'?'-600':''):'';
- return '<div class="hero"><div>'+tag('Esquema provisional')+'<b>'+({llave:'Llave T superior',capota:'Bajo capota',desbloqueo:'Desbloqueo',rojo:'Pulsador',puerta:'Puerta de viajeros'}[kind])+'</b>'+(id&&location.protocol!=='file:'?'<p><a class="btn" target="_blank" rel="noopener" href="catalogo/?modo=Prueba&ficha='+id+'#'+id+'/Prueba">Ver cuadro 3D ↗</a></p>':'')+'<p>'+link('tren','Localizar puerta en el tren')+'</p></div>'+doors(kind)+'</div>';
-}
-function trail(){
- return s.trail.map(([id,text],i)=>link('undo:'+i,'<span class="crumb">'+(i+1)+' · '+text+'</span>')).join('')||'<p class="sub">Todavía no hay respuestas.</p>';
-}
-function guided(b){
- let options=b.opciones;
- if(b.id==='senal'&&s.trail.some(([id])=>id==='noabre'))options=[['Volver al caso particular','resumen']];
- if(['interior','exterior'].includes(b.id)&&s.trail.some(([id])=>id==='aux'))options=[['Volver al cierre eléctrico','electrico']];
- const prev=s.trail.some(([id])=>id==='previa');
- const warning=prev&&!b.aviso.includes('autorización')?notice('Rearme de condena previa · Se mantiene el requisito de autorización del PMC.'):'';
- return '<article>'+tag(b.grupo)+'<h1>'+b.titulo+'</h1>'+warning+notice(b.aviso)+help(b.ayuda)+'<p>'+b.texto+'</p>'+
- options.map(([label,to])=>btn('next:'+to,label)).join('')+
- (options.length&&!options.some(o=>o[1]==='pendiente')?link('next:pendiente','No puedo comprobarlo'):'')+
- (!options.length?btn('inicio','Cerrar consulta'):'')+
- '<div class="source">'+link('classic','Ver apartado en consulta clásica')+'</div></article>';
-}
-function classic(blocks){
- const entries=Object.values(blocks).filter(b=>!['aux','electricaManual'].includes(b.id));
- return '<article>'+'<h1>Puertas de viajeros</h1><p class="sub">Selección F01 · Condena y rearme · UT '+s.serie+'</p>'+notice('Puerta previamente condenada · El rearme requiere autorización del PMC.')+
- search('apartados','Buscar en el procedimiento')+'<details><summary>Índice de apartados</summary>'+entries.map(b=>link('anchor:'+b.id,b.titulo)).join('<br>')+'</details><p id="sin" hidden>Sin coincidencias.</p>'+
- entries.map(b=>'<section id="sec-'+b.id+'" class="group">'+tag(b.grupo)+'<h2>'+b.titulo+'</h2>'+notice(b.aviso)+help(b.ayuda)+'<p>'+b.texto+'</p>'+
- b.opciones.map(([t,d])=>link('anchor:'+d,t+' ›')).join(' ')+
- '<div>'+link('guided:'+b.id,'Abrir en guiada')+'</div></section>').join('')+'</article>';
-}
-function procedure(){
- const blocks=fichaPuertas(s.serie);
- return '<div class="tools modebar">'+link('back','‹ Atrás')+tabs([['guided','Guiada','guiada'],['classic','Clásica','clasica']],s.view)+'</div>'+seriesTabs()+
- '<div class="grid"><div>'+ (s.view==='clasica'?classic(blocks):guided(blocks[s.step]))+'</div><aside>'+tag('Esta consulta')+'<h2>Recorrido</h2>'+trail()+link('inicio','Nueva consulta')+'<div class="source">'+option('retPuertas','Criterios de retirada','Buscar criterios de puertas')+link('read:excepcion','Acceso o cierre no asegurado')+link('loc','Localización de mandos')+'</div></aside></div>';
-}
-function render(y){
- panel.innerHTML=s.view==='inicio'?home():s.view==='docs'?library():s.view==='retirada'?retirement():procedure();
- panel.focus({preventScroll:true});
- window.scrollTo(0,y??(s.view==='inicio'?0:document.querySelector('#av').offsetTop));
- if(y===undefined&&s.anchor)anchor(s.anchor);
- save();
-}
-function anchor(id){
- const sec=document.getElementById('sec-'+({aux:'desbloqueo',electricaManual:'electrica'}[id]||id));
- if(sec){sec.hidden=false;sec.scrollIntoView();sec.tabIndex=-1;sec.focus({preventScroll:true})}
-}
-function modal(title,content){
- document.querySelector('#lectura').innerHTML='<div class="reader"><div class="tools"><b>'+title+'</b>'+btn('close','Cerrar ×','')+'</div>'+content+'</div>';
- dialog.showModal();
-}
-panel.oninput=e=>{
- const {id,value}=e.target;
- if(id==='apartados'){
-  let count=0;
-  panel.querySelectorAll('.group').forEach(el=>{el.hidden=!match(el.textContent,value);if(!el.hidden)count++});
-  document.querySelector('#sin').hidden=count>0;
- }else if(['tabla','buscar','biblioteca'].includes(id)){
-  s.query=value;
-  document.querySelector(id==='tabla'?'#filas':'#resultados').innerHTML=id==='tabla'?rows():id==='buscar'?results(value):libraryResults(value);save();
- }
-};
-document.querySelector('#av').onclick=e=>{
- const target=e.target.closest('button[data-act]');if(!target)return;
- const [act,v,w]=target.dataset.act.split(':');
- if(act==='tema'){const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('metroedu.theme',theme)}catch{}return}
- if(act==='tren'){
-  if(dialog.open)dialog.close();
-  return abrirLocalizacion();
- }
- if(['size','car','door'].includes(act)){
-  if(act==='size')ubicacion={size:Number(v),car:'',door:''};
-  if(act==='car')Object.assign(ubicacion,{car:v,door:''});
-  if(act==='door')ubicacion.door=v;
-  mostrarLocalizacion();
-  document.querySelector('#ubicacion [data-act="'+act+':'+v+'"]')?.focus();
-  return;
- }
- if(act==='close')return dialog.close();
- if(act==='notes')return modal('Notas de retirada',notasRetirada.slice(1).map((n,i)=>'<h3>Nota '+(i+1)+'</h3><p>'+n+'</p>').join(''));
- if(act==='loc')return modal('Mandos · UT '+s.serie,help(s.serie==='600'?'puerta':'llave')+option('read:'+(s.serie==='600'?'mando':'electrica'),'Interior y exterior')+option('read:'+(s.serie==='600'?'interruptor':'mecanica'),'Bajo capota')+option('read:senal','Señalización'));
- if(dialog.open)dialog.close();
- if(act==='back'){if(history.state?.depth)return history.back();s=fresh(s.serie);return show('inicio')}
- if(act==='anchor')return anchor(v);
- if(act==='classic'&&s.view==='clasica'||act==='guided'&&!v&&s.view==='guiada'||act==='ut'&&v===s.serie)return;
- push();
- switch(act){
- case 'inicio':s=fresh(s.serie);return show('inicio');
- case 'docs':return show('docs');
- case 'retirada':case 'retPuertas':case 'buscarRet':
-  if(act==='retPuertas')s.query='puertas';else if(act!=='buscarRet')s.query='';s.view='retirada';s.anchor='';return render();
- case 'ut':s={...fresh(v),view:s.view};return render();
- case 'book':s=fresh(v);if(w&&fichaPuertas(v)[w].grupo.startsWith('03'))s.step='rearme';return show('clasica',w);
- case 'classic':return show('clasica',s.view==='guiada'?s.step:'');
- case 'read':if(s.view==='inicio'&&fichaPuertas(s.serie)[v].grupo.startsWith('03'))s.step='rearme';return show('clasica',v);
- case 'guided':case 'start':case 'anchor':
-  if(v&&v!==s.step){
-   s.trail=[];
-   const section=fichaPuertas(s.serie)[v].grupo;
-   s.step=act==='guided'?(section.startsWith('03')?'rearme':'estado'):v;
+  'use strict';
+
+  const D = window.AV2_DATOS;
+  const avVersion = (() => {
+    try { return new URL(document.currentScript?.src || '', location.href).search; }
+    catch { return ''; }
+  })();
+  const main = document.querySelector('#av2-main');
+  const dialog = document.querySelector('#av2-dialog');
+  const dialogBody = document.querySelector('#av2-dialog-body');
+  const tabPuertas = document.querySelector('#av2-tab-puertas');
+  const tabDocs = document.querySelector('#av2-tab-docs');
+  const tabPend = document.querySelector('#av2-tab-pendientes');
+
+  try {
+    document.documentElement.dataset.theme = localStorage.getItem('metroedu.theme') || 'light';
+  } catch {}
+
+  const norm = v => String(v ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const esc = v => String(v ?? '').replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('"', '&quot;');
+  const match = (text, q) => {
+    const clean = norm(q).trim();
+    if (!clean) return true;
+    const target = norm(text);
+    return clean.split(/\s+/).every(tok => {
+      if (['ri', 'rft', 'rfj'].includes(tok)) return target.split(/[^a-z0-9]+/).includes(tok);
+      return target.includes(tok);
+    });
+  };
+
+  const SERIES = ['500', '550', '600'];
+  const CONFIGS = ['5XX (4 c.)', '500 (5 c.)', '600 (5 c.)'];
+
+  const initialState = (serie = '500') => ({
+    tab: 'puertas',       // 'puertas' | 'documentos' | 'retirada' | 'manual' | 'codigos' | 'pendientes'
+    modo: 'guiada',       // 'guiada' | 'clasica'
+    serie,                // '500' | '550' | '600'
+    manualSerie: '500',   // '500' | '600'
+    qManual: '',
+    codigosTema: '',      // '' | 'puertas'
+    step: 'inicio',
+    trail: [],            // [{step, label}]
+    anchor: '',
+    qClasica: '',
+    qCodigos: '',
+    tipoCodigos: '',
+    qDocs: '',
+    qPend: '',
+    catPend: '',
+    ambPend: 'averias',   // 'all' | 'aula' | 'averias'
+    ret: { q: '', chip: '', sys: '' }
+  });
+
+  let state = initialState('500');
+  const params = new URLSearchParams(location.search);
+  if (SERIES.includes(params.get('serie'))) state.serie = params.get('serie');
+  if (['guiada', 'clasica'].includes(params.get('modo'))) state.modo = params.get('modo');
+  if (['puertas', 'documentos', 'retirada', 'manual', 'codigos', 'pendientes'].includes(params.get('vista'))) state.tab = params.get('vista');
+  if (params.get('filtro') === 'puertas') state.ret.chip = 'puertas';
+  if (history.state?.av2) state = history.state.av2;
+
+  history.scrollRestoration = 'manual';
+  const save = () => history.replaceState({ av2: state, y: scrollY, depth: history.state?.depth || 0 }, '');
+  const push = () => { save(); history.pushState({ depth: (history.state?.depth || 0) + 1 }, '', ''); };
+
+  const docMeta = serie => serie === '600'
+    ? { code: '13-MM-PR-121', ver: 'Versión 5', fecha: '19/10/2023', pp: '35 pp.', label: 'UT 600', anexos: D.ANEXOS_600, sys: 'COSMOS' }
+    : { code: '98-MM-PR-083', ver: 'Versión 12', fecha: '19/10/2023', pp: '31 pp.', label: 'UT ' + serie, anexos: D.ANEXOS_500, sys: 'TIM' };
+
+  const anexosActivos = (serie = state.serie) => docMeta(serie).anexos;
+
+  const codigosDe = serie => serie === '600' ? D.COSMOS_600 : serie === '550' ? D.TIM_550 : D.TIM_500;
+
+  function setHeaderTabs() {
+    const isDocs = state.tab === 'documentos' || state.tab === 'retirada' || state.tab === 'manual' || state.tab === 'codigos';
+    const isPend = state.tab === 'pendientes';
+    tabPuertas.setAttribute('aria-pressed', String(!isDocs && !isPend));
+    tabDocs.setAttribute('aria-pressed', String(isDocs));
+    tabPend?.setAttribute('aria-pressed', String(isPend));
   }
-  return show('guiada');
- case 'next':
-  s.trail.push([s.step,target.textContent,v]);s.step=v;return show('guiada');
- case 'undo':s.step=s.trail[+v][0];s.trail=s.trail.slice(0,+v);return show('guiada');
- }
-};
-window.onpopstate=e=>{if(dialog.open)dialog.close();s=e.state?.f01||fresh('500');render(e.state?.y||0)};
-render(history.state?.y);
-if(recuperada?.trail?.length){
- modal('Consulta anterior · UT '+s.serie,notice('Revisa la puerta, el lazo y las respuestas antes de retomar el recorrido.')+btn('close','Revisar la consulta anterior')+btn('inicio','Nueva consulta'));
-}
+
+  function seriesBar() {
+    return `<div class="av2-seg av2-series-seg" role="group" aria-label="Serie de tren">` +
+      SERIES.map(s => `<button type="button" data-act="serie:${s}" aria-pressed="${state.serie === s}">UT ${s}</button>`).join('') +
+      `</div>`;
+  }
+
+  function modeToolbar() {
+    return `<div class="av2-toolbar">
+      <div class="av2-seg" role="group" aria-label="Modo de consulta">
+        <button type="button" data-act="modo:guiada" aria-pressed="${state.modo === 'guiada'}">Guiada</button>
+        <button type="button" data-act="modo:clasica" aria-pressed="${state.modo === 'clasica'}">Clásica</button>
+      </div>
+    </div>`;
+  }
+
+  /* ================= PORTADA DE PUERTAS (GUIADA) ================= */
+  function renderSintomas() {
+    const seis = state.serie === '600';
+    const meta = docMeta(state.serie);
+    const items = [
+      { to: 'ninguna_abre', icon: '⊞', cls: 'crit', t: 'No abre ninguna puerta', s: 'Todo un lado de la UT o un coche completo' },
+      { to: 'averia_lazo', icon: '!', cls: 'crit', t: 'Avería o puerta no cierra', s: seis ? 'Piloto PUERTAS, aspa (X) o rectángulo verde' : 'Comprobar si hay lazo de tracción' },
+      { to: 'no_abre', icon: '⊘', cls: 'pmc', t: 'Puerta cerrada que no abre', s: 'Con lazo establecido' },
+      { to: 'desbloqueada', icon: '🔓', cls: 'crit', t: 'Puerta desbloqueada', s: 'Zumbador de intrusión · parada o en marcha' },
+      { to: 'desconectada', icon: '?', cls: 'info', t: seis ? 'Puerta no comunica' : 'Puerta desconectada', s: seis ? 'Interrogación (?) en COSMOS' : 'Sin comunicación en TIM' },
+      { to: 'desencajada', icon: '⚠', cls: 'crit', t: 'Puerta desencajada', s: 'Detener, sujetar con bridas y evacuar' },
+      { to: 'rearme_inicio', icon: '↺', cls: '', t: 'Rearmar una puerta', s: 'Condena previa o mando de desbloqueo' }
+    ];
+    return `
+      <div class="av2-hero">
+        <span class="av2-kicker">Puertas de viajeros · ${meta.label}</span>
+        <h1>¿Qué ocurre en la puerta?</h1>
+        <p class="av2-muted">Elige un síntoma para seguir paso a paso.</p>
+      </div>
+      <div class="av2-symptom-grid">
+        ${items.map(it => `
+          <button type="button" class="av2-symptom" data-act="go:${it.to}:${encodeURIComponent(it.t)}">
+            <span class="av2-symptom-icon ${it.cls}" aria-hidden="true">${it.icon}</span>
+            <span class="av2-symptom-body">
+              <span class="av2-symptom-title">${it.t}</span>
+              <span class="av2-symptom-sub">${it.s}</span>
+            </span>
+            <span class="av2-chevron" aria-hidden="true">›</span>
+          </button>`).join('')}
+      </div>
+      <div class="av2-quick-row">
+        <button type="button" class="av2-quick-btn" data-act="ir-codigos"><span aria-hidden="true">▤</span><span>Códigos ${meta.sys}</span></button>
+        <button type="button" class="av2-quick-btn" data-act="retirada:puertas"><span aria-hidden="true">⇄</span><span>Retirada (Puertas)</span></button>
+        <button type="button" class="av2-quick-btn" data-act="tren"><span aria-hidden="true">⌖</span><span>Localizar 3D</span></button>
+      </div>
+      <div class="av2-card" style="margin-top:12px">
+        <div class="av2-doc-meta" style="margin-bottom:8px">
+          <span><strong>Normas generales:</strong></span>
+          <span>Aviso al PMC en todos los casos</span>
+        </div>
+        <ul class="av2-list">
+          <li><strong>Puerta previamente condenada:</strong> no rearmar sin autorización del PMC.</li>
+          <li><strong>Sin acceso entre estaciones:</strong> megafonía y velocidad reducida hasta la siguiente estación (acceso por andén).</li>
+          <li><strong>Cierre no asegurable:</strong> evacuar UT; entrar a estación a <strong>máx. 10 km/h</strong> mirando espejos.</li>
+        </ul>
+      </div>`;
+  }
+
+  /* ================= PASO GUIADO ================= */
+  function renderPasoGuiado() {
+    const pasos = D.guiada(state.serie);
+    const nodo = pasos[state.step] || pasos.inicio;
+    if (nodo.sintomas) return renderSintomas();
+
+    const trailHtml = state.trail.length
+      ? `<div class="av2-trail" aria-label="Pasos anteriores">` +
+        `<button type="button" class="av2-trail-step" data-act="go-inicio">‹ Síntomas</button>` +
+        state.trail.map((item, i) => `<button type="button" class="av2-trail-step" data-act="undo:${i}">${i + 1}. ${esc(item.label)}</button>`).join('') +
+        `</div>`
+      : `<div class="av2-trail"><button type="button" class="av2-trail-step" data-act="go-inicio">‹ Síntomas</button></div>`;
+
+    const alertaHtml = nodo.alerta
+      ? `<div class="av2-alert ${nodo.alerta.tipo}"><strong>${nodo.alerta.titulo}</strong>${nodo.alerta.texto}</div>`
+      : '';
+
+    const pasosHtml = nodo.pasos?.length
+      ? `<ol class="av2-steps">${nodo.pasos.map((p, i) => `<li><span class="av2-step-num">${i + 1}</span><span>${p}</span></li>`).join('')}</ol>`
+      : '';
+
+    const anexosHtml = nodo.anexos?.length
+      ? `<div class="av2-chip-row">${nodo.anexos.map(id => {
+          const ax = docMeta(state.serie).anexos[id];
+          return ax ? `<button type="button" class="av2-anexo-btn" data-act="anexo:${id}">${ax.titulo.split(' · ')[0]} · ${ax.titulo.split(' · ')[1]}</button>` : '';
+        }).join('')}</div>`
+      : '';
+
+    const opcionesHtml = nodo.opciones?.length
+      ? `<div class="av2-options">${nodo.opciones.map(op => `
+          <button type="button" class="av2-option ${op.cls || ''}" data-act="go:${op.to}:${encodeURIComponent(op.t)}">
+            <span>${op.t}${op.sub ? `<small>${op.sub}</small>` : ''}</span>
+            <span class="av2-chevron" aria-hidden="true">›</span>
+          </button>`).join('')}</div>`
+      : '';
+
+    let extraHtml = '';
+    if (nodo.extra === 'retirada_puertas') {
+      extraHtml = `<div class="av2-chip-row"><button type="button" class="av2-btn av2-btn-sm" data-act="retirada:puertas">Ver criterios de retirada de puertas</button></div>`;
+    } else if (nodo.extra === 'codigos') {
+      extraHtml = `<div class="av2-chip-row"><button type="button" class="av2-btn av2-btn-sm" data-act="ir-codigos">Consultar códigos ${docMeta(state.serie).sys}</button></div>`;
+    }
+
+    const headCls = nodo.tipo === 'critica' ? 'av2-alert critica' : nodo.tipo === 'ok' ? 'av2-alert ok' : '';
+
+    return `${trailHtml}
+      <article class="av2-card">
+        <span class="av2-kicker">${nodo.kicker}</span>
+        <h1>${nodo.titulo}</h1>
+        ${nodo.texto ? `<p>${nodo.texto}</p>` : ''}
+        ${headCls && !nodo.alerta ? `<div class="${headCls}">${nodo.tipo === 'ok' ? '<strong>Resultado</strong> Sigue los pasos de comprobación antes de reanudar.' : ''}</div>` : ''}
+        ${alertaHtml}
+        ${pasosHtml}
+        ${anexosHtml}
+        ${opcionesHtml}
+        ${extraHtml}
+        <div class="av2-step-footer">
+          ${nodo.sec ? `<button type="button" class="av2-btn av2-btn-ghost" data-act="ver-clasica:${nodo.sec}">Ver en Clásica ›</button>` : '<span></span>'}
+          <button type="button" class="av2-btn av2-btn-sm" data-act="go-inicio">Nueva consulta</button>
+        </div>
+      </article>`;
+  }
+
+  /* ================= BUSCADOR DE CÓDIGOS (TIM / COSMOS) ================= */
+  function filtrarCodigos() {
+    const base = codigosDe(state.serie).map(item => ({ ...item, tema: 'puertas' }));
+    return base.filter(item => {
+      if (state.codigosTema && item.tema !== state.codigosTema) return false;
+      if (state.tipoCodigos && item.tipo !== state.tipoCodigos) return false;
+      return match([item.tema, item.tipo, item.codigo, item.desc, item.rec || '', item.provoca || '', item.desaparece || ''].join(' '), state.qCodigos);
+    });
+  }
+
+  function renderCodigosLista() {
+    const seis = state.serie === '600';
+    const total = codigosDe(state.serie).length;
+    const lista = filtrarCodigos();
+    const head = `<div class="av2-controls-row" style="justify-content:space-between;margin-top:8px">
+      <strong role="status">${lista.length} de ${total} códigos</strong>
+    </div>`;
+    if (!lista.length) return head + `<p class="av2-muted">No hay códigos que coincidan con el filtro.</p>`;
+    return head + `<div class="av2-codes-wrap">` + lista.map(item => `
+      <div class="av2-code-card">
+        <div class="av2-code-top">
+          <span class="av2-type-badge ${item.tipo}">Tipo ${item.tipo}</span>
+          <span class="av2-code-badge">${esc(item.codigo)}</span>
+        </div>
+        <div class="av2-code-title">${esc(item.desc)}</div>
+        ${seis
+          ? `<div class="av2-code-meta"><strong>Recomendación:</strong> ${esc(item.rec)}${item.condenar ? ` <span class="av2-code-rec-condenar">Condenar la puerta</span>` : ''}</div>`
+          : `<div class="av2-code-meta"><strong>Cómo se provoca:</strong> ${esc(item.provoca)}<br><strong>Cómo desaparece:</strong> ${esc(item.desaparece)}</div>`
+        }
+      </div>`).join('') + `</div>`;
+  }
+
+  function renderCodigos() {
+    const seis = state.serie === '600';
+    const sys = seis ? 'COSMOS' : 'TIM';
+    const cosmosLegend = seis ? `
+      <div class="av2-cosmos-legend" style="margin-bottom:10px">
+        <span class="av2-cosmos-pill"><span class="av2-swatch x">X</span> Avería</span>
+        <span class="av2-cosmos-pill"><span class="av2-swatch green"></span> Abierta / No cierra</span>
+        <span class="av2-cosmos-pill"><span class="av2-swatch yellow"></span> Desbloqueada</span>
+        <span class="av2-cosmos-pill"><span class="av2-swatch q">?</span> No comunica</span>
+        <span class="av2-cosmos-pill"><span class="av2-swatch blue"></span> Condenada</span>
+      </div>` : '';
+    return `
+      <div class="av2-toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <button type="button" class="av2-btn av2-btn-ghost" data-act="back">‹ Volver</button>
+        <div class="av2-seg" role="group" aria-label="Serie de tren">
+          ${SERIES.map(s => `<button type="button" data-act="cserie:${s}" aria-pressed="${state.serie === s}">UT ${s}</button>`).join('')}
+        </div>
+      </div>
+      <div class="av2-hero">
+        <span class="av2-kicker">Códigos de cabina · UT ${state.serie} (${sys})</span>
+        <h1>Códigos de averías (${sys})</h1>
+        <p class="av2-muted">Buscador filtrable por serie, temática y tipo de aviso. Actualmente disponible la temática <strong>Puertas</strong>; se irán añadiendo el resto de sistemas.</p>
+      </div>
+      ${cosmosLegend}
+      <div class="av2-card">
+        <input type="search" class="av2-search" id="av2-q-codigos" placeholder="Filtrar código, texto o recomendación…" value="${esc(state.qCodigos)}" aria-label="Filtrar códigos ${sys}">
+        <div class="av2-filter-chips" role="group" aria-label="Filtrar por temática" style="margin-bottom:6px">
+          <button type="button" class="av2-chip" data-act="codtema:" aria-pressed="${!state.codigosTema}">Todas las temáticas</button>
+          <button type="button" class="av2-chip" data-act="codtema:puertas" aria-pressed="${state.codigosTema === 'puertas'}">Puertas</button>
+        </div>
+        <div class="av2-filter-chips" role="group" aria-label="Filtrar por tipo de aviso">
+          ${[['', 'Todos'], ['B', 'Tipo B'], ['A', 'Tipo A'], ...(seis ? [] : [['S', 'Tipo S']])].map(([v, t]) =>
+            `<button type="button" class="av2-chip" data-act="tipocod:${v}" aria-pressed="${state.tipoCodigos === v}">${t}</button>`
+          ).join('')}
+        </div>
+      </div>
+      <div id="av2-codigos-lista">${renderCodigosLista()}</div>`;
+  }
+
+  /* ================= VISTA CLÁSICA (MANUAL OFICIAL · 4. PUERTAS) ================= */
+  function renderClasica() {
+    const key = state.serie === '600' ? '600' : '500';
+    const bloque = D.MANUAL_AVERIAS?.[key];
+    if (!bloque) return `<p class="av2-muted">Manual no disponible.</p>`;
+    const indicePuertas = bloque.indice.filter(it => it.id && it.id.startsWith('4-'));
+    const tocHtml = indicePuertas.map(it => {
+      const pad = it.nivel > 1 ? ` style="padding-left:${8 + (it.nivel - 1) * 16}px"` : '';
+      return `<button type="button"${pad} data-act="jump:${it.id}">${esc(it.t)}</button>`;
+    }).join('');
+    const seccionesHtml = bloque.secciones.map(s => `
+      <section id="csec-${s.id}" class="av2-sec">
+        <div class="av2-sec-head"><h${s.nivel}>${esc(s.titulo)}</h${s.nivel}></div>
+        ${s.html.replaceAll('data-act="mjump:', 'data-act="jump:')}
+      </section>`).join('');
+    return `
+      <div class="av2-doc-meta">
+        <span><strong>Manual oficial · ${esc(bloque.titulo)}</strong></span>
+        <span>4. Puertas</span>
+      </div>
+
+      <div class="av2-controls-row">
+        <input type="search" class="av2-search" id="av2-q-clasica" placeholder="Buscar en 4. Puertas (p. ej. 1Q109, desbloqueo, capota)…" value="${esc(state.qClasica)}" aria-label="Buscar en 4. Puertas">
+      </div>
+
+      <details class="av2-toc">
+        <summary>Índice de 4. Puertas · ${esc(bloque.titulo)}</summary>
+        <div class="av2-toc-list">${tocHtml}</div>
+      </details>
+
+      <div id="av2-clasica-body">${seccionesHtml}</div>
+      <p id="av2-clasica-empty" class="av2-muted" hidden>No hay apartados que coincidan con tu búsqueda.</p>`;
+  }
+
+  /* ================= DOCUMENTOS ================= */
+  function renderDocumentoCards(q) {
+    const lista = D.DOCUMENTOS.filter(d => match([d.etiqueta, d.titulo, d.meta, d.desc].join(' '), q));
+    return lista.map(d => `
+          <article class="av2-doc-card">
+            <div class="av2-doc-card-head">
+              <span class="av2-doc-code">${esc(d.etiqueta)}</span>
+              <span class="av2-status-pill ${d.pendiente ? 'pending' : ''}">${esc(d.estado)}</span>
+            </div>
+            <h2>${esc(d.titulo)}</h2>
+            <p class="av2-muted" style="margin-bottom:6px">${esc(d.meta)}</p>
+            <p>${esc(d.desc)}</p>
+            ${d.pendiente ? '' : `<div class="av2-chip-row">
+              <button type="button" class="av2-btn av2-btn-primary av2-btn-sm" data-act="${d.accion}">${esc(d.btn)}</button>
+              ${d.extraBtn ? `<button type="button" class="av2-btn av2-btn-sm" data-act="${d.extraBtn.act}">${esc(d.extraBtn.t)}</button>` : ''}
+            </div>`}
+          </article>`).join('') || `<p class="av2-muted">Sin documentos que coincidan.</p>`;
+  }
+
+  function renderDocumentos() {
+    return `
+      <div class="av2-hero">
+        <span class="av2-kicker">Consulta directa</span>
+        <h1>Documentos</h1>
+        <p class="av2-muted">Accede a procedimientos completos y tablas sin pasar por el asistente.</p>
+      </div>
+      <div class="av2-controls-row">
+        <input type="search" class="av2-search" id="av2-q-docs" placeholder="Buscar documento o contenido…" value="${esc(state.qDocs)}" aria-label="Buscar documentos">
+      </div>
+      <div id="av2-docs-lista">${renderDocumentoCards(state.qDocs)}</div>`;
+  }
+
+  /* ================= CRITERIOS DE RETIRADA ================= */
+  function filterRetirada() {
+    return criteriosRetirada.filter(r => {
+      if (state.ret.sys && r.sistema !== state.ret.sys) return false;
+      if (state.ret.chip === 'puertas' && r.sistema !== 'PUERTAS') return false;
+      if (state.ret.chip === 'fosa' && !r.fosa) return false;
+      if (['RI', 'RFT', 'RFJ'].includes(state.ret.chip) && !r.valores.includes(state.ret.chip)) return false;
+      const texto = [
+        r.sistema, r.averia, r.detalle,
+        r.nota ? 'nota ' + r.nota + ' ' + notasRetirada[r.nota] : '',
+        r.fosa ? 'fosa' : '',
+        ...r.valores.map(v => v + ' ' + (tiposRetirada[v] || ''))
+      ].join(' ');
+      return match(texto, state.ret.q);
+    });
+  }
+
+  function renderRetiradaFilas() {
+    const lista = filterRetirada();
+    const head = `<div class="av2-controls-row" style="justify-content:space-between;margin-top:8px">
+      <strong role="status">${lista.length} de ${criteriosRetirada.length} supuestos</strong>
+      <button type="button" class="av2-btn av2-btn-sm" data-act="notas-ret">Notas 1–4</button>
+    </div>`;
+    if (!lista.length) return head + `<p class="av2-muted">Sin coincidencias. Prueba a limpiar algún filtro.</p>`;
+    return head + lista.map(r => `
+      <article class="av2-ret-card">
+        <div>
+          <span class="av2-ret-sys">${esc(r.sistema)}${r.fosa ? ' · FOSA' : ''}</span>
+          <div class="av2-ret-title">${esc(r.averia)}</div>
+          ${r.detalle ? `<p class="av2-muted" style="margin:0">${esc(r.detalle)}</p>` : ''}
+          ${r.nota ? `<details class="av2-nota-det"><summary>Nota ${r.nota} · Ver condiciones</summary>${esc(notasRetirada[r.nota])}</details>` : ''}
+        </div>
+        <div class="av2-ret-codes">
+          ${[0, 1, 2].map(i => `
+            <div class="av2-ret-col">
+              <small>${CONFIGS[i]}</small>
+              <span class="av2-ret-badge ${r.valores[i]}">${r.valores[i] === '?' ? 'Valorar' : esc(r.valores[i])}</span>
+            </div>`).join('')}
+        </div>
+      </article>`).join('');
+  }
+
+  function renderRetirada() {
+    const sistemas = [...new Set(criteriosRetirada.map(r => r.sistema))].sort();
+    const chips = [
+      ['', 'Todos'],
+      ['puertas', 'Puertas'],
+      ['RI', 'RI · Inmediata'],
+      ['RFT', 'RFT · Fin trayecto'],
+      ['RFJ', 'RFJ · Fin jornada'],
+      ['fosa', 'Fosa']
+    ];
+    return `
+      <div class="av2-toolbar">
+        <button type="button" class="av2-btn av2-btn-ghost" data-act="back">‹ Volver</button>
+      </div>
+      <div class="av2-hero">
+        <span class="av2-kicker">Consulta orientativa</span>
+        <h1>Criterios de retirada a talleres</h1>
+        <p class="av2-muted"><strong>RI</strong> inmediata · <strong>RFT</strong> fin de trayecto · <strong>RFJ</strong> fin de jornada. Consulta orientativa: no determina automáticamente la retirada.</p>
+      </div>
+      <div class="av2-card">
+        <input type="search" class="av2-search" id="av2-q-ret" placeholder="Buscar avería, sistema, tipo o nota…" value="${esc(state.ret.q)}" aria-label="Buscar criterios de retirada">
+        <div class="av2-filter-chips" role="group" aria-label="Filtros rápidos">
+          ${chips.map(([v, t]) => `<button type="button" class="av2-chip" data-act="retchip:${v}" aria-pressed="${state.ret.chip === v}">${t}</button>`).join('')}
+        </div>
+        <select id="av2-sys-ret" class="av2-select" aria-label="Filtrar por sistema">
+          <option value="">Todos los sistemas</option>
+          ${sistemas.map(sys => `<option value="${esc(sys)}"${state.ret.sys === sys ? ' selected' : ''}>${esc(sys)}</option>`).join('')}
+        </select>
+      </div>
+      <div id="av2-ret-filas">${renderRetiradaFilas()}</div>`;
+  }
+
+  /* ================= MANUAL DE ACTUACIÓN ANTE AVERÍAS (DOCUMENTOS) ================= */
+  function renderManual() {
+    const key = state.manualSerie === '600' ? '600' : '500';
+    const bloque = D.MANUAL_AVERIAS?.[key];
+    if (!bloque) return `<p class="av2-muted">Manual no disponible.</p>`;
+    const indiceHtml = bloque.indice.map(it => {
+      const pad = it.nivel ? ` style="padding-left:${8 + it.nivel * 16}px"` : '';
+      if (it.pendiente) {
+        return `<div class="av2-toc-item-pend"${pad}><span>${esc(it.t)}</span><span class="av2-toc-pend-tag">Pendiente</span></div>`;
+      }
+      return `<button type="button"${pad} data-act="mjump:${it.id}">${esc(it.t)}</button>`;
+    }).join('');
+    const seccionesHtml = bloque.secciones.map(s => `
+      <section id="msec-${s.id}" class="av2-sec">
+        <div class="av2-sec-head"><h${s.nivel}>${esc(s.titulo)}</h${s.nivel}></div>
+        ${s.html}
+      </section>`).join('');
+    return `
+      <div class="av2-toolbar" style="justify-content:space-between;flex-wrap:wrap;gap:8px">
+        <button type="button" class="av2-btn av2-btn-ghost" data-act="back">‹ Volver</button>
+        <div class="av2-seg" role="group" aria-label="Serie del manual">
+          <button type="button" data-act="mserie:500" aria-pressed="${key === '500'}">UT 500-550</button>
+          <button type="button" data-act="mserie:600" aria-pressed="${key === '600'}">UT 600</button>
+        </div>
+      </div>
+      <div class="av2-hero">
+        <span class="av2-kicker">Manual de actuación ante averías · ${esc(bloque.titulo)}</span>
+        <h1>4. Puertas</h1>
+        <p class="av2-muted">Índice completo del manual por series. Por ahora está disponible la sección 4 (Puertas); el resto de capítulos se incorporará progresivamente.</p>
+      </div>
+      <div class="av2-controls-row">
+        <input type="search" class="av2-search" id="av2-q-manual" placeholder="Buscar en 4. Puertas (p. ej. 1Q109, desbloqueo, capota)…" value="${esc(state.qManual)}" aria-label="Buscar en el manual">
+      </div>
+      <details class="av2-toc" open>
+        <summary>Índice del manual · ${esc(bloque.titulo)}</summary>
+        <div class="av2-toc-list">${indiceHtml}</div>
+      </details>
+      <div id="av2-manual-body">${seccionesHtml}</div>
+      <p id="av2-manual-empty" class="av2-muted" hidden>No hay apartados de 4. Puertas que coincidan con tu búsqueda.</p>`;
+  }
+
+  function applyManualFilter() {
+    const body = document.querySelector('#av2-manual-body');
+    const empty = document.querySelector('#av2-manual-empty');
+    if (!body || !empty) return;
+    const q = (state.qManual || '').trim();
+    let visible = 0;
+    body.querySelectorAll('.av2-sec').forEach(sec => {
+      const show = !q || match(sec.textContent, q);
+      sec.hidden = !show;
+      if (show) visible++;
+    });
+    empty.hidden = visible > 0;
+  }
+
+  function jumpToManualSection(id) {
+    document.querySelectorAll('#av2-manual-body .av2-sec.highlight').forEach(el => el.classList.remove('highlight'));
+    const targetId = id === '4' ? 'msec-4-1' : 'msec-' + id;
+    const target = document.getElementById(targetId);
+    if (!target) return;
+    target.hidden = false;
+    target.classList.add('highlight');
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /* ================= PENDIENTES (UNIFICADO CON REVISIONES DEL AULA) ================= */
+  let pendientesData = null;
+  let pendientesPromesa = null;
+  function cargarPendientes() {
+    if (!pendientesPromesa) {
+      pendientesPromesa = import('./datos/revisiones.mjs' + avVersion).then(({ revisiones }) => {
+        pendientesData = revisiones || [];
+        if (state.tab === 'pendientes') {
+          render(scrollY);
+        }
+        return pendientesData;
+      }).catch(err => {
+        console.error(err);
+        pendientesPromesa = null;
+        return [];
+      });
+    }
+    return pendientesPromesa;
+  }
+
+  function filtrarPendientes() {
+    const todos = pendientesData || [];
+    return todos.filter(item => {
+      if (state.ambPend !== 'all' && item.ambito !== 'comun' && item.ambito !== state.ambPend) return false;
+      if (state.catPend && item.categoria !== state.catPend) return false;
+      return match([item.categoria, item.series, item.titulo, item.meta || '', item.detalle || '', item.estado].join(' '), state.qPend);
+    });
+  }
+
+  function renderPendientesLista() {
+    if (!pendientesData) return `<p class="av2-muted">Cargando lista unificada de pendientes…</p>`;
+    const total = pendientesData.length;
+    const lista = filtrarPendientes();
+    const ambLabel = a => a === 'aula' ? 'Aula y 3D' : a === 'averias' ? 'Averías' : 'Común';
+    const head = `<div class="av2-controls-row" style="justify-content:space-between;margin-top:8px">
+      <strong role="status">${lista.length} de ${total} elementos</strong>
+    </div>`;
+    if (!lista.length) return head + `<p class="av2-muted">No hay pendientes que coincidan con el filtro.</p>`;
+    return head + lista.map(item => `
+      <article class="av2-doc-card" id="pend-${esc(item.id)}">
+        <div class="av2-doc-card-head">
+          <span class="av2-doc-code">${esc(item.categoria)} · ${ambLabel(item.ambito)}</span>
+          <span class="av2-status-pill pending">${esc(item.estado)}</span>
+        </div>
+        <h2>${esc(item.titulo)}</h2>
+        <p class="av2-muted" style="margin-bottom:6px">${esc([item.series, item.meta].filter(Boolean).join(' · '))}</p>
+        <p>${esc(item.detalle)}</p>
+        ${item.enlaces?.length ? `<div class="av2-chip-row">${item.enlaces.map(([t, href]) => `<a class="av2-anexo-btn" href="${esc(href)}">${esc(t)} ›</a>`).join('')}</div>` : ''}
+      </article>`).join('');
+  }
+
+  function renderPendientes() {
+    cargarPendientes();
+    const todos = pendientesData || [];
+    const categorias = [...new Set(todos.map(item => item.categoria))];
+    const ambitos = [['all', 'Todos'], ['aula', 'Aula y 3D'], ['averias', 'Averías']];
+    return `
+      <div class="av2-hero">
+        <span class="av2-kicker">Lista unificada · Aula y Averías</span>
+        <h1>Revisiones y pendientes</h1>
+        <p class="av2-muted">Fuente compartida con el apartado Revisiones del Aula. Desde Averías se muestra filtrado en <strong>Averías + Común</strong> por defecto.</p>
+      </div>
+      <div class="av2-card">
+        <div class="av2-filter-chips" role="group" aria-label="Filtrar por ámbito" style="margin-bottom:8px">
+          ${ambitos.map(([v, t]) => `<button type="button" class="av2-chip" data-act="pendamb:${v}" aria-pressed="${state.ambPend === v}">${t}</button>`).join('')}
+        </div>
+        <input type="search" class="av2-search" id="av2-q-pend" placeholder="Buscar pendiente (p. ej. IRIS, pegatina, capota, 06Q03)…" value="${esc(state.qPend)}" aria-label="Buscar pendientes">
+        <div class="av2-filter-chips" role="group" aria-label="Filtrar por categoría">
+          <button type="button" class="av2-chip" data-act="pendcat:" aria-pressed="${!state.catPend}">Todas</button>
+          ${categorias.map(cat => `<button type="button" class="av2-chip" data-act="pendcat:${esc(cat)}" aria-pressed="${state.catPend === cat}">${esc(cat)}</button>`).join('')}
+        </div>
+      </div>
+      <div id="av2-pend-lista">${renderPendientesLista()}</div>`;
+  }
+
+  /* ================= RENDER PRINCIPAL ================= */
+  function render(y) {
+    setHeaderTabs();
+    let html = '';
+    if (state.tab === 'documentos') {
+      html = renderDocumentos();
+    } else if (state.tab === 'retirada') {
+      html = renderRetirada();
+    } else if (state.tab === 'manual') {
+      html = renderManual();
+    } else if (state.tab === 'codigos') {
+      html = renderCodigos();
+    } else if (state.tab === 'pendientes') {
+      html = renderPendientes();
+    } else {
+      html = seriesBar() + modeToolbar() + (state.modo === 'clasica' ? renderClasica() : renderPasoGuiado());
+    }
+    main.innerHTML = html;
+    applyClasicaFilter();
+    applyManualFilter();
+    main.focus({ preventScroll: true });
+    if (typeof y === 'number') {
+      scrollTo(0, y);
+    } else if (state.tab === 'puertas' && state.modo === 'clasica' && state.anchor) {
+      jumpToSection(state.anchor);
+    } else {
+      scrollTo(0, 0);
+    }
+    save();
+  }
+
+  function applyClasicaFilter() {
+    const body = document.querySelector('#av2-clasica-body');
+    const empty = document.querySelector('#av2-clasica-empty');
+    if (!body || !empty) return;
+    const q = state.qClasica.trim();
+    let visible = 0;
+    body.querySelectorAll('.av2-sec').forEach(sec => {
+      const show = !q || match(sec.textContent, q);
+      sec.hidden = !show;
+      if (show) visible++;
+    });
+    empty.hidden = visible > 0;
+  }
+
+  function jumpToSection(id) {
+    document.querySelectorAll('#av2-clasica-body .av2-sec.highlight').forEach(el => el.classList.remove('highlight'));
+    const target = document.getElementById('csec-' + id) || document.getElementById('sec-' + id);
+    if (!target) return;
+    const parentSec = target.closest('.av2-sec');
+    if (parentSec) parentSec.hidden = false;
+    target.hidden = false;
+    target.classList.add('highlight');
+    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    state.anchor = id;
+    save();
+  }
+
+  /* ================= MODALES ================= */
+  let motor3dPromesa = null;
+  let visor3d = null;
+  let turno3d = 0;
+  let modalDepth = 0; // 0 = guía, 1 = modal (esquema/anexo/notas), 2 = visor 3D
+  let modalOrigen = null; // 'ubic' | { tipo: 'anexo', id }
+  let closingFromPop = false;
+  let ignorePops = 0;
+
+  function showDialogModal() {
+    if (!dialog.open) {
+      if (modalDepth === 0) {
+        save();
+        history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 1 }, '', '');
+        modalDepth = 1;
+      }
+      dialog.showModal();
+    }
+  }
+
+  function mostrarEsquemaUbic() {
+    modalOrigen = 'ubic';
+    cerrarVisor3D();
+    dialogBody.innerHTML = `<div class="av2-modal-head"><h2 id="av2-dialog-title">Localizar puerta · UT ${state.serie}</h2><button type="button" class="av2-btn av2-btn-sm" data-act="close">Cerrar ×</button></div><div class="av2-modal-body"><div id="av2-ubic"></div></div>`;
+    showDialogModal();
+    renderUbic();
+  }
+
+  function restaurarModalNivel1() {
+    if (modalOrigen?.tipo === 'anexo') {
+      const ax = anexosActivos(state.serie)[modalOrigen.id];
+      if (ax) {
+        openModal(ax.titulo, ax.html);
+        return;
+      }
+    }
+    mostrarEsquemaUbic();
+  }
+
+  function precargarMotor3D() {
+    if (!motor3dPromesa) {
+      motor3dPromesa = Promise.all([
+        import('./datos/contenidos.mjs' + avVersion),
+        import('./planos/catalogo.mjs' + avVersion),
+        import('./planos/escena.mjs' + avVersion)
+      ]).then(async ([{ leerContenido }, { crearCatalogo }, { abrirEscena }]) => {
+        const [datos, fichas] = await Promise.all([leerContenido('trenes'), leerContenido('biblioteca')]);
+        return { datos, catalogo: crearCatalogo(datos, fichas), abrirEscena };
+      }).catch(err => {
+        motor3dPromesa = null;
+        throw err;
+      });
+    }
+    return motor3dPromesa;
+  }
+
+  function cerrarVisor3D() {
+    turno3d++;
+    if (visor3d) {
+      clearTimeout(visor3d.timer);
+      try { visor3d.escena?.cerrar(); } catch {}
+      visor3d = null;
+    }
+    dialog.classList.remove('av2-dialog-3d', 'av2-dialog-quick');
+  }
+
+  function openModal(title, html) {
+    cerrarVisor3D();
+    dialogBody.innerHTML = `<div class="av2-modal-head"><h2 id="av2-dialog-title">${title}</h2><button type="button" class="av2-btn av2-btn-sm" data-act="close">Cerrar ×</button></div><div class="av2-modal-body">${html}</div>`;
+    showDialogModal();
+  }
+
+  let ubic = null;
+  const PUERTAS_TIRADOR_M = new Set(['P2', 'P3', 'P6']);
+  const PUERTAS_TIRADOR_NR = new Set(['P1', 'P4', 'P5']);
+
+  function esquemaCoche(car, size) {
+    const esM = car.startsWith('M');
+    const semi2 = car === 'N4' || car === 'M3';
+    const top = semi2 ? ['P5', 'P3', 'P1'] : ['P2', 'P4', 'P6'];
+    const bottom = semi2 ? ['P6', 'P4', 'P2'] : ['P1', 'P3', 'P5'];
+    const tiradores = esM ? PUERTAS_TIRADOR_M : PUERTAS_TIRADOR_NR;
+    const pmrCol = car === 'M1' ? 0 : car === 'M3' ? 2 : -1;
+    const vecinos = {
+      M1: ['Cabina', 'N2 →'],
+      N2: ['← M1', size === 5 ? 'R5 →' : 'N4 →'],
+      R5: ['← N2', 'N4 →'],
+      N4: [size === 5 ? '← R5' : '← N2', 'M3 →'],
+      M3: ['← N4', 'Cabina']
+    };
+    const [leftLabel, rightLabel] = vecinos[car] || ['', ''];
+    return { esM, top, bottom, tiradores, pmrCol, leftLabel, rightLabel };
+  }
+
+  function openTrenModal() {
+    modalOrigen = 'ubic';
+    ubic = { size: state.serie === '500' ? 0 : state.serie === '550' ? 4 : 5, car: '', door: '' };
+    precargarMotor3D().catch(() => {});
+    openModal('Localizar puerta · UT ' + state.serie, `<div id="av2-ubic"></div>`);
+    renderUbic();
+  }
+
+  let pupitre3dPromesa = null;
+  function precargarPupitre3D() {
+    if (!pupitre3dPromesa) {
+      pupitre3dPromesa = import('./averias-pupitre3d.mjs' + avVersion).catch(err => {
+        pupitre3dPromesa = null;
+        throw err;
+      });
+    }
+    return pupitre3dPromesa;
+  }
+
+  function abrirCapaRapida() {
+    if (!dialog.open) {
+      save();
+      history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 1 }, '', '');
+      modalDepth = 1;
+    } else if (modalDepth < 2) {
+      history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 2 }, '', '');
+      modalDepth = 2;
+    }
+    cerrarVisor3D();
+    dialog.classList.add('av2-dialog-quick');
+  }
+
+  function openPupitreRapido(elementoId = 'piloto-puertas') {
+    abrirCapaRapida();
+    const titulos = {
+      'piloto-puertas': 'Piloto PUERTAS',
+      'bypass-traccion': 'By-Pass de Tracción'
+    };
+    const notaSerie = state.serie !== '500' ? ' <span class="av2-muted" style="font-weight:500">· ref. UT 500</span>' : '';
+    dialogBody.innerHTML = `
+      <div class="av2-modal-head">
+        <h2 id="av2-dialog-title">${esc(titulos[elementoId] || 'Pupitre')}${notaSerie}</h2>
+      </div>
+      <div class="av2-modal-body av2-modal-body-3d">
+        <div class="av2-3d-stage">
+          <div id="av2-quick-lienzo" class="av2-quick-lienzo">Cargando pupitre…</div>
+          <div class="av2-3d-controls">
+            <div class="av2-3d-actions"></div>
+            <button type="button" class="av2-3d-close" data-act="v3d-cerrar">Cerrar</button>
+          </div>
+        </div>
+      </div>`;
+    if (!dialog.open) dialog.showModal();
+    const actual = ++turno3d;
+    const marco = document.querySelector('#av2-quick-lienzo');
+    precargarPupitre3D().then(({ abrirPupitreRapido }) =>
+      abrirPupitreRapido({ marco, elementoId, sigueVigente: () => actual === turno3d && dialog.open })
+    ).then(escena => {
+      if (!escena) return;
+      if (actual !== turno3d || !dialog.open) { escena.cerrar(); return; }
+      visor3d = { escena, timer: null, turno: actual, aislado: true };
+    }).catch(err => {
+      if (actual !== turno3d) return;
+      console.error(err);
+      if (marco) marco.textContent = 'Vista 3D no disponible. Comprueba WebGL.';
+    });
+  }
+
+  const PIEZAS_RAPIDAS = {
+    'selector-emergencia': {
+      titulo: 'Selector EM',
+      nota: 'Pieza de catálogo · ubicación en panel de cabina pendiente.',
+      modeloUrl: './models/selector-configurable.js',
+      opciones: { giroFrontal: 0, panelSelector: { tipo: 'emergencia' }, posicionesGiro: [{ rotulo: 'NORM', grados: 0 }, { rotulo: 'EM', grados: -90 }] }
+    }
+  };
+
+  function openPiezaRapida(piezaId) {
+    const cfg = PIEZAS_RAPIDAS[piezaId];
+    if (!cfg) return;
+    abrirCapaRapida();
+    dialogBody.innerHTML = `
+      <div class="av2-modal-head">
+        <div class="av2-modal-title-wrap">
+          <h2 id="av2-dialog-title">${esc(cfg.titulo)}</h2>
+          <p id="av2-3d-paso" class="av2-modal-sub">${esc(cfg.nota)}</p>
+        </div>
+      </div>
+      <div class="av2-modal-body av2-modal-body-3d">
+        <div class="av2-3d-stage">
+          <div id="av2-quick-lienzo" class="av2-quick-lienzo">Cargando pieza…</div>
+          <div class="av2-3d-controls">
+            <div class="av2-3d-actions"></div>
+            <button type="button" class="av2-3d-close" data-act="v3d-cerrar">Cerrar</button>
+          </div>
+        </div>
+      </div>`;
+    if (!dialog.open) dialog.showModal();
+    const actual = ++turno3d;
+    const marco = document.querySelector('#av2-quick-lienzo');
+    precargarPupitre3D().then(({ abrirPiezaRapida }) =>
+      abrirPiezaRapida({ marco, modeloUrl: cfg.modeloUrl, opciones: cfg.opciones, titulo: cfg.titulo, sigueVigente: () => actual === turno3d && dialog.open })
+    ).then(escena => {
+      if (!escena) return;
+      if (actual !== turno3d || !dialog.open) { escena.cerrar(); return; }
+      visor3d = { escena, timer: null, turno: actual, aislado: true };
+    }).catch(err => {
+      if (actual !== turno3d) return;
+      console.error(err);
+      if (marco) marco.textContent = 'Vista 3D no disponible. Comprueba WebGL.';
+    });
+  }
+
+  let bt3dPromesa = null;
+  let btEstado = null; // { codigos: string[], coches: string[], coche: string }
+  function precargarBT3D() {
+    if (!bt3dPromesa) {
+      bt3dPromesa = Promise.all([
+        precargarMotor3D(),
+        import('./averias-bt3d.mjs' + avVersion)
+      ]).then(([motor, modBT]) => ({ ...motor, ...modBT })).catch(err => {
+        bt3dPromesa = null;
+        throw err;
+      });
+    }
+    return bt3dPromesa;
+  }
+
+  function lanzarArmarioBT() {
+    if (!btEstado) return;
+    const { coches, coche, codigos } = btEstado;
+    const tabsEl = document.querySelector('#av2-bt-tabs');
+    if (tabsEl) {
+      tabsEl.innerHTML = coches.length > 1
+        ? coches.map(c => `<button type="button" data-act="bt-coche:${c}" aria-pressed="${c === coche}">Coche ${c}</button>`).join('')
+        : '';
+      tabsEl.hidden = coches.length <= 1;
+    }
+    cerrarVisor3D();
+    dialog.classList.add('av2-dialog-3d');
+    const actual = ++turno3d;
+    const marco = document.querySelector('#av2-3d-lienzo');
+    const pasoEl = document.querySelector('#av2-3d-paso');
+    const btnAjustar = document.querySelector('#av2-bt-ajustar');
+    if (!marco) return;
+    marco.textContent = 'Cargando armario BT…';
+    precargarBT3D().then(({ datos, catalogo, abrirArmarioBTRapido }) => {
+      if (actual !== turno3d || !dialog.open || !marco) return;
+      const escena = abrirArmarioBTRapido({
+        datos,
+        catalogo,
+        serie: state.serie,
+        cocheTipo: coche,
+        codigos,
+        marco,
+        btnAjustar,
+        onEstado: txt => { if (actual === turno3d && pasoEl) pasoEl.textContent = txt; },
+        sigueVigente: () => actual === turno3d && dialog.open
+      });
+      visor3d = { escena, timer: null, turno: actual, aislado: true };
+    }).catch(err => {
+      if (actual !== turno3d) return;
+      console.error(err);
+      if (marco) marco.textContent = 'Vista 3D no disponible. Comprueba WebGL y vuelve a intentarlo.';
+    });
+  }
+
+  function openBTRapido(codigosStr, cocheIni) {
+    abrirCapaRapida();
+    dialog.classList.remove('av2-dialog-quick');
+    dialog.classList.add('av2-dialog-3d');
+    const codigos = String(codigosStr || '').split(',').map(s => s.trim()).filter(Boolean);
+    dialogBody.innerHTML = `
+      <div class="av2-modal-head av2-bt-head">
+        <div class="av2-modal-title-wrap">
+          <h2 id="av2-dialog-title">Armario BT · UT ${esc(state.serie)}</h2>
+          <p id="av2-3d-paso" class="av2-modal-sub" aria-live="polite">Cargando armario BT…</p>
+        </div>
+        <div id="av2-bt-tabs" class="av2-seg av2-bt-tabs" role="group" aria-label="Elegir coche" hidden></div>
+      </div>
+      <div class="av2-modal-body av2-modal-body-3d">
+        <div class="av2-3d-stage">
+          <div id="av2-3d-lienzo" class="av2-3d-lienzo"></div>
+          <div class="av2-3d-controls">
+            <div class="av2-3d-actions">
+              <button type="button" class="av2-btn av2-btn-sm" data-act="bt-repetir">Repetir</button>
+              <button type="button" class="av2-btn av2-btn-sm" id="av2-bt-ajustar" hidden>Ajustar</button>
+            </div>
+            <button type="button" class="av2-3d-close" data-act="v3d-cerrar">Cerrar</button>
+          </div>
+        </div>
+      </div>`;
+    if (!dialog.open) dialog.showModal();
+    const actual = ++turno3d;
+    precargarBT3D().then(({ catalogo, cochesConTermicos }) => {
+      if (actual !== turno3d || !dialog.open) return;
+      const coches = cochesConTermicos(catalogo, state.serie, codigos);
+      if (!coches.length) {
+        const marco = document.querySelector('#av2-3d-lienzo');
+        if (marco) marco.textContent = 'No se encontraron los térmicos solicitados en UT ' + state.serie + '.';
+        return;
+      }
+      const coche = coches.includes(cocheIni) ? cocheIni : coches[0];
+      btEstado = { codigos, coches, coche };
+      lanzarArmarioBT();
+    }).catch(err => {
+      if (actual !== turno3d) return;
+      console.error(err);
+      const marco = document.querySelector('#av2-3d-lienzo');
+      if (marco) marco.textContent = 'No se pudo cargar el armario BT.';
+    });
+  }
+
+  let cuadro3dPromesa = null;
+  function precargarCuadro3D() {
+    if (!cuadro3dPromesa) {
+      cuadro3dPromesa = import('./averias-cuadro3d.mjs' + avVersion).catch(err => {
+        cuadro3dPromesa = null;
+        throw err;
+      });
+    }
+    return cuadro3dPromesa;
+  }
+
+  function openCuadro3D(modeloId, accion = 'desbloqueo') {
+    const serieCuadro = modeloId === 'desbloqueo-puertas-600' ? '600' : state.serie;
+    const nombres = {
+      desbloqueo: 'Desbloqueo',
+      rearme: 'Rearme',
+      condena: 'Condena eléctrica'
+    };
+    const titulo = `${nombres[accion] || 'Cuadro de desbloqueo'} · UT ${serieCuadro}`;
+    if (!dialog.open) {
+      save();
+      history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 1 }, '', '');
+      modalDepth = 1;
+    } else if (modalDepth < 2) {
+      history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 2 }, '', '');
+      modalDepth = 2;
+    }
+    cerrarVisor3D();
+    dialog.classList.add('av2-dialog-3d');
+    dialogBody.innerHTML = `
+      <div class="av2-modal-head">
+        <div class="av2-modal-title-wrap">
+          <h2 id="av2-dialog-title">${esc(titulo)}</h2>
+          <p id="av2-3d-paso" class="av2-modal-sub" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="av2-modal-body av2-modal-body-3d">
+        <div class="av2-3d-stage">
+          <div id="av2-3d-lienzo" class="av2-3d-lienzo">Cargando vista 3D…</div>
+          <div id="av2-3d-controls" class="av2-3d-controls">
+            <div class="av2-3d-actions">
+              <button type="button" class="av2-btn av2-btn-sm" data-act="v3d-cuadro-repetir">Volver a empezar</button>
+            </div>
+            <button type="button" class="av2-3d-close" data-act="v3d-cerrar">Cerrar</button>
+          </div>
+        </div>
+      </div>`;
+    if (!dialog.open) dialog.showModal();
+    const actual = ++turno3d;
+    const marco = document.querySelector('#av2-3d-lienzo');
+    const pasoEl = document.querySelector('#av2-3d-paso');
+    precargarCuadro3D().then(({ abrirCuadro3D }) => {
+      if (actual !== turno3d || !dialog.open || !marco) return;
+      marco.textContent = '';
+      const escena = abrirCuadro3D({
+        marco,
+        serie: serieCuadro,
+        accion,
+        onPaso: txt => { if (actual === turno3d && pasoEl) pasoEl.textContent = txt; }
+      });
+      visor3d = { escena, timer: null, turno: actual, aislado: true };
+    }).catch(err => {
+      if (actual !== turno3d) return;
+      console.error(err);
+      if (marco) marco.textContent = 'Vista 3D no disponible. Comprueba WebGL y vuelve a intentarlo.';
+    });
+  }
+
+  function openPuerta3D(repetir = false) {
+    if (!ubic?.size || !ubic?.car || !ubic?.door) return;
+    const { size, car, door } = ubic;
+    if (!repetir) {
+      if (modalDepth === 0) {
+        save();
+        history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 1 }, '', '');
+        modalDepth = 1;
+      }
+      if (modalDepth < 2) {
+        history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 2 }, '', '');
+        modalDepth = 2;
+      }
+    }
+    cerrarVisor3D();
+    dialog.classList.add('av2-dialog-3d');
+    dialogBody.innerHTML = `
+      <div class="av2-modal-head">
+        <h2 id="av2-dialog-title">UT ${state.serie} · ${car} · ${door}</h2>
+      </div>
+      <div class="av2-modal-body av2-modal-body-3d">
+        <div class="av2-3d-stage">
+          <div id="av2-3d-lienzo" class="av2-3d-lienzo">Cargando vista 3D…</div>
+          <div id="av2-3d-etiquetas" class="av2-3d-etiquetas" aria-hidden="true"></div>
+          <div class="av2-3d-controls">
+            <div class="av2-3d-actions">
+              <button type="button" class="av2-btn av2-btn-sm" data-act="v3d-voltear" id="av2-3d-voltear" hidden>Voltear coche</button>
+              <button type="button" class="av2-btn av2-btn-sm" data-act="v3d-repetir">Repetir</button>
+            </div>
+            <button type="button" class="av2-3d-close" data-act="volver-esquema">Cerrar</button>
+          </div>
+        </div>
+      </div>`;
+    showDialogModal();
+    lanzarEscenaPuerta3D(size, car, door);
+  }
+
+  async function lanzarEscenaPuerta3D(size, car, door) {
+    const actual = ++turno3d;
+    const marco = document.querySelector('#av2-3d-lienzo');
+    const etiquetasContenedor = document.querySelector('#av2-3d-etiquetas');
+    try {
+      const { datos, catalogo, abrirEscena } = await precargarMotor3D();
+      if (actual !== turno3d || !dialog.open || !marco) return;
+      const unidad = catalogo.unidades.get('ut' + state.serie + '-' + size);
+      const cocheId = 'ut' + state.serie + '-' + car.toLowerCase();
+      const elementoId = cocheId + '-' + door.toLowerCase();
+      if (!unidad || !catalogo.montajes.has(elementoId)) {
+        marco.textContent = 'No se encontró esta puerta en el modelo 3D.';
+        return;
+      }
+      marco.textContent = '';
+      const escena = abrirEscena({ datos, catalogo, unidad, aislado: null, marco, etiquetasContenedor });
+      escena.destacar(elementoId);
+      visor3d = { escena, timer: null, turno: actual, aislado: false };
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (actual !== turno3d || visor3d?.escena !== escena || !dialog.open) return;
+        visor3d.timer = setTimeout(() => {
+          if (actual !== turno3d || visor3d?.escena !== escena || !dialog.open) return;
+          visor3d.timer = null;
+          escena.cambiarComposicion(unidad, cocheId, elementoId);
+          escena.encuadrarCambio();
+          escena.destacar(elementoId);
+          visor3d.aislado = true;
+          const btnVoltear = document.querySelector('#av2-3d-voltear');
+          if (btnVoltear) btnVoltear.hidden = false;
+        }, 850);
+      }));
+    } catch (err) {
+      if (actual !== turno3d) return;
+      console.error(err);
+      if (marco) marco.textContent = 'Vista 3D no disponible. Comprueba WebGL y vuelve a intentarlo.';
+    }
+  }
+
+  function renderUbic() {
+    const box = document.querySelector('#av2-ubic');
+    if (!box) return;
+    const { size, car, door } = ubic;
+    const coches = size === 5 ? ['M1', 'N2', 'R5', 'N4', 'M3'] : ['M1', 'N2', 'N4', 'M3'];
+
+    let schemeHtml = '';
+    if (car) {
+      const cfg = esquemaCoche(car, size);
+      const cabClass = car === 'M1' ? ' av2-car-cab-left' : car === 'M3' ? ' av2-car-cab-right' : '';
+      const doorBtn = p => {
+        const hasTirador = cfg.tiradores.has(p);
+        const label = `Puerta ${p}${hasTirador ? ' · con tirador de emergencia' : ''}`;
+        return `<button type="button" class="av2-door-btn" data-act="udoor:${p}" aria-pressed="${p === door}" aria-label="${label}">
+          <span>${p}</span>
+          ${hasTirador ? `<span class="av2-emerg-dot" aria-hidden="true"></span>` : ''}
+        </button>`;
+      };
+      const aisleCells = [0, 1, 2].map(col =>
+        col === cfg.pmrCol
+          ? `<div class="av2-car-aisle-cell"><span class="av2-pmr-zone">PMR</span></div>`
+          : `<div class="av2-car-aisle-cell" aria-hidden="true"></div>`
+      ).join('');
+      schemeHtml = `
+        <p><strong>Puerta · ${car}</strong></p>
+        <div class="av2-car-scheme${cabClass}" role="group" aria-label="Esquema del coche ${car}">
+          <div class="av2-car-ends">
+            <span class="av2-car-end">${cfg.leftLabel}</span>
+            <span class="av2-car-badge">${car}</span>
+            <span class="av2-car-end">${cfg.rightLabel}</span>
+          </div>
+          <div class="av2-car-body">
+            ${cfg.top.map(doorBtn).join('')}
+            ${aisleCells}
+            ${cfg.bottom.map(doorBtn).join('')}
+          </div>
+        </div>
+        <div class="av2-scheme-legend">
+          <span class="av2-legend-item"><span class="av2-emerg-dot" aria-hidden="true"></span>Tirador de emergencia</span>
+          ${cfg.esM ? `<span class="av2-legend-item"><span class="av2-pmr-swatch" aria-hidden="true"></span>Zona PMR (P1–P2)</span>` : ''}
+        </div>`;
+    }
+
+    box.innerHTML =
+      (state.serie === '500'
+        ? `<p><strong>Composición</strong></p><div class="av2-train-row">` +
+          `<button type="button" data-act="usize:4" aria-pressed="${size === 4}">4 coches</button>` +
+          `<button type="button" data-act="usize:5" aria-pressed="${size === 5}">5 coches</button></div>`
+        : '') +
+      (size
+        ? `<p><strong>Coche</strong></p><div class="av2-train-row">` +
+          coches.map(c => `<button type="button" data-act="ucar:${c}" aria-pressed="${c === car}">${c}</button>`).join('') +
+          `</div>`
+        : '') +
+      schemeHtml +
+      (door
+        ? `<p style="margin-top:14px"><button type="button" class="av2-btn av2-btn-primary av2-btn-full" data-act="ver3d-puerta">Ver ${car} · ${door} en 3D</button></p>`
+        : `<p class="av2-muted">${!size ? 'Selecciona la composición' : !car ? 'Selecciona un coche' : 'Pulsa una puerta en el esquema'} para verla en 3D.</p>`);
+  }
+
+  /* ================= EVENTOS ================= */
+  main.addEventListener('input', e => {
+    const { id, value } = e.target;
+    if (id === 'av2-q-clasica') {
+      state.qClasica = value;
+      applyClasicaFilter();
+      save();
+    } else if (id === 'av2-q-codigos') {
+      state.qCodigos = value;
+      const box = document.querySelector('#av2-codigos-lista');
+      if (box) box.innerHTML = renderCodigosLista();
+      save();
+    } else if (id === 'av2-q-docs') {
+      state.qDocs = value;
+      const box = document.querySelector('#av2-docs-lista');
+      if (box) box.innerHTML = renderDocumentoCards(value);
+      save();
+    } else if (id === 'av2-q-pend') {
+      state.qPend = value;
+      const box = document.querySelector('#av2-pend-lista');
+      if (box) box.innerHTML = renderPendientesLista();
+      save();
+    } else if (id === 'av2-q-manual') {
+      state.qManual = value;
+      applyManualFilter();
+      save();
+    } else if (id === 'av2-q-ret') {
+      state.ret.q = value;
+      const box = document.querySelector('#av2-ret-filas');
+      if (box) box.innerHTML = renderRetiradaFilas();
+      save();
+    }
+  });
+
+  main.addEventListener('change', e => {
+    if (e.target.id === 'av2-sys-ret') {
+      state.ret.sys = e.target.value;
+      const box = document.querySelector('#av2-ret-filas');
+      if (box) box.innerHTML = renderRetiradaFilas();
+      save();
+    }
+  });
+
+  document.querySelector('#av2').addEventListener('click', e => {
+    if (e.target.closest('a[href]')) save();
+    const btn = e.target.closest('button[data-act]');
+    if (!btn) return;
+    const [act, arg1, arg2] = btn.dataset.act.split(':');
+
+    if (act === 'tema') {
+      const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+      document.documentElement.dataset.theme = next;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = next === 'dark' ? '#101620' : '#f3f6fa';
+      try { localStorage.setItem('metroedu.theme', next); } catch {}
+      return;
+    }
+    if (act === 'close') { dialog.close(); return; }
+    if (act === 'tren') { openTrenModal(); return; }
+    if (act === 'ver3d-puerta') { openPuerta3D(); return; }
+    if (act === 'volver-esquema') {
+      if (modalDepth === 2) {
+        history.back();
+      } else {
+        restaurarModalNivel1();
+      }
+      return;
+    }
+    if (act === 'v3d-cerrar') {
+      if (modalDepth === 2) history.back();
+      else dialog.close();
+      return;
+    }
+    if (act === 'ver-img') {
+      const parts = btn.dataset.act.split(':');
+      const src = parts[1] || '';
+      const alt = parts.slice(2).join(':') || 'Ilustración del manual';
+      if (src) {
+        if (dialog.open && modalDepth === 1) {
+          history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 2 }, '', '');
+          modalDepth = 2;
+        }
+        cerrarVisor3D();
+        const closeAct = modalDepth === 2 ? 'v3d-cerrar' : 'close';
+        dialogBody.innerHTML = `<div class="av2-modal-head"><h2 id="av2-dialog-title">Ilustración</h2><button type="button" class="av2-btn av2-btn-sm" data-act="${closeAct}">Cerrar ×</button></div><div class="av2-modal-body"><figure class="av2-zoom-fig"><img class="av2-zoom-img" src="${esc(src)}" alt="${esc(alt)}"><figcaption>${esc(alt)}</figcaption></figure></div>`;
+        showDialogModal();
+      }
+      return;
+    }
+    if (act === 'ver-pupitre') { openPupitreRapido(arg1 || 'piloto-puertas'); return; }
+    if (act === 'ver-pieza') { openPiezaRapida(arg1); return; }
+    if (act === 'ver-bt') { openBTRapido(arg1, arg2); return; }
+    if (act === 'bt-coche') {
+      if (btEstado && btEstado.coches.includes(arg1)) {
+        btEstado.coche = arg1;
+        lanzarArmarioBT();
+      }
+      return;
+    }
+    if (act === 'bt-repetir') {
+      if (btEstado) lanzarArmarioBT();
+      return;
+    }
+    if (act === 'v3d-cuadro-repetir') { visor3d?.escena?.repetir?.(); return; }
+    if (act === 'v3d-voltear') { if (visor3d?.aislado) visor3d.escena.voltearCoche(); return; }
+    if (act === 'v3d-repetir') { openPuerta3D(true); return; }
+    if (act === 'usize') { ubic = { size: Number(arg1), car: '', door: '' }; renderUbic(); return; }
+    if (act === 'ucar') { ubic = { ...ubic, car: arg1, door: '' }; renderUbic(); return; }
+    if (act === 'udoor') { ubic = { ...ubic, door: arg1 }; renderUbic(); return; }
+    if (act === 'modelo3d') {
+      openCuadro3D(arg1, arg2 || 'desbloqueo');
+      return;
+    }
+    if (act === 'anexo') {
+      const ax = anexosActivos(state.serie)[arg1];
+      if (ax) {
+        modalOrigen = { tipo: 'anexo', id: arg1 };
+        precargarCuadro3D().catch(() => {});
+        openModal(ax.titulo, ax.html);
+      }
+      return;
+    }
+    if (act === 'notas-ret') {
+      const html = notasRetirada.slice(1).map((n, i) => `<h3>Nota ${i + 1}</h3><p>${esc(n)}</p>`).join('');
+      openModal('Notas de retirada', html);
+      return;
+    }
+    if (act === 'jump') {
+      if (dialog.open) dialog.close();
+      jumpToSection(arg1);
+      return;
+    }
+    if (act === 'mjump') {
+      if (dialog.open) dialog.close();
+      jumpToManualSection(arg1);
+      return;
+    }
+    if (act === 'codtema') {
+      state.codigosTema = arg1 || '';
+      document.querySelectorAll('[data-act^="codtema:"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.act === 'codtema:' + state.codigosTema)));
+      const box = document.querySelector('#av2-codigos-lista');
+      if (box) box.innerHTML = renderCodigosLista();
+      save();
+      return;
+    }
+    if (act === 'tipocod') {
+      state.tipoCodigos = arg1;
+      document.querySelectorAll('[data-act^="tipocod:"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.act === 'tipocod:' + arg1)));
+      const box = document.querySelector('#av2-codigos-lista');
+      if (box) box.innerHTML = renderCodigosLista();
+      save();
+      return;
+    }
+    if (act === 'pendamb') {
+      state.ambPend = arg1 || 'all';
+      document.querySelectorAll('[data-act^="pendamb:"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.act === 'pendamb:' + state.ambPend)));
+      const box = document.querySelector('#av2-pend-lista');
+      if (box) box.innerHTML = renderPendientesLista();
+      save();
+      return;
+    }
+    if (act === 'pendcat') {
+      state.catPend = arg1 || '';
+      document.querySelectorAll('[data-act^="pendcat:"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.act === 'pendcat:' + state.catPend)));
+      const box = document.querySelector('#av2-pend-lista');
+      if (box) box.innerHTML = renderPendientesLista();
+      save();
+      return;
+    }
+    if (act === 'retchip') {
+      state.ret.chip = arg1;
+      document.querySelectorAll('[data-act^="retchip:"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.act === 'retchip:' + arg1)));
+      const box = document.querySelector('#av2-ret-filas');
+      if (box) box.innerHTML = renderRetiradaFilas();
+      save();
+      return;
+    }
+
+    if (dialog.open) {
+      closingFromPop = true;
+      modalDepth = 0;
+      dialog.close();
+      closingFromPop = false;
+    }
+    if (act === 'back') {
+      if (history.state?.depth) { history.back(); return; }
+      state.tab = 'documentos';
+      render();
+      return;
+    }
+
+    if (act === 'serie' && arg1 === state.serie) return;
+    if (act === 'modo' && arg1 === state.modo) return;
+    push();
+    switch (act) {
+      case 'inicio':
+        state = initialState(state.serie);
+        render(0);
+        break;
+      case 'tab':
+        state.tab = arg1;
+        state.anchor = '';
+        render(0);
+        break;
+      case 'serie':
+        state.serie = arg1;
+        state.step = 'inicio';
+        state.trail = [];
+        state.qCodigos = '';
+        state.tipoCodigos = '';
+        state.anchor = '';
+        render(0);
+        break;
+      case 'modo':
+        state.modo = arg1;
+        state.anchor = arg1 === 'clasica' ? (D.guiada(state.serie)[state.step]?.sec || '') : '';
+        render(arg1 === 'clasica' && state.anchor ? undefined : 0);
+        break;
+      case 'go-inicio':
+        state.tab = 'puertas';
+        state.modo = 'guiada';
+        state.step = 'inicio';
+        state.trail = [];
+        render(0);
+        break;
+      case 'go': {
+        const label = decodeURIComponent(arg2 || arg1);
+        state.trail.push({ step: state.step, label });
+        state.step = arg1;
+        render(0);
+        break;
+      }
+      case 'undo': {
+        const idx = Number(arg1);
+        state.step = state.trail[idx]?.step || 'inicio';
+        state.trail = state.trail.slice(0, idx);
+        render(0);
+        break;
+      }
+      case 'ver-clasica':
+        state.tab = 'puertas';
+        state.modo = 'clasica';
+        state.anchor = arg1 || '4-1';
+        render();
+        break;
+      case 'clasica':
+        state.tab = 'puertas';
+        state.modo = 'clasica';
+        state.serie = arg1 || state.serie;
+        state.anchor = '';
+        state.qClasica = '';
+        state.qCodigos = '';
+        state.tipoCodigos = '';
+        render(0);
+        break;
+      case 'ir-codigos':
+        state.tab = 'codigos';
+        state.codigosTema = 'puertas';
+        state.qCodigos = '';
+        state.tipoCodigos = '';
+        render(0);
+        break;
+      case 'codigos':
+        state.tab = 'codigos';
+        state.codigosTema = arg1 || '';
+        state.qCodigos = '';
+        state.tipoCodigos = '';
+        render(0);
+        break;
+      case 'cserie':
+        state.serie = arg1;
+        state.qCodigos = '';
+        state.tipoCodigos = '';
+        render(0);
+        break;
+      case 'retirada':
+        state.tab = 'retirada';
+        state.ret = { q: '', chip: arg1 === 'puertas' ? 'puertas' : '', sys: '' };
+        render(0);
+        break;
+      case 'manual':
+        state.tab = 'manual';
+        state.manualSerie = arg1 === '600' ? '600' : '500';
+        state.qManual = '';
+        render(0);
+        break;
+      case 'mserie':
+        state.manualSerie = arg1 === '600' ? '600' : '500';
+        state.qManual = '';
+        render(0);
+        break;
+    }
+  });
+
+  dialog.addEventListener('cancel', e => {
+    if (modalDepth === 2) {
+      e.preventDefault();
+      history.back();
+    }
+  });
+
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) {
+      if (modalDepth === 2) history.back();
+      else dialog.close();
+    }
+  });
+
+  dialog.addEventListener('close', () => {
+    cerrarVisor3D();
+    if (!closingFromPop && modalDepth > 0) {
+      const steps = modalDepth;
+      modalDepth = 0;
+      ignorePops++;
+      history.go(-steps);
+    }
+  });
+
+  window.addEventListener('pagehide', save);
+
+  window.addEventListener('popstate', e => {
+    if (ignorePops > 0) {
+      ignorePops--;
+      return;
+    }
+    if (modalDepth === 2 && dialog.open) {
+      modalDepth = 1;
+      restaurarModalNivel1();
+      return;
+    }
+    if (modalDepth === 1 && dialog.open) {
+      modalDepth = 0;
+      closingFromPop = true;
+      dialog.close();
+      closingFromPop = false;
+      return;
+    }
+    if (dialog.open) {
+      modalDepth = 0;
+      closingFromPop = true;
+      dialog.close();
+      closingFromPop = false;
+    }
+    state = e.state?.av2 || initialState('500');
+    render(e.state?.y ?? 0);
+  });
+
+  render(history.state?.y);
 })();

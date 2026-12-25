@@ -201,6 +201,13 @@ export function abrirCuadro3D({ marco, serie = '500', accion = 'desbloqueo', onP
   const boxTmp = new T.Box3();
   const centroTmp = new T.Vector3();
   const tamTmp = new T.Vector3();
+  const zeroPan = new T.Vector2(0, 0);
+  const escMatTmp = new T.Matrix4();
+  const escDirTmp = new T.Vector3();
+  const escZeroTmp = new T.Vector3();
+  const escBoxTmp = new T.Box3();
+  const escSizeTmp = new T.Vector3();
+  const PULSO_FIN_MS = 3500;
 
   // Determinar mando objetivo, flecha curva de giro y texto según serie y maniobra
   let textoMando = '';
@@ -237,7 +244,10 @@ export function abrirCuadro3D({ marco, serie = '500', accion = 'desbloqueo', onP
   let padResalte = 0.02;
 
   function actualizarResalte() {
-    if (!objetivoResalte) { resalte.visible = false; return; }
+    if (!objetivoResalte) {
+      if (resalte.visible) resalte.visible = false;
+      return;
+    }
     cuadro.updateMatrixWorld(true);
     boxTmp.setFromObject(objetivoResalte);
     if (boxTmp.isEmpty()) { resalte.visible = false; return; }
@@ -264,12 +274,10 @@ export function abrirCuadro3D({ marco, serie = '500', accion = 'desbloqueo', onP
   function escalaEncuadre(box, az, al, margen = 1.18) {
     const w = marco.clientWidth || 1;
     const h = marco.clientHeight || 1;
-    const mat = new T.Matrix4().lookAt(
-      new T.Vector3().setFromSphericalCoords(1, Math.PI / 2 - al, az),
-      new T.Vector3(), cam.up
-    );
-    const tam = box.clone().applyMatrix4(mat.invert()).getSize(new T.Vector3());
-    return Math.max(tam.x / w, tam.y / h, 0.05 / w) * margen;
+    escDirTmp.setFromSphericalCoords(1, Math.PI / 2 - al, az);
+    escMatTmp.lookAt(escDirTmp, escZeroTmp, cam.up).invert();
+    escBoxTmp.copy(box).applyMatrix4(escMatTmp).getSize(escSizeTmp);
+    return Math.max(escSizeTmp.x / w, escSizeTmp.y / h, 0.05 / w) * margen;
   }
 
   let centro = centroEntorno.clone();
@@ -387,7 +395,7 @@ export function abrirCuadro3D({ marco, serie = '500', accion = 'desbloqueo', onP
       altura = T.MathUtils.lerp(camAnim.al0, camAnim.al1, k);
       escalaBase = T.MathUtils.lerp(camAnim.es0, camAnim.es1, k);
       zoom = T.MathUtils.lerp(camAnim.zoom0, 1, k);
-      pan.copy(camAnim.pan0).lerp(new T.Vector2(0, 0), k);
+      pan.copy(camAnim.pan0).lerp(zeroPan, k);
       if (t - camAnim.inicio >= camAnim.dur) camAnim = null;
     }
 
@@ -395,18 +403,27 @@ export function abrirCuadro3D({ marco, serie = '500', accion = 'desbloqueo', onP
     const escala = escalaBase / zoom;
     proyectarFrontal(cam, w * escala / 2, h * escala / 2, pan.x, pan.y);
 
+    const enReposo = fase === 'fin' && !camAnim && faseInicio != null && (t - faseInicio) >= PULSO_FIN_MS;
+
     actualizarResalte();
-    matRelleno.opacity = 0.28 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.0055));
+    if (resalte.visible) {
+      matRelleno.opacity = enReposo ? 0.42 : 0.28 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.0055));
+    }
     if (flechaGiro.grupo.visible) {
-      const pulso = 0.5 + 0.5 * Math.sin(t * 0.0055);
-      flechaGiro.matFlecha.opacity = 0.72 + 0.28 * pulso;
-      flechaGiro.matFondo.opacity = 0.36 + 0.22 * pulso;
-      flechaGiro.grupo.rotation.z = flechaGiro.sentido * 0.08 * (0.5 - 0.5 * Math.cos(t * 0.005));
+      if (enReposo) {
+        flechaGiro.matFlecha.opacity = 1;
+        flechaGiro.matFondo.opacity = 0.52;
+        flechaGiro.grupo.rotation.z = 0;
+      } else {
+        const pulso = 0.5 + 0.5 * Math.sin(t * 0.0055);
+        flechaGiro.matFlecha.opacity = 0.72 + 0.28 * pulso;
+        flechaGiro.matFondo.opacity = 0.36 + 0.22 * pulso;
+        flechaGiro.grupo.rotation.z = flechaGiro.sentido * 0.08 * (0.5 - 0.5 * Math.cos(t * 0.005));
+      }
     }
 
     renderer.render(escena, cam);
-    // Mantiene el pulso suave y las animaciones activas
-    sesion.solicitarDibujo(dibujar);
+    if (!enReposo) sesion.solicitarDibujo(dibujar);
   }
 
   const pedir = () => { if (!cerrado) sesion.solicitarDibujo(dibujar); };

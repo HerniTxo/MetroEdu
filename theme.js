@@ -22,6 +22,7 @@
   window.addEventListener('storage', restore);
   document.addEventListener('DOMContentLoaded', () => {
     const control = document.getElementById('dark-mode');
+    if (!control) return;
     control.checked = root.dataset.theme === 'dark';
     control.addEventListener('change', () => {
       apply(control.checked);

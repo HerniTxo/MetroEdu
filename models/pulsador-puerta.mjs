@@ -2,13 +2,13 @@ import {caraExteriorPuerta} from '../planos/modelos-puerta.mjs';
 import {modelo as modeloPulsador600} from './pulsador-puerta.js';
 import {modelo as modeloPulsador500} from './pulsador-puerta-500.js';
 
-export function construirPulsadorPuerta({T,raiz,a,m,g,forma,material,registrarRecurso}){
+export function construirPulsadorPuerta({T,raiz,a,m,g,forma,material,registrarRecurso,simple=false}){
   const exterior=g.half_width-Math.abs(a.origen[1])+caraExteriorPuerta;
   if(m.serie===600){
     const zCristal=exterior/2;
     for(const [cara,z,rotY,lado] of [['exterior',zCristal+2,0,-1],['interior',zCristal-2,Math.PI,1]]){
       const ruta='pulsador/'+cara+'/';
-      const nodo=modeloPulsador600(T,{segmentos:10,lado,forma,material});
+      const nodo=modeloPulsador600(T,{segmentos:10,lado,forma,material,simple});
       nodo.scale.setScalar(.1);
       nodo.position.set(.026,0,z/1000);
       nodo.rotation.y=rotY;
@@ -22,9 +22,11 @@ export function construirPulsadorPuerta({T,raiz,a,m,g,forma,material,registrarRe
       nodo.traverse(n=>{
         if(!n.isMesh||n===tecla)return;
         if(n.name.startsWith('Flecha')||n.name==='Aro luminoso'){
-          n.userData.agrupar=false;
+          if(!simple){
+            n.userData.agrupar=false;
+            registrarRecurso?.(n);
+          }
           n.userData.componente=ruta+(n.name==='Aro luminoso'?'aro-luz':'flecha-'+(n.name.endsWith('izquierda')?'izq':'der'));
-          registrarRecurso?.(n);
           return;
         }
         n.userData.componente=ruta+'parte-'+(++i);

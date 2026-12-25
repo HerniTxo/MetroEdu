@@ -494,13 +494,13 @@ async function iniciar() {
   };
   $('encuadrar').onclick=()=>{if(escenaTren) escenaTren.enfocar(null);};
   $('limpiar-lienzo').onclick=()=>{cancelarAnimacionPuerta();if(escenaTren) elegir3D(null);};
-  if(params.get('desde')==='averias2'){
+  if(params.get('desde')==='averias'){
     const volver=$('volver-origen');
-    volver.textContent='‹ Averías 2';
+    volver.textContent='‹ Averías';
     volver.hidden=false;
     volver.onclick=()=>{
       if(history.length>1) history.back();
-      else location.assign('averias2.html');
+      else location.assign('averias.html');
     };
   }
   $('controles').hidden=false;

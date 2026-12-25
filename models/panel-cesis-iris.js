@@ -90,7 +90,7 @@ export async function modelo(T,{panelEquipo,display:lectura,panelPulsado,tapaPan
   const cesis=panelEquipo==='cesis';
   const raiz=new T.Group();
   componente(raiz,cajaPanel(T,ancho,alto,7,0xe3d8c5,7),'Frontal');
-  const {plano,ctx,map}=superficie(T,ancho,alto);
+  const {plano,ctx,map}=superficie(T,ancho,alto,1);
   componente(raiz,plano,'Dibujo').position.z=1;
   dibujar(ctx,cesis);
   map.needsUpdate=true;

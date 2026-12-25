@@ -45,6 +45,8 @@ export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alt
     const piezas=new Map(), plantillas=new Map();
     const matPilotoSubido=new T.MeshStandardMaterial({color:'#70231d',roughness:.48});
     const matPilotoBajado=new T.MeshStandardMaterial({color:'#234731',roughness:.48});
+    const matsOriginalesPiloto=new Set();
+    const estaticos=new Map();
     for(const {termico,x,y} of filas.flat()){
       if(!plantillas.has(termico.polos)){
         plantillas.set(termico.polos,modelo(T,{polos:termico.polos,subido:true},{simple:false}));
@@ -53,9 +55,42 @@ export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alt
       pieza.scale.setScalar(pasoPolo);
       pieza.position.set(x,y,0);
       grupo.add(pieza);
+      const palanca=pieza.getObjectByName('accion');
       const pilotos=[];
-      pieza.traverse(n=>{if(n.name==='piloto')pilotos.push(n);});
-      piezas.set(termico,{palanca:pieza.getObjectByName('accion'),pilotos});
+      const moverAInstancia=[];
+      pieza.traverse(n=>{
+        if(!n.isMesh)return;
+        if(n.name==='piloto'){
+          matsOriginalesPiloto.add(n.material);
+          pilotos.push(n);
+          return;
+        }
+        let p=n;
+        while(p && p!==pieza){
+          if(p===palanca)return;
+          p=p.parent;
+        }
+        if(Array.isArray(n.material)||n.isInstancedMesh)return;
+        moverAInstancia.push(n);
+      });
+      pieza.updateMatrixWorld(true);
+      for(const n of moverAInstancia){
+        const key=n.geometry.uuid+'|'+n.material.uuid;
+        if(!estaticos.has(key))estaticos.set(key,{geo:n.geometry,mat:n.material,matrices:[]});
+        estaticos.get(key).matrices.push(n.matrixWorld.clone());
+        n.removeFromParent();
+      }
+      piezas.set(termico,{palanca,pilotos});
+    }
+    const lotes=[];
+    for(const {geo,mat,matrices} of estaticos.values()){
+      const inst=new T.InstancedMesh(geo,mat,matrices.length);
+      matrices.forEach((m,i)=>inst.setMatrixAt(i,m));
+      inst.instanceMatrix.needsUpdate=true;
+      inst.computeBoundingBox();
+      inst.computeBoundingSphere();
+      grupo.add(inst);
+      lotes.push(inst);
     }
     const actualizar=()=>{
       for(const [termico,{palanca,pilotos}] of piezas){
@@ -64,8 +99,14 @@ export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alt
         for(const piloto of pilotos)piloto.material=subido?matPilotoSubido:matPilotoBajado;
       }
     };
+    const liberar=()=>{
+      matPilotoSubido.dispose();
+      matPilotoBajado.dispose();
+      for(const mat of matsOriginalesPiloto)mat.dispose();
+      for(const inst of lotes)inst.dispose();
+    };
     actualizar();
-    return {grupo,actualizar};
+    return {grupo,actualizar,liberar};
   }
   const termicos=filas.flat();
   const {altoTermicos}=distribucion;

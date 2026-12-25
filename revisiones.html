@@ -6,54 +6,82 @@
 <link rel="apple-touch-icon" href="./metro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Revisiones · Aula Técnica</title>
-<script type="module" src="./barra-version.mjs?v=54"></script>
-<script src="theme.js?v=54"></script>
-<link rel="stylesheet" href="styles.css?v=54">
+<script type="module" src="./barra-version.mjs?v=55"></script>
+<script src="theme.js?v=55"></script>
+<link rel="stylesheet" href="styles.css?v=55">
 <style>
 main{max-width:850px;padding-block:14px}
 nav{display:flex;flex-wrap:wrap;gap:12px}
 a{color:var(--accent);text-underline-offset:3px}
 h1{margin-block:10px 12px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.filtros button{min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--border);background:var(--panel);color:var(--text);font-weight:600;cursor:pointer}
+.filtros button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.filtros .conteo{margin-left:auto;font-size:.9rem;color:var(--muted);font-weight:600}
 .revisiones{padding:18px 22px 18px 44px}
-.revisiones h2{margin:0;font-size:1.25rem}
-.revisiones p{margin:8px 0}
-.revisiones small{color:var(--muted)}
+.revisiones li{padding-block:10px;border-bottom:1px solid var(--border)}
+.revisiones li:last-child{border-bottom:0}
+.revisiones h2{margin:0;font-size:1.15rem}
+.revisiones p{margin:6px 0}
+.revisiones small{color:var(--muted);display:block;margin-top:2px}
 .enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
-.enlaces a{display:inline-flex;align-items:center;min-height:44px}
+.enlaces a{display:inline-flex;align-items:center;min-height:40px}
 </style>
 </head>
 <body>
 <main>
-<h1>Revisiones</h1>
+<h1>Revisiones y pendientes</h1>
+<div class="filtros" role="group" aria-label="Filtrar por ámbito">
+  <button type="button" data-ambito="all" aria-pressed="false">Todos</button>
+  <button type="button" data-ambito="aula" aria-pressed="true">Aula y 3D</button>
+  <button type="button" data-ambito="averias" aria-pressed="false">Averías</button>
+  <span class="conteo" id="conteo-rev" role="status"></span>
+</div>
 <ol id="lista-revisiones" class="card revisiones"></ol>
 <footer><span>Metro Bilbao · Aula Técnica</span><label><input id="dark-mode" type="checkbox"> Modo oscuro</label></footer>
 </main>
 <script type="module">
-import {revisiones} from './datos/revisiones.mjs?v=54';
+import {revisiones} from './datos/revisiones.mjs?v=55';
 const lista=document.getElementById('lista-revisiones');
-for(const rev of revisiones){
-  const li=document.createElement('li');
-  li.id=rev.id;
-  const h2=document.createElement('h2');
-  h2.textContent=rev.estado+' · '+rev.titulo;
-  const small=document.createElement('small');
-  small.textContent=rev.meta;
-  const p=document.createElement('p');
-  p.textContent=rev.detalle;
-  li.append(h2,small,p);
-  if(rev.enlaces?.length){
-    const enlaces=document.createElement('div');
-    enlaces.className='enlaces';
-    for(const [texto,href] of rev.enlaces){
-      const a=document.createElement('a');
-      a.href=href;
-      a.textContent=texto;
-      enlaces.append(a);
+const conteo=document.getElementById('conteo-rev');
+const botones=[...document.querySelectorAll('[data-ambito]')];
+let ambito='aula';
+function pintar(){
+  const items=revisiones.filter(r=>ambito==='all'||r.ambito==='comun'||r.ambito===ambito);
+  conteo.textContent=items.length+' de '+revisiones.length;
+  lista.replaceChildren();
+  for(const rev of items){
+    const li=document.createElement('li');
+    li.id=rev.id;
+    const h2=document.createElement('h2');
+    h2.textContent=rev.estado+' · '+rev.titulo;
+    const small=document.createElement('small');
+    small.textContent=[rev.categoria,rev.series,rev.meta].filter(Boolean).join(' · ');
+    const p=document.createElement('p');
+    p.textContent=rev.detalle;
+    li.append(h2,small,p);
+    if(rev.enlaces?.length){
+      const enlaces=document.createElement('div');
+      enlaces.className='enlaces';
+      for(const [texto,href] of rev.enlaces){
+        const a=document.createElement('a');
+        a.href=href;
+        a.textContent=texto;
+        enlaces.append(a);
+      }
+      li.append(enlaces);
     }
-    li.append(enlaces);
+    lista.append(li);
   }
-  lista.append(li);
 }
+for(const b of botones){
+  b.addEventListener('click',()=>{
+    ambito=b.dataset.ambito;
+    for(const x of botones)x.setAttribute('aria-pressed',String(x===b));
+    pintar();
+  });
+}
+pintar();
 </script>
 </body>
 </html>

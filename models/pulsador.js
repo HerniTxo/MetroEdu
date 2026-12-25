@@ -30,8 +30,8 @@ export function crear(T) {
   const cap = box(key, 4.85, 3.15, 0.62, 0, 0, 1.12, new T.MeshStandardMaterial());
 
   const canvas = document.createElement('canvas');
-  canvas.width = 640;
-  canvas.height = 414;
+  canvas.width = 320;
+  canvas.height = 207;
   const ctx = canvas.getContext('2d');
   const map = new T.CanvasTexture(canvas);
   map.colorSpace = T.SRGBColorSpace;
@@ -42,7 +42,7 @@ export function crear(T) {
   key.add(face);
 
   for (const [w, r, mat] of [[5.55, 0.14, dark], [4.32, 0.31, edge]]) {
-    const pin = new T.Mesh(new T.CylinderGeometry(r, r, w, 32), mat);
+    const pin = new T.Mesh(new T.CylinderGeometry(r, r, w, 16), mat);
     pin.rotation.z = Math.PI / 2;
     lid.add(pin);
   }
@@ -53,7 +53,7 @@ export function crear(T) {
   flange.rotation.x = -0.06;
   box(lid, 5.78, 0.13, 0.084, 0, -4.079, -0.76, edge);
   box(lid, 5.68, 0.087, 0.10, 0, -3.99, 0.23, edge);
-  const dot = new T.Mesh(new T.CylinderGeometry(0.065, 0.065, 0.028, 24), edge);
+  const dot = new T.Mesh(new T.CylinderGeometry(0.065, 0.065, 0.028, 12), edge);
   dot.rotation.x = Math.PI / 2;
   dot.position.set(0, -3.87, 0.29);
   lid.add(dot);

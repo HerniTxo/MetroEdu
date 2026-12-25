@@ -37,7 +37,7 @@ function pieza(grupo, T, nombre, geometria, material, posicion) {
 }
 
 function torno(T, puntos) {
-  return new T.LatheGeometry(puntos.map(([radio, z]) => new T.Vector2(radio, z)), 24)
+  return new T.LatheGeometry(puntos.map(([radio, z]) => new T.Vector2(radio, z)), 18)
     .rotateX(Math.PI / 2);
 }
 
@@ -63,7 +63,7 @@ function reflector(T) {
   const caras = [];
   const tonos = [0x9ca6ad, 0xd7d8d5, 0xafb6bf, 0xc3c8cc, 0x818b95];
   const aros = [[1, -2.35], [2.4, -2.12], [3.65, -1.53], [4.72, -.83], [5.82, 0]];
-  const segmentos = 16;
+  const segmentos = 12;
   for (const [nivel, [radio, z]] of aros.entries()) {
     for (let i = 0; i < segmentos; i++) {
       const angulo = (i + (nivel % 2) * .5) * 2 * Math.PI / segmentos;
@@ -138,9 +138,9 @@ function crearLinterna(T, materiales) {
   instanciar(T, cabezal, 'Resaltes del aro', new T.BoxGeometry(.97, .35, 1.8), aro, resaltesAro);
   pieza(cabezal, T, 'Reflector facetado', reflector(T),
     new T.MeshStandardMaterial({vertexColors: true, roughness: .36, metalness: .28}), [0, 0, 3.26]);
-  pieza(cabezal, T, 'Bombilla', new T.SphereGeometry(1.05, 16, 8).scale(1, 1, .54),
+  pieza(cabezal, T, 'Bombilla', new T.SphereGeometry(1.05, 12, 6).scale(1, 1, .54),
     new T.MeshStandardMaterial({color: 0xe9e0bc, roughness: .3}), [0, 0, .94]);
-  pieza(cabezal, T, 'Cristal', new T.CircleGeometry(5.87, 24),
+  pieza(cabezal, T, 'Cristal', new T.CircleGeometry(5.87, 18),
     new T.MeshPhysicalMaterial({
       color: 0xb6d5f3, roughness: .12, transparent: true, opacity: .14, depthWrite: false
     }), [0, 0, 3.44]);

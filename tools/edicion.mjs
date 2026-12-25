@@ -17,6 +17,9 @@ for(const carpeta of ['','manual/','catalogo/','planos/','models/','motor/','dat
 for(const nombre of readdirSync(new URL('models/pegatinas/',raiz))){
   if(nombre.endsWith('.webp'))archivos.add('models/pegatinas/'+nombre);
 }
+for(const nombre of readdirSync(new URL('manual/figuras/',raiz))){
+  if(nombre.endsWith('.webp'))archivos.add('manual/figuras/'+nombre);
+}
 const fotos=['1.webp','34.webp',...guia.chapters.flatMap(c=>c.content.filter(b=>b.kind==='image').map(b=>b.value))];
 for(const foto of fotos)archivos.add('manual/'+guia.edition+'/'+foto);
 const opcionales=[...documentos.map(d=>d.ruta),...Array.from({length:33},(_,i)=>
