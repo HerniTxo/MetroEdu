@@ -1,16 +1,16 @@
 # Objetos del catálogo de MetroEdu
 
-Aplica estas normas al añadir o revisar una ficha de [el Estudio](../estudio/index.html). Complementan [la arquitectura](arquitectura.md) y [navegación](navegacion-2.md).
+Aplica estas normas al añadir o revisar una ficha de [el Catálogo](../catalogo/index.html). Complementan [la arquitectura](arquitectura.md) y [navegación](navegacion-2.md).
 
 ## Identidad y series
 
-- Registra cada objeto en [elementos.json](../models/elementos.json) con ID único y estable, nombre, ubicación, escala, series y módulo o visor. Conserva los enlaces directos de la forma `estudio/#id/Prueba` y la redirección histórica `catalogo.html#id`.
-- Asigna al menos una serie en `series`, como números enteros sin duplicados. Si la asignación es provisional, usa `serieProvisional: true` y muestra «Por confirmar» junto a las series. En el catálogo actual, la maneta de puertas corresponde a las UT 500 y 550. El resto de los modelos corresponde a las UT 500, 550 y 600. Consulta las referencias de cada objeto nuevo antes de elegir su serie.
+- Registra cada objeto en [elementos.json](../models/elementos.json) con ID único y estable, nombre, ubicación, escala, series y módulo o visor. Conserva los enlaces directos `catalogo/#id/Prueba` y la entrada `catalogo.html#id`.
+- Asigna al menos una serie en `series`, como números enteros sin duplicados. Si la asignación es provisional, usa `serieProvisional: true` y muestra «Por confirmar» junto a las series. Consulta las fuentes verificadas de cada objeto antes de elegir o confirmar sus series.
 - Al contrastar la asignación, actualiza la lista y retira la marca provisional. Identifica también dimensiones o recorridos aproximados. Usa fuentes verificadas para documentar relaciones técnicas.
 
 ## Visor y controles
 
-- Registra el constructor en datos/modelos.mjs. Usa un modelo 3D con cámara frontal ortográfica. Reserva los gráficos SVG para superficies del modelo. Comprueba el aviso y los controles sin WebGL.
+- Registra el constructor en `datos/modelos.mjs`. Usa un modelo 3D con cámara frontal ortográfica. Reserva los gráficos SVG para superficies del modelo. Comprueba el aviso y los controles sin WebGL.
 - Mantén la imagen despejada. Sitúa los controles de cámara sobre ella y las acciones debajo. Conserva nombre, ubicación y series en la cabecera.
 - Limita el texto visible a los datos de la ficha, las etiquetas breves de los controles y los estados o avisos que aporten información. Omite las instrucciones sobre dónde tocar, cómo pulsar, arrastrar o girar y las notas de escala, proporciones o recorridos estimados. Registra estas aproximaciones en los datos o la documentación del modelo.
 - Permite actuar sobre las piezas de la imagen siempre que se puedan identificar. Ofrece también botones debajo para las mismas acciones. Sincroniza posición, iluminación, estado pulsado y disponibilidad de los controles desde una sola ficha. Usa un único botón «Pulsar» por pulsador. Respeta las protecciones y el comportamiento momentáneo o enclavado de cada simulación.
@@ -27,7 +27,7 @@ Aplica estas normas al añadir o revisar una ficha de [el Estudio](../estudio/in
 
 1. Abre el enlace directo y recarga. Verifica la serie, el encuadre y los controles en móvil y escritorio.
 2. Prueba las posiciones y efectos desde la imagen y desde los botones. Cambia de cámara, arrastra y mantén pulsado. Comprueba el modo de movimiento reducido y el acceso sin WebGL.
-3. Ejecuta las [pruebas locales](desarrollo.md). Incluye en la revisión los módulos compartidos y las demás fichas que los reutilizan.
+3. Ejecuta las [pruebas locales](desarrollo.md) (`npm.cmd run test:fast` y `npm.cmd run test:catalogo`). Incluye en la revisión los módulos compartidos y las demás fichas que los reutilizan.
 
 ## Selector configurable
 

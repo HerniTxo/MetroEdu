@@ -8,7 +8,7 @@ El inicio abre [Trenes](../planos.html). Consultar [navegación](navegacion-2.md
 
 ## Edición para uso sin conexión
 
-Después de modificar código, HTML, estilos, modelos o datos públicos, ejecutar npm.cmd run edicion antes de la batería completa. Incluir edicion.js junto al cambio. Ver [instalación y actualización](instalacion.md) y [referencias de manuales](manuales-interactivos.md).
+Después de modificar código, HTML, estilos, modelos o datos públicos, ejecutar `npm.cmd run edicion` antes de la batería completa. Incluir `edicion.js` junto al cambio. Ver [instalación y actualización](instalacion.md) y [referencias de manuales](manuales-interactivos.md).
 
 ## Validación local
 
@@ -23,12 +23,13 @@ npm.cmd start
 
 Abre [MetroEdu en local](http://127.0.0.1:3000/). Mantén el servidor abierto y ejecuta la validación desde otra terminal.
 
-El servidor de desarrollo envía los recursos con `Cache-Control: no-store` y recarga las páginas abiertas al detectar un archivo guardado. Si cambias desde el servidor anterior, recarga cada pestaña abierta una vez para activar esta función. La recarga reinicia el estado temporal de la vista.
+El servidor de desarrollo envía los recursos con `Cache-Control: no-store` y recarga las páginas abiertas al detectar un archivo guardado. La recarga reinicia el estado temporal de la vista.
 
 ```powershell
 $env:PLAYWRIGHT_BROWSERS_PATH = '0'
 npm.cmd run test:fast     # comprobación rápida sin navegador
-npm.cmd run test:estudio  # pruebas específicas del Estudio 3D
+npm.cmd run test:catalogo # encuadre y renderizado 3D del Catálogo
+node tests/averias.cjs    # pruebas de Averías y visores 3D integrados
 npm.cmd test              # batería completa con Playwright y servidor en :3000
 ```
 

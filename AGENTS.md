@@ -4,11 +4,12 @@ Visor educativo 3D en web estática para explorar trenes CAF de Metro Bilbao (ar
 
 ## Mapa del proyecto
 - `planos/`: visor 3D principal (`planos.html`, `visor.mjs`), puertas, encuadres y láminas.
-- `models/`: catálogo de fichas (`elementos.json`) y constructores 3D de biblioteca.
+- `averias.html`, `averias.js`, `averias.css`, `averias-datos.js`, `averias-retirada.js`, `averias-bt3d.mjs`, `averias-cuadro3d.mjs`, `averias-pupitre3d.mjs`: módulo de Averías (guías de puertas, códigos TIM/COSMOS, documentos, criterios de retirada, pendientes y visores 3D integrados).
+- `models/`: catálogo de fichas (`elementos.json`), pegatinas WebP (`models/pegatinas/`) y constructores 3D de biblioteca.
 - `motor/`: motor gráfico compartido y utilidades Three.js.
-- `catalogo/`: Catálogo 3D de piezas (`index.html`, `app.mjs`, `visor.mjs`, `prueba.mjs`).
-- `datos/`: proveedores de contenidos, búsqueda, interiores, revisiones (`revisiones.mjs`) y registro local de modelos.
-- `manual/`: lector antiguo, pendiente de sustitución. El nuevo sistema de Averías se diseña desde cero.
+- `catalogo/`: Catálogo 3D de piezas (`index.html`, `app.mjs`, `visor.mjs`, `prueba.mjs`, `referencias.mjs`).
+- `datos/`: proveedores de contenidos, búsqueda, interiores, revisiones unificadas (`revisiones.mjs`) y registro local de modelos.
+- `manual/`: lector de consulta de la guía `16-FR-MN-001` e ilustraciones (`manual/figuras/`), pendiente de sustitución por Averías.
 - `tests/` y `tools/`: pruebas, comprobación de contenidos y generador de edición sin conexión (`edicion.mjs`).
 
 ## Exclusiones de búsqueda y lectura
@@ -29,11 +30,11 @@ Consulta únicamente el archivo que corresponda al área modificada:
 - **Controles de las fichas:** añade solo las opciones que el usuario haya pedido para ese objeto. Conserva los controles comunes de navegación y cámara. La edición de color, rótulos, tarjetas y otros mandos específicos debe habilitarse expresamente en las fichas que la necesiten.
 - **Proporción del visor:** en 3D y Prueba, el lienzo debe ocupar toda el área disponible. Calcula la proyección con el ancho y alto reales del visor al redimensionarlo. Usa la misma escala en horizontal y vertical y encuadra la pieza o pegatina completa, con margen. Comprueba en pantallas anchas y estrechas, también al cambiar de composición. Ejecuta `npm run test:catalogo` al añadir una ficha o modificar el visor y conserva la prueba de encuadre.
 - **Simplicidad y eficiencia de piezas 3D y pegatinas:** prioriza silueta y lectura funcional. Presupuesto orientativo: ≤ 5–10 mallas y ≤ 1.000 triángulos en piezas pequeñas; ≤ 20–25 mallas y ≤ 3.500 triángulos en piezas complejas. Evita bucles de mallas sueltas (usa `InstancedMesh` o geometría continua), limita tornos/cilindros a 16–24 segmentos y `ExtrudeGeometry` a `bevelSegments: 1`. En pegatinas, usa WebP recortado al tamaño mínimo legible (256–512 px) con la compresión más ligera que conserve nitidez. Detalle completo en [docs/modelado-desde-fotos.md](docs/modelado-desde-fotos.md) y [docs/pegatinas-3d.md](docs/pegatinas-3d.md).
-- **Propiedad y rigor:** solo el usuario declara reutilizable un objeto. Respeta las fuentes locales y la separación entre el Aula pública y el Estudio. No inventes manuales, referencias técnicas ni relaciones de diagnóstico sin fuentes verificadas.
+- **Propiedad y rigor:** solo el usuario declara reutilizable un objeto. Respeta las fuentes locales y la separación entre el contenido público y los materiales privados de trabajo (`Fotos/` y fuentes locales). No inventes manuales, referencias técnicas ni relaciones de diagnóstico sin fuentes verificadas.
 - **Animaciones:** mantener activas las animaciones con cualquier ajuste de movimiento reducido del sistema.
 - **Publicación en GitHub (`origin/main` → `HerniTxo/MetroEdu`):** solo cuando el usuario la solicite. Al subir:
   1. Actualizar `<time id="fecha-version">` en [catalogo.html](catalogo.html) con día y hora de subida (`DD/MM/AAAA HH:MM` y `datetime` ISO).
-  2. Subir el parámetro `?v=` de los recursos en [catalogo.html](catalogo.html), [planos.html](planos.html), [manual/index.html](manual/index.html) y [revisiones.html](revisiones.html) (conservando `#recargar-web`).
+  2. Subir el parámetro `?v=` de los recursos en [catalogo.html](catalogo.html), [planos.html](planos.html), [averias.html](averias.html), [catalogo/index.html](catalogo/index.html), [buscar.html](buscar.html), [documentacion.html](documentacion.html), [manual/index.html](manual/index.html) y [revisiones.html](revisiones.html) (conservando `#recargar-web`).
   3. Ejecutar `npm.cmd run edicion` e incluir [edicion.js](edicion.js) en la subida.
 
 ## Validación por niveles

@@ -1,4 +1,4 @@
-# Fase 1 · Inventario de los cinco accesos frecuentes
+# Inventario de los cinco accesos frecuentes
 
 [Plan](README.md) · [Material por recopilar](material-frecuentes.md) · [Problemas AV](problemas.md) · [Seguimiento](seguimiento.md)
 

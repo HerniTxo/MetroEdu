@@ -12,20 +12,20 @@ Se puede entrar sin elegir una avería ni una serie. Priorizar información inde
 
 **Método acordado** — Avanzar una avería cada vez en las tres series. Estudiar, diseñar, aclarar dudas, completar recursos, implementar cuando se solicite y comprobar antes de pasar a la siguiente. No esperar al inventario de todo el manual. Registrar lo que quede abierto por rama. El [seguimiento](seguimiento.md) fija la cola y los criterios de cierre.
 
-Primer caso · [F01 Condena de puertas](F01-condena.md) · [Criterios de diseño (Averías 1 vs. 2)](criterios-diseno.md) · [Inventario inicial](inventario-frecuentes.md) · [Material de partida](material-frecuentes.md).
+Primer caso · [F01 Condena de puertas](F01-condena.md) · [Criterios de diseño](criterios-diseno.md) · [Inventario inicial](inventario-frecuentes.md) · [Material de partida](material-frecuentes.md).
 
-1. Leer este plan y el [seguimiento por fases](seguimiento.md). Identificar la tarea solicitada y el último avance. Las fases futuras no son órdenes de ejecución.
+1. Leer este plan y el [seguimiento](seguimiento.md). Identificar la tarea solicitada y el estado vigente. Las fases futuras no son órdenes de ejecución.
 2. Consultar las [reglas de contenido e integración](contenido.md) y los [problemas abiertos](problemas.md) que afecten al caso. No hace falta recuperar conversaciones anteriores.
-3. Al cerrar una tarea, actualizar el seguimiento con evidencias, alcance pendiente y siguiente paso. Registrar los conflictos donde se descubran y enlazarlos desde el procedimiento afectado. Si el propietario cambia una decisión, explicar el cambio en el seguimiento y actualizar este plan.
-4. Respetar [AGENTS.md](../../AGENTS.md), incluidas las exclusiones de lectura, la separación Aula/Estudio, las pruebas por nivel y la autorización expresa para publicar.
+3. Al cerrar una tarea, mantener actualizado el estado vigente y los pendientes en el seguimiento (sin guardar históricos de cambios). Registrar los conflictos abiertos donde se descubran y enlazarlos desde el procedimiento afectado.
+4. Respetar [AGENTS.md](../../AGENTS.md), incluidas las exclusiones de lectura, la separación de contenido público y privado, las pruebas por nivel y la autorización expresa para publicar.
 
 ## Alcance acordado
 
 - **Entrada** desde la portada del Aula como opción «Averías». Durante el diseño no se creará un icono independiente. Identidad propia con acceso a los recursos compartidos cuando hagan falta.
 - **Distribución inicial** pública para facilitar pruebas. Identificar claramente la versión de pruebas y su cobertura. Revisar la distribución antes de pasar a servicio. La visibilidad prevista no autoriza subir contenido ahora ni publicar automáticamente los originales, fotografías o notas privadas.
-- **Sustitución** completa del lector anterior. Construir contenidos y recorridos desde las fuentes originales. No importar la lógica, identificadores ni relaciones de `manual/guia.json` como base. Conservar el acceso a la fuente documental pertinente cuando esté disponible y autorizada.
+- **Sustitución** completa del lector `manual/`. Construir contenidos y recorridos desde las fuentes originales. No importar la lógica, identificadores ni relaciones de `manual/guia.json` como base. Conservar el acceso a la fuente documental pertinente cuando esté disponible y autorizada.
 - **Cobertura** de las averías técnicas de UT 500, 550 y 600. Ampliable con documentación técnica adicional. Quedan fuera comunicaciones y fraseología como apartado, primeros auxilios, salidas de emergencia y mapa de evacuación. Conservar las menciones al PMC que sean condiciones de un procedimiento.
-- **Evolución** mediante fotografías, objetos, paneles, esquemas, explicaciones y nuevas fuentes independientes del motor. El editor de Estudio y la simulación formativa quedan para fases posteriores.
+- **Evolución** mediante fotografías, objetos, paneles, esquemas, explicaciones y nuevas fuentes independientes del motor. La simulación formativa queda para fases posteriores.
 
 ## Experiencia en cabina
 
@@ -33,7 +33,7 @@ Diseño documental adaptativo, primero en móvil vertical y después en tablet y
 
 **Portada** — Serie visible, buscador, accesos frecuentes y familias de averías. Permitir consulta por síntoma, piloto, mensaje de IRIS o COSMOS, térmico, equipo, ubicación e índice clásico. El buscador propio admite términos, etiquetas, expresiones habituales, códigos y sinónimos revisados. Integrar también en la búsqueda global. Un resultado enlaza al procedimiento aplicable y conserva sus requisitos previos. Una coincidencia textual no establece una relación técnica.
 
-**Buscador de códigos IRIS y COSMOS** — Incorporar un buscador sobre los listados de averías de IRIS y COSMOS (y TIM donde corresponda) que vaya más allá de mostrar texto informativo: cada código o mensaje debe permitir identificar la avería y enlazar directamente con las guías guiada y clásica, procedimientos y soluciones vinculadas. En el estado actual los listados son solo informativos y no dan acceso a procedimientos ni soluciones. Los vínculos entre códigos y procedimientos deben estar verificados en fuentes técnicas (nunca inferidos automáticamente por coincidencia de texto).
+**Buscador de códigos IRIS y COSMOS** — El buscador filtrable por serie y tipo ya cubre la temática **Puertas** (`TIM` / `COSMOS`). Queda pendiente ampliar el resto de sistemas y enlazar cada código o mensaje con sus guías (guiada y clásica), procedimientos y soluciones verificadas en fuentes técnicas (nunca inferidas automáticamente por coincidencia de texto).
 
 **Selección por serie** — Sin pedir matrícula de unidad. Reutilizar las configuraciones de [Trenes](../../planos/catalogo.mjs). Preguntar la composición de una 500 únicamente cuando influya. Solicitar cabina, coche, modificación o situación concreta en el punto en que cambien las opciones.
 

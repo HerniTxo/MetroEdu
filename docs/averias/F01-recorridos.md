@@ -66,7 +66,7 @@ La vista clásica es un documento continuo con índice anclado, no una sucesión
 | Condiciones y casos E2–E7 | A pp. 5–12 | A pp. 5–12 | B pp. 4–15 |
 | Diagrama sin lazo C1–C9 | A p. 7, dos ramas de cierre | A p. 7, dos ramas de cierre | B p. 8, ramas de cierre manual y estabilidad |
 | Mecanismos y señalización | A pp. 19–22 y pp. 6, 11 | Igual, imágenes pendientes de contraste | B pp. 23–26 y 31, separar interruptor |
-| Rearme de condena R1–R3 | A p. 5 y límite AV-25 | A p. 5 y límite AV-25, C histórico | B pp. 4, 6, 28–29 |
+| Rearme de condena R1–R3 | A p. 5 y límite AV-25 | A p. 5 y límite AV-25, C de referencia | B pp. 4, 6, 28–29 |
 | Desbloqueo y rearme R4–R5 | A pp. 14–17 | A pp. 14–17 | B pp. 17–21 |
 | Mensajes y resultado | A pp. 28–29 | A pp. 30–31 | B pp. 5, 26, 35 |
 
@@ -78,9 +78,9 @@ La vista clásica es un documento continuo con índice anclado, no una sucesión
 - **V1–V6 · Ayuda**. Usar las reservas de la ficha F01. Foto o esquema antes de 3D. Cerrar recupera la pregunta o posición de lectura y el foco. La vuelta a F03 conserva puerta y avisos. Nunca marcar una maniobra por abrir o cerrar la ayuda.
 - **Correcciones**. Cambiar serie elimina las asociaciones técnicas anteriores. Cambiar puerta pide revisar los hechos del elemento anterior. Mantener advertencias sobre posibles actuaciones ya realizadas. Una consulta recuperada tras interrupción exige revisar su contexto.
 
-## 6. Revisión futura del prototipo
+## 6. Recorridos de validación del prototipo
 
-Comprobar estos recorridos en ambas vistas con 500 de cuatro y cinco coches, 550 y 600 donde apliquen. Esta lista es un plan de prueba, sin ejecución en la aplicación.
+Comprobar estos recorridos en ambas vistas con 500 de cuatro y cinco coches, 550 y 600 donde apliquen.
 
 1. Entrada directa, desde búsqueda y desde F03. Verificar retorno con la misma puerta, incluso al invertir la vista.
 2. Avería general con lazo y puerta cerrada que no abre. Deben llevar a apartados distintos.

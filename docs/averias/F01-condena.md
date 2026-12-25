@@ -2,7 +2,7 @@
 
 [Seguimiento](seguimiento.md) · [Inventario de partida](inventario-frecuentes.md) · [Problemas](problemas.md)
 
-**25/12/2026 · Revisión documental abierta**. Caso piloto para las tres series. Este mapa de fuentes y decisiones está destinado a preparar la guía. No está validado para intervenir en servicio. No se han creado contenidos ejecutables ni se han extraído imágenes para publicación.
+**Estado · Revisión documental abierta**. Caso piloto para las tres series con prototipo funcional en pruebas en [averias.html](../../averias.html) (incluidas las 12 ilustraciones WebP de `manual/figuras/`). No está validado para intervenir en servicio.
 
 ## 1. Fuentes que debe abrir el siguiente agente
 
@@ -13,10 +13,10 @@ Carpeta local del propietario `D:/METRO/Biblioteca/GureToki_Manual/Averias - Act
 | A | 98-MM-PR-083 v12, 19/10/2023, 31 pp. | Anomalías en puertas de viajeros UT 500 y 550. Casos pp. 5–12, anexos 1–5 pp. 13–31 |
 | B | 13-MM-PR-121 v5, 19/10/2023, 35 pp. | Anomalías en puertas de viajeros UT 600. Casos pp. 4–15, anexos 1–7 pp. 16–35 |
 | G | 16-FR-MN-001 v3, 2016, carpeta Manuales | Guía rápida. Páginas impresas 11, 17–20, 45, 49–53. Sumar dos para localizar en el PDF |
-| C | Manuales/Manual de UT 550, archivos «6.05 Funcionamiento con puerta de acceso averiada» y «7.01 Desbloqueo de una puerta» | Apoyo histórico. En el primero el encabezado interno dice 6.01. El segundo describe el mando sin cubrir todo el conjunto mecánico de A. Edición y vigencia pendientes |
+| C | Manuales/Manual de UT 550, archivos «6.05 Funcionamiento con puerta de acceso averiada» y «7.01 Desbloqueo de una puerta» | Apoyo documental de referencia. En el primero el encabezado interno dice 6.01. El segundo describe el mando sin cubrir todo el conjunto mecánico de A. Edición y vigencia pendientes |
 | D | 08-MM-PR-136, criterios de retirada de UT a talleres, 8 pp. | Copia local en la misma carpeta que A y B, archivo 08-MM-PR-136_13_Criterios Retirada UTs Talleres.pdf. Portada y pp. 2–5 v13, 04/09/2025. Pp. 6–8 con cabecera v12, 19/10/2023. AV-27 |
 
-El propietario confirma A y B como las referencias específicas más recientes de las que dispone. Base de trabajo para F01, con G como guía de consulta y C como apoyo histórico. No se ha comprobado vigencia operativa externa. La reutilización pública de originales e imágenes sigue pendiente.
+El propietario confirma A y B como las referencias específicas más recientes de las que dispone. Base de trabajo para F01, con G como guía de consulta y C como apoyo documental de referencia. No se ha comprobado vigencia operativa externa. La reutilización pública de originales e imágenes sigue pendiente.
 
 **D · Alcance para F01** — P. 7, filas PUERTAS, columnas 5XX de cuatro coches, 500 de cinco y 600. Distinguir imposibilidad de apertura, imposibilidad de cierre o condena, dos o tres puertas condenadas del mismo lado del mismo coche y puertas PMR. Conservar coche, lado, puertas afectadas y contexto del PMC. La fila de tres puertas remite a la nota 2 de p. 8. No mezclar con la fila de puerta de departamento. No convertir la tabla en resultado automático ni asignar prioridad a supuestos simultáneos sin revisión.
 
