@@ -3,7 +3,7 @@ const panel=document.querySelector('#panel'),dialog=document.querySelector('#vis
 try{document.documentElement.dataset.theme=localStorage.getItem('metroedu.theme')||'light'}catch{}
 const norm=v=>v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const escape=v=>String(v).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
-const match=(v,q)=>norm(q).trim().split(/\s+/).every(t=>norm(v).includes(t));
+const match=(v,q)=>norm(q).trim().split(/\s+/).every(t=>(['ri','rft','rfj'].includes(t)?norm(v).split(/[^a-z0-9]+/).includes(t):norm(v).includes(t)));
 const btn=(a,t,c='option')=>'<button class="'+c+'" data-act="'+a+'">'+t+'</button>';
 const link=(a,t)=>btn(a,t,'link');
 const option=(a,t,d)=>btn(a,'<span>'+t+(d?'<small>'+d+'</small>':'')+'</span>');
@@ -13,7 +13,7 @@ const search=(id,text,q='')=>'<input type="search" autocomplete="off" id="'+id+'
 const doc=s=>s==='600'?'13-MM-PR-121 · v5':'98-MM-PR-083 · v12';
 const configs=['500/550 · 4 coches','500 · 5 coches','600 · 5 coches'];
 const series=['500','550','600'];
-const fresh=serie=>({serie,view:'inicio',step:'estado',trail:[],car:'',door:'',size:serie==='500'?0:serie==='550'?4:5,reverse:false,anchor:'',query:'',filters:{}});
+const fresh=serie=>({serie,view:'inicio',step:'estado',trail:[],anchor:'',query:''});
 let s=fresh('500');
 const initial=new URLSearchParams(location.search);
 if(series.includes(initial.get('serie')))s=fresh(initial.get('serie'));
@@ -58,53 +58,48 @@ function library(){
 function libraryResults(q){
  let out='';
  let n=criteriosRetirada.filter(r=>checkRow(r,q)).length;
- if(n||match('criterios retirada talleres 08-MM-PR-136',q))out+=option(n?'buscarRet':'retirada','Criterios para la retirada a talleres','08-MM-PR-136 · '+(n||40)+' filas · 4 notas');
+ if(n||match('criterios retirada talleres 08-MM-PR-136',q))out+=option(n?'buscarRet':'retirada','Criterios para la retirada a talleres',(n||40)+' filas · 4 notas');
  for(const t of series){
   const blocks=Object.values(fichaPuertas(t)).filter(b=>!['aux','electricaManual'].includes(b.id)&&match([b.titulo,b.texto,b.aviso,b.grupo].join(' '),q));
-  if(!q||match(t+' puertas condena rearme '+doc(t),q))out+=option('book:'+t,'Puertas de viajeros · UT '+t,doc(t)+' · Selección F01');
+  if(!q||match(t+' puertas condena rearme '+doc(t),q))out+=option('book:'+t,'Puertas de viajeros · UT '+t,'Condena y rearme');
   else if(blocks.length)out+='<details><summary>UT '+t+' · '+blocks.length+' apartados</summary>'+blocks.map(b=>option('book:'+t+':'+b.id,b.titulo,b.grupo)).join('')+'</details>';
  }
  return out||'<p>No hay coincidencias en el contenido indexado.</p>';
 }
 const checkRow=(r,q,cols=[0,1,2])=>match([r.sistema,r.averia,r.detalle,r.nota?'nota '+r.nota+' '+notasRetirada[r.nota]:'',r.fosa?'fosa':'',...cols.map(i=>r.valores[i]+' '+tiposRetirada[r.valores[i]])].join(' '),q);
-function select(key,label,opts){
- return '<label>'+label+'<select data-filter="'+key+'">'+opts.map(([k,t])=>'<option value="'+k+'" '+(String(s.filters[key])===String(k)?'selected':'')+'>'+t+'</option>').join('')+'</select></label>';
-}
 function retirement(){
- const systems=[...new Set(criteriosRetirada.map(r=>r.sistema))].sort();
- return '<div class="tools">'+link('back','‹ Volver')+tag('08-MM-PR-136 · Consulta indexada')+'</div><h1>Criterios de retirada a talleres</h1>'+notice('Edición en revisión · Portada v13 (04/09/2025), tabla y notas v12 (19/10/2023). Consulta documental, sin decisión automática.')+
- '<details class="sheet intro"><summary>Objeto, categorías y destino · p. 5</summary><p>La clasificación distingue el momento de retirada. Algunos casos prevén un reset previo del equipo o la UT. En taller la unidad permanece inmovilizada hasta resolver las averías.</p><p><b>RI · Inmediata.</b> Evacuación en la primera estación y retirada sin servicio a taller.</p><p><b>RFT · Fin de trayecto.</b> Fin del trayecto con servicio y traslado sin servicio al taller.</p><p><b>RFJ · Fin de jornada.</b> Se prevé la retirada al terminar el servicio de la jornada.</p><p>La columna Fosa identifica las vías con pilarillos (Ariz 14–16, Sopelana 8–10). El documento distingue estas vías de cochera o taller sin fosa. Un guion conserva el valor impreso.</p></details>'+
- '<div class="sheet filters">'+search('tabla','Buscar avería, nota, sistema o texto…',s.query)+
- select('ut','Composición',[['','Comparar todas'],...configs.map((v,i)=>[i,v])])+
- select('sis','Sistema',[['','Todos'],...systems.map(v=>[v,v])])+
- select('tipo','Tipo de la tabla',[['','Todos'],...Object.entries(tiposRetirada).map(([v,t])=>[v,v+' · '+t])])+
- select('orden','Orden',[['','Documento'],['tipo','Tipo · RI a RFJ'],['sistema','Sistema A–Z'],['averia','Avería A–Z']])+
- select('extra','Mostrar',[['','Todas las filas'],['nota','Con notas'],['fosa','Con fosa']])+link('clear','Limpiar filtros')+'</div><div id="filas">'+rows()+'</div>';
+ return '<div class="tools">'+link('back','‹ Volver')+'</div><h1>Criterios de retirada a talleres</h1>'+notice('Criterios en revisión. La consulta no determina automáticamente la retirada.')+
+ '<div class="sheet">'+search('tabla','Buscar avería, sistema, tipo o nota…',s.query)+'</div><div id="filas">'+rows()+'</div>';
 }
 function rows(){
- const {ut='',sis,tipo,orden,extra}=s.filters;
- const cols=ut===''?[0,1,2]:[+ut];
- const codes=r=>cols.map(i=>r.valores[i]);
- const rank=r=>Math.min(...codes(r).map(v=>['RI','RFT','RFJ','?','-'].indexOf(v)));
- const lista=criteriosRetirada.filter(r=>checkRow(r,s.query,cols)&&(!sis||r.sistema===sis)&&(!tipo||codes(r).includes(tipo))&&(!extra||r[extra]));
- if(orden)lista.sort((a,b)=>orden==='tipo'?rank(a)-rank(b):a[orden].localeCompare(b[orden],'es'));
- return '<div class="tools"><b>'+lista.length+' de 40 supuestos</b>'+link('notes','Notas 1–4')+'</div><p class="sub">RI inmediata · RFT fin de trayecto · RFJ fin de jornada. '+(cols.length>1?'Filtro por cualquier columna. Orden por el primer tipo presente (RI, RFT, RFJ). ':'')+'Las excepciones figuran en las observaciones.</p>'+
- (lista.map(r=>'<article class="criterion"><div>'+tag(r.sistema+' · p. '+r.pagina+(r.fosa?' · FOSA':''))+'<h3>'+r.averia+'</h3>'+(r.detalle?'<div>'+r.detalle+'</div>':'')+
- (r.nota?'<details class="nota"><summary>Nota '+r.nota+' · Ver condiciones</summary>'+notasRetirada[r.nota]+'</details>':'')+'</div><div class="codes">'+cols.map(i=>'<div><small>'+configs[i]+'</small><b class="badge '+r.valores[i]+'">'+(r.valores[i]==='?'?'Valorar':r.valores[i])+'</b></div>').join('')+'</div></article>').join('')||'<p>Sin coincidencias. Cambia o limpia los filtros.</p>');
+ const cols=[0,1,2];
+ const lista=criteriosRetirada.filter(r=>checkRow(r,s.query));
+ return '<div class="tools"><b role="status">'+lista.length+' de 40 supuestos</b>'+link('notes','Notas 1–4')+'</div><p class="sub">RI inmediata · RFT fin de trayecto · RFJ fin de jornada.</p>'+
+ (lista.map(r=>'<article class="criterion"><div>'+tag(r.sistema+(r.fosa?' · FOSA':''))+'<h3>'+r.averia+'</h3>'+(r.detalle?'<div>'+r.detalle+'</div>':'')+
+ (r.nota?'<details class="nota"><summary>Nota '+r.nota+' · Ver condiciones</summary>'+notasRetirada[r.nota]+'</details>':'')+'</div><div class="codes">'+cols.map(i=>'<div><small>'+configs[i]+'</small><b class="badge '+r.valores[i]+'">'+(r.valores[i]==='?'?'Valorar':r.valores[i])+'</b></div>').join('')+'</div></article>').join('')||'<p>Sin coincidencias. Prueba otro término.</p>');
 }
-function context(){
- const cars=s.size===5?['M1','N2','R5','N4','M3']:['M1','N2','N4','M3'];
- if(s.reverse)cars.reverse();
- return '<details id="contexto"><summary>UT '+s.serie+' · '+(s.car||'Elegir coche')+(s.door?' · '+s.door:'')+'</summary>'+seriesTabs()+
- (s.serie==='500'?tabs([['size:4','4 coches',4],['size:5','5 coches',5]],s.size):'')+
- (s.size?'<div class="train">'+cars.map(c=>btn('car:'+c,c,c===s.car?'on':'')).join('')+'</div>'+link('reverse','↔ Invertir vista'):'')+
- (s.car?'<div class="train">'+[1,2,3,4,5,6].map(n=>btn('door:P'+n,'P'+n,'P'+n===s.door?'on':'')).join('')+'</div>':'')+'<small>Al cambiar de serie, coche o puerta se reinicia la consulta. La orientación no cambia la numeración.</small></details>';
+let ubicacion;
+function abrirLocalizacion(){
+ ubicacion={size:s.serie==='500'?0:s.serie==='550'?4:5,car:'',door:''};
+ modal('Localizar puerta · UT '+s.serie,'<div id="ubicacion"></div>');
+ mostrarLocalizacion();
+}
+function mostrarLocalizacion(){
+ const {size,car,door}=ubicacion;
+ const coches=size===5?['M1','N2','R5','N4','M3']:['M1','N2','N4','M3'];
+ const unidad='ut'+s.serie+'-'+size;
+ const elemento='ut'+s.serie+'-'+car.toLowerCase()+'-'+door.toLowerCase();
+ document.querySelector('#ubicacion').innerHTML=
+  (s.serie==='500'?'<p>Composición</p>'+tabs([['size:4','4 coches',4],['size:5','5 coches',5]],size):'')+
+  (size?'<p>Coche</p><div class="train">'+coches.map(c=>btn('car:'+c,c,c===car?'on':'')).join('')+'</div>':'')+
+  (car?'<p>Puerta</p><div class="train">'+[1,2,3,4,5,6].map(n=>btn('door:P'+n,'P'+n,'P'+n===door?'on':'')).join('')+'</div>':'')+
+  (door?'<p><a class="btn" target="_blank" rel="noopener" href="planos.html?vista=3d&amp;unidad='+unidad+'&amp;elemento='+elemento+'">Abrir puerta en Trenes ↗</a></p>':'');
 }
 function help(kind){
  if(!kind)return '';
  if(kind==='stop')return '<img class="stop" src="models/pegatinas/stop-provisional.webp" alt="STOP provisional">';
  const id=kind==='llave'||kind==='desbloqueo'?'desbloqueo-puertas'+(s.serie==='600'?'-600':''):'';
- return '<div class="hero"><div>'+tag('Esquema provisional')+'<b>'+({llave:'Llave T superior',capota:'Bajo capota',desbloqueo:'Desbloqueo',rojo:'Pulsador',puerta:'Puerta de viajeros'}[kind])+'</b>'+(id&&location.protocol!=='file:'?'<p><a class="btn" target="_blank" rel="noopener" href="catalogo/?modo=Prueba&ficha='+id+'#'+id+'/Prueba">Ver cuadro 3D ↗</a></p>':'')+'</div>'+doors(kind)+'</div>';
+ return '<div class="hero"><div>'+tag('Esquema provisional')+'<b>'+({llave:'Llave T superior',capota:'Bajo capota',desbloqueo:'Desbloqueo',rojo:'Pulsador',puerta:'Puerta de viajeros'}[kind])+'</b>'+(id&&location.protocol!=='file:'?'<p><a class="btn" target="_blank" rel="noopener" href="catalogo/?modo=Prueba&ficha='+id+'#'+id+'/Prueba">Ver cuadro 3D ↗</a></p>':'')+'<p>'+link('tren','Localizar puerta en el tren')+'</p></div>'+doors(kind)+'</div>';
 }
 function trail(){
  return s.trail.map(([id,text],i)=>link('undo:'+i,'<span class="crumb">'+(i+1)+' · '+text+'</span>')).join('')||'<p class="sub">Todavía no hay respuestas.</p>';
@@ -119,20 +114,20 @@ function guided(b){
  options.map(([label,to])=>btn('next:'+to,label)).join('')+
  (options.length&&!options.some(o=>o[1]==='pendiente')?link('next:pendiente','No puedo comprobarlo'):'')+
  (!options.length?btn('inicio','Cerrar consulta'):'')+
- '<div class="source"><small>'+doc(s.serie)+' · pág. '+b.paginas+'</small><br>'+link('classic','Ver apartado en consulta clásica')+'</div></article>';
+ '<div class="source">'+link('classic','Ver apartado en consulta clásica')+'</div></article>';
 }
 function classic(blocks){
  const entries=Object.values(blocks).filter(b=>!['aux','electricaManual'].includes(b.id));
- return '<article>'+tag(doc(s.serie)+' · 19/10/2023')+'<h1>Puertas de viajeros</h1><p class="sub">Selección F01 · Condena y rearme · UT '+s.serie+'</p>'+notice('Puerta previamente condenada · El rearme requiere autorización del PMC.')+
+ return '<article>'+'<h1>Puertas de viajeros</h1><p class="sub">Selección F01 · Condena y rearme · UT '+s.serie+'</p>'+notice('Puerta previamente condenada · El rearme requiere autorización del PMC.')+
  search('apartados','Buscar en el procedimiento')+'<details><summary>Índice de apartados</summary>'+entries.map(b=>link('anchor:'+b.id,b.titulo)).join('<br>')+'</details><p id="sin" hidden>Sin coincidencias.</p>'+
- entries.map(b=>'<section id="sec-'+b.id+'" class="group">'+tag(b.grupo+' · p. '+b.paginas)+'<h2>'+b.titulo+'</h2>'+notice(b.aviso)+help(b.ayuda)+'<p>'+b.texto+'</p>'+
+ entries.map(b=>'<section id="sec-'+b.id+'" class="group">'+tag(b.grupo)+'<h2>'+b.titulo+'</h2>'+notice(b.aviso)+help(b.ayuda)+'<p>'+b.texto+'</p>'+
  b.opciones.map(([t,d])=>link('anchor:'+d,t+' ›')).join(' ')+
  '<div>'+link('guided:'+b.id,'Abrir en guiada')+'</div></section>').join('')+'</article>';
 }
 function procedure(){
  const blocks=fichaPuertas(s.serie);
- return '<div class="tools modebar">'+link('back','‹ Atrás')+tabs([['guided','Guiada','guiada'],['classic','Clásica','clasica']],s.view)+'</div>'+context()+
- '<div class="grid"><div>'+ (s.view==='clasica'?classic(blocks):guided(blocks[s.step]))+'</div><aside>'+tag('Esta consulta')+'<h2>Recorrido</h2>'+trail()+link('inicio','Nueva consulta')+'<div class="source">'+option('retPuertas','Criterios de retirada','Filtrar por puertas')+link('read:excepcion','Acceso o cierre no asegurado')+link('loc','Localización de mandos')+'</div></aside></div>';
+ return '<div class="tools modebar">'+link('back','‹ Atrás')+tabs([['guided','Guiada','guiada'],['classic','Clásica','clasica']],s.view)+'</div>'+seriesTabs()+
+ '<div class="grid"><div>'+ (s.view==='clasica'?classic(blocks):guided(blocks[s.step]))+'</div><aside>'+tag('Esta consulta')+'<h2>Recorrido</h2>'+trail()+link('inicio','Nueva consulta')+'<div class="source">'+option('retPuertas','Criterios de retirada','Buscar criterios de puertas')+link('read:excepcion','Acceso o cierre no asegurado')+link('loc','Localización de mandos')+'</div></aside></div>';
 }
 function render(y){
  panel.innerHTML=s.view==='inicio'?home():s.view==='docs'?library():s.view==='retirada'?retirement():procedure();
@@ -160,41 +155,36 @@ panel.oninput=e=>{
   document.querySelector(id==='tabla'?'#filas':'#resultados').innerHTML=id==='tabla'?rows():id==='buscar'?results(value):libraryResults(value);save();
  }
 };
-panel.onchange=e=>{
- if(!e.target.dataset.filter)return;
- s.filters[e.target.dataset.filter]=e.target.value;
- document.querySelector('#filas').innerHTML=rows();save();
-};
 document.querySelector('#av').onclick=e=>{
  const target=e.target.closest('button[data-act]');if(!target)return;
  const [act,v,w]=target.dataset.act.split(':');
  if(act==='tema'){const theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=theme;try{localStorage.setItem('metroedu.theme',theme)}catch{}return}
+ if(act==='tren'){
+  if(dialog.open)dialog.close();
+  return abrirLocalizacion();
+ }
+ if(['size','car','door'].includes(act)){
+  if(act==='size')ubicacion={size:Number(v),car:'',door:''};
+  if(act==='car')Object.assign(ubicacion,{car:v,door:''});
+  if(act==='door')ubicacion.door=v;
+  mostrarLocalizacion();
+  document.querySelector('#ubicacion [data-act="'+act+':'+v+'"]')?.focus();
+  return;
+ }
  if(act==='close')return dialog.close();
- if(act==='notes')return modal('Notas · p. 8',notasRetirada.slice(1).map((n,i)=>'<h3>Nota '+(i+1)+'</h3><p>'+n+'</p>').join(''));
+ if(act==='notes')return modal('Notas de retirada',notasRetirada.slice(1).map((n,i)=>'<h3>Nota '+(i+1)+'</h3><p>'+n+'</p>').join(''));
  if(act==='loc')return modal('Mandos · UT '+s.serie,help(s.serie==='600'?'puerta':'llave')+option('read:'+(s.serie==='600'?'mando':'electrica'),'Interior y exterior')+option('read:'+(s.serie==='600'?'interruptor':'mecanica'),'Bajo capota')+option('read:senal','Señalización'));
  if(dialog.open)dialog.close();
  if(act==='back'){if(history.state?.depth)return history.back();s=fresh(s.serie);return show('inicio')}
  if(act==='anchor')return anchor(v);
  if(act==='classic'&&s.view==='clasica'||act==='guided'&&!v&&s.view==='guiada'||act==='ut'&&v===s.serie)return;
- if(act==='clear'){s.filters={};return show('retirada')}
  push();
  switch(act){
  case 'inicio':s=fresh(s.serie);return show('inicio');
  case 'docs':return show('docs');
  case 'retirada':case 'retPuertas':case 'buscarRet':
-  s.filters=act==='retPuertas'?{sis:'PUERTAS'}:{};if(act!=='buscarRet')s.query='';s.view='retirada';s.anchor='';return render();
- case 'ut':case 'size':case 'car':case 'door':case 'reverse':{
-  const open=s.view!=='inicio';
-  if(act==='reverse')s.reverse=!s.reverse;
-  else{
-   if(act==='ut')s={...fresh(v),view:s.view};
-   if(act==='size'){s.size=Number(v);s.car='';s.door=''}
-   if(act==='car'){s.car=v;s.door=''}
-   if(act==='door')s.door=v;
-   s.step='estado';s.trail=[];s.anchor='';
-  }
-  render();if(open)document.querySelector('#contexto').open=true;return;
- }
+  if(act==='retPuertas')s.query='puertas';else if(act!=='buscarRet')s.query='';s.view='retirada';s.anchor='';return render();
+ case 'ut':s={...fresh(v),view:s.view};return render();
  case 'book':s=fresh(v);if(w&&fichaPuertas(v)[w].grupo.startsWith('03'))s.step='rearme';return show('clasica',w);
  case 'classic':return show('clasica',s.view==='guiada'?s.step:'');
  case 'read':if(s.view==='inicio'&&fichaPuertas(s.serie)[v].grupo.startsWith('03'))s.step='rearme';return show('clasica',v);
