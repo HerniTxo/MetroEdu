@@ -10,6 +10,7 @@ const permitidos = new Set([
   'extintor.js',
   'indicadores-redondos.js',
   'inversor.js',
+  'linea-pilotos-pupitre.js',
   'linterna-cabina.js',
   'llave-cabina.js',
   'llave-de-paso.js',

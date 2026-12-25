@@ -45,7 +45,25 @@
 nav:has(.opciones){align-items:end}
 .opciones{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
 .opciones button{font-size:14px;padding:7px 12px}
-#luz,#apagar-botonera{display:block;margin:16px auto 0}
+#controles-luz{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+#controles-luz:has(#luz[hidden]):has(#parpadeo-piloto[hidden]){display:none}
+#luz,#parpadeo-piloto,#apagar-botonera{margin:0;min-height:44px}
+#apagar-botonera{display:block;margin:16px auto 0}
+#controles-linea-pilotos:not([hidden]){display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:12px}
+#controles-linea-pilotos button{min-height:44px;padding:7px 14px}
+#teclas-alternativas.linea-pilotos-lista button{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  min-height:44px;padding:6px 8px;line-height:1.15
+}
+#teclas-alternativas.linea-pilotos-lista .estado-piloto{
+  font-size:11px;font-weight:600;opacity:.78
+}
+#teclas-alternativas.linea-pilotos-lista button[data-estado="encendido"]{
+  border-color:var(--accent);font-weight:700
+}
+#teclas-alternativas.linea-pilotos-lista button[data-estado="parpadeo"]{
+  border-style:dashed;border-color:var(--accent);font-weight:700
+}
 #aviso{text-align:center;font-size:14px}
 #aviso:empty{display:none}
 

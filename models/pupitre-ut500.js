@@ -2,7 +2,6 @@ import {leerContenido} from '../datos/contenidos.mjs';
 import {recursoModelo} from '../datos/modelos.mjs';
 import {liberarPieza} from '../motor/grafica.mjs';
 import {parabrisas,proa} from '../planos/frontal-m.mjs';
-import {superficie} from './instrumentacion.mjs';
 
 export const idPupitre = 'pupitre-ut500';
 export const posicionPupitre = {x:738, izquierda:-1285, derecha:1235, frente:355, alto:900};
@@ -15,34 +14,11 @@ export function cotasPupitre(suelo){
   return {x:[x+fondoRemate,x+frente],y:[-semiancho,semiancho],z:[suelo,suelo+alto]};
 }
 
-const verde='#38a947', ambar='#e6ac21', rojo='#cc2a23', azulPiloto='#287eb9';
-const franjas = [
-  [
-    ['ATO',verde,'ato'],['ATP',ambar,'atp'],['MANUAL','#f16e27','manual'],['CONFIRMAR',rojo,'confirmar'],
-    ['', '#777873',null,'círculo'],['','#696764',null,'ondas'],
-    ['LENTO',azulPiloto,null,'luz'],['NORMAL',azulPiloto,null,'luz'],['RÁPIDO',azulPiloto]
-  ],
-  [
-    ['ESPECIAL',rojo],['COCHE SIN|FREN. SERV.',ambar],['VELOCIDAD|PREFIJADA',ambar],
-    ['ACELER.|REDUCIDA',ambar],['MANIOBRA',ambar],['ACOPLAM.',ambar],['COCHE SIN|SERVICIO',ambar],['BOGIE|SECCION.',ambar]
-  ],
-  [
-    ['FRENO|MANO',verde],['HOMBRE|MUERTO',rojo],['PUERTAS',verde],['MINUSVALIDO',ambar],
-    ['DISYUNTOR|ABIERTO',rojo],['CONVERT.|ABIERTO',rojo],['TRACCIÓN|SOCORRO',ambar],
-    ['SOBRE|VELOCIDAD',rojo],['','#edcd22','amarillo-final']
-  ]
-];
-const centroFranja=i=>-410+i*385;
-const centroPiloto=(j,total)=>357*((j+.5)/total-.5);
-const pulsadoresFranja=franjas.flatMap((luces,i)=>luces.flatMap(([texto,color,id],j)=>id?[{
-  id, ficha:'pulsador-cabina', pulsable:true, nombre:texto||'Pulsador amarillo de la fila superior',
-  zona:'frente', x:centroFranja(i)+centroPiloto(j,luces.length), y:136, z:36, ancho:33,
-  ajuste:{texto:texto?[texto]:[],color,tapa:id==='manual'?'cerrada':'sin',encendido:id==='ato',pupitreFijo:true}
-}]:[]));
-
-
 // Frente en +Z. Las cotas del montaje son aproximaciones a partir de las fotos.
 export const elementosPupitre = [
+  {id:'linea-pilotos', ficha:'linea-pilotos-pupitre', nombre:'Línea de pilotos del pupitre',
+    zona:'frente', x:-25, y:136, z:35, ancho:1147, composicionMontaje:'horizontal',
+    ajuste:{estados:{ato:'encendido'}, tapaManual:'cerrada', pruebaLamparas:false}},
   {id:'ikusi', ficha:'ikusi-ut500', zona:'lateral', x:-126, y:0, ancho:217},
   {id:'tetra', ficha:'tetra-ut500', zona:'lateral', x:117, y:0, ancho:221},
   {id:'iris', ficha:'iris-ut500', zona:'frente', x:-444, y:-13, ancho:231},
@@ -66,8 +42,7 @@ export const elementosPupitre = [
   {id:'bypass-traccion', ficha:'pulsador-torre', nombre:'Bypass tracción', zona:'mesa', x:918, y:46, ancho:56},
   {id:'freno-mano', ficha:'pulsador-redondo', nombre:'Freno de mano', zona:'mesa', x:952, y:-55, ancho:56,
     ajuste:{texto:'FRENO DE MANO', placa:'roja', encendido:true}},
-  {id:'telefono', ficha:'telefono-cabina', zona:'mesa', x:-961, y:-13-avanceMandosIzquierdos, ancho:213, giro:-.68, horizontal:true},
-  ...pulsadoresFranja
+  {id:'telefono', ficha:'telefono-cabina', zona:'mesa', x:-961, y:-13-avanceMandosIzquierdos, ancho:213, giro:-.68, horizontal:true}
 ];
 
 export function crearPupitre(T) {
@@ -99,24 +74,6 @@ export function crearPupitre(T) {
     nodo.position.set(x,y,z);
     padre.add(nodo);
     return nodo;
-  }
-
-  function cara(padre, nombre, x, y, z, ancho, alto, pintar) {
-    const {plano, ctx, map} = superficie(T, ancho, alto, 1);
-    plano.name = nombre;
-    plano.position.set(x,y,z);
-    pintar(ctx);
-    map.needsUpdate = true;
-    padre.add(plano);
-    return plano;
-  }
-
-  function rotulo(ctx, texto, x, y, tam, color, fuente='sans-serif') {
-    ctx.fillStyle = color;
-    ctx.font = 'bold ' + tam + 'px ' + fuente;
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText(texto,x,y);
   }
 
   placa(raiz,'Armario inferior izquierdo',-809,278,250,592,546,529,18,negro);
@@ -155,52 +112,27 @@ export function crearPupitre(T) {
   lateral.rotation.set(-.23,.32,0,'YXZ');
   placa(lateral,'Carcasa lateral',0,0,0,523,257,115,22,negro);
 
-  for (const [i, luces] of franjas.entries()) {
-    const x = centroFranja(i);
-    placa(frente,'Franja de indicadores '+(i+1),x,136,35,377,73,71,10,negro);
-    cara(frente,'Pilotos de la franja '+(i+1),x,136,36,371,66,ctx=>{
-      luces.forEach(([texto,color,id,simbolo],j)=>{
-        if(id)return; // Los cinco pulsadores tienen su propia lente y ficha.
-        const x = 185.5+centroPiloto(j,luces.length);
-        ctx.fillStyle = '#0c0d0f';
-        ctx.fillRect(x-16,16,32,31);
-        ctx.fillStyle = color;
-        ctx.fillRect(x-13,19,26,24);
-        ctx.fillStyle = '#ffffff46';
-        ctx.fillRect(x-13,19,26,3);
-        if(simbolo==='luz'){
-          ctx.fillStyle='#ffae20';
-          ctx.fillRect(x-11,21,22,20);
-        }else if(simbolo){
-          ctx.strokeStyle='#c9c4b8';
-          ctx.strokeRect(x-14,18,28,26);
-          ctx.beginPath();
-          for(const radio of [4,7,10]){
-            const angulo=simbolo==='círculo'?Math.PI:Math.PI*.26;
-            for(const orientacion of [0,Math.PI]){
-              ctx.moveTo(x+radio*Math.cos(orientacion-angulo),31+radio*Math.sin(orientacion-angulo));
-              ctx.arc(x,31,radio,orientacion-angulo,orientacion+angulo);
-            }
-          }
-          ctx.stroke();
-        }
-        texto.split('|').forEach((fila,k)=>rotulo(ctx,fila,x,texto.includes('|')?27+8*k:31,5,'#27231a'));
-      });
-    });
-  }
-
   for (const [x, ancho] of [[-208,215],[386,211]]) {
     placa(frente,'Visera de instrumento',x,92,55,ancho,19,58,4,negro);
   }
 
   placa(mesa,'Placa de los pulsadores de arranque',425,82,2,114,66,8,3,gris);
 
-  async function montarElementos(fichas, vigente=()=>true) {
+  async function montarElementos(fichas, vigente=()=>true, opciones={}) {
     const zonas = {frente,lateral,mesa};
     const resultados = await Promise.allSettled(elementosPupitre.map(async elemento=>{
       const ficha = fichas.get(elemento.ficha);
       const modulo = await import(recursoModelo(ficha.modulo));
-      return modulo.modelo(T,{...ficha,...elemento.ajuste,detalleReducido:true});
+      const extra = elemento.id==='linea-pilotos' && opciones.estadosPilotos
+        ? {estados:opciones.estadosPilotos}
+        : {};
+      return modulo.modelo(T,{
+        ...ficha,
+        ...elemento.ajuste,
+        ...extra,
+        ...(elemento.composicionMontaje ? {composicion:elemento.composicionMontaje} : {}),
+        detalleReducido:true
+      });
     }));
     const fallo = resultados.find(resultado=>resultado.status==='rejected');
     if(fallo||!vigente()){
@@ -208,11 +140,13 @@ export function crearPupitre(T) {
       if(fallo)throw fallo.reason;
       return;
     }
+    let lineaPilotos = null;
     for (const [i, elemento] of elementosPupitre.entries()) {
       const {id,ficha,zona,x,y,ancho,giro=0,horizontal,nombre,z} = elemento;
       const soporte = grupo(zonas[zona],nombre??fichas.get(ficha).nombre,x,y,z??(zona==='mesa'?2:10));
       soporte.userData = {componente:id,panelSimplificado:true,elementoPupitre:id};
       const pieza = resultados[i].value;
+      if(id==='linea-pilotos')lineaPilotos=pieza;
       if(horizontal)pieza.rotation.x = Math.PI / 2;
       const caja = new T.Box3().setFromObject(pieza);
       const escala = ancho / (caja.max.x-caja.min.x);
@@ -221,14 +155,18 @@ export function crearPupitre(T) {
       soporte.rotation.z = giro;
       soporte.add(pieza);
     }
+    if(lineaPilotos){
+      raiz.userData.lineaPilotos = lineaPilotos;
+      raiz.userData.actualizarPilotos = (datos, fase=true) => lineaPilotos.userData.actualizar?.(datos, fase);
+    }
   }
   return {raiz,montarElementos};
 }
 
-export async function modelo(T) {
+export async function modelo(T, opciones={}) {
   const {raiz,montarElementos}=crearPupitre(T);
   try{
-    await montarElementos(new Map((await leerContenido('biblioteca')).map(f=>[f.id,f])));
+    await montarElementos(new Map((await leerContenido('biblioteca')).map(f=>[f.id,f])), ()=>true, opciones);
     return raiz;
   }catch(error){
     liberarPieza(raiz);

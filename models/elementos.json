@@ -1189,8 +1189,8 @@
     "tapaAbierta": false,
     "bombinActivo": false,
     "palancaActiva": false,
-    "numeroCoche": 2,
-    "numeroPuerta": 6,
+    "numeroCoche": "X",
+    "numeroPuerta": "X",
     "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
   },
   {
@@ -1217,8 +1217,8 @@
     "varianteDesbloqueo": "600",
     "tapaAbierta": false,
     "palancaActiva": false,
-    "numeroCoche": 1,
-    "numeroPuerta": 1,
+    "numeroCoche": "X",
+    "numeroPuerta": "X",
     "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
   },
   {
@@ -1292,5 +1292,25 @@
     "escala": "Proporciones y recorrido aproximados",
     "inversor": true,
     "manipulador": true
+  },
+  {
+    "id": "linea-pilotos-pupitre",
+    "nombre": "Línea de pilotos del pupitre",
+    "modulo": "linea-pilotos-pupitre.js",
+    "ubicacion": "Cabina · Pupitre de control del maquinista",
+    "series": [500, 550, 600],
+    "escala": "Proporciones estimadas a partir de las fotografías",
+    "lineaPilotos": true,
+    "composiciones": [
+      { "id": "apilada", "nombre": "Tres bloques apilados" },
+      { "id": "horizontal", "nombre": "Línea completa" },
+      { "id": "izquierda", "nombre": "Bloque izquierdo" },
+      { "id": "centro", "nombre": "Bloque central" },
+      { "id": "derecha", "nombre": "Bloque derecho" }
+    ],
+    "estados": { "ato": "encendido" },
+    "tapaManual": "cerrada",
+    "pruebaLamparas": false,
+    "encuadre": { "pitch": 0, "yaw": 0, "zoom": 1 }
   }
 ]

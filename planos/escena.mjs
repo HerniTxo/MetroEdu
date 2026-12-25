@@ -13,9 +13,7 @@ import {alCargarPegatina} from '../models/pegatina.js';
 import {idPupitre} from '../models/pupitre-ut500.js';
 import {alternarTirador} from './tiradores-bogie.mjs';
 
-export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
-  const marco=document.getElementById('lienzo');
-  const etiquetasContenedor=document.getElementById('etiquetas-coches');
+export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar=()=>{},marco=document.getElementById('lienzo'),etiquetasContenedor=document.getElementById('etiquetas-coches')}) {
   const duracionCambio=650;
   let tren=montarTren(T,datos,catalogo,unidad,aislado,{alCargar:pedir});
   let sesion,canvas,renderer;
@@ -77,6 +75,33 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
   resalte.renderOrder=10;
   resalte.visible=false;
   escena.add(resalte);
+  const geoIntenso=new T.BoxGeometry(1,1,1);
+  const geoBordeIntenso=new T.EdgesGeometry(geoIntenso);
+  const matRellenoIntenso=new T.MeshBasicMaterial({color:0xff5a00,transparent:true,opacity:.45,depthTest:false,depthWrite:false});
+  const matBordeIntenso=new T.LineBasicMaterial({color:0xffd500,transparent:true,opacity:1,depthTest:false,depthWrite:false});
+  const resalteIntenso=new T.Group();
+  const rellenoIntenso=new T.Mesh(geoIntenso,matRellenoIntenso);
+  rellenoIntenso.renderOrder=20;
+  const bordeIntenso=new T.LineSegments(geoBordeIntenso,matBordeIntenso);
+  bordeIntenso.renderOrder=21;
+  resalteIntenso.add(rellenoIntenso,bordeIntenso);
+  resalteIntenso.visible=false;
+  escena.add(resalteIntenso);
+  let destacado=null;
+  const centroIntenso=new T.Vector3(), tamIntenso=new T.Vector3();
+  function actualizarDestacado(){
+    const box=destacado?tren.limites.get(destacado):null;
+    if(!box){resalteIntenso.visible=false;return;}
+    box.getCenter(centroIntenso);
+    box.getSize(tamIntenso);
+    resalteIntenso.position.copy(centroIntenso);
+    resalteIntenso.scale.set(
+      Math.max(tamIntenso.x+.14,.26),
+      Math.max(tamIntenso.y+.14,.26),
+      Math.max(tamIntenso.z+.14,.26)
+    );
+    resalteIntenso.visible=true;
+  }
   const centro=new T.Vector3(), desplazamiento=new T.Vector2();
   const angulos={
     libre:[aislado?-.63:-.27,aislado?.32:.22],izquierdo:[0,0],derecho:[Math.PI,0],
@@ -180,6 +205,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
       const box=tren.limites.get(seleccionado);
       if(seleccionado===id||seleccionado===catalogo.montajes.get(id).pulsador)
         resalte.box.copy(box).expandByScalar(.035);
+      if(destacado===id) actualizarDestacado();
       pedir();
     },(puerta.duracion??900)*Math.abs(hasta-desde),puerta.curva??(k=>k));
     return puerta.abierta;
@@ -219,7 +245,13 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     return Math.max(tam.x/w,tam.y/h,.12/w)*1.12;
   }
   function dibujar(t){
-    if (viaje) {
+    if(cambio?.calentamiento){
+      cambio.calentamiento=false;
+    }else{
+      if(cambio && cambio.inicio==null) cambio.inicio=t;
+      if(viaje && viaje.inicio==null) viaje.inicio=t;
+    }
+    if (viaje && viaje.inicio!=null) {
       const v=viaje;
       const f=T.MathUtils.clamp((t-v.inicio)/v.duracion,0,1);
       const k=v.manual?1-(1-f)**3:f*f*(3-2*f);
@@ -248,7 +280,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     const w=marco.clientWidth,h=marco.clientHeight;
     if(!w || !h) return;
     ajustarResolucion(renderer,w,h);
-    if(cambio){
+    if(cambio && cambio.inicio!=null){
       const dur=cambio.duracion??duracionCambio;
       const f=T.MathUtils.clamp((t-cambio.inicio)/dur,0,1);
       if(f===1) finalizarCambio();
@@ -289,13 +321,18 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     proyectarFrontal(cam,w*escala/2,h*escala/2,x,y);
     actualizarEtiquetas(w,h);
     tren.prepararPegatinasInterior();
+    const pulsarIntenso=Boolean(destacado && resalteIntenso.visible);
+    if(pulsarIntenso){
+      matRellenoIntenso.opacity=.34+.22*(.5+.5*Math.sin(t*.0055));
+    }
     if(cambio){
       resalte.visible=false;
       renderer.render(escena,cam);
       pedir();
       return;
     }
-    oclusion.dibujar(cam,recorrido?.id??seleccionado,()=>renderer.render(escena,cam));
+    oclusion.dibujar(cam,recorrido?.id??seleccionado??(aislado?destacado:null),()=>renderer.render(escena,cam));
+    if(pulsarIntenso) pedir();
   }
   function pedir(){sesion?.solicitarDibujo(dibujar);}
   function vista(tipo,limites=total,inicio) {
@@ -322,6 +359,11 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     const box=tren.limites.get(id);
     resalte.visible=!!box;
     if(box) resalte.box.copy(box).expandByScalar(.035);
+    pedir();
+  }
+  function destacar(id) {
+    destacado=id||null;
+    actualizarDestacado();
     pedir();
   }
   function encuadreNeumatico(id) {
@@ -532,6 +574,10 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     cancelarGiros();
     observador.disconnect();
     resalte.dispose();
+    geoIntenso.dispose();
+    geoBordeIntenso.dispose();
+    matRellenoIntenso.dispose();
+    matBordeIntenso.dispose();
     tren.liberar();
     sesion?.cerrarSesion();
   }
@@ -600,7 +646,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
           const cx=saliente.limites.get(c.name)?.getCenter(new T.Vector3()).x??c.position.x;
           coches.push({nodo:c,xInicial:c.position.x,dir:cx<xRef?-1:1});
         }
-        cambio={tipo:'desacoplar',saliente,coches,paso:desplazamiento,inicio};
+        cambio={tipo:'desacoplar',saliente,coches,paso:desplazamiento,inicio:null,duracion:950,calentamiento:true};
       }else{
         saliente.raiz.visible=false;
         const coches=[];
@@ -612,7 +658,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
           c.position.x=xFinal+dir*desplazamiento;
           coches.push({nodo:c,xFinal,dir});
         }
-        cambio={tipo:'acoplar',saliente,coches,paso:desplazamiento,inicio};
+        cambio={tipo:'acoplar',saliente,coches,paso:desplazamiento,inicio:null,duracion:950,calentamiento:true};
       }
       tren=entrante;
       unidad=unidadNueva;
@@ -622,6 +668,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
       reconstruirEtiquetas();
       total=limites;
       escena.add(entrante.raiz);
+      actualizarDestacado();
       oclusion=prepararOclusion(T,tren,catalogo);
       pedir();
       return;
@@ -672,13 +719,18 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     total=limites;
     entrante.raiz.position.x=-paso;
     escena.add(entrante.raiz);
+    actualizarDestacado();
     oclusion=prepararOclusion(T,tren,catalogo);
     cambio={tipo:'desfile',saliente,paso,desde,encuadre,escalaInicial,escalaFinal,
       azimutInicial,azimutFinal,objetivoInicial,objetivoFinal,escalaBaseInicial,escalaArco,duracion,inicio};
     pedir();
   }
   function encuadrarCambio(){
-    vista('libre',total,cambio?.inicio);
+    vista('libre',total);
+    if(cambio && viaje){
+      viaje.inicio=cambio.inicio==null?null:cambio.inicio;
+      if(cambio.duracion!=null) viaje.duracion=cambio.duracion;
+    }
   }
   function cabina(){
     const zona=tren.limites.get(aislado+'-pupitre').clone();
@@ -697,7 +749,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir,acercar}) {
     desplazamiento.fromArray(v.pan);
     pedir();
   }
-  return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,enfocar,voltearPuerta,voltearCoche,panelEncuadrado,orientar:vista,cambiarComposicion,encuadrarCambio,
+  return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,destacar,enfocar,voltearPuerta,voltearCoche,panelEncuadrado,orientar:vista,cambiarComposicion,encuadrarCambio,
     get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,alternarPuerta,moverPantografo,alternarPantografo,pantografoElevado,recorrerArmario,cancelarRecorrido,
     puertaAbierta:id=>tren.puertas.get(id)?.abierta??false,
     actualizarPaneles(){tren.actualizarPaneles();pedir();},

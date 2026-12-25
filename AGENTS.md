@@ -8,7 +8,7 @@ Visor educativo 3D en web estática para explorar trenes CAF de Metro Bilbao (ar
 - `motor/`: motor gráfico compartido y utilidades Three.js.
 - `catalogo/`: Catálogo 3D de piezas (`index.html`, `app.mjs`, `visor.mjs`, `prueba.mjs`).
 - `datos/`: proveedores de contenidos, búsqueda, interiores, revisiones (`revisiones.mjs`) y registro local de modelos.
-- `manual/`: lector y guía técnica importada (`guia.json`).
+- `manual/`: lector antiguo, pendiente de sustitución. El nuevo sistema de Averías se diseña desde cero.
 - `tests/` y `tools/`: pruebas, comprobación de contenidos y generador de edición sin conexión (`edicion.mjs`).
 
 ## Exclusiones de búsqueda y lectura
@@ -17,6 +17,7 @@ Visor educativo 3D en web estática para explorar trenes CAF de Metro Bilbao (ar
 
 ## Documentación bajo demanda (NO leer al inicio)
 Consulta únicamente el archivo que corresponda al área modificada:
+- [Plan maestro de Averías](docs/averias/README.md): antes de trabajar en Averías o en la sustitución del lector, consulta el plan y su [seguimiento](docs/averias/seguimiento.md). Registra dudas y discrepancias en [problemas](docs/averias/problemas.md). Distingue protocolo, experiencia y material pendiente. El plan no autoriza por sí solo programar, retirar el lector ni publicar.
 - [docs/modelado-desde-fotos.md](docs/modelado-desde-fotos.md): al recibir fotos para incorporar una pieza o un panel 3D desde Codex Cloud.
 - [docs/arquitectura.md](docs/arquitectura.md): contratos globales, acceso a datos y renderizado.
 - [docs/objetos-catalogo.md](docs/objetos-catalogo.md): al crear o modificar fichas de `catalogo.html` o `models/elementos.json`.

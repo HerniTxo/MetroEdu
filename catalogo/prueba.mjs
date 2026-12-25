@@ -8,9 +8,26 @@ import {movimiento} from '../planos/movimiento.mjs';
 import {leerLlaves} from '../planos/panel-neumatico.mjs';
 import {alCargarPegatina} from '../models/pegatina.js';
 import encuadres from '../datos/encuadres.mjs';
-let camaraGuardada, parpadeo, inicial, quitarAvisoPegatina;
-const esInstrumento=f=>Boolean(f?.medida||f?.presiones||f?.teclasActivas||typeof f?.actual==='number');
+let camaraGuardada, parpadeo, intervaloParpadeo, faseParpadeo = true, inicial, quitarAvisoPegatina;
+const esInstrumento=f=>Boolean(f?.medida||f?.presiones||f?.teclasActivas||f?.lineaPilotos||typeof f?.actual==='number');
+const esPilotoConParpadeo=f=>['piloto.js','pulsador.js'].includes(f?.modulo)&&!f?.pupitreFijo&&'encendido' in f;
+const ESTADOS_TEXTO={apagado:'Apagado',encendido:'Encendido',parpadeo:'Parpadeo'};
 const el = id => document.getElementById(id);
+const clavePiezaActual=()=>ficha.lineaPilotos?ficha.id+':'+(ficha.composicion??'apilada'):ficha.id;
+function detenerParpadeo(){
+  clearInterval(intervaloParpadeo);
+  intervaloParpadeo=null;
+  faseParpadeo=true;
+}
+function iniciarParpadeo(turno,alAlternar){
+  detenerParpadeo();
+  intervaloParpadeo=setInterval(()=>{
+    if(revision!==turno)return detenerParpadeo();
+    faseParpadeo=!faseParpadeo;
+    alAlternar(faseParpadeo);
+    dibujar();
+  },550);
+}
 const consulta = new URL(import.meta.url).search;
 const vista = el('vista');
 let ficha={}, cerrar, modulo, revision = 0;
@@ -327,7 +344,9 @@ function terminarPulsacion(cancelada) {
     ficha.pulsado = ficha.seta === 'enclavada' || ficha.id === 'pulsador-cabina' ? !paso.anterior : !pulsacionMomentanea() && breve && !paso.anterior;
   } else {
     ficha[paso.accion] = !paso.anterior;
-
+    if (paso.accion === 'encendido' && esPilotoConParpadeo(ficha)) {
+      ficha.estadoLuz = ficha.encendido ? 'encendido' : 'apagado';
+    }
   }
   mostrar();
 }
@@ -505,6 +524,14 @@ function preparar() {
         return;
       }
       if(ficha.tapaAbatible)return;
+      if(ficha.lineaPilotos){
+        const impacto=pieza.userData.identificarImpacto?.(hit);
+        if(!impacto)return;
+        if(impacto.tipo==='tapa-manual')animarTapaManualLinea();
+        else if(impacto.tipo==='prueba-lamparas')el('prueba-lamparas').click();
+        else if(impacto.tipo==='piloto'||impacto.tipo==='pulsador')ciclarPilotoLinea(impacto.id);
+        return;
+      }
       if(ficha.desbloqueoPuertas){
         let nodo=hit.object;
         while(nodo&&!nodo.userData.accionDesbloqueo)nodo=nodo.parent;
@@ -629,9 +656,57 @@ el('frontal-instrumento').onclick=()=>{
   dibujar();
 };
 
+function sincronizarLineaPilotos(){
+  if(!ficha.lineaPilotos)return;
+  const abierta=ficha.tapaManual==='abierta';
+  el('prueba-lamparas').ariaPressed=String(Boolean(ficha.pruebaLamparas));
+  el('tapa-manual-linea').ariaExpanded=String(abierta);
+  el('tapa-manual-linea').textContent=abierta?'Cerrar tapa MANUAL':'Abrir tapa MANUAL';
+  for(const boton of el('teclas-alternativas').querySelectorAll('button')){
+    const id=boton.dataset.id;
+    const estado=ficha.estados?.[id]??'apagado';
+    boton.dataset.estado=estado;
+    boton.ariaPressed=String(estado!=='apagado');
+    boton.disabled=id==='manual'&&!abierta;
+    const etiqueta=boton.querySelector('.estado-piloto');
+    if(etiqueta)etiqueta.textContent=ESTADOS_TEXTO[estado];
+  }
+}
+
+function animarTapaManualLinea(){
+  if(!ficha.lineaPilotos||!pieza?.userData.tapaManual)return;
+  ficha.tapaManual=ficha.tapaManual==='abierta'?'cerrada':'abierta';
+  sincronizarLineaPilotos();
+  const pivot=pieza.userData.tapaManual;
+  const inicio=pivot.rotation.x;
+  const fin=ficha.tapaManual==='abierta'?-1.89:0;
+  maniobraTeclas.iniciar(t=>{
+    pivot.rotation.x=inicio+(fin-inicio)*(1-(1-t)**3);
+    dibujar();
+  },280,t=>t);
+}
+
+function ciclarPilotoLinea(id){
+  if(!ficha.lineaPilotos)return;
+  if(id==='manual'&&ficha.tapaManual==='cerrada'){
+    animarTapaManualLinea();
+    return;
+  }
+  ficha.pruebaLamparas=false;
+  const actual=ficha.estados?.[id]??'apagado';
+  const siguiente=actual==='apagado'?'encendido':actual==='encendido'?'parpadeo':'apagado';
+  ficha.estados={...(ficha.estados??{})};
+  if(siguiente==='apagado')delete ficha.estados[id];
+  else ficha.estados[id]=siguiente;
+  faseParpadeo=true;
+  mostrar();
+}
+
 async function mostrarInstrumento(turno){
   try{
-    if(!camaraGuardada||pieza?.userData.ficha!==ficha.id){
+    const clave=clavePiezaActual();
+    if(!camaraGuardada||pieza?.userData.clavePieza!==clave){
+      detenerParpadeo();
       T=await import('../vendor/three/three.module.min.js');
       if(turno!==revision)return;
       if(!renderer)preparar();
@@ -641,10 +716,13 @@ async function mostrarInstrumento(turno){
       liberarPieza(pieza);
       pieza=nueva;
       pieza.userData.ficha=ficha.id;
+      pieza.userData.clavePieza=clave;
       vistaEnlazada(encuadres[ficha.id]);
       escena.add(pieza);
       renderer.domElement.dataset.modelo=renderer.domElement.dataset.instrumento=ficha.id;
       vista.replaceChildren(renderer.domElement);
+    }else if(ficha.lineaPilotos){
+      pieza.userData.actualizar({...ficha,omitirTapa:true},faseParpadeo);
     }else if(ficha.medida){
       const aguja=pieza.getObjectByName('aguja');
       const inicio=performance.now(),desde=aguja.rotation.z;
@@ -664,6 +742,12 @@ async function mostrarInstrumento(turno){
       },120));
     }else pieza.userData.actualizar(ficha);
     dibujar();
+    if(ficha.lineaPilotos){
+      if(pieza.userData.hayParpadeo?.()){
+        iniciarParpadeo(turno,fase=>pieza?.userData.aplicarParpadeo?.(fase));
+      }else detenerParpadeo();
+      return;
+    }
     if(ficha.actual>ficha.objetivo){
       let visible=true;
       function alternar(){
@@ -686,6 +770,11 @@ async function mostrar(error = '', reutilizarLlave = false) {
   const turno = ++revision;
   actualizarControles();
   if(ficha.inversor)controlesInversor();
+  if (ficha.lineaPilotos) {
+    vista.setAttribute('aria-label',ficha.nombre);
+    sincronizarLineaPilotos();
+    return mostrarInstrumento(turno);
+  }
   if (ficha.teclasActivas) {
     vista.setAttribute('aria-label',ficha.nombre);
     for(const boton of el('teclas-alternativas').querySelectorAll('button'))
@@ -766,20 +855,29 @@ async function mostrar(error = '', reutilizarLlave = false) {
       : ['Sin llavín', 'Llavín insertado · Cabina deshabilitada', 'Cabina habilitada'][estado];
   }
 
+  const estadoLuz = esPilotoConParpadeo(ficha)
+    ? (ficha.estadoLuz ?? (ficha.encendido ? 'encendido' : 'apagado'))
+    : (ficha.encendido ? 'encendido' : 'apagado');
   el('luz').ariaPressed = String(ficha.encendido);
   el('luz').textContent = ficha.encendido ? 'Apagar piloto' : 'Encender piloto';
+  el('parpadeo-piloto').ariaPressed = String(estadoLuz === 'parpadeo');
+  el('parpadeo-piloto').textContent = estadoLuz === 'parpadeo' ? 'Parpadeando' : 'Parpadeo';
   for(const boton of el('color-piloto').querySelectorAll('button')){
     boton.ariaPressed=String(boton.dataset.color===ficha.colorPiloto);
   }
   for(const boton of el('aro-piloto').querySelectorAll('button')){
     boton.ariaPressed=String((boton.dataset.aro==='si')===ficha.aroMetalico);
   }
-  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.colorPiloto,'encendido' in ficha ? ficha.encendido?'Encendido':'Apagado' : ''].filter(Boolean).join(' '));
+  const etiquetaLuz = 'encendido' in ficha
+    ? (estadoLuz === 'parpadeo' ? 'Parpadeo' : ficha.encendido ? 'Encendido' : 'Apagado')
+    : '';
+  vista.setAttribute('aria-label', [ficha.nombre,...[ficha.texto || []].flat(),ficha.colorPiloto,etiquetaLuz].filter(Boolean).join(' '));
   if (reutilizarLlave && pieza?.userData.moverLlave && vista.contains(renderer.domElement)) {
     pieza.userData.moverLlave(ficha.angulo, ficha.insercion);
     dibujar();
     return;
   }
+  detenerParpadeo();
   try {
     T = await import('../vendor/three/three.module.min.js');
     if (revision !== turno) return;
@@ -791,6 +889,7 @@ async function mostrar(error = '', reutilizarLlave = false) {
     liberarPieza(pieza);
     pieza = identificarPivotes(nueva);
     pieza.userData.ficha=ficha.id;
+    pieza.userData.clavePieza=clavePiezaActual();
     delete renderer.domElement.dataset.instrumento;
     renderer.domElement.dataset.modelo=ficha.id;
     if(!camaraGuardada){
@@ -803,6 +902,9 @@ async function mostrar(error = '', reutilizarLlave = false) {
     if (!reutilizarLlave && !enMovimiento) animarCambio(renderer.domElement);
     if (!vista.contains(renderer.domElement)) vista.replaceChildren(renderer.domElement);
     dibujar();
+    if (esPilotoConParpadeo(ficha) && estadoLuz === 'parpadeo') {
+      iniciarParpadeo(turno, fase => pieza?.userData.aplicarParpadeo?.(fase));
+    }
   } catch (error) {
     if (revision !== turno) return;
     sinWebGL(error);
@@ -821,6 +923,7 @@ export function cerrarPrueba(){
   panelNeumatico = null;
   revision++;
   clearTimeout(parpadeo);
+  detenerParpadeo();
   if(pieza){
     escena.remove(pieza);
     liberarPieza(pieza);
@@ -845,8 +948,8 @@ export async function probar(base){
   if(base.tiradorEmergencia)actualizarTirador();
   el('controles-desbloqueo').hidden=!base.desbloqueoPuertas;
   if(base.desbloqueoPuertas){
-    el('desbloqueo-coche').value=String(ficha.numeroCoche??2);
-    el('desbloqueo-puerta').value=String(ficha.numeroPuerta??6);
+    el('desbloqueo-coche').value=String(ficha.numeroCoche??'X');
+    el('desbloqueo-puerta').value=String(ficha.numeroPuerta??'X');
     actualizarDesbloqueo();
   }
   const nuevo=await import(recursoModelo(base.modulo,consulta));
@@ -904,12 +1007,40 @@ export async function probar(base){
   const zumbador = typeof base.ondas === 'boolean';
   const velocimetro = typeof base.actual === 'number';
   el('controles-velocidad').hidden = !velocimetro;
-  const instrumento = velocimetro || Boolean(base.medida || base.presiones || base.teclasActivas);
+  const tieneLinea = Boolean(base.lineaPilotos);
+  const instrumento = velocimetro || Boolean(base.medida || base.presiones || base.teclasActivas || tieneLinea);
   vista.classList.toggle('botonera', Boolean(base.teclasActivas));
   el('apagar-botonera').hidden = !base.teclasActivas || base.teclasMomentaneas;
-  el('teclas-alternativas').hidden = !base.teclasActivas;
+  el('controles-linea-pilotos').hidden = !tieneLinea;
+  el('teclas-alternativas').querySelector('summary').textContent = tieneLinea ? 'Pilotos de la línea' : 'Botones del panel';
+  el('teclas-alternativas').hidden = !base.teclasActivas && !tieneLinea;
   el('teclas-alternativas').classList.toggle('teclas-momentaneas',Boolean(base.teclasMomentaneas));
-  if (base.teclasActivas) {
+  el('teclas-alternativas').classList.toggle('linea-pilotos-lista',tieneLinea);
+  if (tieneLinea) {
+    const composicion = base.composicion ?? 'apilada';
+    ficha.composicion = composicion;
+    ficha.estados = {...(base.estados ?? {})};
+    ficha.tapaManual = base.tapaManual ?? 'cerrada';
+    ficha.pruebaLamparas = Boolean(base.pruebaLamparas);
+    el('tapa-manual-linea').hidden = composicion === 'centro' || composicion === 'derecha';
+    const panel = el('teclas-alternativas').querySelector('div');
+    panel.replaceChildren();
+    for (const item of modulo.pilotosLinea) {
+      const visible = composicion === 'apilada' || composicion === 'horizontal' || item.bloque === composicion;
+      if (!visible || item.tipo === 'zumbador' || item.esPruebaLamparas) continue;
+      const boton = document.createElement('button');
+      boton.type = 'button';
+      boton.dataset.id = item.id;
+      const nombre = document.createElement('span');
+      nombre.textContent = item.nombre;
+      const estado = document.createElement('span');
+      estado.className = 'estado-piloto';
+      boton.append(nombre, estado);
+      boton.onclick = () => ciclarPilotoLinea(item.id);
+      panel.append(boton);
+    }
+    sincronizarLineaPilotos();
+  } else if (base.teclasActivas) {
     ficha.teclasActivas = [...base.teclasActivas];
     const panel = el('teclas-alternativas').querySelector('div');
     panel.replaceChildren();
@@ -996,7 +1127,11 @@ export async function probar(base){
   panX = 0;
   panY = 0;
   vista.toggleAttribute('data-directo', Boolean('giroFrontal' in base || base.tapaAbatible || base.pulsadorMomentaneo || base.tiradorEmergencia || base.desbloqueoPuertas || base.llave || base.colorManeta || base.panelNeumatico || base.selector || base.mando || instrumento || mandoMontado));
+  if (esPilotoConParpadeo(base)) {
+    ficha.estadoLuz = base.estadoLuz ?? (base.encendido ? 'encendido' : 'apagado');
+  }
   el('luz').hidden = !('encendido' in base);
+  el('parpadeo-piloto').hidden = !esPilotoConParpadeo(base);
   el('color-piloto').hidden = !('colorPiloto' in base);
   el('aro-piloto').hidden = !('aroMetalico' in base);
   if (base.inversor) Object.assign(ficha,{marcha:0,insertado:false});
@@ -1194,12 +1329,12 @@ el('desbloqueo-rearmar').onclick=()=>{
 };
 el('desbloqueo-coche').onchange=({target})=>{
   if(!ficha.desbloqueoPuertas)return;
-  ficha.numeroCoche=Number(target.value);
+  ficha.numeroCoche=target.value==='X'?'X':Number(target.value);
   mostrar();
 };
 el('desbloqueo-puerta').onchange=({target})=>{
   if(!ficha.desbloqueoPuertas)return;
-  ficha.numeroPuerta=Number(target.value);
+  ficha.numeroPuerta=target.value==='X'?'X':Number(target.value);
   mostrar();
 };
 
@@ -1443,7 +1578,38 @@ function enlazarControles(){
   };
   el('frente').onclick=()=>{if(pieza){encuadrar();dibujar()}};
   el('giro').onclick=()=>{if(pieza){encuadrar(encuadres[ficha.id]??inicial);dibujar()}};
-  el('luz').onclick = () => { ficha.encendido = !ficha.encendido; mostrar(); };
+  el('luz').onclick = () => {
+    if (esPilotoConParpadeo(ficha)) {
+      const actual = ficha.estadoLuz ?? (ficha.encendido ? 'encendido' : 'apagado');
+      ficha.encendido = actual === 'apagado';
+      ficha.estadoLuz = ficha.encendido ? 'encendido' : 'apagado';
+    } else {
+      ficha.encendido = !ficha.encendido;
+    }
+    mostrar();
+  };
+  el('parpadeo-piloto').onclick = () => {
+    if (!esPilotoConParpadeo(ficha)) return;
+    ficha.estadoLuz = ficha.estadoLuz === 'parpadeo' ? 'apagado' : 'parpadeo';
+    ficha.encendido = ficha.estadoLuz !== 'apagado';
+    faseParpadeo = true;
+    mostrar();
+  };
+  el('prueba-lamparas').onclick = () => {
+    if (!ficha.lineaPilotos) return;
+    ficha.pruebaLamparas = !ficha.pruebaLamparas;
+    mostrar();
+  };
+  el('apagar-linea-pilotos').onclick = () => {
+    if (!ficha.lineaPilotos) return;
+    ficha.pruebaLamparas = false;
+    ficha.estados = {};
+    detenerParpadeo();
+    mostrar();
+  };
+  el('tapa-manual-linea').onclick = () => {
+    animarTapaManualLinea();
+  };
   for(const boton of el('color-piloto').querySelectorAll('button')){
     boton.onclick=()=>{
       ficha.colorPiloto=boton.dataset.color;

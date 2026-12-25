@@ -65,7 +65,15 @@
 <button data-marcha="1">Adelante ↗</button>
 <button id="insertar">Insertar inversor</button>
 </nav>
+<div id="controles-luz">
 <button id="luz" aria-pressed="false">Encender</button>
+<button id="parpadeo-piloto" type="button" aria-pressed="false" hidden>Parpadeo</button>
+</div>
+<nav id="controles-linea-pilotos" aria-label="Línea de pilotos" hidden>
+<button type="button" id="prueba-lamparas" aria-pressed="false">Prueba de lámparas</button>
+<button type="button" id="apagar-linea-pilotos">Apagar todos</button>
+<button type="button" id="tapa-manual-linea" aria-expanded="false" hidden>Abrir tapa MANUAL</button>
+</nav>
 <nav id="color-piloto" aria-label="Color de la luz" hidden>
 <button type="button" data-color="rojo" aria-pressed="false">Rojo</button>
 <button type="button" data-color="verde" aria-pressed="false">Verde</button>
@@ -144,8 +152,8 @@
 <button type="button" id="desbloqueo-bombin" aria-pressed="false" disabled>Activar bombín</button>
 <button type="button" id="desbloqueo-palanca" aria-pressed="false" disabled>Accionar palanca</button>
 <button type="button" id="desbloqueo-rearmar" disabled>Rearmar con llave</button>
-<label>Coche<select id="desbloqueo-coche"><option value="1">C1</option><option value="2">C2</option><option value="3">C3</option><option value="4">C4</option><option value="5">C5</option></select></label>
-<label>Puerta<select id="desbloqueo-puerta"><option value="1">P1</option><option value="2">P2</option><option value="3">P3</option><option value="4">P4</option><option value="5">P5</option><option value="6">P6</option></select></label>
+<label>Coche<select id="desbloqueo-coche"><option value="X">CX</option><option value="1">C1</option><option value="2">C2</option><option value="3">C3</option><option value="4">C4</option><option value="5">C5</option></select></label>
+<label>Puerta<select id="desbloqueo-puerta"><option value="X">PX</option><option value="1">P1</option><option value="2">P2</option><option value="3">P3</option><option value="4">P4</option><option value="5">P5</option><option value="6">P6</option></select></label>
 </nav>
 <button id="tapa-abatible" type="button" aria-expanded="false" hidden>Abrir tapa</button>
 <nav id="posiciones-giro" class="opciones" aria-label="Posición del selector" hidden></nav>

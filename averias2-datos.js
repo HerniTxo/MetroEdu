@@ -73,7 +73,7 @@
             <div class="av2-alert pmc"><strong>Nota</strong>Si por error se ha condenado en vez de desbloqueado, no se puede volver a desbloquear desde fuera: acude al mando interior para normalizarla previamente.</div>
           </div>
         </div>
-        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas">Ver cuadro 3D ↗</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
+        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas:desbloqueo">Ver cuadro 3D</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
     },
     anexo2: {
       titulo: 'Anexo 2 · Rearme de puerta desbloqueada',
@@ -85,7 +85,7 @@
           <li><span class="av2-step-num">1</span><span>Abre el cuadro interior de desbloqueo de la puerta afectada.</span></li>
           <li><span class="av2-step-num">2</span><span>Gira el mando en el sentido indicado para el rearme desde el interior.</span></li>
         </ol>
-        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas">Ver cuadro 3D ↗</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
+        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas:rearme">Ver cuadro 3D</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
     },
     anexo3: {
       titulo: 'Anexo 3 · Condena eléctrica y mecánica de hojas',
@@ -115,7 +115,7 @@
           <div><strong>Señalización:</strong> coloca las pegatinas de «Fuera de servicio» en ambas caras (interior y exterior), junto al pulsador. <span class="av2-muted">(Icono STOP provisional.)</span></div>
         </div>
         <div class="av2-proto-note">Detalle pendiente: el rearme del mecanismo mecánico bajo capota no está detallado en este prototipo. No invertir esta secuencia sin confirmación.</div>
-        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas">Ver cuadro 3D ↗</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
+        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas:condena">Ver cuadro 3D</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
     },
     anexo4: {
       titulo: 'Anexo 4 · Sujeción de puerta desencajada',
@@ -152,7 +152,7 @@
             <p>Lateral <strong>derecho</strong> de la puerta. Se acciona con <strong>llave de UT</strong> (personal de línea o Servicios de Emergencia).</p>
           </div>
         </div>
-        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas-600">Ver cuadro 3D ↗</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
+        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas-600:desbloqueo">Ver cuadro 3D</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
     },
     anexo2: {
       titulo: 'Anexo 2 · Rearme de puerta desbloqueada',
@@ -169,7 +169,7 @@
             <p>Solo desde el exterior. <strong>Requiere llave de UT.</strong> Gira en el sentido de rearme.</p>
           </div>
         </div>
-        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas-600">Ver cuadro 3D ↗</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
+        <div class="av2-chip-row"><button type="button" class="av2-anexo-btn" data-act="modelo3d:desbloqueo-puertas-600:rearme">Ver cuadro 3D</button><button type="button" class="av2-anexo-btn" data-act="tren">Localizar puerta en tren</button></div>`
     },
     anexo3: {
       titulo: 'Anexo 3 · Condena de puerta de viajeros',
@@ -336,8 +336,8 @@
         kicker: 'Avería o no cierra',
         titulo: '¿Está encendido el piloto PUERTAS?',
         texto: seis
-          ? 'Comprueba el piloto <strong>PUERTAS</strong> del pupitre y el sinóptico de <strong>COSMOS</strong> (<span class="av2-swatch x">X</span> avería ≠ <span class="av2-swatch green"></span> abierta).'
-          : 'Comprueba el piloto <strong>PUERTAS</strong> del pupitre. Un aviso en el TIM no demuestra por sí solo que falte el lazo.',
+          ? 'Comprueba el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto PUERTAS</button> del pupitre y el sinóptico de <strong>COSMOS</strong> (<span class="av2-swatch x">X</span> avería ≠ <span class="av2-swatch green"></span> abierta).'
+          : 'Comprueba el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto PUERTAS</button> del pupitre. Un aviso en el TIM no demuestra por sí solo que falte el lazo.',
         opciones: [
           { t: 'Sí, hay lazo (piloto encendido)', sub: 'La puerta está cerrada realmente', to: 'con_lazo', cls: 'yes' },
           { t: 'No hay lazo (piloto apagado)', sub: 'Lazo de tracción abierto', to: 'sin_lazo_1', cls: 'no' },
@@ -349,8 +349,8 @@
         kicker: 'Hay lazo de tracción',
         titulo: '¿La puerta abre con normalidad?',
         texto: seis
-          ? 'Si el piloto PUERTAS luce y solo aparece el aspa de avería <span class="av2-swatch x">X</span> en COSMOS, la puerta está realmente cerrada.'
-          : 'Si el piloto PUERTAS luce, la puerta está realmente cerrada aunque indique avería.',
+          ? 'Si el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto PUERTAS</button> luce y solo aparece el aspa de avería <span class="av2-swatch x">X</span> en COSMOS, la puerta está realmente cerrada.'
+          : 'Si el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto PUERTAS</button> luce, la puerta está realmente cerrada aunque indique avería.',
         opciones: [
           { t: 'Sí, es solo el aviso de avería', sub: 'No condenar la puerta', to: 'res_con_lazo', cls: 'yes' },
           { t: 'No, está cerrada y no abre', sub: 'Caso particular', to: 'no_abre', cls: 'no' }
@@ -420,7 +420,7 @@
           'Realiza la <strong>condena eléctrica</strong> (llave T superior interior o mando exterior).',
           'Acciona la <strong>condena mecánica de hojas</strong> bajo capota con el llavín de acceso (excluye del LZT).',
           'Coloca pegatinas de <strong>«Fuera de servicio»</strong> por ambas caras.',
-          'Vuelve a cabina y comprueba el <strong>piloto PUERTAS</strong> (Lazo de Tracción).'
+          'Vuelve a cabina y comprueba el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto PUERTAS</button> (Lazo de Tracción).'
         ],
         anexos: ['anexo3'],
         opciones: [
@@ -495,7 +495,7 @@
           'Con la puerta <strong>cerrada</strong>, acciona la condena interior (trampilla inferior derecha) o exterior (hoja izquierda) con llave de UT (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo3">Anexo 3</button>).',
           'Comprueba que el pulsador luce en <strong>rojo fijo por ambas caras</strong>. Si falla tras varios intentos, desconecta el interruptor (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo5">Anexo 5</button>).',
           'Coloca pegatinas de <strong>«Fuera de servicio»</strong> por ambas caras.',
-          'Comprueba si la puerta da <strong>Lazo de Tracción</strong> (piloto PUERTAS encendido).'
+          'Comprueba si la puerta da <strong>Lazo de Tracción</strong> (<button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto PUERTAS</button> encendido).'
         ],
         opciones: [
           { t: 'Sí, hay Lazo de Tracción', to: 'res_lazo_ok', cls: 'yes' },
@@ -558,7 +558,7 @@
           seis
             ? 'Rearma el mando de desbloqueo <strong>desde el mismo lado</strong> donde se accionó (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo2">Anexo 2</button>).'
             : 'Rearma el mando de desbloqueo <strong>desde el interior</strong> (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo2">Anexo 2</button>).',
-          'Comprueba que el <strong>piloto PUERTAS</strong> se enciende y desaparece el aviso de lazo abierto.'
+          'Comprueba que el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto PUERTAS</button> se enciende y desaparece el aviso de lazo abierto.'
         ],
         opciones: [
           { t: 'Lazo restablecido', to: 'res_lazo_desb_ok', cls: 'yes' },
@@ -585,7 +585,7 @@
         kicker: 'Normalizado',
         titulo: 'Desbloqueo rearmado y lazo cerrado',
         pasos: [
-          'Confirma que el piloto PUERTAS luce fijo.',
+          'Confirma que el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto PUERTAS</button> luce fijo.',
           seis
             ? 'Confirma que en COSMOS ya no figura «S: Lazo de tracción abierto».'
             : 'Confirma que en el TIM ya no figura «A: Lazo Tracción».',
@@ -696,7 +696,7 @@
         kicker: 'Consulta en pausa',
         titulo: 'No decidas con datos incompletos',
         pasos: [
-          'Comprueba el piloto PUERTAS en cabina y el estado físico real de la puerta.',
+          'Comprueba el <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto PUERTAS</button> en cabina y el estado físico real de la puerta.',
           'Si no puedes acceder entre estaciones, avisa por megafonía y avanza a velocidad reducida hasta la siguiente estación.',
           'Informa al PMC si los datos de cabina y el estado real se contradicen.'
         ]
@@ -748,12 +748,19 @@
     }
   ];
 
+  // Anexos de la vista Guiada: parten del mismo contenido base que Clásica, pero son
+  // independientes para poder adaptarlos y mejorarlos sin alterar el reflejo fiel del manual original.
+  const ANEXOS_500_GUIADA = Object.fromEntries(Object.entries(ANEXOS_500).map(([k, v]) => [k, { ...v }]));
+  const ANEXOS_600_GUIADA = Object.fromEntries(Object.entries(ANEXOS_600).map(([k, v]) => [k, { ...v }]));
+
   window.AV2_DATOS = {
     TIM_500,
     TIM_550,
     COSMOS_600,
     ANEXOS_500,
     ANEXOS_600,
+    ANEXOS_500_GUIADA,
+    ANEXOS_600_GUIADA,
     FLOW_500,
     FLOW_600,
     guiada,

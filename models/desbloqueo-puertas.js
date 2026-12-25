@@ -116,10 +116,17 @@ function crearFormaEstadio(T,w,h){
   return forma;
 }
 
-export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=false,numeroCoche=2,numeroPuerta=6,varianteDesbloqueo='500',simple=false}={}){
+function normalizarEtiqueta(valor,max){
+  if(valor===null||valor===undefined||valor===''||String(valor).toUpperCase()==='X')return 'X';
+  const n=Number(valor);
+  if(!Number.isFinite(n)||n<1)return 'X';
+  return String(Math.min(max,Math.max(1,Math.round(n))));
+}
+
+export function modelo(T,{tapaAbierta=false,bombinActivo=false,palancaActiva=false,numeroCoche='X',numeroPuerta='X',varianteDesbloqueo='500',simple=false}={}){
   const es600=varianteDesbloqueo==='600';
-  const c=Math.min(5,Math.max(1,Number(numeroCoche)||2));
-  const p=Math.min(6,Math.max(1,Number(numeroPuerta)||6));
+  const c=normalizarEtiqueta(numeroCoche,5);
+  const p=normalizarEtiqueta(numeroPuerta,6);
   const raiz=new T.Group();
 
   const acero=new T.MeshStandardMaterial({color:0xb4b7b8,metalness:.58,roughness:.36});

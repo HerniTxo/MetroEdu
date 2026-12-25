@@ -55,8 +55,12 @@
   const push = () => { save(); history.pushState({ depth: (history.state?.depth || 0) + 1 }, '', ''); };
 
   const docMeta = serie => serie === '600'
-    ? { code: '13-MM-PR-121', ver: 'Versión 5', fecha: '19/10/2023', pp: '35 pp.', label: 'UT 600', anexos: D.ANEXOS_600, flow: D.FLOW_600, sys: 'COSMOS' }
-    : { code: '98-MM-PR-083', ver: 'Versión 12', fecha: '19/10/2023', pp: '31 pp.', label: 'UT ' + serie, anexos: D.ANEXOS_500, flow: D.FLOW_500, sys: 'TIM' };
+    ? { code: '13-MM-PR-121', ver: 'Versión 5', fecha: '19/10/2023', pp: '35 pp.', label: 'UT 600', anexos: D.ANEXOS_600, anexosGuiada: D.ANEXOS_600_GUIADA, flow: D.FLOW_600, sys: 'COSMOS' }
+    : { code: '98-MM-PR-083', ver: 'Versión 12', fecha: '19/10/2023', pp: '31 pp.', label: 'UT ' + serie, anexos: D.ANEXOS_500, anexosGuiada: D.ANEXOS_500_GUIADA, flow: D.FLOW_500, sys: 'TIM' };
+
+  const anexosActivos = (serie = state.serie) => state.modo === 'guiada'
+    ? docMeta(serie).anexosGuiada
+    : docMeta(serie).anexos;
 
   const codigosDe = serie => serie === '600' ? D.COSMOS_600 : serie === '550' ? D.TIM_550 : D.TIM_500;
 
@@ -151,7 +155,7 @@
 
     const anexosHtml = nodo.anexos?.length
       ? `<div class="av2-chip-row">${nodo.anexos.map(id => {
-          const ax = docMeta(state.serie).anexos[id];
+          const ax = docMeta(state.serie).anexosGuiada[id];
           return ax ? `<button type="button" class="av2-anexo-btn" data-act="anexo:${id}">${ax.titulo.split(' · ')[0]} · ${ax.titulo.split(' · ')[1]}</button>` : '';
         }).join('')}</div>`
       : '';
@@ -319,7 +323,7 @@
 
           <div id="sec-s311" class="av2-subsec">
             <h3><span>3.1.1. Avería o No cierra, pero HAY Lazo de Tracción</span></h3>
-            <p>Si hay Lazo de Tracción (<strong>piloto «PUERTAS» encendido</strong>), la puerta se encuentra realmente cerrada aunque muestre mensaje de avería.</p>
+            <p>Si hay Lazo de Tracción (<button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto «PUERTAS»</button> encendido), la puerta se encuentra realmente cerrada aunque muestre mensaje de avería.</p>
             ${seis ? `
               <p>En COSMOS aparece mensaje de avería (<button type="button" class="av2-anexo-btn" data-act="jump:anexo7">Anexo 7</button>) y rectángulo con <strong>aspa (X)</strong>.</p>
               <ul class="av2-list">
@@ -351,7 +355,7 @@
             <p>Ocurre cuando el final de carrera del Lazo de Tracción permanece abierto.</p>
             ${seis ? `
               <ul class="av2-list">
-                <li><strong>En cabina:</strong> piloto «PUERTAS» apagado, mensaje «S: Lazo de tracción abierto» y rectángulo <strong>verde</strong> en COSMOS.</li>
+                <li><strong>En cabina:</strong> <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto «PUERTAS»</button> apagado, mensaje «S: Lazo de tracción abierto» y rectángulo <strong>verde</strong> en COSMOS.</li>
                 <li><strong>En la puerta:</strong> zumbador de alarma y piloto de aviso sobre capota sonando/luciendo de forma <strong>intermitente</strong>.</li>
               </ul>` : `<p class="av2-muted">Se prioriza el cierre eléctrico sobre el manual porque ofrece mayores garantías de restablecer el Lazo de Tracción.</p>`}
             ${meta.flow}
@@ -363,7 +367,7 @@
             <p>Abre el Lazo de Tracción. Señalización:</p>
             <ul class="av2-list">
               ${seis
-                ? '<li><strong>En cabina:</strong> piloto «PUERTAS» apagado, mensajes «S: Puerta desbloqueada» y «S: Lazo de tracción abierto», rectángulo <strong>amarillo</strong> en COSMOS y zumbador de intrusión intermitente.</li><li><strong>En la puerta:</strong> zumbador de alarma y piloto de aviso sobre capota de forma <strong>continua</strong>.</li>'
+                ? '<li><strong>En cabina:</strong> <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto «PUERTAS»</button> apagado, mensajes «S: Puerta desbloqueada» y «S: Lazo de tracción abierto», rectángulo <strong>amarillo</strong> en COSMOS y zumbador de intrusión intermitente.</li><li><strong>En la puerta:</strong> zumbador de alarma y piloto de aviso sobre capota de forma <strong>continua</strong>.</li>'
                 : '<li>En el TIM: <code>B: PUERTAS PUERTA X DESBLOQUEADA &lt;COCHE Y&gt;</code>.</li><li>Suena de forma intermitente el zumbador de intrusión.</li>'}
             </ul>
           </div>
@@ -372,7 +376,7 @@
             <h3><span>3.2.1. Puerta Desbloqueada y UT parada</span></h3>
             <ol class="av2-steps">
               <li><span class="av2-step-num">a</span><span>Rearma el mando de desbloqueo (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo2">Anexo 2</button>).</span></li>
-              <li><span class="av2-step-num">b</span><span>Comprueba que el Lazo de Tracción está cerrado: piloto «PUERTAS» encendido y sin aviso de lazo abierto en ${meta.sys}.</span></li>
+              <li><span class="av2-step-num">b</span><span>Comprueba que el Lazo de Tracción está cerrado: <button type="button" class="av2-ref-inline" data-act="ver-pupitre:piloto-puertas">piloto «PUERTAS»</button> encendido y sin aviso de lazo abierto en ${meta.sys}.</span></li>
             </ol>
             <div class="av2-alert critica"><strong>Prohibición</strong>No uses el By-Pass de Tracción para salir de una estación indicando puerta desbloqueada sin haber acudido hasta ella a rearmarla. Si no puede normalizarse, evacua la UT antes de retirarla con By-Pass, informando al PMC.</div>
           </div>
@@ -607,16 +611,295 @@
   }
 
   /* ================= MODALES ================= */
+  let motor3dPromesa = null;
+  let visor3d = null;
+  let turno3d = 0;
+  let modalDepth = 0; // 0 = guía, 1 = modal (esquema/anexo/notas), 2 = visor 3D
+  let modalOrigen = null; // 'ubic' | { tipo: 'anexo', id }
+  let closingFromPop = false;
+  let ignorePops = 0;
+
+  function showDialogModal() {
+    if (!dialog.open) {
+      if (modalDepth === 0) {
+        save();
+        history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 1 }, '', '');
+        modalDepth = 1;
+      }
+      dialog.showModal();
+    }
+  }
+
+  function mostrarEsquemaUbic() {
+    modalOrigen = 'ubic';
+    cerrarVisor3D();
+    dialogBody.innerHTML = `<div class="av2-modal-head"><h2 id="av2-dialog-title">Localizar puerta · UT ${state.serie}</h2><button type="button" class="av2-btn av2-btn-sm" data-act="close">Cerrar ×</button></div><div class="av2-modal-body"><div id="av2-ubic"></div></div>`;
+    showDialogModal();
+    renderUbic();
+  }
+
+  function restaurarModalNivel1() {
+    if (modalOrigen?.tipo === 'anexo') {
+      const ax = anexosActivos(state.serie)[modalOrigen.id];
+      if (ax) {
+        openModal(ax.titulo, ax.html);
+        return;
+      }
+    }
+    mostrarEsquemaUbic();
+  }
+
+  function precargarMotor3D() {
+    if (!motor3dPromesa) {
+      motor3dPromesa = Promise.all([
+        import('./datos/contenidos.mjs'),
+        import('./planos/catalogo.mjs'),
+        import('./planos/escena.mjs')
+      ]).then(async ([{ leerContenido }, { crearCatalogo }, { abrirEscena }]) => {
+        const [datos, fichas] = await Promise.all([leerContenido('trenes'), leerContenido('biblioteca')]);
+        return { datos, catalogo: crearCatalogo(datos, fichas), abrirEscena };
+      }).catch(err => {
+        motor3dPromesa = null;
+        throw err;
+      });
+    }
+    return motor3dPromesa;
+  }
+
+  function cerrarVisor3D() {
+    turno3d++;
+    if (visor3d) {
+      clearTimeout(visor3d.timer);
+      try { visor3d.escena?.cerrar(); } catch {}
+      visor3d = null;
+    }
+    dialog.classList.remove('av2-dialog-3d', 'av2-dialog-quick');
+  }
+
   function openModal(title, html) {
+    cerrarVisor3D();
     dialogBody.innerHTML = `<div class="av2-modal-head"><h2 id="av2-dialog-title">${title}</h2><button type="button" class="av2-btn av2-btn-sm" data-act="close">Cerrar ×</button></div><div class="av2-modal-body">${html}</div>`;
-    if (!dialog.open) dialog.showModal();
+    showDialogModal();
   }
 
   let ubic = null;
+  const PUERTAS_TIRADOR_M = new Set(['P2', 'P3', 'P6']);
+  const PUERTAS_TIRADOR_NR = new Set(['P1', 'P4', 'P5']);
+
+  function esquemaCoche(car, size) {
+    const esM = car.startsWith('M');
+    const semi2 = car === 'N4' || car === 'M3';
+    const top = semi2 ? ['P5', 'P3', 'P1'] : ['P2', 'P4', 'P6'];
+    const bottom = semi2 ? ['P6', 'P4', 'P2'] : ['P1', 'P3', 'P5'];
+    const tiradores = esM ? PUERTAS_TIRADOR_M : PUERTAS_TIRADOR_NR;
+    const pmrCol = car === 'M1' ? 0 : car === 'M3' ? 2 : -1;
+    const vecinos = {
+      M1: ['Cabina', 'N2 →'],
+      N2: ['← M1', size === 5 ? 'R5 →' : 'N4 →'],
+      R5: ['← N2', 'N4 →'],
+      N4: [size === 5 ? '← R5' : '← N2', 'M3 →'],
+      M3: ['← N4', 'Cabina']
+    };
+    const [leftLabel, rightLabel] = vecinos[car] || ['', ''];
+    return { esM, top, bottom, tiradores, pmrCol, leftLabel, rightLabel };
+  }
+
   function openTrenModal() {
+    modalOrigen = 'ubic';
     ubic = { size: state.serie === '500' ? 0 : state.serie === '550' ? 4 : 5, car: '', door: '' };
+    precargarMotor3D().catch(() => {});
     openModal('Localizar puerta · UT ' + state.serie, `<div id="av2-ubic"></div>`);
     renderUbic();
+  }
+
+  let pupitre3dPromesa = null;
+  function precargarPupitre3D() {
+    if (!pupitre3dPromesa) {
+      pupitre3dPromesa = import('./averias2-pupitre3d.mjs').catch(err => {
+        pupitre3dPromesa = null;
+        throw err;
+      });
+    }
+    return pupitre3dPromesa;
+  }
+
+  function openPupitreRapido(elementoId = 'piloto-puertas') {
+    if (!dialog.open) {
+      save();
+      history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 1 }, '', '');
+      modalDepth = 1;
+    } else if (modalDepth < 2) {
+      history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 2 }, '', '');
+      modalDepth = 2;
+    }
+    cerrarVisor3D();
+    dialog.classList.add('av2-dialog-quick');
+    const notaSerie = state.serie !== '500' ? ' <span class="av2-muted" style="font-weight:500">· ref. UT 500</span>' : '';
+    dialogBody.innerHTML = `
+      <div class="av2-modal-head">
+        <h2 id="av2-dialog-title">Piloto PUERTAS${notaSerie}</h2>
+        <button type="button" class="av2-btn av2-btn-sm" data-act="v3d-cerrar" aria-label="Cerrar">Cerrar ×</button>
+      </div>
+      <div class="av2-modal-body av2-modal-body-3d">
+        <div class="av2-3d-stage">
+          <div id="av2-quick-lienzo" class="av2-quick-lienzo">Cargando pupitre…</div>
+        </div>
+      </div>`;
+    if (!dialog.open) dialog.showModal();
+    const actual = ++turno3d;
+    const marco = document.querySelector('#av2-quick-lienzo');
+    precargarPupitre3D().then(({ abrirPupitreRapido }) =>
+      abrirPupitreRapido({ marco, elementoId, sigueVigente: () => actual === turno3d && dialog.open })
+    ).then(escena => {
+      if (!escena) return;
+      if (actual !== turno3d || !dialog.open) { escena.cerrar(); return; }
+      visor3d = { escena, timer: null, turno: actual, aislado: true };
+    }).catch(err => {
+      if (actual !== turno3d) return;
+      console.error(err);
+      if (marco) marco.textContent = 'Vista 3D no disponible. Comprueba WebGL.';
+    });
+  }
+
+  let cuadro3dPromesa = null;
+  function precargarCuadro3D() {
+    if (!cuadro3dPromesa) {
+      cuadro3dPromesa = import('./averias2-cuadro3d.mjs').catch(err => {
+        cuadro3dPromesa = null;
+        throw err;
+      });
+    }
+    return cuadro3dPromesa;
+  }
+
+  function openCuadro3D(modeloId, accion = 'desbloqueo') {
+    const serieCuadro = modeloId === 'desbloqueo-puertas-600' ? '600' : state.serie;
+    const nombres = {
+      desbloqueo: 'Desbloqueo',
+      rearme: 'Rearme',
+      condena: 'Condena eléctrica'
+    };
+    const titulo = `${nombres[accion] || 'Cuadro de desbloqueo'} · UT ${serieCuadro}`;
+    if (!dialog.open) {
+      save();
+      history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 1 }, '', '');
+      modalDepth = 1;
+    } else if (modalDepth < 2) {
+      history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 2 }, '', '');
+      modalDepth = 2;
+    }
+    cerrarVisor3D();
+    dialog.classList.add('av2-dialog-3d');
+    dialogBody.innerHTML = `
+      <div class="av2-modal-head">
+        <h2 id="av2-dialog-title">${esc(titulo)}</h2>
+      </div>
+      <div class="av2-modal-body av2-modal-body-3d">
+        <div class="av2-3d-stage">
+          <div id="av2-3d-paso" class="av2-3d-paso" aria-live="polite"></div>
+          <div id="av2-3d-lienzo" class="av2-3d-lienzo">Cargando vista 3D…</div>
+          <div class="av2-3d-controls">
+            <div class="av2-3d-actions">
+              <button type="button" class="av2-btn av2-btn-sm" data-act="v3d-cuadro-repetir">Volver a empezar</button>
+            </div>
+            <button type="button" class="av2-3d-close" data-act="v3d-cerrar">Cerrar</button>
+          </div>
+        </div>
+      </div>`;
+    if (!dialog.open) dialog.showModal();
+    const actual = ++turno3d;
+    const marco = document.querySelector('#av2-3d-lienzo');
+    const pasoEl = document.querySelector('#av2-3d-paso');
+    precargarCuadro3D().then(({ abrirCuadro3D }) => {
+      if (actual !== turno3d || !dialog.open || !marco) return;
+      marco.textContent = '';
+      const escena = abrirCuadro3D({
+        marco,
+        serie: serieCuadro,
+        accion,
+        onPaso: txt => { if (actual === turno3d && pasoEl) pasoEl.textContent = txt; }
+      });
+      visor3d = { escena, timer: null, turno: actual, aislado: true };
+    }).catch(err => {
+      if (actual !== turno3d) return;
+      console.error(err);
+      if (marco) marco.textContent = 'Vista 3D no disponible. Comprueba WebGL y vuelve a intentarlo.';
+    });
+  }
+
+  function openPuerta3D(repetir = false) {
+    if (!ubic?.size || !ubic?.car || !ubic?.door) return;
+    const { size, car, door } = ubic;
+    if (!repetir) {
+      if (modalDepth === 0) {
+        save();
+        history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 1 }, '', '');
+        modalDepth = 1;
+      }
+      if (modalDepth < 2) {
+        history.pushState({ av2: state, y: scrollY, depth: (history.state?.depth || 0) + 1, modal: 2 }, '', '');
+        modalDepth = 2;
+      }
+    }
+    cerrarVisor3D();
+    dialog.classList.add('av2-dialog-3d');
+    dialogBody.innerHTML = `
+      <div class="av2-modal-head">
+        <h2 id="av2-dialog-title">UT ${state.serie} · ${car} · ${door}</h2>
+      </div>
+      <div class="av2-modal-body av2-modal-body-3d">
+        <div class="av2-3d-stage">
+          <div id="av2-3d-lienzo" class="av2-3d-lienzo">Cargando vista 3D…</div>
+          <div id="av2-3d-etiquetas" class="av2-3d-etiquetas" aria-hidden="true"></div>
+          <div class="av2-3d-controls">
+            <div class="av2-3d-actions">
+              <button type="button" class="av2-btn av2-btn-sm" data-act="v3d-voltear" id="av2-3d-voltear" hidden>Voltear coche</button>
+              <button type="button" class="av2-btn av2-btn-sm" data-act="v3d-repetir">Repetir</button>
+            </div>
+            <button type="button" class="av2-3d-close" data-act="volver-esquema">Cerrar</button>
+          </div>
+        </div>
+      </div>`;
+    showDialogModal();
+    lanzarEscenaPuerta3D(size, car, door);
+  }
+
+  async function lanzarEscenaPuerta3D(size, car, door) {
+    const actual = ++turno3d;
+    const marco = document.querySelector('#av2-3d-lienzo');
+    const etiquetasContenedor = document.querySelector('#av2-3d-etiquetas');
+    try {
+      const { datos, catalogo, abrirEscena } = await precargarMotor3D();
+      if (actual !== turno3d || !dialog.open || !marco) return;
+      const unidad = catalogo.unidades.get('ut' + state.serie + '-' + size);
+      const cocheId = 'ut' + state.serie + '-' + car.toLowerCase();
+      const elementoId = cocheId + '-' + door.toLowerCase();
+      if (!unidad || !catalogo.montajes.has(elementoId)) {
+        marco.textContent = 'No se encontró esta puerta en el modelo 3D.';
+        return;
+      }
+      marco.textContent = '';
+      const escena = abrirEscena({ datos, catalogo, unidad, aislado: null, marco, etiquetasContenedor });
+      escena.destacar(elementoId);
+      visor3d = { escena, timer: null, turno: actual, aislado: false };
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (actual !== turno3d || visor3d?.escena !== escena || !dialog.open) return;
+        visor3d.timer = setTimeout(() => {
+          if (actual !== turno3d || visor3d?.escena !== escena || !dialog.open) return;
+          visor3d.timer = null;
+          escena.cambiarComposicion(unidad, cocheId, elementoId);
+          escena.encuadrarCambio();
+          escena.destacar(elementoId);
+          visor3d.aislado = true;
+          const btnVoltear = document.querySelector('#av2-3d-voltear');
+          if (btnVoltear) btnVoltear.hidden = false;
+        }, 850);
+      }));
+    } catch (err) {
+      if (actual !== turno3d) return;
+      console.error(err);
+      if (marco) marco.textContent = 'Vista 3D no disponible. Comprueba WebGL y vuelve a intentarlo.';
+    }
   }
 
   function renderUbic() {
@@ -626,6 +909,44 @@
     const coches = size === 5 ? ['M1', 'N2', 'R5', 'N4', 'M3'] : ['M1', 'N2', 'N4', 'M3'];
     const unidad = 'ut' + state.serie + '-' + size;
     const elemento = 'ut' + state.serie + '-' + car.toLowerCase() + '-' + door.toLowerCase();
+
+    let schemeHtml = '';
+    if (car) {
+      const cfg = esquemaCoche(car, size);
+      const cabClass = car === 'M1' ? ' av2-car-cab-left' : car === 'M3' ? ' av2-car-cab-right' : '';
+      const doorBtn = p => {
+        const hasTirador = cfg.tiradores.has(p);
+        const label = `Puerta ${p}${hasTirador ? ' · con tirador de emergencia' : ''}`;
+        return `<button type="button" class="av2-door-btn" data-act="udoor:${p}" aria-pressed="${p === door}" aria-label="${label}">
+          <span>${p}</span>
+          ${hasTirador ? `<span class="av2-emerg-dot" aria-hidden="true"></span>` : ''}
+        </button>`;
+      };
+      const aisleCells = [0, 1, 2].map(col =>
+        col === cfg.pmrCol
+          ? `<div class="av2-car-aisle-cell"><span class="av2-pmr-zone">PMR</span></div>`
+          : `<div class="av2-car-aisle-cell" aria-hidden="true"></div>`
+      ).join('');
+      schemeHtml = `
+        <p><strong>Puerta · ${car}</strong></p>
+        <div class="av2-car-scheme${cabClass}" role="group" aria-label="Esquema del coche ${car}">
+          <div class="av2-car-ends">
+            <span class="av2-car-end">${cfg.leftLabel}</span>
+            <span class="av2-car-badge">${car}</span>
+            <span class="av2-car-end">${cfg.rightLabel}</span>
+          </div>
+          <div class="av2-car-body">
+            ${cfg.top.map(doorBtn).join('')}
+            ${aisleCells}
+            ${cfg.bottom.map(doorBtn).join('')}
+          </div>
+        </div>
+        <div class="av2-scheme-legend">
+          <span class="av2-legend-item"><span class="av2-emerg-dot" aria-hidden="true"></span>Tirador de emergencia</span>
+          ${cfg.esM ? `<span class="av2-legend-item"><span class="av2-pmr-swatch" aria-hidden="true"></span>Zona PMR (P1–P2)</span>` : ''}
+        </div>`;
+    }
+
     box.innerHTML =
       (state.serie === '500'
         ? `<p><strong>Composición</strong></p><div class="av2-train-row">` +
@@ -637,14 +958,10 @@
           coches.map(c => `<button type="button" data-act="ucar:${c}" aria-pressed="${c === car}">${c}</button>`).join('') +
           `</div>`
         : '') +
-      (car
-        ? `<p><strong>Puerta</strong></p><div class="av2-train-row">` +
-          [1, 2, 3, 4, 5, 6].map(n => `<button type="button" data-act="udoor:P${n}" aria-pressed="${'P' + n === door}">P${n}</button>`).join('') +
-          `</div>`
-        : '') +
+      schemeHtml +
       (door
-        ? `<p style="margin-top:14px"><a class="av2-btn av2-btn-primary av2-btn-full" target="_blank" rel="noopener" href="planos.html?vista=3d&amp;unidad=${unidad}&amp;elemento=${elemento}">Abrir puerta ${car} · ${door} en Trenes ↗</a></p>`
-        : `<p class="av2-muted">Selecciona ${!size ? 'la composición' : !car ? 'un coche' : 'una puerta'} para abrir su posición exacta en 3D.</p>`);
+        ? `<p style="margin-top:14px"><button type="button" class="av2-btn av2-btn-primary av2-btn-full" data-act="ver3d-puerta">Ver ${car} · ${door} en 3D</button></p>`
+        : `<p class="av2-muted">${!size ? 'Selecciona la composición' : !car ? 'Selecciona un coche' : 'Pulsa una puerta en el esquema'} para verla en 3D.</p>`);
   }
 
   /* ================= EVENTOS ================= */
@@ -682,6 +999,7 @@
   });
 
   document.querySelector('#av2').addEventListener('click', e => {
+    if (e.target.closest('a[href]')) save();
     const btn = e.target.closest('button[data-act]');
     if (!btn) return;
     const [act, arg1, arg2] = btn.dataset.act.split(':');
@@ -694,16 +1012,39 @@
     }
     if (act === 'close') { dialog.close(); return; }
     if (act === 'tren') { openTrenModal(); return; }
+    if (act === 'ver3d-puerta') { openPuerta3D(); return; }
+    if (act === 'volver-esquema') {
+      if (modalDepth === 2) {
+        history.back();
+      } else {
+        restaurarModalNivel1();
+      }
+      return;
+    }
+    if (act === 'v3d-cerrar') {
+      if (modalDepth === 2) history.back();
+      else dialog.close();
+      return;
+    }
+    if (act === 'ver-pupitre') { openPupitreRapido(arg1 || 'piloto-puertas'); return; }
+    if (act === 'v3d-cuadro-repetir') { visor3d?.escena?.repetir?.(); return; }
+    if (act === 'v3d-encuadrar') { visor3d?.escena?.orientar('libre'); return; }
+    if (act === 'v3d-voltear') { if (visor3d?.aislado) visor3d.escena.voltearCoche(); return; }
+    if (act === 'v3d-repetir') { openPuerta3D(true); return; }
     if (act === 'usize') { ubic = { size: Number(arg1), car: '', door: '' }; renderUbic(); return; }
     if (act === 'ucar') { ubic = { ...ubic, car: arg1, door: '' }; renderUbic(); return; }
     if (act === 'udoor') { ubic = { ...ubic, door: arg1 }; renderUbic(); return; }
     if (act === 'modelo3d') {
-      window.open('catalogo/?modo=Prueba&ficha=' + arg1 + '#' + arg1 + '/Prueba', '_blank', 'noopener');
+      openCuadro3D(arg1, arg2 || 'desbloqueo');
       return;
     }
     if (act === 'anexo') {
-      const ax = docMeta(state.serie).anexos[arg1];
-      if (ax) openModal(ax.titulo, ax.html);
+      const ax = anexosActivos(state.serie)[arg1];
+      if (ax) {
+        modalOrigen = { tipo: 'anexo', id: arg1 };
+        precargarCuadro3D().catch(() => {});
+        openModal(ax.titulo, ax.html);
+      }
       return;
     }
     if (act === 'notas-ret') {
@@ -733,7 +1074,12 @@
       return;
     }
 
-    if (dialog.open) dialog.close();
+    if (dialog.open) {
+      closingFromPop = true;
+      modalDepth = 0;
+      dialog.close();
+      closingFromPop = false;
+    }
     if (act === 'back') {
       if (history.state?.depth) { history.back(); return; }
       state.tab = 'documentos';
@@ -819,12 +1165,55 @@
     }
   });
 
-  dialog.addEventListener('click', e => {
-    if (e.target === dialog) dialog.close();
+  dialog.addEventListener('cancel', e => {
+    if (modalDepth === 2) {
+      e.preventDefault();
+      history.back();
+    }
   });
 
+  dialog.addEventListener('click', e => {
+    if (e.target === dialog) {
+      if (modalDepth === 2) history.back();
+      else dialog.close();
+    }
+  });
+
+  dialog.addEventListener('close', () => {
+    cerrarVisor3D();
+    if (!closingFromPop && modalDepth > 0) {
+      const steps = modalDepth;
+      modalDepth = 0;
+      ignorePops++;
+      history.go(-steps);
+    }
+  });
+
+  window.addEventListener('pagehide', save);
+
   window.addEventListener('popstate', e => {
-    if (dialog.open) dialog.close();
+    if (ignorePops > 0) {
+      ignorePops--;
+      return;
+    }
+    if (modalDepth === 2 && dialog.open) {
+      modalDepth = 1;
+      restaurarModalNivel1();
+      return;
+    }
+    if (modalDepth === 1 && dialog.open) {
+      modalDepth = 0;
+      closingFromPop = true;
+      dialog.close();
+      closingFromPop = false;
+      return;
+    }
+    if (dialog.open) {
+      modalDepth = 0;
+      closingFromPop = true;
+      dialog.close();
+      closingFromPop = false;
+    }
     state = e.state?.av2 || initialState('500');
     render(e.state?.y ?? 0);
   });

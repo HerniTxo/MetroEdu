@@ -37,6 +37,7 @@ button:disabled{opacity:.45}
 .titulo-visor{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:nowrap}
 .titulo-visor .grupo{gap:2px;flex:none}
 #vista-actual{margin:0;font-size:12px;line-height:1.2;font-weight:600;color:var(--muted)}
+#volver-origen{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--selected);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 45%,transparent)}
 .barra-fila{gap:6px;flex-wrap:nowrap}
 #barra-principal{justify-content:space-between;align-items:flex-end;overflow-x:auto;scrollbar-width:none}
 #barra-principal .grupo{gap:2px;flex:none}

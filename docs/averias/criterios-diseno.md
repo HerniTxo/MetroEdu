@@ -35,3 +35,4 @@ Esta guía resume por qué el primer prototipo (**Averías 1**, `averias.html`) 
 - Diseñar y probar **primero en móvil vertical** (`390×844`, `scrollWidth <= innerWidth`), verificando después tablet y escritorio.
 - Reservar las cajas rojas y ámbar exclusivamente para seguridad operativa y condiciones PMC; los avisos de estado del prototipo van discretos.
 - Permitir abrir anexos y ayudas en modal sin perder el punto de consulta actual ni reiniciar el recorrido.
+- **Anexos separados entre Clásica y Guiada:** la vista **Clásica** (incluidos sus anexos) es siempre un reflejo fiel del Libro de Averías / procedimiento original. Los **anexos abiertos desde la vista Guiada** deben mantenerse en estructuras independientes para poder adaptarlos, resumirlos o mejorarlos sin alterar nunca la vista Clásica.

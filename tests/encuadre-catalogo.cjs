@@ -58,20 +58,30 @@ const { chromium } = require('playwright');
       assert.ok(datos.margen >= 2 && datos.ocupacion > .73, ficha + ' debe verse entero y bien aprovechado: ' + JSON.stringify(datos));
     }
 
-    const ids = ['telefono-cabina', 'linterna-cabina', 'pegatina-freno-estacionamiento-liberado', 'pegatina-seguridad-puerta', 'modo-socorro', 'modo-degradado', 'enchufe-con-tapa', 'botonera-puertas-pasajeros', 'selector-persiana', 'panel-iris-550', 'manipulador-ut500'];
+    const ids = ['telefono-cabina', 'linterna-cabina', 'pegatina-freno-estacionamiento-liberado', 'pegatina-seguridad-puerta', 'modo-socorro', 'modo-degradado', 'enchufe-con-tapa', 'botonera-puertas-pasajeros', 'selector-persiana', 'panel-iris-550', 'manipulador-ut500', 'linea-pilotos-pupitre'];
     const solo3D = ['pupitre-ut500', 'ikusi-ut500', 'tetra-ut500', 'iris-ut500'];
     for (const modo of ['Prueba', '3D']) {
       const contenedor = modo === 'Prueba' ? '#vista' : '#image';
       for (const id of modo === '3D' ? [...ids, ...solo3D] : ids) {
         await pagina.setViewportSize({width: 1280, height: 900});
         await pagina.goto('http://127.0.0.1:' + puerto + '/catalogo/?modo=' + modo + '&ficha=' + id + '#' + id + '/' + modo);
-        await pagina.waitForURL(new RegExp('#' + id + '/' + modo + '(/con-base)?$'));
+        await pagina.waitForURL(new RegExp('#' + id + '/' + modo + '(/(con-base|apilada))?$'));
         if (modo === 'Prueba') assert.equal(await pagina.locator('#rotulo').isVisible(), false, id);
-        const composiciones = id === 'linterna-cabina' ? ['con-base', 'suelta'] : [''];
+        const composiciones = id === 'linterna-cabina'
+          ? ['con-base', 'suelta']
+          : id === 'linea-pilotos-pupitre'
+            ? ['apilada', 'horizontal', 'izquierda']
+            : [''];
         for (const composicion of composiciones) {
           if (composicion === 'suelta') {
             await pagina.getByRole('button', {name: 'Linterna suelta'}).click();
             await pagina.waitForURL(/\/suelta$/);
+          } else if (composicion === 'horizontal') {
+            await pagina.getByRole('button', {name: 'Línea completa'}).click();
+            await pagina.waitForURL(/\/horizontal$/);
+          } else if (composicion === 'izquierda') {
+            await pagina.getByRole('button', {name: 'Bloque izquierdo'}).click();
+            await pagina.waitForURL(/\/izquierda$/);
           }
           for (const [width, height] of [[1280, 900], [390, 844], [844, 390]]) {
             await pagina.setViewportSize({width, height});
@@ -133,9 +143,43 @@ const { chromium } = require('playwright');
               assert.equal(await tapa.getAttribute('aria-expanded'), 'false');
               assert.equal(await posiciones.last().isDisabled(), true);
             }
+            if (modo === 'Prueba' && id === 'linea-pilotos-pupitre' && composicion === 'apilada' && width === 1280) {
+              const pruebaLamparas = pagina.locator('#prueba-lamparas');
+              const apagarTodos = pagina.locator('#apagar-linea-pilotos');
+              const tapaManual = pagina.locator('#tapa-manual-linea');
+              await pruebaLamparas.click();
+              assert.equal(await pruebaLamparas.getAttribute('aria-pressed'), 'true');
+              await apagarTodos.click();
+              assert.equal(await pruebaLamparas.getAttribute('aria-pressed'), 'false');
+              await tapaManual.click();
+              assert.equal(await tapaManual.getAttribute('aria-expanded'), 'true');
+              await pagina.waitForTimeout(330);
+              const detalle = pagina.locator('#teclas-alternativas');
+              await detalle.locator('summary').click();
+              const btnAto = detalle.locator('button[data-id="ato"]');
+              assert.equal(await btnAto.getAttribute('data-estado'), 'apagado');
+              await btnAto.click();
+              assert.equal(await btnAto.getAttribute('data-estado'), 'encendido');
+              await btnAto.click();
+              assert.equal(await btnAto.getAttribute('data-estado'), 'parpadeo');
+              await btnAto.click();
+              assert.equal(await btnAto.getAttribute('data-estado'), 'apagado');
+              await detalle.locator('summary').click();
+              await tapaManual.click();
+              assert.equal(await tapaManual.getAttribute('aria-expanded'), 'false');
+              await pagina.waitForTimeout(330);
+            }
           }
         }
       }
+    }
+    for (const id of ['desbloqueo-puertas', 'desbloqueo-puertas-600']) {
+      await pagina.setViewportSize({width: 1280, height: 900});
+      await pagina.goto('http://127.0.0.1:' + puerto + '/catalogo/?modo=Prueba&ficha=' + id + '#' + id + '/Prueba');
+      await pagina.waitForURL(new RegExp('#' + id + '/Prueba$'));
+      await pagina.locator('#vista canvas').waitFor();
+      assert.equal(await pagina.inputValue('#desbloqueo-coche'), 'X', id + ' debe iniciar en CX');
+      assert.equal(await pagina.inputValue('#desbloqueo-puerta'), 'X', id + ' debe iniciar en PX');
     }
     console.log('Encuadre verificado en 3D y Prueba, con modelos y pegatinas en tres formatos de pantalla.');
   } finally {

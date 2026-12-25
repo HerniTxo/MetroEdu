@@ -30,7 +30,14 @@ async function iniciar() {
   const camaraInicial=['interior','pared-izquierdo','pared-derecho'].includes(pedida)||CAMARAS.has(pedida)?pedida:null;
   let completa=false, escenaTren, referencia;
   let cuadroPendiente;
+  let animacionPuerta=null, puertaDestacada=null;
   const armariosAbiertos=new Set();
+  function cancelarAnimacionPuerta(){
+    if(animacionPuerta){
+      clearTimeout(animacionPuerta);
+      animacionPuerta=null;
+    }
+  }
 
   function resolverUnidad(){
     if(serie===550) return catalogo.unidades.get('ut550-4');
@@ -59,6 +66,7 @@ async function iniciar() {
       fila.className='grupo';
       for(const n of coches) fila.append(boton(n,()=>{
         if(coche.numero===n) return;
+        cancelarAnimacionPuerta();
         elegirUnidad(n,null,null,true);
         $('semis').querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
       },coche.numero===n));
@@ -128,6 +136,27 @@ async function iniciar() {
     serie=u.serie;
     if(u.serie===500 && preferida?.id==='ut500-4') coches500=4;
     else if(u.serie===500 && preferida?.id==='ut500-5') coches500=5;
+    if(params.get('animar')==='puerta' && Boolean(m.pulsador)){
+      cancelarAnimacionPuerta();
+      completa=true;
+      const carga=elegirUnidad(c.numero,null,null);
+      const actual=turno;
+      revelarVisor3D(carga);
+      Promise.resolve(carga).then(()=>{
+        if(turno!==actual || !escenaTren || !completa) return;
+        puertaDestacada=m.id;
+        escenaTren.destacar(m.id);
+        $('seleccion3d').textContent='Puerta '+m.codigo+' · Coche '+c.numero+' · UT '+unidad.serie;
+        animacionPuerta=setTimeout(()=>{
+          animacionPuerta=null;
+          if(turno!==actual || !escenaTren || !completa) return;
+          completa=false;
+          elegirUnidad(c.numero,m.id,null,true);
+          escenaTren.destacar(m.id);
+        },900);
+      });
+      return;
+    }
     completa=false;
     let ref=m;
     if(!ref.parteCubierta){
@@ -320,6 +349,10 @@ async function iniciar() {
     }
     if (!m) actualizar(null);
     const destino=escenaTren.limites.has(seleccion)?seleccion:m?.padre;
+    if(puertaDestacada && id!==puertaDestacada){
+      puertaDestacada=null;
+      escenaTren.destacar(null);
+    }
     escenaTren.marcar(destino);
     $('aproximar').hidden=!destino;
     $('aproximar').onclick=()=>{
@@ -431,6 +464,7 @@ async function iniciar() {
     b.onclick=()=>{
       const nueva=Number(b.dataset.serie);
       if(nueva===serie) return;
+      cancelarAnimacionPuerta();
       if(nueva===500) coches500=serie===550?4:5;
       serie=nueva;
       elegirUnidad(coche?.numero??'M1',null,null,true);
@@ -440,23 +474,35 @@ async function iniciar() {
     b.onclick=()=>{
       const cantidad=Number(b.dataset.coches);
       if(cantidad===coches500) return;
+      cancelarAnimacionPuerta();
       coches500=cantidad;
       elegirUnidad(coche?.numero??'M1',null,null,true);
     };
   }
   $('individual').onclick=()=>{
     if(!completa) return;
+    cancelarAnimacionPuerta();
     const elegido=catalogo.coches.get(seleccion);
     aislar(elegido?.numero??coche.numero);
   };
   $('completa').onclick=()=>{
     if(completa) return;
+    cancelarAnimacionPuerta();
     completa=true;
     seleccion=null;
     elegirUnidad(coche.numero,null,null,true);
   };
   $('encuadrar').onclick=()=>{if(escenaTren) escenaTren.enfocar(null);};
-  $('limpiar-lienzo').onclick=()=>{if(escenaTren) elegir3D(null);};
+  $('limpiar-lienzo').onclick=()=>{cancelarAnimacionPuerta();if(escenaTren) elegir3D(null);};
+  if(params.get('desde')==='averias2'){
+    const volver=$('volver-origen');
+    volver.textContent='‹ Averías 2';
+    volver.hidden=false;
+    volver.onclick=()=>{
+      if(history.length>1) history.back();
+      else location.assign('averias2.html');
+    };
+  }
   $('controles').hidden=false;
 
   const anterior=regreso();
