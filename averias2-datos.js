@@ -333,7 +333,7 @@
       },
       averia_lazo: {
         sec: 's31',
-        kicker: 'Avería o no cierra · §3.1',
+        kicker: 'Avería o no cierra',
         titulo: '¿Está encendido el piloto PUERTAS?',
         texto: seis
           ? 'Comprueba el piloto <strong>PUERTAS</strong> del pupitre y el sinóptico de <strong>COSMOS</strong> (<span class="av2-swatch x">X</span> avería ≠ <span class="av2-swatch green"></span> abierta).'
@@ -346,21 +346,21 @@
       },
       con_lazo: {
         sec: 's311',
-        kicker: 'Hay lazo de tracción · §3.1.1',
+        kicker: 'Hay lazo de tracción',
         titulo: '¿La puerta abre con normalidad?',
         texto: seis
           ? 'Si el piloto PUERTAS luce y solo aparece el aspa de avería <span class="av2-swatch x">X</span> en COSMOS, la puerta está realmente cerrada.'
           : 'Si el piloto PUERTAS luce, la puerta está realmente cerrada aunque indique avería.',
         opciones: [
           { t: 'Sí, es solo el aviso de avería', sub: 'No condenar la puerta', to: 'res_con_lazo', cls: 'yes' },
-          { t: 'No, está cerrada y no abre', sub: 'Caso particular §3.1.1.1', to: 'no_abre', cls: 'no' }
+          { t: 'No, está cerrada y no abre', sub: 'Caso particular', to: 'no_abre', cls: 'no' }
         ],
         anexos: seis ? [] : []
       },
       res_con_lazo: {
         sec: 's311',
         tipo: 'ok',
-        kicker: 'Actuación · §3.1.1',
+        kicker: 'Actuación',
         titulo: 'No condenes la puerta',
         pasos: seis ? [
           'Informa al <strong>PMC</strong> de la incidencia.',
@@ -378,7 +378,7 @@
       no_abre: {
         sec: 's3111',
         tipo: 'ok',
-        kicker: 'Caso particular · §3.1.1.1',
+        kicker: 'Caso particular',
         titulo: 'Condena la puerta sin moverla a mano',
         pasos: seis ? [
           'Con la puerta <strong>cerrada</strong> y el lazo establecido, realiza la condena (<button type="button" class="av2-anexo-btn" data-act="anexo:anexo3">Anexo 3</button>) sin desbloquear ni mover las hojas a mano.',
@@ -395,7 +395,7 @@
       },
       sin_lazo_1: {
         sec: 's312',
-        kicker: 'Sin lazo de tracción · §3.1.2',
+        kicker: 'Sin lazo de tracción',
         titulo: '1. Desbloquea y rearma el mando',
         texto: seis
           ? 'En la puerta afectada suena el zumbador y luce el piloto sobre la capota (intermitentes). COSMOS muestra rectángulo verde.'
@@ -529,7 +529,7 @@
       excepcion_cierre: {
         sec: 's3',
         tipo: 'critica',
-        kicker: 'Excepción de seguridad · §3',
+        kicker: 'Excepción de seguridad',
         titulo: 'Evacuar la UT · Precaución por golpe en andén',
         alerta: { tipo: 'critica', titulo: 'Cierre no asegurado', texto: 'Si no se puede asegurar el cierre de una puerta, se debe evacuar la UT. La puerta puede golpear en los andenes.' },
         pasos: [
@@ -541,7 +541,7 @@
       },
       desbloqueada: {
         sec: 's32',
-        kicker: 'Puerta desbloqueada · §3.2',
+        kicker: 'Puerta desbloqueada',
         titulo: '¿Está la UT parada o en marcha?',
         texto: 'Suena el zumbador de intrusión y no hay lazo de tracción.',
         opciones: [
@@ -551,7 +551,7 @@
       },
       desb_parada: {
         sec: 's321',
-        kicker: 'UT parada · §3.2.1',
+        kicker: 'UT parada',
         titulo: 'Rearma el mando de desbloqueo',
         alerta: { tipo: 'critica', titulo: 'Prohibido By-Pass sin rearmar', texto: 'No uses el By-Pass de Tracción para salir de una estación con puerta desbloqueada sin haber acudido a rearmarla.' },
         pasos: [
@@ -567,7 +567,7 @@
       },
       desb_marcha: {
         sec: 's322',
-        kicker: 'UT en marcha · §3.2.2',
+        kicker: 'UT en marcha',
         titulo: 'Detén la UT de inmediato',
         alerta: { tipo: 'critica', titulo: 'Parada inmediata', texto: 'Por principio no se puede usar el By-Pass de Tracción con una puerta desbloqueada.' },
         pasos: [
@@ -594,7 +594,7 @@
       },
       desconectada: {
         sec: 's33',
-        kicker: (seis ? 'No comunica' : 'Puerta desconectada') + ' · §3.3',
+        kicker: seis ? 'No comunica' : 'Puerta desconectada',
         titulo: 'Comprueba cierre físico y lazo',
         texto: seis
           ? 'En COSMOS aparece rectángulo con interrogación (<span class="av2-swatch q">?</span>). Aunque los comandos van por cableado directo, <strong>se condena siempre</strong> por uniformidad con UT 500/550.'
@@ -606,7 +606,7 @@
       },
       desc_caso_a: {
         sec: 's33',
-        kicker: '§3.3 · Caso A',
+        kicker: 'Caso A',
         titulo: 'Condena directamente la puerta',
         pasos: [
           'Realiza la condena según <button type="button" class="av2-anexo-btn" data-act="anexo:anexo3">Anexo 3</button>.',
@@ -620,7 +620,7 @@
       },
       desc_caso_b: {
         sec: 's33',
-        kicker: '§3.3 · Caso B',
+        kicker: 'Caso B',
         titulo: 'Cierra a mano y condena la puerta',
         pasos: [
           'Cierra la puerta <strong>manualmente</strong>.',
@@ -637,7 +637,7 @@
       desencajada: {
         sec: 's34',
         tipo: 'critica',
-        kicker: 'Puerta desencajada · §3.4',
+        kicker: 'Puerta desencajada',
         titulo: 'Detener, sujetar con bridas y evacuar',
         alerta: { tipo: 'critica', titulo: 'Parada y retirada obligatoria', texto: 'Si la UT está en marcha, deténla de inmediato. Se evacuará la unidad en la siguiente estación para retirarla.' },
         pasos: seis ? [
@@ -669,7 +669,7 @@
         sec: seis ? 'anexo4' : 's3',
         kicker: 'Rearme de condena',
         titulo: '¿Estaba la puerta previamente condenada?',
-        alerta: { tipo: 'pmc', titulo: 'Regla general §3', texto: 'Si te encuentras una puerta previamente condenada durante el servicio, NO la rearmes sin autorización del PMC.' },
+        alerta: { tipo: 'pmc', titulo: 'Regla general', texto: 'Si te encuentras una puerta previamente condenada durante el servicio, NO la rearmes sin autorización del PMC.' },
         opciones: [
           { t: 'Sí, o tengo duda → Consultar autorización', to: 'rearme_condena_pasos' },
           { t: 'No, ha sido un error propio al condenar', to: 'rearme_condena_pasos' }

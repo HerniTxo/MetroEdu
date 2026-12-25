@@ -87,9 +87,9 @@
     const meta = docMeta(state.serie);
     const items = [
       { to: 'averia_lazo', icon: '!', cls: 'crit', t: 'Avería o puerta no cierra', s: seis ? 'Piloto PUERTAS, aspa (X) o rectángulo verde' : 'Comprobar si hay lazo de tracción' },
-      { to: 'no_abre', icon: '⊘', cls: 'pmc', t: 'Puerta cerrada que no abre', s: 'Con lazo establecido · §3.1.1.1' },
+      { to: 'no_abre', icon: '⊘', cls: 'pmc', t: 'Puerta cerrada que no abre', s: 'Con lazo establecido' },
       { to: 'desbloqueada', icon: '🔓', cls: 'crit', t: 'Puerta desbloqueada', s: 'Zumbador de intrusión · parada o en marcha' },
-      { to: 'desconectada', icon: '?', cls: 'info', t: seis ? 'Puerta no comunica' : 'Puerta desconectada', s: seis ? 'Interrogación (?) en COSMOS · §3.3' : 'Sin comunicación en TIM · §3.3' },
+      { to: 'desconectada', icon: '?', cls: 'info', t: seis ? 'Puerta no comunica' : 'Puerta desconectada', s: seis ? 'Interrogación (?) en COSMOS' : 'Sin comunicación en TIM' },
       { to: 'desencajada', icon: '⚠', cls: 'crit', t: 'Puerta desencajada', s: 'Detener, sujetar con bridas y evacuar' },
       { to: 'rearme_inicio', icon: '↺', cls: '', t: 'Rearmar una puerta', s: 'Condena previa o mando de desbloqueo' }
     ];
@@ -117,7 +117,7 @@
       </div>
       <div class="av2-card" style="margin-top:12px">
         <div class="av2-doc-meta" style="margin-bottom:8px">
-          <span><strong>Normas generales (§3):</strong></span>
+          <span><strong>Normas generales:</strong></span>
           <span>Aviso al PMC en todos los casos</span>
         </div>
         <ul class="av2-list">

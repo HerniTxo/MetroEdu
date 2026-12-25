@@ -30,6 +30,7 @@ Esta guía resume por qué el primer prototipo (**Averías 1**, `averias.html`) 
 
 - Redactar **siempre** en lenguaje operativo directo (qué comprobar, qué accionar, qué verificar después).
 - Guardar códigos, ediciones, páginas y discrepancias **solo en comentarios/campos internos y en `docs/averias/`**, nunca en rótulos ni etiquetas visibles para el usuario.
+- **Las vistas guiadas no deben contener ninguna referencia a documentos ni a secciones/apartados** (ni códigos de PDF, ni páginas, ni numeración tipo `§3`, `3.1` o `3.1.1.1`). La numeración de apartados se conserva **únicamente en la vista Clásica** como espejo de la estructura del procedimiento original.
 - Implementar el modo **Clásico** como un procedimiento estructurado y continuo (con su diagrama de flujo y sus tablas filtrables si el original los tiene), **nunca** como un listado plano de preguntas de la guiada.
 - Diseñar y probar **primero en móvil vertical** (`390×844`, `scrollWidth <= innerWidth`), verificando después tablet y escritorio.
 - Reservar las cajas rojas y ámbar exclusivamente para seguridad operativa y condiciones PMC; los avisos de estado del prototipo van discretos.
