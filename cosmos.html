@@ -14,18 +14,8 @@
   .viewport { overflow: auto; touch-action: pan-x pan-y pinch-zoom; border: 1px solid #53677a; border-radius: 12px; }
   .viewport[data-zoomed="true"] { max-block-size: 80vh; }
   .display { width: var(--zoom, 100%); container-type: inline-size; background: #070e15; }
-  .screen { padding: 2.5cqw; font-size: 2cqw; min-width: 0; }
-  .top, .status-strip, .tabs { display: flex; align-items: center; gap: .8em; }
-  .top { justify-content: space-between; border-bottom: 1px solid #53677a; padding-bottom: .6em; }
-  .top h2 { font-size: 1.2em; margin: 0; }
-  .status-strip { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)) repeat(4, minmax(0, 1.22fr)) minmax(0, 1fr); gap: .12em; padding: .5em 0; color: #fff; }
-  .status-strip > button { border-radius: 0; color: #fff; display: grid; place-items: center; min-height: 1.65em; min-width: 0; padding-inline: .05em; background: #070e15; font-size: .82em; border: 1px solid #53677a; }
   .pantograph { display: inline-block; width: 1.65em; height: .9em; background: currentColor; clip-path: polygon(0 90%, 82% 90%, 12% 50%, 82% 10%, 100% 10%, 100% 22%, 85% 22%, 33% 50%, 100% 91%, 100% 100%, 0 100%); }
-  .tabs { border-top: 1px solid #53677a; padding-top: .6em; }
   button { font: inherit; color: inherit; background: #162734; border: 1px solid #587488; border-radius: 4px; min-height: 36px; padding: .25em .65em; cursor: pointer; }
-  .tabs button { background: #080e15; color: #fff; }
-  .tabs button[aria-selected="true"] { background: #d6e5ee; color: #0c151c; }
-  .tabs button[aria-pressed="true"], .command-name.is-on { background: #f0c951; color: #15110a; }
   .active-door-side { height: .45em; margin: .25em 12% 0; background: #51c957; }
   .doors [data-state="open"] { background: #58bb73; }
   .doors [data-state="isolated"] { background: #359cdd; }
@@ -34,7 +24,6 @@
   .incident td { background: #b32532; color: #fff; padding: .12em .35em; }
   .incident td:first-child { background: #48b93f; color: #07140a; text-align: center; }
   .incident-data { display: grid; grid-template-columns: 3em 1fr 1.4em auto; gap: .45em; }
-  .status-strip > [data-alert="true"] { background: #b32532; }
   .commands { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .65em; margin: 1.3em 0; }
   .command { display: grid; grid-template-columns: 1fr 2fr; gap: .35em; }
   .command-indicator { border-radius: .4em; background: #74828e; min-height: 3.2em; }
@@ -60,15 +49,14 @@
   .maintenance-prompt { min-height: 21em; display: flex; align-items: center; justify-content: center; gap: 1em; }
   .maintenance-prompt label { font-weight: 650; }
   .maintenance-key { width: 8em; min-width: 0; min-height: 1.8em; border: 1px solid #bc884a; background: #f0c951; color: #14171b; font: inherit; }
-  .zoom { display: flex; gap: 4px; position: sticky; left: 0; background: #0e1a25; padding: 6px; width: max-content; }
+  .zoom { display: flex; flex-wrap: wrap; max-width: 100%; gap: 4px; position: sticky; left: 0; background: #0e1a25; padding: 6px; width: max-content; }
+  .zoom select { font: inherit; max-width: 46vw; }
   .zoom button { min-width: 44px; min-height: 44px; }
   .train, .equipment { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .35em; }
   .equipment { grid-template-columns: minmax(0, .65fr) repeat(5, minmax(0, 1fr)) minmax(0, .65fr); }
   .equipment .cab-equipment { align-self: start; }
   .equipment .cab-equipment:first-child { padding-top: 1.1em; }
   .car { position: relative; min-height: 3.2em; display: grid; align-content: center; text-align: center; border: 1px solid #9aafbf; }
-  .car:first-child { border-radius: 1.8em 0 0 1.8em; }
-  .car:last-child { border-radius: 0 1.8em 1.8em 0; }
   .cab-end { position: absolute; inset: 0 0 0 auto; width: 24%; min-height: 0; padding: 0; border: 0; border-left: 1px solid #9aafbf; border-radius: 0 1.8em 1.8em 0; background: transparent; }
   .cab-end.first { inset: 0 auto 0 0; border-left: 0; border-right: 1px solid #9aafbf; border-radius: 1.8em 0 0 1.8em; }
   .cab-end[aria-pressed="true"] { background: #359cdd; }
@@ -83,9 +71,7 @@
   .compressor { display: grid; place-items: center; min-height: 2em; min-width: 1.5em; padding: .15em; border: 0; background: transparent; }
   .compressor::before, .compressor::after { content: ''; grid-area: 1 / 1; width: 1em; height: .8em; background: #e9f2f8; clip-path: polygon(10% 27%, 91% 0, 91% 100%, 10% 73%); }
   .compressor[aria-pressed="false"]::after { background: #070e15; clip-path: polygon(24% 37%, 76% 18%, 76% 82%, 24% 63%); }
-  #running-train { margin-top: 1em; }
   .car span { color: #74df9b; min-height: 1.2em; }
-  .driving { display: grid; grid-template-columns: 12% minmax(0, 1fr) 12%; gap: 2%; padding: 1em 0; }
   .scale { display: grid; grid-template-rows: auto 1fr; gap: .35em; text-align: center; }
   .track { position: relative; min-height: 12em; border: 1px solid #8299ab; background: repeating-linear-gradient(to top, transparent 0 19%, #63788d 19% 20%); }
   .fill { position: absolute; inset: auto 45% 0 0; height: var(--level); background: #e6a14c; }
@@ -119,6 +105,112 @@
   table { width: 100%; margin: .9em 0; border-collapse: collapse; }
   td { height: 1.5em; border: 1px solid #53677a; }
   td:first-child { width: 8%; }
+  /* Coordenadas de la pantalla 4:3, en centésimas del ancho del visor. */
+  .viewport { border-radius: 0; }
+  .screen {
+    --line: max(.18cqw, .65px) solid #d5dad9;
+    position: relative; padding: .5cqw; background: #070608; color: #f1f1ef;
+    font: 1.94cqw Arial, sans-serif;
+  }
+  .top, .status-strip, .tabs { display: grid; align-items: stretch; gap: 0; padding: 0; border-top: 0; }
+  .top { grid-template-columns: 69% 31%; height: 3.2cqw; border: var(--line); }
+  .top h2 { font-size: 1em; margin: 0; text-transform: uppercase; padding: .3cqw .8cqw; }
+  #clock { display: flex; justify-content: space-around; align-items: center; border-left: var(--line);
+    font: bold 1.9cqw monospace; background: linear-gradient(90deg, transparent 54%, #ddd 54% 54.6%, transparent 54.6%); }
+  .status-strip { height: 4.8cqw; grid-template-columns: 7fr 8fr 9fr 7fr 6fr 8fr 6fr 6fr 6fr 8fr 8fr 6fr 9fr 5fr; }
+  .status-strip button, .tabs button {
+    display: grid; place-items: center; padding: 0; border: var(--line); border-radius: 0;
+    background: transparent; min-height: 0; min-width: 0; color: inherit;
+  }
+  .status-strip button { font-weight: bold; font-size: 1.85cqw; }
+  .status-strip svg { width: 100%; height: 3.8cqw; }
+  .status-strip > [data-alert="true"] { background: #e11b0a; }
+  .screen button:active { filter: brightness(1.6); box-shadow: inset 0 0 0 .3cqw white; }
+  [role=tabpanel] { min-height: 56.4cqw; position: relative; border-inline: var(--line); }
+  nav.tabs { height: 9.6cqw; grid-template-columns: repeat(10, 1fr); border: var(--line);
+    background: repeating-linear-gradient(to right,#cdd 0 .25cqw,transparent .25cqw 10%); }
+  .tabs button, .tabs span { align-content: start; padding-top: .9cqw; text-align: center; font-size: 1.87cqw; }
+  nav.tabs button[aria-selected=true] { color: transparent; background: transparent; }
+  nav.tabs span { display: none; }
+  .screen:has(#incidences-tab[aria-selected=true]) nav.tabs span { display: block; }
+  #incidences-tab[aria-selected=true] { font-size: 0; }
+  #incidences-tab[aria-selected=true]::before { content: "Rc.Todo"; color: white; font-size: 1.87cqw; }
+  nav.tabs span:last-child { grid-column: 10; }
+  .screen > div.tabs { border: 0; position: absolute; bottom: .5cqw; right: 10.4cqw; width: 9.9cqw; height: 9.6cqw; }
+  #reduced-light { text-transform: uppercase; }
+  #reduced-light[aria-pressed=true], .command-name.is-on { background: #f5bb60; color: #392812; }
+  .train { grid-template-columns: 1.37fr repeat(3,1fr) 1.37fr; gap: .9cqw; }
+  .car { min-height: 0; border: var(--line); }
+  .car:first-child { border-radius: 8cqw 0 0 8cqw; }
+  .car:last-child { border-radius: 0 8cqw 8cqw 0; }
+  .cab-end { width: 26%; border-radius: 0 8cqw 8cqw 0; }
+  .cab-end.first { border-radius: 8cqw 0 0 8cqw; }
+  .cab-end[aria-pressed=true] { background: #0376d0; }
+  .cab-car-first { padding-left: 26%; }
+  .cab-car-last { padding-right: 26%; }
+  .driving { display: contents; }
+  .scale { position: absolute; width: 3.9cqw; height: 42cqw; top: 5.3cqw; }
+  .speed { left: 3.2cqw; }
+  .effort { right: 3cqw; }
+  .scale strong { position: absolute; top: -3.2cqw; }
+  .scale small, .effort strong { display: none; }
+  .track { height: 100%; border: var(--line); background: none; touch-action: none; }
+  .track::before { content: ''; position: absolute; left: 75%; width: 55%; height: 100%;
+    background: repeating-linear-gradient(#ddd 0 .18cqw, transparent .18cqw 5%);
+    clip-path: polygon(0 0,100% 0,100% 100%,0 100%); z-index: 1; pointer-events: none; }
+  .effort .track::before { left: -30%; }
+  .track b { right: auto; left: 137%; font: 1.36cqw Arial; white-space: nowrap; transform: translateY(-45%); }
+  .speed b::after { content: ' km/h'; }
+  .effort b { left: auto; right: 150%; }
+  .effort b:not(.sign)::after { content: ' kN'; }
+  .effort .sign { font: bold 2.4cqw Arial; right: 195%; }
+  .effort .track::after { left: -215%; border-top: var(--line); }
+  .track .fill { right: 0; background: #efab48; }
+  .speed-marker { width: 7cqw; height: 3cqw; left: -3.3cqw; background: #eee; }
+  .speed-marker::before { content: ''; position: absolute; inset: .23cqw; clip-path: inherit; background: var(--marker-color); }
+  .speed-marker.blue { --marker-color: #1687ff; }
+  .speed-marker.red { --marker-color: #f11909; }
+  .readings, #running-train, .pressures, .equipment, .bottom-readings { position: absolute; margin: 0; }
+  .readings { display: flex; left: 23cqw; top: 2.8cqw; gap: 5.5cqw; font-size: 2.6cqw; }
+  .line-voltage { font-size: 2cqw; min-width: 0; width: 14cqw; border: var(--line); }
+  #running-train { left: 13.6cqw; width: 70cqw; height: 4.6cqw; top: 9cqw; }
+  .running-car { justify-content: space-around; gap: 0; font-weight: bold; }
+  .running-car > .pantograph { left: 38%; color: #00df38; width: 2.3cqw; }
+  .running-car:last-child > .pantograph { transform: scaleX(-1); }
+  .breaker { width: 5cqw; height: 3cqw; border: var(--line); }
+  .compressor { min-height: 0; height: 100%; min-width: 0; padding: 0; }
+  .running-car:nth-child(2) .breaker { order: 2; }
+  .running-car:nth-child(4) .breaker { order: -1; }
+  .bogies { inset: 103% 4% auto; }
+  .bogies i { width: 1.4cqw; height: 1.4cqw; border: var(--line); }
+  .bogies i:nth-child(2) { margin-right: auto; }
+  .pressures { left: 9cqw; right: 14.5cqw; top: 18.5cqw; gap: 1.3cqw; line-height: 3.4cqw; }
+  .pressures b { font-size: 1.5cqw; }
+  .pressure-pair span { background: #e1e4e6; }
+  .equipment { top: 23.5cqw; left: 9.8cqw; right: 10cqw; gap: 0; grid-template-columns: repeat(7,1fr); }
+  .equipment span { line-height: 4.9cqw; }
+  .bottom-readings { inset: auto 1.2cqw .9cqw 2cqw; }
+  .bottom-readings dt { padding-left: 1.4cqw; }
+  .bottom-readings dd { width: 18cqw; padding: .2cqw; border: var(--line); }
+  .legend { position: absolute; inset: 1cqw 4cqw auto; display: grid; grid-template-columns: 34% 39% 27%;
+    text-transform: uppercase; font: bold 2.35cqw Arial; row-gap: 1.7cqw; margin: 0; }
+  .legend span { gap: 1.5cqw; }
+  .legend i { width: 3.6cqw; height: 2.2cqw; text-align: center; color: red; line-height: 2cqw; }
+  #door-train { position: absolute; inset: 11.8cqw 5.8cqw auto 3.4cqw; height: 10.8cqw; }
+  .incidences .car { font-size: 2.7cqw; min-height: 0; }
+  .doors { gap: 1.1cqw; padding-inline: 1cqw; }
+  .doors button { height: 1.65cqw; min-height: 0; font-size: 1.8cqw; line-height: 1.2cqw; }
+  .active-door-side { position: absolute; inset: 23.2cqw 19cqw auto 16cqw; margin: 0; height: 1.15cqw; }
+  table { position: absolute; left: 2.3cqw; top: 25.5cqw; width: 87%; margin: 0; table-layout: fixed; }
+  td { height: 4.24cqw; border: var(--line); }
+  td:first-child { width: 7.3%; }
+  .incident td { background: #da160d; }
+  .incident td:first-child { background: #5abe3c; color: white; }
+  .rail { position: absolute; top: 25.5cqw; right: .6cqw; width: 9.1cqw; height: 29.7cqw; }
+  .incident td.empty { background: transparent; color: transparent; }
+  .incident td.empty > * { visibility: hidden; }
+  .tabs button:focus-visible { outline: .3cqw solid #58aaff; outline-offset: -.4cqw; }
+  .tabs button[aria-selected=true]:focus-visible { color: white; }
 </style>
 </head>
 <body>
@@ -130,6 +222,12 @@
     <button type="button" id="zoom-out" aria-label="Alejar">−</button>
     <button type="button" id="zoom-reset" aria-label="Restablecer zoom">100 %</button>
     <button type="button" id="zoom-in" aria-label="Acercar">+</button>
+    <select id="scene" aria-label="Referencia COSMOS">
+      <option value="alerts">Puertas habilitadas</option>
+      <option value="clear">Sin avisos</option>
+      <option value="1559">Conducción 1559 V</option>
+      <option value="1619">Conducción 1619 V</option>
+    </select>
   </div>
   <div class="display">
     <div class="screen">
@@ -138,36 +236,36 @@
         <time id="clock" datetime="2026-12-26T15:19:15">26/12/2026 · 15:19:15</time>
       </header>
       <div class="status-strip" aria-label="Indicadores de estado">
-        <button type="button" data-equipment="pantograph" aria-pressed="false" aria-label="Pantógrafo"><i class="pantograph" aria-hidden="true"></i></button>
-        <button type="button" data-equipment="switch" aria-pressed="false" aria-label="Indicador de interruptor">⏛</button>
-        <button type="button" data-equipment="motor" aria-pressed="false" aria-label="Indicador de motor">▧Ⓜ</button>
-        <button type="button" data-equipment="converter" aria-pressed="false" aria-label="Indicador de convertidor">▧</button>
-        <button type="button" data-equipment="battery" aria-pressed="false" aria-label="Indicador de batería">⊣⊢</button>
-        <button type="button" data-equipment="alternating" aria-pressed="false" aria-label="Indicador de corriente alterna">∿</button>
-        <button type="button" data-equipment="warning" aria-pressed="false" aria-label="Indicador de aviso">!</button>
-        <button type="button" data-equipment="parking" aria-pressed="false" aria-label="Indicador P">Ⓟ</button>
-        <button type="button" data-equipment="doors" aria-pressed="false" aria-label="Indicador de puertas">▥</button>
+        <button type="button" data-equipment="pantograph" aria-pressed="false" aria-label="Pantógrafo"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 19H31L6 10 28 2h5"/></svg></button>
+        <button type="button" data-equipment="switch" aria-pressed="false" aria-label="Indicador de interruptor"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 16H9L30 6M26 16H35 M9 13a3 3 0 1 0 .1 0 M26 13a3 3 0 1 0 .1 0"/></svg></button>
+        <button type="button" data-equipment="motor" aria-pressed="false" aria-label="Indicador de motor"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6H5V2H17V18H5V6M5 18L17 2M17 7H20M28 2a8 8 0 1 0 .1 0M24 14V6L28 11 32 6V14"/></svg></button>
+        <button type="button" data-equipment="converter" aria-pressed="false" aria-label="Indicador de convertidor"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 6H8V2H28V18H8V6M8 18L28 2M28 6H36"/></svg></button>
+        <button type="button" data-equipment="battery" aria-pressed="false" aria-label="Indicador de batería"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M0 10H15M15 2V18M21 5V15M21 10H36"/></svg></button>
+        <button type="button" data-equipment="alternating" aria-pressed="false" aria-label="Indicador de corriente alterna"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2a8 8 0 1 0 .1 0M4 10Q6 3 9 10T14 10M17 7H36M17 10H30M25 13H31M28 13V19"/></svg></button>
+        <button type="button" data-equipment="warning" aria-pressed="false" aria-label="Indicador de aviso"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1Q1 10 8 19M28 1Q35 10 28 19M18 2a8 8 0 1 0 .1 0M18 5V12M18 14V16"/></svg></button>
+        <button type="button" data-equipment="parking" aria-pressed="false" aria-label="Indicador P"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 1Q1 10 8 19M28 1Q35 10 28 19M18 2a8 8 0 1 0 .1 0M16 15V5H19a3 3 0 0 1 0 6H16"/></svg></button>
+        <button type="button" data-equipment="doors" aria-pressed="false" aria-label="Indicador de puertas"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 2H27V18H9ZM18 2V18M11 5H15V11H11ZM21 5H25V11H21Z"/></svg></button>
         <button type="button" data-equipment="traction" aria-pressed="false" aria-label="L.T.OK">L.T.OK</button>
         <button type="button" data-equipment="emergency" aria-pressed="false" aria-label="F.URG">F.URG</button>
         <button type="button" data-equipment="atp" aria-pressed="false" aria-label="ATP">ATP</button>
         <button type="button" data-equipment="regulation" aria-pressed="false" aria-label="REG/HM">REG/HM</button>
-        <button type="button" data-equipment="air" aria-pressed="false" aria-label="Aire acondicionado">❄</button>
+        <button type="button" data-equipment="air" aria-pressed="false" aria-label="Aire acondicionado"><svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M18 0V20M7 5L29 15M7 15L29 5M14 2L18 5 22 2M14 18L18 15 22 18"/></svg></button>
       </div>
       <section id="driving" role="tabpanel" aria-labelledby="driving-tab">
         <div class="driving">
           <div class="scale speed" aria-label="Escala de velocidad en kilómetros por hora">
             <strong>Velocidad <small>km/h</small></strong>
-            <div class="track" id="speed-track"><input type="range" min="0" max="100" value="35" aria-label="Velocidad real en kilómetros por hora"><span class="fill"></span><span class="speed-marker blue" title="Velocidad objetivo: 80 km/h" aria-hidden="true" style="--speed:80%"></span><span class="speed-marker red" title="Velocidad permitida: 65 km/h" aria-hidden="true" style="--speed:65%"></span><b style="--y:0%">100</b><b style="--y:25%">75</b><b style="--y:50%">50</b><b style="--y:75%">25</b><b style="--y:92%">0</b></div>
+            <div class="track" id="speed-track"><input type="range" min="0" max="100" value="35" aria-label="Velocidad real en kilómetros por hora"><span class="fill"></span><span class="speed-marker blue" title="Velocidad objetivo: 80 km/h" aria-hidden="true" style="--speed:80%"></span><span class="speed-marker red" title="Velocidad permitida: 65 km/h" aria-hidden="true" style="--speed:65%"></span><b style="--y:0%">100</b><b style="--y:25%">75</b><b style="--y:50%">50</b><b style="--y:75%">25</b><b style="--y:100%">0</b></div>
           </div>
           <div>
-            <div class="readings"><strong class="line-voltage" aria-label="Tensión de línea: 1619 voltios">1619 V</strong><span>SIV</span><span>CCTV</span></div>
+            <div class="readings"><strong class="line-voltage" aria-label="Tensión de línea: 1559 voltios">1559 V</strong><span>SIV</span><span>CCTV</span></div>
             <div class="train" id="running-train" aria-label="Composición del tren"></div>
             <div class="pressures" id="pressures" aria-label="Presión de frenado por bogie"><b>PRES (BAR)</b></div>
             <div class="equipment" id="equipment" aria-label="Equipos por coche"></div>
           </div>
           <div class="scale effort" aria-label="Esforcímetro, tracción y frenado en kilonewtons">
             <strong>kN</strong>
-            <div class="track" id="effort-track"><input type="range" min="-500" max="500" step="10" value="100" aria-label="Esfuerzo en kilonewtons"><span class="fill"></span><b style="--y:0%">500</b><b style="--y:25%">250</b><b style="--y:47%">TR</b><b style="--y:54%">FR</b><b style="--y:75%">−250</b><b style="--y:92%">−500</b></div>
+            <div class="track" id="effort-track"><input type="range" min="-500" max="500" step="10" value="100" aria-label="Esfuerzo en kilonewtons"><span class="fill"></span><b style="--y:0%">500</b><b style="--y:25%">250</b><b class="sign" style="--y:46%">TR</b><b class="sign" style="--y:55%">FR</b><b style="--y:75%">−250</b><b style="--y:100%">−500</b></div>
           </div>
         </div>
         <dl class="bottom-readings">
@@ -184,6 +282,10 @@
         <div class="train" id="door-train" aria-label="Estado de puertas por coche"></div>
         <div class="active-door-side" role="img" aria-label="Lado inferior habilitado"></div>
         <table aria-label="Lista de incidencias"><tbody id="incidence-rows"></tbody></table>
+        <svg class="rail" viewBox="0 0 46 150" aria-hidden="true">
+          <path stroke="#eee" fill="#aaa" d="M1 1H13V149H1ZM1 9H13M1 141H13"/>
+          <path fill="#f3ede1" d="M16 28L31 1 46 28ZM16 34H46L31 61ZM16 93L31 67 46 93H39L46 106H16L23 93ZM16 112H46L39 125H46L31 150 16 125H23Z"/>
+        </svg>
       </section>
       <section id="commands" role="tabpanel" aria-labelledby="commands-tab" hidden>
         <div class="commands" id="command-grid"></div>
@@ -223,11 +325,12 @@
         </div>
       </section>
       <nav class="tabs" role="tablist" aria-label="Vistas del COSMOS">
-        <button type="button" id="driving-tab" role="tab" aria-controls="driving" aria-selected="true">Conducción</button>
-        <button type="button" id="incidences-tab" role="tab" aria-controls="incidences" aria-selected="false" tabindex="-1">Incidencias</button>
+        <button type="button" id="driving-tab" role="tab" aria-controls="driving" aria-selected="true" aria-label="Conducción">Conducc.</button>
+        <button type="button" id="incidences-tab" role="tab" aria-controls="incidences" aria-selected="false" tabindex="-1" aria-label="Incidencias">Inciden.</button>
         <button type="button" id="commands-tab" role="tab" aria-controls="commands" aria-selected="false" tabindex="-1">Mandos</button>
         <button type="button" id="maintenance-tab" role="tab" aria-controls="maintenance" aria-selected="false" tabindex="-1" aria-label="Mantenimiento">Manten.</button>
         <button type="button" id="startup-tab" role="tab" aria-controls="startup" aria-selected="false" tabindex="-1">Arranque</button>
+        <span>Localiza.</span><span>Orden<br>Tiempo/<br>Gravedad</span><span>Recomen<br>d.</span><span>RECO.</span>
       </nav>
       <div class="tabs"><button type="button" id="reduced-light" aria-pressed="true">Alum. reduc.</button></div>
     </div>
@@ -242,14 +345,15 @@
     { number: 4, compressor: false, equipment: 'AA\nINV1\nINV2\nATB\nCONV\nCOMP' },
     { number: 3, pantograph: true, cab: true, equipment: 'AA\nINV1\nINV2\nATB\nREG\nATP' }
   ];
-  const openDoors = {2: 1, 5: 0, 4: 0, 3: 1};
+  const openDoors = {2: [1, 2], 5: [0, 1], 4: [1, 2], 3: [1]};
+  const resetDoors = [];
   const doorStates = [
     ['closed', 'Cerrada'], ['open', 'Abierta'], ['unlocked', 'Desbloqueada'],
     ['isolated', 'Condenada'], ['fault', 'Averiada', '×'], ['offline', 'No comunica', '?']
   ];
   const incidents = [
-    ['358', 'ATC: Salida pendiente', '3', '15:29:45'],
-    ['1', 'Lazo de tracción abierto', '3', '15:29:45']
+    ['801', 'Lazo de freno abierto', '3', '15:35:22'],
+    ['1', 'Lazo de tracción abierto', '3', '15:35:20']
   ];
   const commands = [
     ['Alumbrado interior', true], ['Cambio cabina'], ['Anulación trac./freno'],
@@ -266,15 +370,22 @@
     const step = Number(input.step) || 1;
     const update = () => render(track, input, Number(input.value));
     input.addEventListener('input', update);
-    track.addEventListener('click', event => {
-      if (!event.detail || event.target === input) return;
+    track.addEventListener('pointerdown', event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      track.setPointerCapture(event.pointerId);
+      adjust(event);
+    });
+    track.addEventListener('pointermove', event => {
+      if (track.hasPointerCapture(event.pointerId)) adjust(event);
+    });
+    function adjust(event) {
       input.focus({preventScroll: true});
       const bounds = track.getBoundingClientRect();
       if (!bounds.height) return;
       const ratio = Math.min(1, Math.max(0, (bounds.bottom - event.clientY) / bounds.height));
       input.value = String(min + Math.round(ratio * (max - min) / step) * step);
       update();
-    });
+    }
     update();
   }
   bindScale('speed-track', (track, input, value) => {
@@ -330,7 +441,7 @@
       breaker.className = 'breaker';
       breaker.setAttribute('role', 'img');
       breaker.setAttribute('aria-label', 'Disyuntor');
-      breaker.textContent = '⏛';
+      breaker.innerHTML = '<svg viewBox="0 0 36 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 16H9L30 6M26 16H35 M9 13a3 3 0 1 0 .1 0 M26 13a3 3 0 1 0 .1 0"/></svg>';
       runningCar.append(breaker);
     }
     const bogies = document.createElement('div');
@@ -381,7 +492,12 @@
       for (let index = 0; index < 3; index++) {
         const door = document.createElement('button');
         door.type = 'button';
-        let stateIndex = side === 'inferior' && openDoors[car.number] === index ? 1 : 0;
+        const initiallyOpen = side === 'inferior' && openDoors[car.number]?.includes(index);
+        let stateIndex = initiallyOpen ? 1 : 0;
+        resetDoors.push(enabled => {
+          stateIndex = enabled && initiallyOpen ? 1 : 0;
+          renderDoor();
+        });
         function renderDoor() {
           const [state, label, symbol] = doorStates[stateIndex];
           door.dataset.state = state;
@@ -462,13 +578,13 @@
   const tabs = [byId('driving-tab'), byId('incidences-tab'), byId('commands-tab'), byId('maintenance-tab'), byId('startup-tab')];
   const screenDetails = [
     ['Conducción', '15:19:15'],
-    ['Incidencias', '15:29:55'],
+    ['Incidencias', '15:35:36'],
     ['Mandos principal', '15:40:24'],
     ['Mantenimiento', '16:27:20'],
     ['Arranque', '16:27:27']
   ];
   const equipmentIndicators = [...document.querySelectorAll('[data-equipment]')];
-  const alertsByView = [[], ['doors', 'traction'], ['motor', 'doors', 'traction', 'emergency'], ['motor', 'emergency'], ['motor', 'emergency']];
+  const alertsByView = [[], ['doors', 'traction', 'emergency'], ['motor', 'doors', 'traction', 'emergency'], ['motor', 'emergency'], ['motor', 'emergency']];
   const alertOverrides = new Map();
   let activeAlerts = [];
   for (const indicator of equipmentIndicators) {
@@ -495,10 +611,12 @@
       byId(tab.getAttribute('aria-controls')).hidden = !active;
     }
     const index = tabs.indexOf(selected);
+    scene.hidden = index > 1;
+    scene.value = index === 0 ? drivingScene : incidentScene;
     const [title, time] = screenDetails[index];
     byId('screen-title').textContent = title;
     byId('clock').dateTime = '2026-12-26T' + time;
-    byId('clock').textContent = '26/12/2026 · ' + time;
+    byId('clock').replaceChildren('26/12/2026', document.createElement('span'), time);
     showEquipmentAlerts(alertsByView[index]);
   }
   for (const tab of tabs) {
@@ -512,6 +630,40 @@
       other.focus();
     });
   }
+  const scene = byId('scene');
+  let drivingScene = '1559';
+  let incidentScene = 'alerts';
+  scene.addEventListener('change', () => {
+    const value = scene.value;
+    alertOverrides.clear();
+    if (value === 'clear' || value === 'alerts') {
+      incidentScene = value;
+      const enabled = value === 'alerts';
+      screenDetails[1][1] = enabled ? '15:35:36' : '15:21:34';
+      alertsByView[1] = enabled ? ['doors', 'traction', 'emergency'] : [];
+      for (const reset of resetDoors) reset(enabled);
+      document.querySelector('.active-door-side').hidden = !enabled;
+      for (const cell of document.querySelectorAll('.incident td')) {
+        cell.classList.toggle('empty', !enabled);
+        cell.setAttribute('aria-hidden', String(!enabled));
+      }
+      selectTab(tabs[1]);
+    } else {
+      drivingScene = value;
+      const fast = value === '1619';
+      screenDetails[0][1] = fast ? '15:19:59' : '15:19:15';
+      const voltage = document.querySelector('.line-voltage');
+      voltage.textContent = value + ' V';
+      voltage.setAttribute('aria-label', 'Tensión de línea: ' + value + ' voltios');
+      document.querySelector('.bottom-readings dd').textContent = fast ? '1801237.01 km' : '1801236.17 km';
+      for (const [id, level] of [['speed-track', fast ? 79 : 35], ['effort-track', fast ? 0 : 100]]) {
+        const input = byId(id).querySelector('input');
+        input.value = level;
+        input.dispatchEvent(new Event('input'));
+      }
+      selectTab(tabs[0]);
+    }
+  });
   selectTab(tabs[1]);
   let zoom = 100;
   function setZoom(level) {

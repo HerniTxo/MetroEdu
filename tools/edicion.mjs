@@ -8,6 +8,7 @@ const guia=JSON.parse(leer('manual/guia.json'));
 const archivos=new Set(['Aula Técnica.html','manifest.webmanifest','metro-192.png','metro-512.png',
   'vendor/three/three.module.min.js','models/elementos.json','planos/encuadres.json',
   'Planos_3D_coches/cotas_maestras.json','Planos_Interiores_3D/cotas_interiores_maestras.json',
+  'docs/referencias-simuladores/ikusi/cctv-mosaico-m1-m2-ut602.webp',
   'manual/guia.json','manual/referencias.json']);
 for(const carpeta of ['','manual/','catalogo/','planos/','models/','motor/','datos/']){
   for(const nombre of readdirSync(new URL(carpeta,raiz))){
