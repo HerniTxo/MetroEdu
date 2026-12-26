@@ -4,7 +4,7 @@ Este documento recoge las decisiones técnicas vigentes de MetroEdu.
 
 ## Datos y propiedad de los objetos
 
-El Aula pública (Trenes, Averías, Catálogo 3D, Manual, Buscar, Documentación y Revisiones) consume los mismos constructores y datos locales. Las fotografías de trabajo (`Fotos/`) y las fuentes privadas quedan fuera de la aplicación instalable.
+El Aula pública (Trenes, Averías, Simulador IRIS-TIM, Catálogo 3D, Manual, Buscar, Documentación y Revisiones) consume los mismos constructores y datos locales. Las fotografías de trabajo (`Fotos/`) y las fuentes privadas quedan fuera de la aplicación instalable.
 
 | Entidad | Identidad y responsabilidad |
 | --- | --- |
@@ -35,7 +35,7 @@ Las puertas Faiveley 500–550 e IFE 600 tienen encuadres interior y exterior co
 
 ## Navegación, lectura y búsqueda
 
-Entrada directa a Trenes (`planos.html`). Cabecera común (`navegacion.mjs`) con enlaces a las 7 secciones: Trenes, Averías, Catálogo, Manual de averías, Buscar, Documentación y Revisiones. Conservar `catalogo/#id/Prueba`, `catalogo.html#id` y `planos.html?elemento=…&vista=…&unidad=…`. Si falta geometría propia, enfocar el conjunto identificado y conservar el ID solicitado. Volver recupera búsqueda, capítulo, posición y foco. Reservar Documentación para archivos originales, PDF, láminas y fotografías de referencia. Mantener las imágenes integradas en el contenido explicativo.
+Entrada directa a Trenes (`planos.html`). Cabecera común (`navegacion.mjs`) con enlaces a las 8 secciones: Trenes, Averías, Simulador IRIS-TIM, Catálogo, Manual de averías, Buscar, Documentación y Revisiones. Conservar `catalogo/#id/Prueba`, `catalogo.html#id` y `planos.html?elemento=…&vista=…&unidad=…`. Si falta geometría propia, enfocar el conjunto identificado y conservar el ID solicitado. Volver recupera búsqueda, capítulo, posición y foco. Reservar Documentación para archivos originales, PDF, láminas y fotografías de referencia. Mantener las imágenes integradas en el contenido explicativo.
 
 La búsqueda global agrupa por entidad, muestra instalaciones desplegables y filtra por serie y coche. Normalizar mayúsculas, tildes y separadores de códigos. Dar precedencia a un ID exacto. Para el resto comparar coincidencia textual, intención, contexto y prioridad editorial (crítica 4, alta 3, normal 2 por defecto y secundaria 1). Desempatar por ID estable. Las relaciones técnicas requieren fuentes verificadas.
 
