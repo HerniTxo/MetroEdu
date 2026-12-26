@@ -97,25 +97,44 @@ export async function abrirPupitreRapido({ marco, elementoId = 'piloto-puertas',
     tamResalte = cfg.tam;
   }
 
-  // Resaltado intenso (mismo lenguaje visual que en puertas y cuadro)
-  const geoBox = new T.BoxGeometry(...tamResalte);
-  const geoEdges = new T.EdgesGeometry(geoBox);
-  const matRelleno = new T.MeshBasicMaterial({
-    color: 0xff5a00, transparent: true, opacity: 0.36, depthTest: false, depthWrite: false
+  // Marco rojo hueco y limpio alrededor del elemento (sin relleno naranja para no tapar el texto)
+  const matMarco = new T.MeshBasicMaterial({
+    color: 0xe02424, transparent: true, opacity: 1, depthTest: false, depthWrite: false
   });
-  const matBorde = new T.LineBasicMaterial({
-    color: 0xffd500, transparent: true, opacity: 1, depthTest: false, depthWrite: false
-  });
+  const geosMarco = [];
   const resalte = new T.Group();
-  const relleno = new T.Mesh(geoBox, matRelleno);
-  relleno.renderOrder = 20;
-  const borde = new T.LineSegments(geoEdges, matBorde);
-  borde.renderOrder = 21;
-  resalte.add(relleno, borde);
+  const crearBarra = (w, h, d, x, y, z) => {
+    const g = new T.BoxGeometry(w, h, d);
+    geosMarco.push(g);
+    const m = new T.Mesh(g, matMarco);
+    m.position.set(x, y, z);
+    m.renderOrder = 22;
+    resalte.add(m);
+  };
   if (objDestino) {
+    const [sx, sy, sz] = tamResalte;
+    const t = 7;
+    const hx = sx / 2, hy = sy / 2, hz = sz / 2;
+    // 12 aristas de la caja, interior completamente transparente
+    for (const y of [-hy, hy]) {
+      for (const z of [-hz, hz]) crearBarra(sx + t, t, t, 0, y, z);
+    }
+    for (const x of [-hx, hx]) {
+      for (const z of [-hz, hz]) crearBarra(t, sy + t, t, x, 0, z);
+    }
+    for (const x of [-hx, hx]) {
+      for (const y of [-hy, hy]) crearBarra(t, t, sz + t, x, y, 0);
+    }
     resalte.position.copy(centroDetalle);
     escena.add(resalte);
   } else {
+    const [sx, sy, sz] = tamResalte;
+    const mw = sx + 8, mh = sy + 8, t = 7, d = 2.5;
+    const zf = sz / 2 + 1.5;
+    crearBarra(mw + t, t, d, 0, mh / 2, zf);
+    crearBarra(mw + t, t, d, 0, -mh / 2, zf);
+    crearBarra(t, mh + t, d, -mw / 2, 0, zf);
+    crearBarra(t, mh + t, d, mw / 2, 0, zf);
     resalte.position.set(...cfg.local);
     if (zona) zona.add(resalte);
     else escena.add(resalte);
@@ -192,7 +211,7 @@ export async function abrirPupitreRapido({ marco, elementoId = 'piloto-puertas',
 
     orientar(cam, centro, 3600, azimut, altura);
     proyectarFrontal(cam, w * escala / 2, h * escala / 2, 0, 0);
-    matRelleno.opacity = seguir ? 0.24 + 0.24 * (0.5 + 0.5 * Math.sin(t * 0.006)) : 0.40;
+    matMarco.opacity = seguir ? 0.78 + 0.22 * (0.5 + 0.5 * Math.sin(t * 0.006)) : 1;
     renderer.render(escena, cam);
     if (seguir) sesion.solicitarDibujo(dibujar);
   }
@@ -208,10 +227,8 @@ export async function abrirPupitreRapido({ marco, elementoId = 'piloto-puertas',
       cerrado = true;
       observador.disconnect();
       resalte.removeFromParent();
-      geoBox.dispose();
-      geoEdges.dispose();
-      matRelleno.dispose();
-      matBorde.dispose();
+      for (const g of geosMarco) g.dispose();
+      matMarco.dispose();
       pupitre.removeFromParent();
       sesion.cerrarSesion();
     }

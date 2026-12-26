@@ -1,11 +1,12 @@
 import * as T from '../vendor/three/three.module.min.js';
-import {altoFila, conmutarTermico, distribuirPanel, estaSubido, montarPanelBT} from './panel-bt-3d.mjs';
+import {altoFila, conmutarTermico, crearEtiquetaBT, distribuirPanel, estaSubido, montarPanelBT} from './panel-bt-3d.mjs';
 import {abrirSesion} from '../motor/sesion.mjs';
 import {iluminarPieza,liberarPieza,ajustarResolucion} from '../motor/grafica.mjs';
 import {destino} from './navegacion.mjs';
 import {navegarPanel} from './panel-navegable.mjs';
 import {estadoAccesoriosBT,montarAccesoriosBT} from './accesorios-bt.mjs';
 import {movimiento} from './movimiento.mjs';
+import {esDemo} from '../modo-demo.mjs';
 
 const $ = id => document.getElementById(id);
 
@@ -175,6 +176,7 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
     ficha.hidden=!ficha.childElementCount;
     enlace.textContent=termico?'Enlace al térmico':'Enlace al cuadro';
     enlace.href=destino(termico?.id??cuadro.id,vista,unidad);
+    enlace.hidden=esDemo();
     if(desplazar){
       const {pieza}=entradas.get(id);
       navegador.centrar(pieza);
@@ -203,8 +205,8 @@ export function mostrarCuadroBT(catalogo, armario, unidad, vista, seleccion, vol
       pieza.setAttribute('aria-label',nombre+(cartel?' · '+cartel:''));
       const dibujo=crear('span',null,'cuerpo-bt');
       dibujo.setAttribute('aria-hidden','true');
-      pieza.append(crear('span',termico.placaRoja,'cartel-bt'),crear('span',termico.placaSuperior,'placa-bt'),
-        dibujo,crear('span',termico.placaInferior,'placa-bt'));
+      pieza.append(crearEtiquetaBT(termico.placaRoja,'cartel-bt',ancho),crearEtiquetaBT(termico.placaSuperior,'placa-bt',ancho),
+        dibujo,crearEtiquetaBT(termico.placaInferior,'placa-bt',ancho));
       pieza.onclick=e=>{
         if(!navegador.permiteClic(e)) return;
         const sobreCuerpo=dibujo.contains(e.target) || e.detail===0;

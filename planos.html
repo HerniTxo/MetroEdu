@@ -6,11 +6,11 @@
 <link rel="apple-touch-icon" href="./metro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Planos y trenes · Aula Técnica</title>
-<script type="module" src="./barra-version.mjs?v=55"></script>
-<script src="theme.js?v=55"></script>
-<link rel="stylesheet" href="styles.css?v=55">
-<link rel="stylesheet" href="planos/visor.css?v=55">
-<link rel="stylesheet" href="motor/bordes-visor.css?v=55">
+<script type="module" src="./barra-version.mjs?v=56"></script>
+<script src="theme.js?v=56"></script>
+<link rel="stylesheet" href="styles.css?v=56">
+<link rel="stylesheet" href="planos/visor.css?v=56">
+<link rel="stylesheet" href="motor/bordes-visor.css?v=56">
 </head>
 <body>
 <main>
@@ -49,6 +49,7 @@
 <button id="voltear-coche" class="icono-visor" type="button" aria-label="Ver el otro lado del coche" title="Ver el otro lado del coche" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="7" rx="1.5"/><path d="M5 18.5c2 1.8 4.5 2.5 7 2.5 4.2 0 7.7-1.6 9-4"/><path d="M18.5 16.5 21 17l-.6 2.5"/><path d="M5.5 5.5C7 3.8 9.4 3 12 3c2.8 0 5.3.9 7 2.5"/></svg></button>
 <button id="cambiar-lado" class="icono-visor" type="button" aria-label="Ver el otro lado de la puerta" title="Ver el otro lado de la puerta" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 0 0-14.5-4.5L3 9"/><path d="M3 4v5h5"/><path d="M4 13a8 8 0 0 0 14.5 4.5L21 15"/><path d="M21 20v-5h-5"/></svg></button>
 <button id="accion-puerta" class="icono-visor" type="button" aria-label="Abrir puerta" title="Abrir puerta" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="1.5"/><path d="M12 3v18m-3-9h1m4 0h1"/></svg></button>
+<button id="accion-capota" class="icono-visor" type="button" aria-label="Abrir capota" title="Abrir capota" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10h16V5H4z"/><path d="M6 10v10h12V10"/><path d="M12 18v-5m-2.5 2.5L12 13l2.5 2.5"/></svg></button>
 <button id="abrir-bt-3d" class="icono-visor" type="button" aria-label="Abrir armario" title="Abrir armario" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M4 3l8 3v15l-8-3zm12 8v2"/></svg></button>
 <button id="accion-pantografo" class="icono-visor" type="button" aria-label="Elevar pantógrafo" title="Elevar pantógrafo" aria-pressed="false" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 19h10M9 19l6-6-6-5M7 8h10"/></svg></button>
 <button id="accion-panel" class="icono-visor" type="button" aria-label="Ver panel" title="Ver panel" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h4v4H7zm6 0h4v4h-4zM7 15h10"/></svg></button>
@@ -83,5 +84,18 @@
 <a id="enlace-bt">Enlace al cuadro</a>
 </section>
 </dialog>
-<script type="module" src="planos/visor.mjs?v=55"></script>
+<dialog id="dialog-panel-neumatico" aria-labelledby="nombre-panel-neumatico">
+<form method="dialog" class="barra">
+<h2 id="nombre-panel-neumatico">Panel Neumático</h2><button>Cerrar vista</button>
+</form>
+<section id="interior-neumatico">
+<div class="grupo barra-neumatico">
+<button id="ajustar-neumatico" type="button">Vista general</button>
+<select id="componente-neumatico-modal" aria-label="Seleccionar componente"></select>
+</div>
+<div class="bordes-visor"><div id="escena-panel-neumatico" class="gestos-visor" role="region" aria-label="Panel neumático en 3D"></div></div>
+<div id="llaves-panel-neumatico-modal" role="group" aria-label="Llaves de aislamiento"></div>
+</section>
+</dialog>
+<script type="module" src="planos/visor.mjs?v=56"></script>
 </body></html>

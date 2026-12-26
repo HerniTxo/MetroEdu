@@ -1,6 +1,6 @@
 import * as T from './vendor/three/three.module.min.js';
 import { abrirEscena } from './planos/escena.mjs';
-import { altoFila, distribuirPanel, montarPanelBT } from './planos/panel-bt-3d.mjs';
+import { altoFila, crearEtiquetaBT, distribuirPanel, montarPanelBT } from './planos/panel-bt-3d.mjs';
 import { estadoAccesoriosBT, montarAccesoriosBT } from './planos/accesorios-bt.mjs';
 import { navegarPanel } from './planos/panel-navegable.mjs';
 import { abrirSesion } from './motor/sesion.mjs';
@@ -65,7 +65,7 @@ export function abrirArmarioBTRapido({
   const objetivos = new Set(codigos);
 
   let cerrado = false;
-  let timer = null;
+  let faseActual = 0;
   let timerPuerta = null;
   let escenaCoche = null;
   let navegador = null;
@@ -73,14 +73,29 @@ export function abrirArmarioBTRapido({
   let panelEscena = null;
   let panelLiberar = null;
   let panelDibujo = null;
+  let prep = null;
 
   function cerrarFase1() {
     if (timerPuerta) { clearTimeout(timerPuerta); timerPuerta = null; }
-    if (timer) { clearTimeout(timer); timer = null; }
     if (escenaCoche) {
       try { escenaCoche.cancelarRecorrido?.(); } catch {}
       try { escenaCoche.cerrar(); } catch {}
       escenaCoche = null;
+    }
+  }
+
+  function liberarPrep() {
+    if (!prep) return;
+    const p = prep;
+    prep = null;
+    if (p.accesoriosPromesa) {
+      p.accesoriosPromesa.then(({ grupo }) => {
+        try { liberarPieza(grupo); } catch {}
+      }).catch(() => {});
+    }
+    try { p.liberar?.(); } catch {}
+    if (p.escena) {
+      try { liberarPieza(p.escena); } catch {}
     }
   }
 
@@ -105,14 +120,11 @@ export function abrirArmarioBTRapido({
       panelDibujo.remove();
       panelDibujo = null;
     }
+    liberarPrep();
   }
 
-  function mostrarPanel() {
-    if (cerrado || !sigueVigente()) return;
-    cerrarFase1();
-    onFase('panel');
-    if (btnAjustar) btnAjustar.hidden = false;
-
+  function prepararPanel() {
+    if (prep || cerrado) return prep;
     const distribucion = distribuirPanel(cuadro, catalogo);
     const estado = distribucion.accesorios ? estadoAccesoriosBT(cuadro) : null;
 
@@ -122,11 +134,10 @@ export function abrirArmarioBTRapido({
     panel.style.width = distribucion.ancho + 'px';
     panel.style.height = distribucion.alto + 'px';
     dibujo.append(panel);
-    marco.replaceChildren(dibujo);
-    panelDibujo = dibujo;
 
-    const encontrados = [];
     const filasHits = [];
+    let rectObjetivos = null;
+
     distribucion.filas.forEach((huecos, i) => {
       const fila = crear('div', null, 'fila-bt');
       fila.style.height = altoFila + 'px';
@@ -134,7 +145,36 @@ export function abrirArmarioBTRapido({
         fila.setAttribute('role', 'group');
         fila.setAttribute('aria-label', 'Fila ' + (i + 1));
       }
-      for (const { termico, ancho } of huecos) {
+      let grupoInicio = null;
+      let grupoFin = null;
+      const cerrarGrupo = () => {
+        if (!grupoInicio || !grupoFin) return;
+        const left = grupoInicio.izquierda - 4;
+        const top = i * altoFila + 2;
+        const width = (grupoFin.izquierda + grupoFin.ancho) - grupoInicio.izquierda + 8;
+        const height = 228;
+        const marcoRojo = crear('div', null, 'av2-bt-marco');
+        marcoRojo.setAttribute('aria-hidden', 'true');
+        Object.assign(marcoRojo.style, {
+          left: left + 'px',
+          top: top + 'px',
+          width: width + 'px',
+          height: height + 'px'
+        });
+        panel.append(marcoRojo);
+        if (!rectObjetivos) {
+          rectObjetivos = { minX: left, minY: top, maxX: left + width, maxY: top + height };
+        } else {
+          rectObjetivos.minX = Math.min(rectObjetivos.minX, left);
+          rectObjetivos.minY = Math.min(rectObjetivos.minY, top);
+          rectObjetivos.maxX = Math.max(rectObjetivos.maxX, left + width);
+          rectObjetivos.maxY = Math.max(rectObjetivos.maxY, top + height);
+        }
+        grupoInicio = null;
+        grupoFin = null;
+      };
+      for (const hueco of huecos) {
+        const { termico, ancho } = hueco;
         const esObj = objetivos.has(termico.codigo);
         const pieza = crear('button', null, 'termico-bt' + (esObj ? ' av2-bt-objetivo' : ''));
         pieza.type = 'button';
@@ -144,17 +184,21 @@ export function abrirArmarioBTRapido({
         const cuerpo = crear('span', null, 'cuerpo-bt');
         cuerpo.setAttribute('aria-hidden', 'true');
         pieza.append(
-          crear('span', termico.placaRoja, 'cartel-bt'),
-          crear('span', termico.placaSuperior, 'placa-bt'),
+          crearEtiquetaBT(termico.placaRoja, 'cartel-bt', ancho),
+          crearEtiquetaBT(termico.placaSuperior, 'placa-bt', ancho),
           cuerpo,
-          crear('span', termico.placaInferior, 'placa-bt')
+          crearEtiquetaBT(termico.placaInferior, 'placa-bt', ancho)
         );
         fila.append(pieza);
         if (esObj) {
-          encontrados.push(pieza);
+          if (!grupoInicio) grupoInicio = hueco;
+          grupoFin = hueco;
           filasHits.push(`${termico.codigo} (fila ${i + 1})`);
+        } else {
+          cerrarGrupo();
         }
       }
+      cerrarGrupo();
       panel.append(fila);
     });
 
@@ -175,56 +219,108 @@ export function abrirArmarioBTRapido({
       panel.append(base);
     }
 
-    onEstado(`Coche ${cocheTipo}${filasHits.length ? ' · ' + filasHits.join(', ') : ''}`);
-
+    let escena = null;
+    let actualizar = null;
+    let liberar = null;
     try {
-      const { ancho, alto } = distribucion;
-      const dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(2_400_000 / Math.max(1, ancho * alto)));
-      const sesion = abrirSesion(T, dpr);
-      panelSesion = sesion;
-      const escena = new T.Scene();
-      panelEscena = escena;
+      escena = new T.Scene();
       iluminarPieza(T, escena);
-      const camara = new T.OrthographicCamera(0, ancho, alto, 0, 1, 600);
-      camara.position.z = 300;
-      const { grupo, actualizar, liberar } = montarPanelBT(T, distribucion, { detalle: true });
-      panelLiberar = liberar;
-      escena.add(grupo);
-      sesion.canvas.tabIndex = -1;
-      sesion.canvas.setAttribute('aria-label', 'Cuadro de térmicos en 3D');
-      panel.append(sesion.canvas);
-      ajustarResolucion(sesion.renderer, ancho, alto);
-      const dibujar = () => {
-        actualizar();
-        sesion.renderer.render(escena, camara);
-      };
-      dibujar();
-      if (distribucion.accesorios) {
-        montarAccesoriosBT(T, distribucion).then(({ grupo: inferior, errores, transicion }) => {
-          if (cerrado || panelEscena !== escena) {
-            liberarPieza(inferior);
-            return;
-          }
-          escena.add(inferior);
-          transicion(estado)(1);
-          panel.classList.toggle('accesorios-bt-3d', errores.length === 0);
-          dibujar();
-        }).catch(err => console.error(err));
-      }
+      const montado = montarPanelBT(T, distribucion, { detalle: true });
+      actualizar = montado.actualizar;
+      liberar = montado.liberar;
+      escena.add(montado.grupo);
     } catch (err) {
       console.error(err);
+      if (escena) {
+        try { liberarPieza(escena); } catch {}
+      }
+      escena = null;
+      actualizar = null;
+      liberar = null;
+    }
+
+    const accesoriosPromesa = distribucion.accesorios
+      ? montarAccesoriosBT(T, distribucion).catch(err => {
+        console.error(err);
+        return null;
+      })
+      : null;
+
+    const zona = rectObjetivos ? {
+      x: rectObjetivos.minX,
+      y: rectObjetivos.minY,
+      ancho: rectObjetivos.maxX - rectObjetivos.minX,
+      alto: rectObjetivos.maxY - rectObjetivos.minY
+    } : null;
+
+    prep = { distribucion, estado, dibujo, panel, filasHits, zona, escena, actualizar, liberar, accesoriosPromesa };
+    return prep;
+  }
+
+  function mostrarPanel() {
+    if (cerrado || faseActual === 2 || !sigueVigente()) return;
+    faseActual = 2;
+    cerrarFase1();
+    onFase('panel');
+    if (btnAjustar) btnAjustar.hidden = false;
+
+    const p = prepararPanel();
+    if (!p) return;
+    prep = null;
+    const { distribucion, estado, dibujo, panel, filasHits, zona, escena, actualizar, liberar, accesoriosPromesa } = p;
+    panelEscena = escena;
+    panelLiberar = liberar;
+    panelDibujo = dibujo;
+    marco.replaceChildren(dibujo);
+
+    onEstado(`Coche ${cocheTipo}${filasHits.length ? ' · ' + filasHits.join(', ') : ''}`);
+
+    if (escena && actualizar) {
+      try {
+        const { ancho, alto } = distribucion;
+        const dpr = Math.min(2, devicePixelRatio || 1, Math.sqrt(2_400_000 / Math.max(1, ancho * alto)));
+        const sesion = abrirSesion(T, dpr);
+        panelSesion = sesion;
+        const camara = new T.OrthographicCamera(0, ancho, alto, 0, 1, 600);
+        camara.position.z = 300;
+        sesion.canvas.tabIndex = -1;
+        sesion.canvas.setAttribute('aria-label', 'Cuadro de térmicos en 3D');
+        panel.append(sesion.canvas);
+        ajustarResolucion(sesion.renderer, ancho, alto);
+        const dibujar = () => {
+          actualizar();
+          sesion.renderer.render(escena, camara);
+        };
+        dibujar();
+        if (accesoriosPromesa) {
+          accesoriosPromesa.then(res => {
+            if (!res) return;
+            const { grupo: inferior, errores, transicion } = res;
+            if (cerrado || panelEscena !== escena) {
+              liberarPieza(inferior);
+              return;
+            }
+            escena.add(inferior);
+            transicion(estado)(1);
+            panel.classList.toggle('accesorios-bt-3d', errores.length === 0);
+            dibujar();
+          }).catch(err => console.error(err));
+        }
+      } catch (err) {
+        console.error(err);
+      }
     }
 
     navegador = navegarPanel(dibujo, panel, { ajustar: btnAjustar || crear('button') });
     navegador.encajar(false);
-    if (encontrados.length) {
+    if (zona) {
       requestAnimationFrame(() => {
-        if (!cerrado && navegador) navegador.centrar(encontrados[0]);
+        if (!cerrado && navegador) navegador.enfocarZona(zona, { duracion: 680 });
       });
     }
   }
 
-  // Fase 1: zoom rápido al armario en el coche concreto y apertura de puerta
+  // Fase 1: mostrar coche completo, preparar panel antes de volar y solapar apertura de puerta (100 ms) con el panel
   onFase('armario');
   onEstado(`Armario BT · Coche ${cocheTipo} · localizando…`);
   if (btnAjustar) btnAjustar.hidden = true;
@@ -240,22 +336,23 @@ export function abrirArmarioBTRapido({
     });
     escenaCoche.mostrar('techo', false);
     escenaCoche.destacar(armario.id);
-    requestAnimationFrame(() => {
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (cerrado || !sigueVigente() || !escenaCoche) return;
+      // Preparar panel y accesorios antes del recorrido para no robar tiempo a la animación
+      prepararPanel();
       if (cerrado || !sigueVigente() || !escenaCoche) return;
       timerPuerta = setTimeout(() => {
         timerPuerta = null;
         if (cerrado || !sigueVigente() || !escenaCoche) return;
         onEstado(`Coche ${cocheTipo} · abriendo puerta…`);
-        escenaCoche.abrirArmario(armario.id, true);
-      }, 220);
-      escenaCoche.recorrerArmario(armario.id, () => {
-        if (cerrado || !sigueVigente() || !escenaCoche) return;
-        timer = setTimeout(() => {
-          timer = null;
-          mostrarPanel();
-        }, 120);
+        escenaCoche.abrirArmario(armario.id, true, 500);
+      }, 650);
+      escenaCoche.recorrerArmario(armario.id, mostrarPanel, {
+        duracion: 1050,
+        espera: 0,
+        abrirAlFinal: false
       });
-    });
+    }));
   } catch (err) {
     console.error(err);
     mostrarPanel();

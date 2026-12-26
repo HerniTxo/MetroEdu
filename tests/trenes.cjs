@@ -383,39 +383,84 @@ async function registrarMarcha(){
           if(!hit||identidadImpacto(hit)!==id)throw Error('Puerta no seleccionable desde z='+z+' en '+id);
         }
       }
+      function cajaDeComponentes(tren,id,filtro){
+        const box=new T.Box3(), tmp=new T.Box3(), mat=new T.Matrix4();
+        tren.raiz.updateMatrixWorld(true);
+        tren.raiz.traverse(n=>{
+          if(!n.isMesh)return;
+          if(n.isInstancedMesh){
+            if(!n.userData.ids||!n.userData.componentes)return;
+            for(let i=0;i<n.count;i++){
+              if(n.userData.ids[i]!==id||!filtro(n.userData.componentes[i]))continue;
+              n.getMatrixAt(i,mat);
+              if(!n.geometry.boundingBox)n.geometry.computeBoundingBox();
+              tmp.copy(n.geometry.boundingBox).applyMatrix4(mat).applyMatrix4(n.matrixWorld);
+              box.union(tmp);
+            }
+          }else{
+            if(identidadImpacto({object:n})!==id||!filtro(n.userData.componente))return;
+            tmp.setFromObject(n,true);
+            box.union(tmp);
+          }
+        });
+        return box;
+      }
       function probarApertura(tren,id){
         const puerta=tren.puertas.get(id), limites=tren.limites.get(id);
         const pulsador=tren.limites.get(cat.montajes.get(id).pulsador);
-        const origen=limites.clone(), boton=pulsador.clone();
+        const origenTotal=limites.clone(), boton=pulsador.clone();
+        const esHoja=c=>Boolean(c&&(c.startsWith('hoja-a/')||c.startsWith('hoja-b/')));
+        const esModulo=c=>Boolean(c&&c.startsWith('modulo/'));
+        const hojas=()=>cajaDeComponentes(tren,id,esHoja);
+        const modulo=()=>cajaDeComponentes(tren,id,esModulo);
+        const origen=hojas(), moduloOrigen=modulo();
         const centro=origen.getCenter(new T.Vector3()), lado=Math.sign(centro.z);
-        const medirSalida=()=>lado>0?limites.min.z-origen.min.z:origen.max.z-limites.max.z;
+        const medirSalida=box=>lado>0?box.min.z-origen.min.z:origen.max.z-box.max.z;
+        const exigirModuloQuieto=()=>{
+          const actual=modulo();
+          cerca(actual.min.distanceTo(moduloOrigen.min),0);
+          cerca(actual.max.distanceTo(moduloOrigen.max),0);
+        };
         puerta.aplicar(.16);
-        cerca(limites.min.x,origen.min.x);
-        cerca(limites.max.x,origen.max.x);
-        cerca(medirSalida(),.09);
+        let box=hojas();
+        cerca(box.min.x,origen.min.x);
+        cerca(box.max.x,origen.max.x);
+        cerca(medirSalida(box),.09);
+        exigirModuloQuieto();
         puerta.aplicar(.32);
-        cerca(limites.min.x,origen.min.x);
-        cerca(medirSalida(),.18);
+        box=hojas();
+        cerca(box.min.x,origen.min.x);
+        cerca(box.max.x,origen.max.x);
+        cerca(medirSalida(box),.18);
+        exigirModuloQuieto();
         for(const avance of [.5,.75,1]){
           puerta.aplicar(avance);
-          cerca(medirSalida(),.18);
-          const caraInterior=lado>0?limites.min.z:-limites.max.z;
+          box=hojas();
+          cerca(medirSalida(box),.18);
+          const caraInterior=lado>0?box.min.z:-box.max.z;
           if(caraInterior<=1.44)throw Error('La hoja invade el costado: '+id);
+          exigirModuloQuieto();
         }
-        cerca(limites.min.x,origen.min.x-.6);
-        cerca(limites.max.x,origen.max.x+.6);
+        cerca(box.min.x,origen.min.x-.6);
+        cerca(box.max.x,origen.max.x+.6);
         cerca(Math.abs(pulsador.min.x-boton.min.x),.6);
         for(const y of [1.65,2.4]){
           const rayo=new T.Raycaster(new T.Vector3(centro.x,y,lado*2),new T.Vector3(0,0,-lado),0,.8);
           if(rayo.intersectObject(tren.raiz,true).length)throw Error('Vano obstruido: '+id);
         }
         puerta.aplicar(.32);
-        cerca(limites.min.x,origen.min.x);
-        cerca(medirSalida(),.18);
+        box=hojas();
+        cerca(box.min.x,origen.min.x);
+        cerca(medirSalida(box),.18);
+        exigirModuloQuieto();
         puerta.aplicar(0);
-        cerca(limites.min.distanceTo(origen.min),0);
-        cerca(limites.max.distanceTo(origen.max),0);
+        box=hojas();
+        cerca(box.min.distanceTo(origen.min),0);
+        cerca(box.max.distanceTo(origen.max),0);
+        cerca(limites.min.distanceTo(origenTotal.min),0);
+        cerca(limites.max.distanceTo(origenTotal.max),0);
         cerca(pulsador.min.distanceTo(boton.min),0);
+        exigirModuloQuieto();
       }
       function probarVentanas(tren,raiz,modelo){
         const {panes}=modelo.ext_window_bays[0];
@@ -847,12 +892,31 @@ async function registrarMarcha(){
         const y1=await p.evaluate(()=>window.dirsCam.at(-1));
         assert.ok(Math.abs(y1+Math.sin(.17))<1e-3,'Inclinación vertical incorrecta al aproximar '+id+': '+y1);
         const cara1=await canvas.screenshot();
+        if(id==='ut600-m1-p1')assert.ok(await p.isHidden('#accion-capota'),'Capota oculta desde el exterior');
+        else assert.ok(await p.isHidden('#accion-capota'),id+' no debe mostrar #accion-capota');
         await p.click('#cambiar-lado');
         await p.waitForTimeout(950);
         const y2=await p.evaluate(()=>window.dirsCam.at(-1));
         assert.ok(Math.abs(y2+Math.sin(.17))<1e-3,'Inclinación vertical incorrecta al voltear '+id+': '+y2);
         const cara2=await canvas.screenshot();
         assert.ok(!cara1.equals(cara2),'#cambiar-lado debe mover la cámara al otro lado en '+id);
+        if(id==='ut600-m1-p1'){
+          assert.ok(await p.isVisible('#accion-capota'),'Capota visible desde el interior');
+          assert.equal(await p.getAttribute('#accion-capota','aria-label'),'Abrir capota');
+          assert.equal(await p.getAttribute('#accion-capota','aria-pressed'),'false');
+          await p.click('#accion-capota');
+          assert.equal(await p.getAttribute('#accion-capota','aria-label'),'Cerrar capota');
+          assert.equal(await p.getAttribute('#accion-capota','aria-pressed'),'true');
+          await p.waitForTimeout(700);
+          const capotaAbierta=await canvas.screenshot();
+          assert.ok(!cara2.equals(capotaAbierta),'Abrir capota debe actualizar la escena');
+          await p.click('#accion-capota');
+          assert.equal(await p.getAttribute('#accion-capota','aria-label'),'Abrir capota');
+          assert.equal(await p.getAttribute('#accion-capota','aria-pressed'),'false');
+          await p.waitForTimeout(700);
+        }else{
+          assert.ok(await p.isHidden('#accion-capota'),id+' no debe mostrar #accion-capota');
+        }
       }
     }finally{
       await p.evaluate(()=>window.restaurarDirsCam?.());

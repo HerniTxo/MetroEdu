@@ -125,7 +125,7 @@ const {once}=require('node:events');
   await fits();
   console.log('Documentos, Manual (figuras + zoom), Códigos y Retirada OK');
 
-  // UT 500: visor rápido BT 3D real (1-Q109 en M -> zoom al armario -> abrir puerta -> panel real con zoom)
+  // UT 500: visor rápido BT 3D real (1-Q109 en M -> zoom al armario -> abrir puerta -> panel real con zoom y marco rojo)
   await p.setViewportSize({width:390,height:844});
   await p.goto(url+'?serie=500&check=bt');
   await p.locator('.av2-symptom').first().click(); // No abre ninguna puerta
@@ -134,14 +134,49 @@ const {once}=require('node:events');
   await p.locator('[data-act="ver-bt:1-Q109:M"]').click();
   await p.locator('#av2-dialog[open] .panel-bt canvas').waitFor({timeout:12000});
   assert.equal(await p.locator('#av2-dialog .av2-bt-objetivo').count(),1);
+  assert.equal(await p.locator('#av2-dialog .av2-bt-marco').count(),1);
   assert.match(await p.locator('#av2-3d-paso').innerText(),/1-Q109/);
   assert.equal(await p.locator('#av2-bt-ajustar').isVisible(),true);
   assert.equal(await p.locator('#av2-dialog .av2-3d-close').innerText(),'Cerrar');
+  await p.waitForTimeout(650);
+  const btZoomCheck=await p.evaluate(()=>{
+   const marco=document.querySelector('#av2-dialog .av2-bt-dibujo');
+   const panel=document.querySelector('#av2-dialog .panel-bt');
+   const ajuste=Math.min(1,(marco.clientWidth-4)/panel.offsetWidth,(marco.clientHeight-4)/panel.offsetHeight);
+   const actual=parseFloat(panel.style.zoom||'1');
+   const desbordes=[...panel.querySelectorAll('.placa-bt,.cartel-bt')].filter(el=>el.textContent.trim()&&(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)).map(el=>({txt:el.textContent.replace(/\n/g,' / '),sw:el.scrollWidth,cw:el.clientWidth,sh:el.scrollHeight,ch:el.clientHeight,fs:el.style.fontSize}));
+   return {ajuste,actual,desbordes};
+  });
+  assert.ok(btZoomCheck.actual>btZoomCheck.ajuste*1.1,'Se esperaba zoom ligero al térmico: '+JSON.stringify(btZoomCheck));
+  assert.deepEqual(btZoomCheck.desbordes,[],'Etiquetas BT desbordadas UT 500 M: '+JSON.stringify(btZoomCheck.desbordes));
   await p.locator('#av2-dialog .av2-3d-close').click();
   await p.locator('#av2-dialog:not([open])').waitFor({state:'attached'});
 
-  // Esquema simplificado de coches (tirador + PMR) sigue operativo
+  // UT 500: un coche -> 3 botones separados (M, N, R) sin pestañas de cambio de coche
   await p.locator('[data-act="go-inicio"]').first().click();
+  await p.locator('.av2-symptom').first().click();
+  await p.locator('.av2-option', { hasText: 'un coche' }).click();
+  assert.equal(await p.locator('[data-act="ver-bt:1-Q102:M:solo"]').count(),1);
+  assert.equal(await p.locator('[data-act="ver-bt:1-Q202:N:solo"]').count(),1);
+  assert.equal(await p.locator('[data-act="ver-bt:1-Q302:R:solo"]').count(),1);
+  await p.locator('[data-act="ver-bt:1-Q302:R:solo"]').click();
+  await p.locator('#av2-dialog[open] .panel-bt canvas').waitFor({timeout:12000});
+  assert.equal(await p.locator('#av2-bt-tabs').isHidden(),true);
+  assert.match(await p.locator('#av2-3d-paso').innerText(),/Coche R.*1-Q302/);
+  assert.equal(await p.locator('#av2-dialog .av2-bt-marco').count(),1);
+  await p.locator('#av2-dialog .av2-3d-close').click();
+  await p.locator('#av2-dialog:not([open])').waitFor({state:'attached'});
+
+  // UT 550: un coche -> solo M y N (sin R)
+  await p.goto(url+'?serie=550&check=bt');
+  await p.locator('.av2-symptom').first().click();
+  await p.locator('.av2-option', { hasText: 'un coche' }).click();
+  assert.equal(await p.locator('[data-act="ver-bt:1-Q102:M:solo"]').count(),1);
+  assert.equal(await p.locator('[data-act="ver-bt:1-Q202:N:solo"]').count(),1);
+  assert.equal(await p.locator('[data-act="ver-bt:1-Q302:R:solo"]').count(),0);
+
+  // Esquema simplificado de coches (tirador + PMR) sigue operativo en UT 500
+  await p.goto(url+'?serie=500&check=ubic');
   await p.locator('[data-act="tren"]').click();
   await p.locator('[data-act="usize:5"]').click();
   await p.locator('[data-act="ucar:M1"]').click();
@@ -150,12 +185,32 @@ const {once}=require('node:events');
   await p.locator('#av2-dialog [data-act="close"]').click();
   await p.locator('#av2-dialog:not([open])').waitFor({state:'attached'});
 
-  // UT 600: visor rápido BT 3D real de puertas (51Q01–51Q03 resaltados juntos y cambio de coche M -> N)
+  // UT 600: un lado -> M y N separados (sin pestañas) y 46Q01-46Q03 juntos
+  await p.goto(url+'?serie=600&check=bt-lado');
+  await p.locator('.av2-symptom').first().click();
+  await p.locator('.av2-option').first().click();
+  assert.equal(await p.locator('[data-act="ver-bt:50Q01,51Q01,51Q02,51Q03:M:solo"]').count(),1);
+  assert.equal(await p.locator('[data-act="ver-bt:51Q01,51Q02,51Q03:N:solo"]').count(),1);
+  assert.equal(await p.locator('[data-act="ver-bt:46Q01,46Q02,46Q03:M:solo"]').count(),1);
+  await p.locator('[data-act="ver-bt:51Q01,51Q02,51Q03:N:solo"]').click();
+  await p.locator('#av2-dialog[open] .panel-bt canvas').waitFor({timeout:12000});
+  assert.equal(await p.locator('#av2-bt-tabs').isHidden(),true);
+  assert.equal(await p.locator('#av2-dialog .av2-bt-objetivo').count(),3);
+  assert.equal(await p.locator('#av2-dialog .av2-bt-marco').count(),1);
+  const desbordes600N=await p.evaluate(()=>[...document.querySelectorAll('#av2-dialog .panel-bt .placa-bt,#av2-dialog .panel-bt .cartel-bt')].filter(el=>el.textContent.trim()&&(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)).map(el=>({txt:el.textContent.replace(/\n/g,' / '),sw:el.scrollWidth,cw:el.clientWidth,sh:el.scrollHeight,ch:el.clientHeight,fs:el.style.fontSize})));
+  assert.deepEqual(desbordes600N,[],'Etiquetas BT desbordadas UT 600 N: '+JSON.stringify(desbordes600N));
+  await p.locator('#av2-dialog .av2-3d-close').click();
+  await p.locator('#av2-dialog:not([open])').waitFor({state:'attached'});
+
+  // UT 600: genérico (Puerta no comunica) -> selector M/N/R dentro del visor
   await p.goto(url+'?serie=600&check=bt');
   await p.locator('.av2-symptom', { hasText: 'Puerta no comunica' }).click();
   await p.locator('[data-act="ver-bt:51Q01,51Q02,51Q03:M"]').click();
   await p.locator('#av2-dialog[open] .panel-bt canvas').waitFor({timeout:12000});
   assert.equal(await p.locator('#av2-dialog .av2-bt-objetivo').count(),3);
+  assert.equal(await p.locator('#av2-dialog .av2-bt-marco').count(),1);
+  const desbordes600M=await p.evaluate(()=>[...document.querySelectorAll('#av2-dialog .panel-bt .placa-bt,#av2-dialog .panel-bt .cartel-bt')].filter(el=>el.textContent.trim()&&(el.scrollWidth>el.clientWidth+2||el.scrollHeight>el.clientHeight+2)).map(el=>({txt:el.textContent.replace(/\n/g,' / '),sw:el.scrollWidth,cw:el.clientWidth,sh:el.scrollHeight,ch:el.clientHeight,fs:el.style.fontSize})));
+  assert.deepEqual(desbordes600M,[],'Etiquetas BT desbordadas UT 600 M: '+JSON.stringify(desbordes600M));
   await p.locator('[data-act="bt-coche:N"]').click();
   await p.locator('#av2-dialog[open] #av2-3d-paso').filter({hasText:'Coche N'}).waitFor();
   await p.locator('#av2-dialog[open] .panel-bt canvas').waitFor({timeout:12000});
@@ -173,6 +228,7 @@ const {once}=require('node:events');
   assert.equal(await p.locator('#av2-dialog .av2-3d-close').innerText(),'Cerrar');
   await p.locator('#av2-dialog .av2-3d-close').click();
   await p.locator('#av2-dialog:not([open])').waitFor({state:'attached'});
+  await p.waitForFunction(()=>!history.state?.modal);
 
   await p.goto(url+'?serie=500&check=quick3d');
   await p.locator('.av2-symptom').first().click();
@@ -191,14 +247,25 @@ const {once}=require('node:events');
   await p.locator('#av2-pend-lista .av2-doc-card').first().waitFor();
   assert.equal(await p.locator('#av2-tab-pendientes').getAttribute('aria-pressed'),'true');
   assert.equal(await p.locator('[data-act="pendamb:averias"]').getAttribute('aria-pressed'),'true');
-  assert.equal(await p.locator('#av2-pend-lista .av2-doc-card').count(),22);
+  assert.equal(await p.locator('#av2-pend-lista .av2-doc-card').count(),23);
   await fits();
 
+  // Destacado local: sube al inicio, persiste tras recarga y se sincroniza en revisiones.html
+  await p.locator('#pend-unificar-termicos-por-coche .av2-star-btn').click();
+  assert.equal(await p.locator('#av2-pend-lista .av2-doc-card').first().getAttribute('id'),'pend-unificar-termicos-por-coche');
+  assert.equal(await p.locator('#pend-unificar-termicos-por-coche .av2-star-btn').getAttribute('aria-pressed'),'true');
   await p.locator('[data-act="pendamb:all"]').click();
   assert.equal(await p.locator('#av2-pend-lista .av2-doc-card').count(),24);
+  await p.locator('#pend-R18 .av2-star-btn').click();
   await p.locator('[data-act="pendamb:aula"]').click();
-  assert.equal(await p.locator('#av2-pend-lista .av2-doc-card').count(),18);
+  assert.equal(await p.locator('#av2-pend-lista .av2-doc-card').count(),17);
   await p.locator('[data-act="pendamb:all"]').click();
+
+  await p.reload();
+  await p.locator('#av2-tab-pendientes').click();
+  await p.locator('#av2-pend-lista .av2-doc-card').first().waitFor();
+  const topIds=await p.locator('#av2-pend-lista .av2-doc-card').evaluateAll(els=>els.slice(0,2).map(e=>e.id));
+  assert.deepEqual(topIds,['pend-R18','pend-unificar-termicos-por-coche']);
 
   await p.locator('[data-act="pendcat:Pegatinas"]').click();
   assert.ok(await p.locator('#av2-pend-lista .av2-doc-card').count()>=2);
@@ -209,13 +276,17 @@ const {once}=require('node:events');
   assert.ok(await p.locator('#av2-pend-lista .av2-doc-card').count()>=1);
   await fits();
 
-  // revisiones.html arranca filtrado en Aula y 3D e incluye ut600-n-06q03 y R18
+  // revisiones.html arranca filtrado en Aula y 3D, respeta destacados compartidos e incluye R18
   await p.goto(url.replace('/averias.html','/revisiones.html'));
   await p.locator('#lista-revisiones li').first().waitFor();
   assert.equal(await p.locator('[data-ambito="aula"]').getAttribute('aria-pressed'),'true');
   const idsRev=await p.locator('#lista-revisiones li').evaluateAll(els=>els.map(e=>e.id));
-  assert.ok(idsRev.includes('ut600-n-06q03') && idsRev.includes('R18'));
-  assert.equal(idsRev.length,18);
+  assert.equal(idsRev[0],'R18','El destacado local debe aparecer primero en revisiones.html');
+  assert.ok(idsRev.includes('R18'));
+  assert.equal(idsRev.length,17);
+  // Quitar destacado desde revisiones.html
+  await p.locator('#R18 .star-btn').click();
+  assert.equal(await p.locator('#R18 .star-btn').getAttribute('aria-pressed'),'false');
   console.log('Revisiones y Pendientes unificados OK');
 
   assert.deepEqual(errors,[]);

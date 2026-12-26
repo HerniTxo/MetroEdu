@@ -1,5 +1,5 @@
 import {marcarTiradores} from './tiradores-bogie.mjs';
-import {controlarApertura,plataCarroceria as plata,colorInteriorPuerta,colorZocaloInterior} from './modelos-puerta.mjs';
+import {controlarApertura,controlarCapota,plataCarroceria as plata,colorInteriorPuerta,colorZocaloInterior} from './modelos-puerta.mjs';
 import { crearGenerador } from './generador.mjs';
 import { crearMarcas3D, marcasDeCoche } from './marcas.mjs';
 import { revestirPMR } from './senal-pmr.mjs';
@@ -381,7 +381,7 @@ function vincularPuerta(T,grupo,indices,limites,m){
     piezas.push({mesh,cadena,boton:cadena.some(n=>n.userData.id===m.pulsador)});
   });
   const matriz=new T.Matrix4(), caja=new T.Box3();
-  return controlarApertura(grupo,()=>{
+  const sincronizar=()=>{
     grupo.parent.updateWorldMatrix(true,false);
     const total=limites.get(m.id).makeEmpty(), boton=limites.get(m.pulsador).makeEmpty();
     for(const pieza of piezas){
@@ -403,7 +403,8 @@ function vincularPuerta(T,grupo,indices,limites,m){
       total.union(caja);
       if(pieza.boton)boton.union(caja);
     }
-  });
+  };
+  return {abrirPuerta:controlarApertura(grupo,sincronizar),abrirCapota:controlarCapota(grupo,sincronizar)};
 }
 
 // Agrupar geometrías repetidas sin perder el origen de cada impacto del ratón.
@@ -444,7 +445,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null,{alCargar}={}) {
   const capas=aislado?{base:new T.Group(),techo:new T.Group(),izquierdo:new T.Group(),derecho:new T.Group(),
     frontal:new T.Group(),cabina:new T.Group()}:null;
   const porId=new Map(), puertasArmario=new Map();
-  const pantografos=new Map(), puertas=new Map(), indices=new WeakMap();
+  const pantografos=new Map(), puertas=new Map(), capotas=new Map(), indices=new WeakMap();
   const techos=[];
   const rotulosPendientes=new Map();
   for (const p of unidad.coches) {
@@ -493,7 +494,11 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null,{alCargar}={}) {
       const parte=m.zona==='cubierta'?'techo':m.zona==='caja'?m.lado:'base';
       const soporte=parte==='techo'?techo:capas?.[parte]??coche;
       soporte.add(grupo);
-      if(m.pulsador)puertas.set(id,{aplicar:vincularPuerta(T,grupo,indices,limites,m),progreso:0,abierta:false});
+      if(m.pulsador){
+        const {abrirPuerta,abrirCapota}=vincularPuerta(T,grupo,indices,limites,m);
+        puertas.set(id,{aplicar:abrirPuerta,progreso:0,abierta:false});
+        capotas.set(id,{aplicar:abrirCapota,progreso:0,abierta:false,duracion:600});
+      }
       if(m.codigo==='cabina'){
         const bisagra=grupo.getObjectByName('puerta-cabina');
         let marco=null;
@@ -561,10 +566,11 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null,{alCargar}={}) {
   function liberar() {
     raiz.traverse(n=>{if(n.isInstancedMesh&&n.userData.ids)n.dispose();});
     puertas.clear();
+    capotas.clear();
     rotulosPendientes.clear();
     motor.liberar();
     marcas.liberar();
   }
-  return {raiz,limites,liberar,capas,techos,puertas,puertasArmario,pantografos,prepararPegatinasInterior,actualizarPaneles:motor.actualizarPaneles,
+  return {raiz,limites,liberar,capas,techos,puertas,capotas,puertasArmario,pantografos,prepararPegatinasInterior,actualizarPaneles:motor.actualizarPaneles,
     soporte:id=>porId.get(id),visible:id=>porId.get(id)?.visible??true};
 }

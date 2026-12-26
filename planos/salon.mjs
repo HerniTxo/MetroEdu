@@ -1,5 +1,6 @@
 import {modelo as tiradorEmergencia} from '../models/tirador-emergencia.js';
 import {modelo as desbloqueoPuertas} from '../models/desbloqueo-puertas.js';
+import {moduloInteriorPuerta} from './modelos-puerta.mjs';
 
 // Milímetros relativos al centro del montaje. +Z local mira hacia el exterior.
 export function construirSalon({T,m,a,raiz,pegatina,registrarRecurso}){
@@ -11,6 +12,7 @@ export function construirSalon({T,m,a,raiz,pegatina,registrarRecurso}){
   const fondoModelo=esTirador?54:52;
   const altoModelo=esTirador?420:400;
   const escala=(a.alto/1000)/altoModelo;
+  const superficieZ=a.ancho/2000;
 
   const pieza=esTirador
     ?tiradorEmergencia(T,{tapaAbierta:false,accionado:false,varianteTirador:serie600?'600':'500',simple:true})
@@ -20,19 +22,19 @@ export function construirSalon({T,m,a,raiz,pegatina,registrarRecurso}){
     });
   pieza.rotation.y=Math.PI;
   pieza.scale.setScalar(escala);
-  pieza.position.set(0,0,a.ancho/2000-fondoModelo*escala);
+  pieza.position.set(0,0,superficieZ+moduloInteriorPuerta.empotradoPanel/1000-fondoModelo*escala);
   raiz.add(pieza);
   registrarRecurso?.(pieza);
 
   if(esDesbloqueo){
-    const anchoPeg=.165, altoPeg=anchoPeg/1.7;
+    const anchoPeg=.152, altoPeg=anchoPeg/1.7;
     const mesh=pegatina({
       imagen:serie600?'desbloqueo-puertas-600.webp':'desbloqueo-puertas.webp',
       ancho:anchoPeg,alto:altoPeg,transp:true
     });
     mesh.rotation.y=Math.PI;
-    const offsetY=(a.alto/2000)+.015+altoPeg/2;
-    mesh.position.set(0,serie600?-offsetY:offsetY,a.ancho/2000-.004);
+    const offsetY=(a.alto/2000)+.014+altoPeg/2;
+    mesh.position.set(0,serie600?-offsetY:offsetY,superficieZ-.0015);
     raiz.add(mesh);
   }
 }

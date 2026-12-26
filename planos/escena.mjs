@@ -13,7 +13,7 @@ import {alCargarPegatina} from '../models/pegatina.js';
 import {idPupitre} from '../models/pupitre-ut500.js';
 import {alternarTirador} from './tiradores-bogie.mjs';
 
-export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar=()=>{},marco=document.getElementById('lienzo'),etiquetasContenedor=document.getElementById('etiquetas-coches')}) {
+export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar=()=>{},alCambiarLado=()=>{},marco=document.getElementById('lienzo'),etiquetasContenedor=document.getElementById('etiquetas-coches')}) {
   const duracionCambio=650;
   let tren=montarTren(T,datos,catalogo,unidad,aislado,{alCargar:pedir});
   let sesion,canvas,renderer;
@@ -114,8 +114,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
   let recorrido=null, distancia=180;
   function cancelarRecorrido(){
     if(!recorrido) return;
-    clearTimeout(recorrido.espera);
-    if(recorrido.espera) abrirArmario(recorrido.id,false);
+    clearTimeout(recorrido.esperaTimer);
+    if(recorrido.esperaTimer) abrirArmario(recorrido.id,false);
     if(viaje?.recorrido) viaje=null;
     for(const [parte,visible] of recorrido.capas) tren.capas[parte].visible=visible;
     recorrido=null;
@@ -124,6 +124,26 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
   }
   function esPuertaDobleCara(m){
     return Boolean(m&&(m.pulsador||m.codigo==='cabina'||m.codigo==='paso'));
+  }
+  function puertaViajerosDe(id){
+    const m=catalogo.montajes.get(id);
+    if(!m)return null;
+    if(m.pulsador)return m.id;
+    if(m.hoja)return m.puerta;
+    return null;
+  }
+  function puertaDesdeInterior(id){
+    const doorId=puertaViajerosDe(id);
+    if(!aislado||!doorId||!tren.capotas.has(doorId)||azimut===undefined)return false;
+    const azActual=viaje?.angulo??azimut;
+    return Math.cos(azActual-giroPuerta(catalogo.montajes.get(doorId)))<0;
+  }
+  let puertaInteriorActiva=null;
+  function notificarLadoPuerta(){
+    const actual=Boolean(seleccionado&&puertaDesdeInterior(seleccionado));
+    if(actual===puertaInteriorActiva)return;
+    puertaInteriorActiva=actual;
+    alCambiarLado(actual);
   }
   function giroPuerta(m){
     const base=m.codigo==='paso'?Math.PI/2:anclaje(m,datos.shared_geometry).giro;
@@ -167,7 +187,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
     pan.multiplyScalar(escala/vista.zoom);
     transicion(box,angulo,vista.pitch,duracion,vista.zoom,pan,false,escala);
   }
-  function recorrerArmario(id,terminar){
+  function recorrerArmario(id,terminar,{duracion=1050,espera=560,abrirAlFinal=true}={}){
     cancelarRecorrido();
     const m=catalogo.montajes.get(id);
     const hasta=tren.limites.get(id).clone().expandByScalar(.5);
@@ -176,8 +196,8 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
     const [azBase,elevacion]=encuadreArmario(m);
     const az=azBase+giroCoche(m?.coche);
     const capas=(frontal?['frontal','cabina']:[pared]).map(parte=>[parte,tren.capas[parte].visible]);
-    recorrido={id,terminar,capas};
-    transicion(hasta,az,elevacion,1050,1,new T.Vector2(),false,escalaDeEncuadre(hasta,az,elevacion));
+    recorrido={id,terminar,capas,espera,abrirAlFinal};
+    transicion(hasta,az,elevacion,duracion,1,new T.Vector2(),false,escalaDeEncuadre(hasta,az,elevacion));
     viaje.recorrido=true;
   }
   const giros=new Map();
@@ -185,7 +205,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
     for(const giro of giros.values()) giro.cancelar();
     giros.clear();
   }
-  function abrirArmario(id,abierto){
+  function abrirArmario(id,abierto,duracion=500){
     const bisagra=tren.puertasArmario.get(id);
     if(!bisagra) return;
     const desde=bisagra.rotation.y, hasta=abierto?bisagra.userData.anguloAbierto:0;
@@ -193,7 +213,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
     giros.get(id).iniciar(k=>{
       girarPuertaArmario(bisagra,T.MathUtils.lerp(desde,hasta,k));
       pedir();
-    },500);
+    },duracion);
   }
   function alternarPuerta(id){
     const puerta=tren.puertas.get(id);
@@ -211,6 +231,32 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
       pedir();
     },(puerta.duracion??900)*Math.abs(hasta-desde),puerta.curva??(k=>k));
     return puerta.abierta;
+  }
+  function capotaAbierta(id){
+    return tren.capotas.get(id)?.abierta??false;
+  }
+  function moverCapota(id,abrir){
+    const capota=tren.capotas.get(id);
+    if(!capota||cambio)return capota?.abierta??false;
+    capota.abierta=Boolean(abrir);
+    const desde=capota.progreso, hasta=capota.abierta?1:0;
+    const clave='capota:'+id;
+    if(!giros.has(clave))giros.set(clave,movimiento());
+    giros.get(clave).iniciar(k=>{
+      capota.progreso=T.MathUtils.lerp(desde,hasta,k);
+      capota.aplicar(capota.progreso);
+      const box=tren.limites.get(seleccionado);
+      if(box&&(seleccionado===id||seleccionado===catalogo.montajes.get(id).pulsador))
+        resalte.box.copy(box).expandByScalar(.035);
+      if(destacado===id) actualizarDestacado();
+      pedir();
+    },(capota.duracion??600)*Math.abs(hasta-desde),capota.curva??(k=>k));
+    return capota.abierta;
+  }
+  function alternarCapota(id){
+    const capota=tren.capotas.get(id);
+    if(!capota||cambio)return capota?.abierta??false;
+    return moverCapota(id,!capota.abierta);
   }
   function pantografoElevado(id){
     const pantografo=tren.pantografos.get(id);
@@ -269,12 +315,20 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
           distancia=T.MathUtils.lerp(180,1.65,Math.min(1,(f-.47)/.48)**.35);
         }
         if(f===1 && recorrido.terminar){
-          abrirArmario(recorrido.id,true);
-          recorrido.espera=setTimeout(()=>{
+          if(recorrido.abrirAlFinal!==false) abrirArmario(recorrido.id,true);
+          if(recorrido.espera>0){
+            recorrido.esperaTimer=setTimeout(()=>{
+              if(!recorrido) return;
+              const {terminar}=recorrido;
+              recorrido.esperaTimer=null;
+              terminar();
+            },recorrido.espera);
+          }else{
             const {terminar}=recorrido;
-            recorrido.espera=null;
+            viaje=null;
             terminar();
-          },560);
+            return;
+          }
         }
       }
       if(f<1) pedir(); else viaje=null;
@@ -317,6 +371,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
     }
     objetivo.getCenter(centro);
     orientar(cam,centro,distancia,azimut,altura);
+    notificarLadoPuerta();
     escalaBase??=escalaDeEncuadre(objetivo,azimut,altura);
     escala=escalaBase/zoom;
     const x=desplazamiento.x,y=desplazamiento.y;
@@ -361,6 +416,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
     const box=tren.limites.get(id);
     resalte.visible=!!box;
     if(box) resalte.box.copy(box).expandByScalar(.035);
+    notificarLadoPuerta();
     pedir();
   }
   function destacar(id) {
@@ -526,7 +582,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
   // El diálogo toma el lienzo sin destruir la geometría ni cambiar la cámara del tren.
   function suspender(){
     finalizarCambio();
-    if(viaje?.recorrido || recorrido?.espera)cancelarRecorrido();
+    if(viaje?.recorrido || recorrido?.esperaTimer)cancelarRecorrido();
     viaje=null;
     sesion?.cerrarSesion();
     sesion=null;
@@ -544,7 +600,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
     marco.replaceChildren(canvas);
     controlarCamara(sesion,{
       iniciar(){
-        if(viaje?.recorrido || recorrido?.espera)cancelarRecorrido();
+        if(viaje?.recorrido || recorrido?.esperaTimer)cancelarRecorrido();
         viaje=null;
       },
       pulsar,
@@ -754,7 +810,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
     pedir();
   }
   return {guardarVista,restaurarVista,cerrar,suspender,reanudar,marcar,destacar,enfocar,voltearPuerta,voltearCoche,panelEncuadrado,orientar:vista,cambiarComposicion,encuadrarCambio,
-    get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,alternarPuerta,moverPantografo,alternarPantografo,pantografoElevado,recorrerArmario,cancelarRecorrido,
+    get esUnidad(){return !aislado;},get limites(){return tren.limites;},mostrar,cabina,abrirArmario,alternarPuerta,puertaDesdeInterior,capotaAbierta,moverCapota,alternarCapota,moverPantografo,alternarPantografo,pantografoElevado,recorrerArmario,cancelarRecorrido,
     puertaAbierta:id=>tren.puertas.get(id)?.abierta??false,
     actualizarPaneles(){tren.actualizarPaneles();pedir();},
     visible:id=>tren.visible(id)};

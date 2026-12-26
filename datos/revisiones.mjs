@@ -3,20 +3,8 @@
 // Ámbitos: 'aula' (solo Aula/planos/catálogo), 'averias' (solo Averías/procedimientos), 'comun' (ambos).
 export const revisiones = [
   {
-    id: 'ut600-n-06q03',
-    ambito: 'aula',
-    categoria: 'Rótulos y planos',
-    series: 'UT 600',
-    estado: 'Pendiente',
-    titulo: 'Rótulo de 06Q03',
-    meta: '609-N4 · Armario BT',
-    detalle: 'La transcripción dice «ALUMBRADO NO NOEMERGENCIA». Comprobar en la foto si el primer «NO» está repetido en la placa.',
-    enlaces: [
-      ['06Q03', 'planos.html?elemento=ut600-n4-arm-bt-n-cuadro-termicos-06q03']
-    ]
-  },
-  {
     id: 'R18',
+    codigo: 'REV-02',
     ambito: 'aula',
     categoria: 'Pegatinas',
     series: 'UT 500 / 550 / 600',
@@ -30,6 +18,7 @@ export const revisiones = [
   },
   {
     id: 'emuladores-iris-cosmos',
+    codigo: 'REV-03',
     ambito: 'comun',
     categoria: 'Pantallas y emuladores',
     series: 'UT 500 / 550 / 600',
@@ -40,6 +29,7 @@ export const revisiones = [
   },
   {
     id: 'pegatina-prohibido-puertas',
+    codigo: 'REV-04',
     ambito: 'comun',
     categoria: 'Pegatinas',
     series: 'UT 500 / 550 / 600',
@@ -53,6 +43,7 @@ export const revisiones = [
   },
   {
     id: 'condena-mecanica-500-550-600',
+    codigo: 'REV-05',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 500 / 550 / 600',
@@ -63,6 +54,7 @@ export const revisiones = [
   },
   {
     id: 'condenas-desbloqueos-exterior',
+    codigo: 'REV-06',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 500 / 550 / 600',
@@ -73,6 +65,7 @@ export const revisiones = [
   },
   {
     id: 'interruptor-capota-600',
+    codigo: 'REV-07',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 600',
@@ -83,6 +76,7 @@ export const revisiones = [
   },
   {
     id: 'pulsador-rojo-condena-600',
+    codigo: 'REV-08',
     ambito: 'comun',
     categoria: 'Escenas 3D',
     series: 'UT 600',
@@ -96,6 +90,7 @@ export const revisiones = [
   },
   {
     id: 'escena-panel-puerta-3d',
+    codigo: 'REV-09',
     ambito: 'comun',
     categoria: 'Escenas 3D',
     series: 'UT 500 / 550 / 600',
@@ -106,6 +101,7 @@ export const revisiones = [
   },
   {
     id: 'sujecion-puerta-desencajada',
+    codigo: 'REV-10',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 500 / 550 / 600',
@@ -116,6 +112,7 @@ export const revisiones = [
   },
   {
     id: 'pupitres-550-600',
+    codigo: 'REV-11',
     ambito: 'comun',
     categoria: 'Escenas 3D',
     series: 'UT 550 / 600',
@@ -126,6 +123,7 @@ export const revisiones = [
   },
   {
     id: 'tarjeta-control-puertas',
+    codigo: 'REV-12',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 500 / 550 / 600',
@@ -136,6 +134,7 @@ export const revisiones = [
   },
   {
     id: 'botones-emergencia-puertas',
+    codigo: 'REV-13',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 500 / 550',
@@ -146,6 +145,7 @@ export const revisiones = [
   },
   {
     id: 'ubicacion-selector-emergencia',
+    codigo: 'REV-14',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 500 / 550',
@@ -159,6 +159,7 @@ export const revisiones = [
   },
   {
     id: 'zumbador-intrusion-cabina',
+    codigo: 'REV-15',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 500 / 550 / 600',
@@ -169,6 +170,7 @@ export const revisiones = [
   },
   {
     id: 'piloto-zumbador-capota-600',
+    codigo: 'REV-16',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 600',
@@ -179,6 +181,7 @@ export const revisiones = [
   },
   {
     id: 'armario-izquierdo-bajo-pupitre',
+    codigo: 'REV-17',
     ambito: 'comun',
     categoria: 'Paneles y mecanismos',
     series: 'UT 500 / 550 / 600',
@@ -189,6 +192,7 @@ export const revisiones = [
   },
   {
     id: 'modelo-llavin-acceso',
+    codigo: 'REV-18',
     ambito: 'comun',
     categoria: 'Escenas 3D',
     series: 'UT 500 / 550 / 600',
@@ -199,6 +203,7 @@ export const revisiones = [
   },
   {
     id: 'icono-llave-t',
+    codigo: 'REV-19',
     ambito: 'averias',
     categoria: 'Diseño',
     series: 'UT 500 / 550 / 600',
@@ -209,6 +214,7 @@ export const revisiones = [
   },
   {
     id: 'buscador-codigos-iris-cosmos',
+    codigo: 'REV-20',
     ambito: 'averias',
     categoria: 'Funcionalidad',
     series: 'UT 500 / 550 / 600',
@@ -219,6 +225,7 @@ export const revisiones = [
   },
   {
     id: 'criterio-no-comunica-600',
+    codigo: 'REV-21',
     ambito: 'averias',
     categoria: 'Procedimientos',
     series: 'UT 600',
@@ -229,6 +236,7 @@ export const revisiones = [
   },
   {
     id: 'procedimiento-bypass-traccion',
+    codigo: 'REV-22',
     ambito: 'averias',
     categoria: 'Procedimientos',
     series: 'UT 500 / 550 / 600',
@@ -239,6 +247,7 @@ export const revisiones = [
   },
   {
     id: 'enlaces-cruzados-manual-sicas',
+    codigo: 'REV-23',
     ambito: 'averias',
     categoria: 'Procedimientos',
     series: 'UT 500 / 550 / 600',
@@ -249,6 +258,7 @@ export const revisiones = [
   },
   {
     id: 'guia-arranque-manual-auto',
+    codigo: 'REV-24',
     ambito: 'averias',
     categoria: 'Procedimientos',
     series: 'UT 500 / 550 / 600',
@@ -256,5 +266,16 @@ export const revisiones = [
     titulo: 'Guía de arranque manual y automático (consulta)',
     meta: 'Averías · Documentos / consultas',
     detalle: 'Añadir una guía rápida de arranque manual y automático como consulta independiente (en lugar de explicar Reset UT dentro de cada avería).'
+  },
+  {
+    id: 'unificar-termicos-por-coche',
+    codigo: 'REV-25',
+    ambito: 'averias',
+    categoria: 'Funcionalidad',
+    series: 'UT 500 / 550 / 600',
+    estado: 'Pendiente',
+    titulo: 'Unificar referencias a térmicos repetidos por coche',
+    meta: 'Averías · Armario BT',
+    detalle: 'Ahora conviven dos criterios: botones separados por coche cuando la guía cita el coche explícitamente (p. ej. 1Q102/1Q202/1Q302 en UT 500 y M/N en UT 600) y selector de coche dentro del visor cuando la mención es genérica. Unificar más adelante los casos en que se refiere al mismo térmico funcional presente en todos los coches aunque cambie su código por coche.'
   }
 ];

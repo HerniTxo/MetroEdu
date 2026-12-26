@@ -39,7 +39,13 @@ export function navegarPanel(marco, panel, {ajustar}){
     if(animar) transicion.iniciar(aplicar);
     else aplicar(1);
   }
-  const observador=new ResizeObserver(()=>encajar(false));
+  let ultW=marco.clientWidth, ultH=marco.clientHeight;
+  const observador=new ResizeObserver(()=>{
+    const w=marco.clientWidth, h=marco.clientHeight;
+    if(w===ultW && h===ultH) return;
+    ultW=w; ultH=h;
+    encajar(false);
+  });
   observador.observe(marco);
   ajustar.onclick=()=>encajar();
   marco.onwheel=e=>{
@@ -153,6 +159,24 @@ export function navegarPanel(marco, panel, {ajustar}){
       const dx=rect.left-marcoRect.left+(rect.width-marco.clientWidth)/2;
       const dy=rect.top-marcoRect.top+(rect.height-marco.clientHeight)/2;
       transicion.iniciar(k=>marco.scrollTo(x+dx*k,y+dy*k));
+    },
+    enfocarZona:({x,y,ancho,alto},{margen=2.4,maxEscala=1.45,duracion=680}={})=>{
+      transicion.cancelar();
+      const w=marco.clientWidth, h=marco.clientHeight;
+      if(!w || !h) return;
+      const base=ajuste();
+      const escalaZona=Math.min((w-16)/Math.max(1,ancho*margen),(h-16)/Math.max(1,alto*margen));
+      const destino=Math.min(4,Math.max(base*1.45,Math.min(maxEscala,escalaZona,base*2.15)));
+      const anterior=escala;
+      const sx0=marco.scrollLeft, sy0=marco.scrollTop;
+      const cx=x+ancho/2, cy=y+alto/2;
+      const sx1=Math.max(0,cx*destino-w/2);
+      const sy1=Math.max(0,cy*destino-h/2);
+      transicion.iniciar(k=>{
+        escala=anterior+(destino-anterior)*k;
+        panel.style.zoom=escala;
+        marco.scrollTo(sx0+(sx1-sx0)*k,sy0+(sy1-sy0)*k);
+      },duracion,f=>f*f*(3-2*f));
     }
   };
 }

@@ -6,9 +6,9 @@
 <link rel="apple-touch-icon" href="./metro-192.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Revisiones · Aula Técnica</title>
-<script type="module" src="./barra-version.mjs?v=55"></script>
-<script src="theme.js?v=55"></script>
-<link rel="stylesheet" href="styles.css?v=55">
+<script type="module" src="./barra-version.mjs?v=56"></script>
+<script src="theme.js?v=56"></script>
+<link rel="stylesheet" href="styles.css?v=56">
 <style>
 main{max-width:850px;padding-block:14px}
 nav{display:flex;flex-wrap:wrap;gap:12px}
@@ -20,8 +20,16 @@ h1{margin-block:10px 12px}
 .filtros .conteo{margin-left:auto;font-size:.9rem;color:var(--muted);font-weight:600}
 .revisiones{padding:18px 22px 18px 44px}
 .revisiones li{padding-block:10px;border-bottom:1px solid var(--border)}
+.revisiones li.destacado{background:color-mix(in srgb,#e6a700 10%,transparent);border-left:4px solid #c98a00;padding-left:12px;margin-left:-16px;padding-right:8px}
 .revisiones li:last-child{border-bottom:0}
+.rev-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 .revisiones h2{margin:0;font-size:1.15rem}
+.rev-code{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.82rem;font-weight:700;padding:1px 7px;margin-right:8px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--accent);vertical-align:1px}
+.star-btn{min-width:36px;min-height:36px;border-radius:9px;border:1px solid var(--border);background:var(--panel);color:var(--muted);font-size:18px;line-height:1;display:inline-grid;place-items:center;cursor:pointer;flex-shrink:0;padding:0}
+.star-btn:hover{border-color:#c98a00;color:#c98a00}
+.star-btn[aria-pressed="true"]{color:#a66d00;border-color:#c98a00;background:color-mix(in srgb,#e6a700 16%,var(--panel))}
+:root[data-theme="dark"] .star-btn[aria-pressed="true"]{color:#ffd166;border-color:#ffd166}
+.nota-local{font-size:.88rem;color:var(--muted);margin:0 0 10px}
 .revisiones p{margin:6px 0}
 .revisiones small{color:var(--muted);display:block;margin-top:2px}
 .enlaces{display:flex;flex-wrap:wrap;gap:4px 18px}
@@ -31,6 +39,7 @@ h1{margin-block:10px 12px}
 <body>
 <main>
 <h1>Revisiones y pendientes</h1>
+<p class="nota-local">La marca ★ se guarda solo en este dispositivo y sube el elemento al principio de la lista.</p>
 <div class="filtros" role="group" aria-label="Filtrar por ámbito">
   <button type="button" data-ambito="all" aria-pressed="false">Todos</button>
   <button type="button" data-ambito="aula" aria-pressed="true">Aula y 3D</button>
@@ -41,25 +50,63 @@ h1{margin-block:10px 12px}
 <footer><span>Metro Bilbao · Aula Técnica</span><label><input id="dark-mode" type="checkbox"> Modo oscuro</label></footer>
 </main>
 <script type="module">
-import {revisiones} from './datos/revisiones.mjs?v=55';
+import {revisiones} from './datos/revisiones.mjs?v=56';
 const lista=document.getElementById('lista-revisiones');
 const conteo=document.getElementById('conteo-rev');
 const botones=[...document.querySelectorAll('[data-ambito]')];
+const DESTACADOS_KEY='metroedu.pendientes.destacados';
+function leerDestacados(){
+  try{
+    const raw=localStorage.getItem(DESTACADOS_KEY);
+    const arr=raw?JSON.parse(raw):[];
+    return new Set(Array.isArray(arr)?arr.filter(x=>typeof x==='string'):[]);
+  }catch{return new Set();}
+}
+function guardarDestacados(set){
+  try{localStorage.setItem(DESTACADOS_KEY,JSON.stringify([...set]));}catch{}
+}
 let ambito='aula';
 function pintar(){
-  const items=revisiones.filter(r=>ambito==='all'||r.ambito==='comun'||r.ambito===ambito);
+  const destacados=leerDestacados();
+  const filtrados=revisiones.filter(r=>ambito==='all'||r.ambito==='comun'||r.ambito===ambito);
+  const items=[...filtrados.filter(r=>destacados.has(r.id)),...filtrados.filter(r=>!destacados.has(r.id))];
   conteo.textContent=items.length+' de '+revisiones.length;
   lista.replaceChildren();
   for(const rev of items){
+    const esDest=destacados.has(rev.id);
     const li=document.createElement('li');
     li.id=rev.id;
+    if(esDest)li.className='destacado';
+    const head=document.createElement('div');
+    head.className='rev-head';
     const h2=document.createElement('h2');
-    h2.textContent=rev.estado+' · '+rev.titulo;
+    if(rev.codigo){
+      const code=document.createElement('span');
+      code.className='rev-code';
+      code.textContent=rev.codigo;
+      h2.append(code);
+    }
+    h2.append(document.createTextNode(rev.estado+' · '+rev.titulo));
+    const star=document.createElement('button');
+    star.type='button';
+    star.className='star-btn';
+    star.setAttribute('aria-pressed',String(esDest));
+    star.setAttribute('aria-label',esDest?'Quitar de destacados':'Destacar pendiente');
+    star.title=esDest?'Quitar de destacados':'Destacar';
+    star.textContent=esDest?'★':'☆';
+    star.addEventListener('click',()=>{
+      const set=leerDestacados();
+      if(set.has(rev.id))set.delete(rev.id);
+      else set.add(rev.id);
+      guardarDestacados(set);
+      pintar();
+    });
+    head.append(h2,star);
     const small=document.createElement('small');
     small.textContent=[rev.categoria,rev.series,rev.meta].filter(Boolean).join(' · ');
     const p=document.createElement('p');
     p.textContent=rev.detalle;
-    li.append(h2,small,p);
+    li.append(head,small,p);
     if(rev.enlaces?.length){
       const enlaces=document.createElement('div');
       enlaces.className='enlaces';

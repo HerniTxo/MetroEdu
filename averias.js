@@ -12,7 +12,9 @@
   const dialogBody = document.querySelector('#av2-dialog-body');
   const tabPuertas = document.querySelector('#av2-tab-puertas');
   const tabDocs = document.querySelector('#av2-tab-docs');
-  const tabPend = document.querySelector('#av2-tab-pendientes');
+  const esDemo = () => Boolean(window.MetroEduDemo || window.__METROEDU_DEMO__);
+  const tabPend = esDemo() ? null : document.querySelector('#av2-tab-pendientes');
+  if (esDemo()) document.querySelector('#av2-tab-pendientes')?.remove();
 
   try {
     document.documentElement.dataset.theme = localStorage.getItem('metroedu.theme') || 'light';
@@ -32,6 +34,30 @@
 
   const SERIES = ['500', '550', '600'];
   const CONFIGS = ['5XX (4 c.)', '500 (5 c.)', '600 (5 c.)'];
+  const DESTACADOS_KEY = 'metroedu.pendientes.destacados';
+
+  function leerDestacados() {
+    try {
+      const raw = localStorage.getItem(DESTACADOS_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return new Set(Array.isArray(arr) ? arr.filter(x => typeof x === 'string') : []);
+    } catch {
+      return new Set();
+    }
+  }
+
+  function guardarDestacados(set) {
+    try {
+      localStorage.setItem(DESTACADOS_KEY, JSON.stringify([...set]));
+    } catch {}
+  }
+
+  function alternarDestacado(id) {
+    const set = leerDestacados();
+    if (set.has(id)) set.delete(id);
+    else set.add(id);
+    guardarDestacados(set);
+  }
 
   const initialState = (serie = '500') => ({
     tab: 'puertas',       // 'puertas' | 'documentos' | 'retirada' | 'manual' | 'codigos' | 'pendientes'
@@ -57,7 +83,11 @@
   const params = new URLSearchParams(location.search);
   if (SERIES.includes(params.get('serie'))) state.serie = params.get('serie');
   if (['guiada', 'clasica'].includes(params.get('modo'))) state.modo = params.get('modo');
-  if (['puertas', 'documentos', 'retirada', 'manual', 'codigos', 'pendientes'].includes(params.get('vista'))) state.tab = params.get('vista');
+  const vistasPermitidas = esDemo()
+    ? ['puertas', 'documentos', 'retirada', 'manual', 'codigos']
+    : ['puertas', 'documentos', 'retirada', 'manual', 'codigos', 'pendientes'];
+  if (vistasPermitidas.includes(params.get('vista'))) state.tab = params.get('vista');
+  if (esDemo() && state.tab === 'pendientes') state.tab = 'puertas';
   if (params.get('filtro') === 'puertas') state.ret.chip = 'puertas';
   if (history.state?.av2) state = history.state.av2;
 
@@ -487,6 +517,7 @@
   let pendientesData = null;
   let pendientesPromesa = null;
   function cargarPendientes() {
+    if (esDemo()) return Promise.resolve([]);
     if (!pendientesPromesa) {
       pendientesPromesa = import('./datos/revisiones.mjs' + avVersion).then(({ revisiones }) => {
         pendientesData = revisiones || [];
@@ -508,30 +539,41 @@
     return todos.filter(item => {
       if (state.ambPend !== 'all' && item.ambito !== 'comun' && item.ambito !== state.ambPend) return false;
       if (state.catPend && item.categoria !== state.catPend) return false;
-      return match([item.categoria, item.series, item.titulo, item.meta || '', item.detalle || '', item.estado].join(' '), state.qPend);
+      return match([item.codigo || '', item.categoria, item.series, item.titulo, item.meta || '', item.detalle || '', item.estado].join(' '), state.qPend);
     });
   }
 
   function renderPendientesLista() {
     if (!pendientesData) return `<p class="av2-muted">Cargando lista unificada de pendientes…</p>`;
     const total = pendientesData.length;
-    const lista = filtrarPendientes();
+    const destacados = leerDestacados();
+    const filtrados = filtrarPendientes();
+    const lista = [
+      ...filtrados.filter(item => destacados.has(item.id)),
+      ...filtrados.filter(item => !destacados.has(item.id))
+    ];
     const ambLabel = a => a === 'aula' ? 'Aula y 3D' : a === 'averias' ? 'Averías' : 'Común';
     const head = `<div class="av2-controls-row" style="justify-content:space-between;margin-top:8px">
       <strong role="status">${lista.length} de ${total} elementos</strong>
     </div>`;
     if (!lista.length) return head + `<p class="av2-muted">No hay pendientes que coincidan con el filtro.</p>`;
-    return head + lista.map(item => `
-      <article class="av2-doc-card" id="pend-${esc(item.id)}">
+    return head + lista.map(item => {
+      const esDest = destacados.has(item.id);
+      return `
+      <article class="av2-doc-card${esDest ? ' av2-pend-destacado' : ''}" id="pend-${esc(item.id)}">
         <div class="av2-doc-card-head">
-          <span class="av2-doc-code">${esc(item.categoria)} · ${ambLabel(item.ambito)}</span>
-          <span class="av2-status-pill pending">${esc(item.estado)}</span>
+          <span class="av2-doc-code">${item.codigo ? esc(item.codigo) + ' · ' : ''}${esc(item.categoria)} · ${ambLabel(item.ambito)}</span>
+          <div class="av2-pend-head-actions">
+            <span class="av2-status-pill pending">${esc(item.estado)}</span>
+            <button type="button" class="av2-star-btn" data-act="pendstar:${esc(item.id)}" aria-pressed="${esDest}" aria-label="${esDest ? 'Quitar de destacados' : 'Destacar pendiente'}" title="${esDest ? 'Quitar de destacados' : 'Destacar'}">${esDest ? '★' : '☆'}</button>
+          </div>
         </div>
         <h2>${esc(item.titulo)}</h2>
         <p class="av2-muted" style="margin-bottom:6px">${esc([item.series, item.meta].filter(Boolean).join(' · '))}</p>
         <p>${esc(item.detalle)}</p>
         ${item.enlaces?.length ? `<div class="av2-chip-row">${item.enlaces.map(([t, href]) => `<a class="av2-anexo-btn" href="${esc(href)}">${esc(t)} ›</a>`).join('')}</div>` : ''}
-      </article>`).join('');
+      </article>`;
+    }).join('');
   }
 
   function renderPendientes() {
@@ -543,13 +585,13 @@
       <div class="av2-hero">
         <span class="av2-kicker">Lista unificada · Aula y Averías</span>
         <h1>Revisiones y pendientes</h1>
-        <p class="av2-muted">Fuente compartida con el apartado Revisiones del Aula. Desde Averías se muestra filtrado en <strong>Averías + Común</strong> por defecto.</p>
+        <p class="av2-muted">Fuente compartida con el apartado Revisiones del Aula. Desde Averías se muestra filtrado en <strong>Averías + Común</strong> por defecto. La marca <strong>★</strong> se guarda solo en este dispositivo y sube el elemento al principio.</p>
       </div>
       <div class="av2-card">
         <div class="av2-filter-chips" role="group" aria-label="Filtrar por ámbito" style="margin-bottom:8px">
           ${ambitos.map(([v, t]) => `<button type="button" class="av2-chip" data-act="pendamb:${v}" aria-pressed="${state.ambPend === v}">${t}</button>`).join('')}
         </div>
-        <input type="search" class="av2-search" id="av2-q-pend" placeholder="Buscar pendiente (p. ej. IRIS, pegatina, capota, 06Q03)…" value="${esc(state.qPend)}" aria-label="Buscar pendientes">
+        <input type="search" class="av2-search" id="av2-q-pend" placeholder="Buscar pendiente (p. ej. REV-01, IRIS, pegatina, capota, 06Q03)…" value="${esc(state.qPend)}" aria-label="Buscar pendientes">
         <div class="av2-filter-chips" role="group" aria-label="Filtrar por categoría">
           <button type="button" class="av2-chip" data-act="pendcat:" aria-pressed="${!state.catPend}">Todas</button>
           ${categorias.map(cat => `<button type="button" class="av2-chip" data-act="pendcat:${esc(cat)}" aria-pressed="${state.catPend === cat}">${esc(cat)}</button>`).join('')}
@@ -781,7 +823,7 @@
   const PIEZAS_RAPIDAS = {
     'selector-emergencia': {
       titulo: 'Selector EM',
-      nota: 'Pieza de catálogo · ubicación en panel de cabina pendiente.',
+      nota: esDemo() ? 'Vista interactiva del selector de cabina.' : 'Pieza de catálogo · ubicación en panel de cabina pendiente.',
       modeloUrl: './models/selector-configurable.js',
       opciones: { giroFrontal: 0, panelSelector: { tipo: 'emergencia' }, posicionesGiro: [{ rotulo: 'NORM', grados: 0 }, { rotulo: 'EM', grados: -90 }] }
     }
@@ -877,7 +919,7 @@
     });
   }
 
-  function openBTRapido(codigosStr, cocheIni) {
+  function openBTRapido(codigosStr, cocheIni, modo) {
     abrirCapaRapida();
     dialog.classList.remove('av2-dialog-quick');
     dialog.classList.add('av2-dialog-3d');
@@ -906,12 +948,13 @@
     const actual = ++turno3d;
     precargarBT3D().then(({ catalogo, cochesConTermicos }) => {
       if (actual !== turno3d || !dialog.open) return;
-      const coches = cochesConTermicos(catalogo, state.serie, codigos);
-      if (!coches.length) {
+      const encontrados = cochesConTermicos(catalogo, state.serie, codigos);
+      if (!encontrados.length) {
         const marco = document.querySelector('#av2-3d-lienzo');
         if (marco) marco.textContent = 'No se encontraron los térmicos solicitados en UT ' + state.serie + '.';
         return;
       }
+      const coches = modo === 'solo' && encontrados.includes(cocheIni) ? [cocheIni] : encontrados;
       const coche = coches.includes(cocheIni) ? cocheIni : coches[0];
       btEstado = { codigos, coches, coche };
       lanzarArmarioBT();
@@ -1173,7 +1216,7 @@
     if (e.target.closest('a[href]')) save();
     const btn = e.target.closest('button[data-act]');
     if (!btn) return;
-    const [act, arg1, arg2] = btn.dataset.act.split(':');
+    const [act, arg1, arg2, arg3] = btn.dataset.act.split(':');
 
     if (act === 'tema') {
       const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
@@ -1217,7 +1260,7 @@
     }
     if (act === 'ver-pupitre') { openPupitreRapido(arg1 || 'piloto-puertas'); return; }
     if (act === 'ver-pieza') { openPiezaRapida(arg1); return; }
-    if (act === 'ver-bt') { openBTRapido(arg1, arg2); return; }
+    if (act === 'ver-bt') { openBTRapido(arg1, arg2, arg3); return; }
     if (act === 'bt-coche') {
       if (btEstado && btEstado.coches.includes(arg1)) {
         btEstado.coche = arg1;
@@ -1293,6 +1336,12 @@
       const box = document.querySelector('#av2-pend-lista');
       if (box) box.innerHTML = renderPendientesLista();
       save();
+      return;
+    }
+    if (act === 'pendstar') {
+      alternarDestacado(arg1);
+      const box = document.querySelector('#av2-pend-lista');
+      if (box) box.innerHTML = renderPendientesLista();
       return;
     }
     if (act === 'retchip') {

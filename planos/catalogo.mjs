@@ -137,6 +137,10 @@ export function crearCatalogo(datos, biblioteca) {
             vincularUso(puerta.pegatinaBaja,puerta.id);
           }else vincularUso('pegatina-pmr-puerta',puerta.id);
         }
+        if(i===1){
+          puerta.pegatinaPreferente='pegatina-asiento-preferente';
+          vincularUso('pegatina-asiento-preferente',puerta.id);
+        }
       }
     });
     if (modelo.is_m){

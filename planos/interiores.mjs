@@ -1,4 +1,4 @@
-import {posicionPulsador} from './modelos-puerta.mjs';
+import {posicionPulsador,moduloInteriorPuerta} from './modelos-puerta.mjs';
 import datos from '../datos/interiores.mjs';
 import {cotasPupitre,idPupitre} from '../models/pupitre-ut500.js';
 import {
@@ -176,18 +176,24 @@ export function equiparInterior(coche,instalar,montajes,vincularUso=()=>{}){
   });
   const serie600=coche.serie===600;
   const numeroCoche=Number(coche.numero.slice(1));
+  const paredModulo=pared-moduloInteriorPuerta.fondo;
   for(const campo of ['unlock_panels','alarms']){
     const alarma=campo==='alarms';
     modelo[campo].forEach(([x,side,codigo,detalle],i)=>{
-      const izq=side==='left', fondo=50;
-      const y=izq?[pared-fondo,pared]:[-pared,-pared+fondo];
+      const izq=side==='left', fondo=20;
       const puerta=alarma?(modelo.is_m?[2,3,6]:[1,4,5])[i]:Number(codigo.at(-1));
+      const doorX=modelo.doors_x[Math.floor((puerta-1)/2)];
+      const signoX=Math.sign(x-doorX)||1;
+      const xPanel=doorX+signoX*moduloInteriorPuerta.centroPanelLateral;
+      const semiAncho=moduloInteriorPuerta.anchoPanelLateral/2;
+      const altoPanel=alarma?moduloInteriorPuerta.altoTirador:moduloInteriorPuerta.altoDesbloqueo;
+      const y=izq?[paredModulo-fondo,paredModulo]:[-paredModulo,-paredModulo+fondo];
       const idObjeto=alarma
         ?(serie600?'tirador-emergencia-600':'tirador-emergencia')
         :(serie600?'desbloqueo-puertas-600':'desbloqueo-puertas');
       const equipo=agregar(codigo,alarma?'interfono':'desbloqueo',
         alarma?'Tirador de alarma e interfono':'Panel de desbloqueo interior','paredes',
-        {x:[x-(alarma?90:91),x+(alarma?90:91)],y,z:alarma?[2200,2470]:[2210,2470]},5,
+        {x:[xPanel-semiAncho,xPanel+semiAncho],y,z:[moduloInteriorPuerta.zBasePanelLateral,moduloInteriorPuerta.zBasePanelLateral+altoPanel]},5,
         {lado:izq?'izquierdo':'derecho',detalle,fuente:fuente+'/'+campo+'/'+i,idObjeto});
       equipo.puerta=coche.id+'-p'+puerta;
       if(!alarma){

@@ -3,27 +3,53 @@ import {distribuirAccesoriosBT,instanciarAccesoriosBT} from './accesorios-bt.mjs
 
 const estados=new WeakMap();
 export const pasoPolo=28;
-export const altoFila=196;
+export const altoFila=236;
 export const frentePanel=0xf5f5f2;
+
+export function crearEtiquetaBT(texto,clase,anchoHueco){
+  const el=document.createElement('span');
+  el.className=clase;
+  const limpio=String(texto??'');
+  el.textContent=limpio;
+  if(limpio){
+    const lineas=limpio.split('\n');
+    const palabras=limpio.split(/\s+/).filter(Boolean);
+    const maxPalabra=Math.max(1,...palabras.map(p=>p.length));
+    const maxLinea=Math.max(1,...lineas.map(l=>l.length));
+    const esCartel=clase==='cartel-bt';
+    const altoDisp=esCartel?14:40;
+    const anchoDisp=Math.max(40,(anchoHueco||78)-12);
+    const porPalabra=anchoDisp/(maxPalabra*0.64);
+    const porLinea=lineas.length>1?anchoDisp/(maxLinea*0.58):anchoDisp/(maxLinea*0.62);
+    const numLineasEst=Math.max(lineas.length,Math.ceil(limpio.length/Math.max(6,anchoDisp/5.6)));
+    const porAlto=altoDisp/(numLineasEst*(esCartel?1.15:1.12));
+    const maxPx=esCartel?8.0:9.5;
+    const px=Math.max(5.5,Math.min(maxPx,porPalabra,Math.max(porLinea,6.2),porAlto));
+    el.style.fontSize=px.toFixed(1)+'px';
+    if(esCartel&&lineas.length>1)el.style.lineHeight='1.0';
+    if(px<7.2)el.style.letterSpacing='-0.02em';
+  }
+  return el;
+}
 
 export function distribuirPanel(cuadro,catalogo){
   const filas=cuadro.filas.map(ids=>{
-    let izquierda=8;
+    let izquierda=10;
     return ids.map(id=>{
       const termico=catalogo.montajes.get(id);
-      const ancho=Math.max(66,termico.polos*pasoPolo+18);
+      const ancho=Math.max(78,termico.polos*pasoPolo+24);
       const hueco={termico,izquierda,ancho,x:izquierda+ancho/2};
-      izquierda+=ancho+3;
+      izquierda+=ancho+6;
       return hueco;
     });
   });
   const ancho=Math.max(...filas.filter(fila=>fila.length)
-    .map(fila=>fila.at(-1).izquierda+fila.at(-1).ancho+8));
+    .map(fila=>fila.at(-1).izquierda+fila.at(-1).ancho+10));
   const altoTermicos=filas.length*altoFila;
   const accesorios=cuadro.accesoriosBT?distribuirAccesoriosBT(ancho):null;
   const alto=altoTermicos+(accesorios?.alto??0);
   for(const [i,fila] of filas.entries()){
-    for(const hueco of fila)hueco.y=alto-i*altoFila-99;
+    for(const hueco of fila)hueco.y=alto-i*altoFila-128;
   }
   return {filas,ancho,alto,altoTermicos,accesorios};
 }
@@ -129,11 +155,11 @@ export function montarPanelBT(T,distribucion,{detalle=false,primitivas,ancho,alt
     agregar(0xc8261a,cx,cy+1.095*s,2.5/1000,(n-.018)*s,.205*s,1/1000);
     agregar(0x202126,cx,cy,2.5/1000,(n-.247)*s,.243*s,1/1000);
     if(termico.placaSuperior)
-      agregar(0x151518,cx,cy+48*escala/1000,1.5/1000,(hueco-9)*escala/1000,19*escala/1000,1/1000);
+      agregar(0x151518,cx,cy+68*escala/1000,1.5/1000,(hueco-10)*escala/1000,22*escala/1000,1/1000);
     if(termico.placaInferior)
-      agregar(0x151518,cx,cy-59*escala/1000,1.5/1000,(hueco-9)*escala/1000,19*escala/1000,1/1000);
+      agregar(0x151518,cx,cy-68*escala/1000,1.5/1000,(hueco-10)*escala/1000,22*escala/1000,1/1000);
     if(termico.placaRoja)
-      agregar(0xa70726,cx,cy+74*escala/1000,1.5/1000,(hueco-9)*escala/1000,19*escala/1000,1/1000);
+      agregar(0xa70726,cx,cy+98*escala/1000,1.5/1000,(hueco-10)*escala/1000,18*escala/1000,1/1000);
   }
   instanciarAccesoriosBT(distribucion,agregar,proyectarX,proyectarY,escala/1000);
   const matriz=new T.Matrix4(), pos=new T.Vector3(), quat=new T.Quaternion();

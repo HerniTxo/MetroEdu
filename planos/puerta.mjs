@@ -1,5 +1,5 @@
 // Geometría local en milímetros. Los detalles sin cota son aproximados.
-import {plataCarroceria as claro, colorInteriorPuerta, caraExteriorPuerta} from './modelos-puerta.mjs';
+import {plataCarroceria as claro, colorInteriorPuerta, caraExteriorPuerta, moduloInteriorPuerta} from './modelos-puerta.mjs';
 import {negroCarroceria as negro, franjaLateral} from '../models/librea-tren.mjs';
 const acero=0x667380;
 const naranja=0xf02c20;
@@ -107,6 +107,216 @@ function cabina(ctx) {
   }
 }
 
+function mapaAceroCepillado(T){
+  const ancho=64, alto=32, datos=new Uint8Array(ancho*alto*4);
+  for(let y=0;y<alto;y++){
+    const banda=239+Math.round(Math.sin(y/alto*Math.PI*2)*4+Math.cos(y*1.3)*2);
+    for(let x=0;x<ancho;x++){
+      const grano=Math.round(Math.sin(x/ancho*Math.PI*2)*2);
+      const v=Math.max(232,Math.min(246,banda+grano));
+      const i=(y*ancho+x)*4;
+      datos[i]=v-1;
+      datos[i+1]=v;
+      datos[i+2]=v+2;
+      datos[i+3]=255;
+    }
+  }
+  const mapa=new T.DataTexture(datos,ancho,alto);
+  mapa.wrapS=T.RepeatWrapping;
+  mapa.wrapT=T.RepeatWrapping;
+  mapa.magFilter=T.LinearFilter;
+  mapa.minFilter=T.LinearFilter;
+  mapa.colorSpace=T.SRGBColorSpace;
+  mapa.needsUpdate=true;
+  return mapa;
+}
+
+function mapaCapotaLateral(T){
+  const alto=64, datos=new Uint8Array(alto*4);
+  for(let y=0;y<alto;y++){
+    const ranura=(y%6)<2;
+    const i=y*4;
+    datos[i]=ranura?196:242;
+    datos[i+1]=ranura?201:243;
+    datos[i+2]=ranura?206:240;
+    datos[i+3]=255;
+  }
+  const mapa=new T.DataTexture(datos,1,alto);
+  mapa.colorSpace=T.SRGBColorSpace;
+  mapa.needsUpdate=true;
+  return mapa;
+}
+
+function montarModuloInterior(ctx,interior){
+  const {T,raiz,a,forma,material,simple}=ctx;
+  const origen=a.origen[2];
+  const {
+    semianchoVano,anchoPilar,fondo,suelo,altoVanoInterior,baseCapota,techoCapota,vueloCapotaArriba
+  }=moduloInteriorPuerta;
+  const semiTotal=semianchoVano+anchoPilar;
+  const frente=interior-fondo;
+  const matAcero=material(0xbac2ca,'acero-puerta-interior',()=>mapaAceroCepillado(T));
+  const matAceroOscuro=material(0x7d8690,'acero-puerta-sombra',()=>mapaAceroCepillado(T));
+  const matJunta=material(0x232a32);
+  const matBahia=material(0x3a434d);
+  const matCapota=material(0xeceee9);
+  const matCapotaLat=material(0xffffff,'capota-puerta-lateral',()=>mapaCapotaLateral(T));
+  const matLineaRoja=material(0xdc2626);
+  const geoCubo=forma('cubo',()=>new T.BoxGeometry());
+
+  const parte=(nombre,mat,x1,x2,y1,y2,z1,z2)=>{
+    const mesh=new T.Mesh(geoCubo,mat);
+    mesh.position.set((x1+x2)/2000,((y1+y2)/2-origen)/1000,(z1+z2)/2000);
+    mesh.scale.set(Math.abs(x2-x1)/1000,Math.abs(y2-y1)/1000,Math.abs(z2-z1)/1000);
+    mesh.name='modulo · '+nombre;
+    mesh.userData.componente='modulo/'+nombre;
+    raiz.add(mesh);
+    return mesh;
+  };
+
+  // Pilares metálicos laterales con hueco vertical para asidero embutido (240 mm de fondo interior).
+  // El canto interior (x = ±600) queda limpio para la futura trampilla inferior en el lado derecho (s = -1).
+  const bolsoAbajo=1920, bolsoArriba=2900, bolsoInt=616, bolsoExt=668, bolsoFondo=frente+65;
+  for(const s of lados){
+    const suf=s<0?'der':'izq';
+    const px=(a,b)=>s>0?[a,b]:[-b,-a];
+    parte(`pilar-inf-${suf}`,matAcero,...px(semianchoVano,semiTotal),suelo,bolsoAbajo,frente,interior);
+    parte(`pilar-sup-${suf}`,matAcero,...px(semianchoVano,semiTotal),bolsoArriba,altoVanoInterior,frente,interior);
+    parte(`jamba-bolso-${suf}`,matAcero,...px(semianchoVano,bolsoInt),bolsoAbajo,bolsoArriba,frente,interior);
+    parte(`placa-ext-${suf}`,matAcero,...px(bolsoExt,semiTotal),bolsoAbajo,bolsoArriba,frente,interior);
+    parte(`bolso-fondo-${suf}`,matAceroOscuro,...px(bolsoInt,bolsoExt),bolsoAbajo,bolsoArriba,bolsoFondo,interior);
+    parte(`junta-vano-${suf}`,matJunta,...px(semianchoVano-2,semianchoVano+2),suelo,altoVanoInterior,interior-4,interior);
+    if(!simple){
+      parte(`bolso-labio-${suf}`,matAcero,...px(bolsoInt,bolsoInt+6),bolsoAbajo+8,bolsoArriba-8,frente-2,frente);
+    }
+  }
+
+  // Umbral inferior oscuro junto a las hojas con línea roja de seguridad.
+  parte('umbral',matJunta,-semianchoVano,semianchoVano,suelo,suelo+6,interior-65,interior);
+  parte('linea-roja-umbral',matLineaRoja,-semianchoVano,semianchoVano,suelo+6,suelo+8,interior-48,interior-34);
+
+  // Alojamiento técnico fijo detrás de la capota móvil (sin sobresalir del perfil del techo).
+  parte('bahia-fondo-inf',matBahia,-(semiTotal-4),semiTotal-4,3100,3350,interior-4,interior);
+  parte('bahia-fondo-sup',matBahia,-(semiTotal-4),semiTotal-4,3350,techoCapota-4,interior-54,interior-50);
+  parte('bahia-techo',matAceroOscuro,-semiTotal,semiTotal,techoCapota-6,techoCapota,frente-vueloCapotaArriba+2,interior-50);
+  for(const s of lados){
+    const suf=s<0?'der':'izq';
+    const px=(a,b)=>s>0?[a,b]:[-b,-a];
+    parte(`bahia-lado-inf-${suf}`,matAceroOscuro,...px(semiTotal-4,semiTotal),altoVanoInterior,3350,frente+4,interior);
+    parte(`bahia-lado-sup-${suf}`,matAceroOscuro,...px(semiTotal-4,semiTotal),3350,techoCapota-6,frente-20,interior-50);
+  }
+  // Carril estructural y caja provisional para el futuro mecanismo bajo capota.
+  parte('carril-mecanismo',matAceroOscuro,-860,860,3136,3154,interior-48,interior-14);
+  parte('mecanismo-placeholder',material(0x55606b),-540,540,3190,3365,interior-165,interior-55);
+
+  // Capota superior móvil completa (panel superior + dintel/marco superior + cerraduras llave T).
+  const bisagraY=techoCapota-4;
+  const bisagraZ=frente-vueloCapotaArriba;
+  const pivoteCapota=new T.Group();
+  pivoteCapota.name='capota-puerta';
+  pivoteCapota.userData.componente='capota';
+  pivoteCapota.userData.anguloAbierto=1.55;
+  pivoteCapota.position.set(0,(bisagraY-origen)/1000,bisagraZ/1000);
+
+  const enCapota=(nombre,mat,x1,x2,y1,y2,z1,z2)=>{
+    const mesh=new T.Mesh(geoCubo,mat);
+    mesh.position.set((x1+x2)/2000,((y1+y2)/2-bisagraY)/1000,((z1+z2)/2-bisagraZ)/1000);
+    mesh.scale.set(Math.abs(x2-x1)/1000,Math.abs(y2-y1)/1000,Math.abs(z2-z1)/1000);
+    mesh.name='capota · '+nombre;
+    mesh.userData.agrupar=false;
+    mesh.userData.componente='capota/'+nombre;
+    pivoteCapota.add(mesh);
+    return mesh;
+  };
+
+  // 1. Panel superior inclinado blanco/perla hasta el techo.
+  const anchoM=semiTotal*2/1000;
+  const altoPanelM=(bisagraY-baseCapota)/1000;
+  const vueloM=vueloCapotaArriba/1000;
+  const geoCapota=forma('capota-cuerpo',()=>{
+    const perfil=new T.Shape([
+      new T.Vector2(0,0),
+      new T.Vector2(-.016,0),
+      new T.Vector2(-(vueloM+.016),-altoPanelM),
+      new T.Vector2(-vueloM,-altoPanelM)
+    ]);
+    return new T.ExtrudeGeometry(perfil,{depth:anchoM,bevelEnabled:false})
+      .translate(0,0,-anchoM/2)
+      .rotateY(Math.PI/2);
+  });
+  const cuerpo=new T.Mesh(geoCapota,matCapota);
+  cuerpo.name='capota · cuerpo';
+  cuerpo.userData.agrupar=false;
+  cuerpo.userData.componente='capota/cuerpo';
+  pivoteCapota.add(cuerpo);
+
+  enCapota('remate-techo',matCapota,-semiTotal,semiTotal,bisagraY,techoCapota,bisagraZ,bisagraZ+16);
+
+  const geoFranja=forma('pegatina',()=>new T.PlaneGeometry(1,1));
+  const angCapota=-Math.atan2(vueloM,altoPanelM);
+  for(const s of lados){
+    const franja=new T.Mesh(geoFranja,matCapotaLat);
+    franja.scale.set(.27,.30,1);
+    franja.position.set(s*.72,-altoPanelM/2,vueloM/2-.0012);
+    franja.rotation.set(angCapota,Math.PI,0);
+    franja.name='capota · franja-'+(s<0?'der':'izq');
+    franja.userData.agrupar=false;
+    franja.userData.componente='capota/franja-'+(s<0?'der':'izq');
+    pivoteCapota.add(franja);
+  }
+
+  // 2. Dintel de acero cepillado hueco y marco superior del vano integrados en la capota.
+  for(const s of lados){
+    const suf=s<0?'der':'izq';
+    const px=(a,b)=>s>0?[a,b]:[-b,-a];
+    enCapota(`dintel-${suf}`,matAcero,...px(semianchoVano,semiTotal),altoVanoInterior+2,baseCapota,frente,frente+28);
+  }
+  enCapota('marco-sup',matAcero,-semianchoVano,semianchoVano,altoVanoInterior,baseCapota,frente+24,frente+46);
+  enCapota('marco-soffit',matAceroOscuro,-semianchoVano,semianchoVano,altoVanoInterior,altoVanoInterior+14,frente+46,frente+86);
+  enCapota('junta',matJunta,-semiTotal,semiTotal,baseCapota-3,baseCapota+1,frente-.5,frente+4);
+
+  // 3. Dos cerraduras de llave T montadas directamente en la capota.
+  if(!simple){
+    const geoAro=forma('bombin-capota-aro',()=>new T.CylinderGeometry(.0155,.0165,.004,8).rotateX(Math.PI/2));
+    const geoFondo=forma('bombin-capota-fondo',()=>new T.CircleGeometry(.011,8));
+    const yLock=(3054-bisagraY)/1000;
+    const zBrow=vueloM;
+    for(const s of lados){
+      const suf=s<0?'der':'izq';
+      const xLock=s*.645;
+      const aro=new T.Mesh(geoAro,matAceroOscuro);
+      aro.position.set(xLock,yLock,zBrow-.0015);
+      aro.name='capota · bombin-'+suf;
+      aro.userData.agrupar=false;
+      aro.userData.componente='capota/bombin-'+suf;
+      pivoteCapota.add(aro);
+      const fondoLock=new T.Mesh(geoFondo,matJunta);
+      fondoLock.position.set(xLock,yLock,zBrow-.0036);
+      fondoLock.rotation.y=Math.PI;
+      fondoLock.name='capota · bombin-fondo-'+suf;
+      fondoLock.userData.agrupar=false;
+      fondoLock.userData.componente='capota/bombin-fondo-'+suf;
+      pivoteCapota.add(fondoLock);
+      const teton=new T.Mesh(geoCubo,matAcero);
+      teton.position.set(xLock,yLock,zBrow-.0036);
+      teton.scale.set(.0042,.0042,.004);
+      teton.name='capota · bombin-teton-'+suf;
+      teton.userData.agrupar=false;
+      teton.userData.componente='capota/bombin-teton-'+suf;
+      pivoteCapota.add(teton);
+      const ranura=new T.Mesh(geoCubo,matAcero);
+      ranura.position.set(xLock,yLock,zBrow-.0038);
+      ranura.scale.set(.015,.0036,.0024);
+      ranura.rotation.z=.55;
+      ranura.name='capota · bombin-ranura-'+suf;
+      ranura.userData.agrupar=false;
+      ranura.userData.componente='capota/bombin-ranura-'+suf;
+      pivoteCapota.add(ranura);
+    }
+  }
+  raiz.add(pivoteCapota);
+}
+
 export function puerta(ctx){
   if(ctx.m.codigo==='cabina')return cabina(ctx);
   const {T,raiz,m,a,caja,g,pegatina,pegatinaCatalogo,registrarRecurso}=ctx;
@@ -144,6 +354,18 @@ export function puerta(ctx){
     luna.userData.componente=hoja+'/cristal';
     tramo('banda-exterior',naranja,12,86,desde,hasta,exterior+.6,exterior+1.6);
     tramo('banda-interior',naranja,12,86,cristalAbajo,superior,interior-2,interior-1);
+    if(!ctx.simple){
+      tramo('guia-sup-arriba',0x8a939c,8,borde-12,3068,3082,interior-26,interior);
+      tramo('guia-sup-abajo',0x8a939c,8,borde-12,3028,3042,interior-26,interior);
+      const ranura=new T.Mesh(ctx.forma('pegatina',()=>new T.PlaneGeometry(1,1)),ctx.material(0x232a32));
+      ranura.scale.set((borde-20)/1000,.026,1);
+      ranura.position.set(s*(8+borde-12)/2000,(3055-origen)/1000,(interior-4)/1000);
+      ranura.rotation.y=Math.PI;
+      ranura.name=hoja+' · guia-sup-ranura';
+      ranura.userData.componente=hoja+'/guia-sup-ranura';
+      raiz.add(ranura);
+      tramo('guia-carro',0x6c757f,155,215,3082,3136,interior-26,interior-8);
+    }
   }
   const zCristal=(interior+exterior)/2;
   const ponerPegatina=(hoja,comp,imagen,ancho,alto,x,y,z,rotY,transp)=>{
@@ -169,6 +391,9 @@ export function puerta(ctx){
     }else if(/-m\d+$/.test(m.coche)&&['P1','P2'].includes(m.codigo)){
       ponerPegatina('hoja-a','pegatina-pmr-'+cara,'pmr-puerta.webp',128,243,-(cristalCerca+115),2620,z,rotY,false);
     }
+    if(m.pegatinaPreferente||['P3','P4'].includes(m.codigo)){
+      ponerPegatina('hoja-a','pegatina-asiento-preferente-'+cara,'asiento-preferente.webp',120,120,-(cristalCerca+cristalLejos)/2,2580,z,rotY,false);
+    }
   }
   if(m.serie===600){
     ponerPegatina('hoja-b','pegatina-pulsador-exterior','pulsador-puerta-der.webp',62,62,49,2050,exterior+2.2,0,true);
@@ -177,4 +402,5 @@ export function puerta(ctx){
     ponerPegatina('hoja-a','pegatina-pulsador-exterior','pulsador-puerta-izq.webp',62,62,-49,2055,exterior+2.2,0,true);
     ponerPegatina('hoja-a','pegatina-pulsador-interior','pulsador-puerta-der.webp',62,62,-49,2055,interior-2.6,Math.PI,true);
   }
+  montarModuloInterior(ctx,interior);
 }

@@ -7,6 +7,38 @@ export const caraExteriorPuerta=2;
 export const colorInteriorPuerta=0xe7e6df;
 export const colorZocaloInterior=0x374855;
 
+// Dimensiones en milímetros del módulo metálico interior común a todas las series.
+export const moduloInteriorPuerta={
+  semianchoVano:600,
+  anchoPilar:280,
+  fondo:240,
+  suelo:1050,
+  altoVanoInterior:3010,
+  baseCapota:3095,
+  techoCapota:3470,
+  vueloCapotaArriba:50,
+  centroPanelLateral:774,
+  anchoPanelLateral:168,
+  altoDesbloqueo:240,
+  altoTirador:252,
+  zBasePanelLateral:2410,
+  empotradoPanel:16,
+  zonaTrampillaInterior:{lado:-1,zMin:1080,zMax:1520,fondoMin:20,fondoMax:220}
+};
+
+export function controlarCapota(raiz,actualizar=()=>{}){
+  const capota=indexarComponentes(raiz).get('capota')??raiz.getObjectByName('capota-puerta');
+  const angulo=capota?.userData.anguloAbierto??1.15;
+  const suavizar=t=>{
+    const f=Math.max(0,Math.min(1,t));
+    return f*f*(3-2*f);
+  };
+  return progreso=>{
+    if(capota)capota.rotation.x=angulo*suavizar(progreso);
+    actualizar();
+  };
+}
+
 export function controlarPulsador(raiz,actualizar=()=>{}){
   const componentes=indexarComponentes(raiz);
   const teclas=['exterior','interior'].map(cara=>{

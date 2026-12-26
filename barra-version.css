@@ -8,3 +8,12 @@
 #estado-local:empty{display:none}
 .archivos>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
 .archivos button,#copia-lamina button{font-size:13px}
+
+.barra-demo strong{font-size:12px;letter-spacing:.03em;text-transform:uppercase;color:var(--accent,#00766d)}
+#demo-tiempo{font-variant-numeric:tabular-nums;font-weight:600;padding:2px 9px;border-radius:999px;border:1px solid var(--border,#51687c);background:var(--selected,#dff4ef);color:var(--accent,#00766d)}
+#demo-tiempo[data-urgencia="aviso"]{background:#fef3c7;color:#92400e;border-color:#d97706}
+#demo-tiempo[data-urgencia="critico"]{background:#fee2e2;color:#991b1b;border-color:#dc2626}
+.demo-caducada{position:fixed;inset:0;display:grid;place-items:center;padding:24px;background:var(--bg,#12202b);color:var(--text,var(--ink,#ecf4fa));font-family:system-ui,sans-serif;z-index:9999}
+.demo-caducada-card{max-width:440px;padding:28px 24px;border-radius:14px;border:1px solid var(--border,#38505f);background:var(--panel,#1b303e);text-align:center;box-shadow:0 12px 32px #0004}
+.demo-caducada-card h1{margin:0 0 12px;font-size:20px}
+.demo-caducada-card p{margin:0;line-height:1.5;color:var(--muted,inherit)}

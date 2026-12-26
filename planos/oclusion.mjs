@@ -69,7 +69,7 @@ export function prepararOclusion(T,tren,catalogo){
     const puertaLateral=Boolean(piezaActual?.pulsador||piezaActual?.hoja||piezaActual?.codigo==='cabina');
     const ampliar=!piezaActual||piezaActual.pulsador||piezaActual.armarioModular||piezaActual.objeto===idPupitre||
       piezaActual.codigo==='cabina'||piezaActual.codigo==='paso';
-    for(const x of ampliar?[-ancho,0,ancho]:[0])for(const y of ampliar?[-alto,0,alto]:[0]){
+    for(const x of ampliar?[-ancho,-ancho/2,0,ancho/2,ancho]:[0])for(const y of ampliar?[-alto,0,alto]:[0]){
       ray.set(centro.clone().addScaledVector(derecha,x).addScaledVector(arriba,y),direccion);
       for(const hit of ray.intersectObject(tren.raiz,true)){
         if(!impactoVisible(hit))continue;
@@ -79,6 +79,7 @@ export function prepararOclusion(T,tren,catalogo){
         while(capa&&!capas.has(capa))capa=capa.parent;
         // Las puertas de viajeros y sus pulsadores conservan siempre su propio costado.
         if(puertaLateral&&capa&&capa===soporte)continue;
+        if((piezaActual?.pulsador||piezaActual?.hoja)&&capa===tren.capas?.techo&&punto.z*direccion.z<0)continue;
         if(capa&&capa!==soporte){
           ocultos.add(capa);
           continue;

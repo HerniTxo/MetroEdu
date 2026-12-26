@@ -2,6 +2,7 @@ import {leerContenido} from '../datos/contenidos.mjs';
 import {memoria,regreso,situar} from '../navegacion.mjs';
 import { crearCatalogo } from './catalogo.mjs';
 import {destinoPanelNeumatico,esPanelNeumatico,panelDelBloque} from './panel-neumatico.mjs';
+import {esDemo} from '../modo-demo.mjs';
 
 const $ = id => document.getElementById(id);
 const CAMARAS = new Set(['libre','izquierdo','derecho','arriba','abajo','frente','final']);
@@ -114,7 +115,20 @@ async function iniciar() {
     if(m?.filas)return verCuadroBT(catalogo.montajes.get(m.padre));
     if(!$('aproximar').hidden) $('aproximar').click();
   }
-  function verPanelNeumatico(panel){
+  async function verPanelNeumatico(panel){
+    if(esDemo()){
+      const actual=turno;
+      const {mostrarPanelNeumatico}=await import('./panel-neumatico-modal.mjs'+consulta);
+      if(turno===actual){
+        const tren=escenaTren;
+        if($('dialog-panel-neumatico').open)return;
+        tren?.suspender();
+        const volver=()=>{if(tren&&tren===escenaTren)tren.reanudar();};
+        try{mostrarPanelNeumatico(catalogo,panel,volver);}
+        catch(e){volver();throw e;}
+      }
+      return;
+    }
     location.assign(destinoPanelNeumatico(panel.id,unidad.id));
   }
 
@@ -230,11 +244,12 @@ async function iniciar() {
     return null;
   }
   function ocultarAcciones(){
-    for(const id of ['voltear-coche','cambiar-lado','accion-puerta','abrir-bt-3d','accion-pantografo','accion-panel','accion-aislar-coche','ver-catalogo']){
+    for(const id of ['voltear-coche','cambiar-lado','accion-puerta','accion-capota','abrir-bt-3d','accion-pantografo','accion-panel','accion-aislar-coche','ver-catalogo']){
       const el=$(id);
       el.hidden=true;
       if(el.tagName==='BUTTON') el.onclick=null;
     }
+    $('accion-capota').setAttribute('aria-pressed',false);
     $('abrir-bt-3d').setAttribute('aria-pressed',false);
     $('accion-pantografo').setAttribute('aria-pressed',false);
   }
@@ -261,7 +276,7 @@ async function iniciar() {
     if(!m)return;
     const solicitado=referencia?.original ?? m;
     const obj=catalogo.objetos.get(solicitado.objeto);
-    if(obj?.fuente==='models/elementos.json'){
+    if(!esDemo()&&obj?.fuente==='models/elementos.json'){
       const enlace=$('ver-catalogo');
       enlace.href='catalogo/#'+encodeURIComponent(solicitado.objeto)+(obj.soloVista3D?'/3D':'/Prueba');
       enlace.hidden=false;
@@ -291,6 +306,19 @@ async function iniciar() {
       aplicarEstado(escenaTren.puertaAbierta(puertaActiva));
       puerta.hidden=false;
       puerta.onclick=()=>aplicarEstado(escenaTren.alternarPuerta(puertaActiva));
+    }
+    const puertaViajeros=m.pulsador?m.id:m.hoja?m.puerta:null;
+    if(!completa&&puertaViajeros&&escenaTren.puertaDesdeInterior(puertaViajeros)){
+      const capota=$('accion-capota');
+      const aplicarEstado=abierta=>{
+        const etiqueta=abierta?'Cerrar capota':'Abrir capota';
+        capota.setAttribute('aria-pressed',abierta);
+        capota.setAttribute('aria-label',etiqueta);
+        capota.title=etiqueta;
+      };
+      aplicarEstado(escenaTren.capotaAbierta(puertaViajeros));
+      capota.hidden=false;
+      capota.onclick=()=>aplicarEstado(escenaTren.alternarCapota(puertaViajeros));
     }
     if(m.armarioModular && !completa){
       const abierto=armariosAbiertos.has(m.id);
@@ -409,7 +437,7 @@ async function iniciar() {
     try {
       const {abrirEscena}=await import('./escena.mjs'+consulta);
       if (turno!==actual) return;
-      escenaTren=abrirEscena({datos,catalogo,unidad,aislado:completa?null:coche.id,elegir:elegir3D,acercar:activarSeleccion});
+      escenaTren=abrirEscena({datos,catalogo,unidad,aislado:completa?null:coche.id,elegir:elegir3D,acercar:activarSeleccion,alCambiarLado:()=>{if(seleccion)ficha();}});
       poblarLista();
       aplicarTecho(catalogo.montajes.get(seleccion)?.zona==='cubierta' || techoVisible);
       elegir3D(completa ? null : seleccion);

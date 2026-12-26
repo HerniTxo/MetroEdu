@@ -1,3 +1,4 @@
+import {esApk} from './modo-demo.mjs';
 const raiz=new URL('.',import.meta.url);
 const sw=navigator.serviceWorker;
 const desarrollo=()=>document.querySelector('[data-metroedu-dev]')||
@@ -85,13 +86,13 @@ export async function actualizarLocal(){
   return true;
 }
 window.addEventListener('beforeinstallprompt',e=>{
-  if(!sw||desarrollo())return;
+  if(!sw||desarrollo()||esApk())return;
   e.preventDefault();
   invitacion=e;
   if(instalar&&registro?.active)instalar.hidden=false;
 });
 export async function prepararInstalacion(barra){
-  if(!sw||!isSecureContext||desarrollo())return;
+  if(!sw||!isSecureContext||desarrollo()||esApk())return;
   aviso=document.createElement('span');
   aviso.id='estado-local';
   aviso.role='status';
@@ -123,7 +124,7 @@ export async function prepararInstalacion(barra){
   setInterval(()=>{if(!document.hidden)comprobar();},30*60*1000);
 }
 export function opcionLocal(contenedor,ruta){
-  if(!sw)return;
+  if(!sw||esApk())return;
   let guardado=false;
   const b=boton(contenedor,'','',async()=>{
     b.disabled=true;

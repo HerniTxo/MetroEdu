@@ -63,7 +63,7 @@ with s.DevServer(('127.0.0.1',0),partial(s.DevHandler,directory=s.ROOT)) as http
     await p.waitForURL(origin + '/revisiones.html');
     await p.waitForSelector('#lista-revisiones li');
     const idsRev = await p.locator('#lista-revisiones li').evaluateAll(filas=>filas.map(fila=>fila.id));
-    assert.ok(idsRev.includes('ut600-n-06q03') && idsRev.includes('R18'));
+    assert.ok(idsRev.includes('R18'));
 
     for (const id of ['velocimetro', 'presiones', 'esfuercimetro', 'voltimetro', 'botonera-ut500', 'inversor-individual', 'alojamiento-inversor']) {
       await p.goto(base + '#' + id + '/3D');

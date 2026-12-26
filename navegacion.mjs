@@ -1,3 +1,5 @@
+import {esDemo} from './modo-demo.mjs';
+
 const destinos=[
   ['planos.html','Trenes','buscar-planos'],
   ['averias.html','Averías','averias-nav'],
@@ -7,6 +9,7 @@ const destinos=[
   ['documentacion.html','Documentación','dossier'],
   ['revisiones.html','Revisiones','revisiones-nav']
 ];
+const rutasDemo=new Set(['planos.html','averias.html','manual/']);
 
 export function cabecera(){
   const nav=document.createElement('nav');
@@ -18,7 +21,8 @@ export function cabecera(){
   const actual=location.pathname.replace(/index\.html$/,'');
   const prefijo=actual===raiz.pathname+'manual/'?'../':'./';
   nav.append(marca);
-  for(const [ruta,nombre,id] of destinos){
+  const lista=esDemo()?destinos.filter(([ruta])=>rutasDemo.has(ruta)):destinos;
+  for(const [ruta,nombre,id] of lista){
     const enlace=document.createElement('a');
     enlace.id=id;
     enlace.href=prefijo+ruta;

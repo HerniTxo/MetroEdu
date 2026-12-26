@@ -1,6 +1,9 @@
+import {esDemo} from '../modo-demo.mjs';
+
 // Solo los bloques identificados en la edición revisada admiten enlaces.
 export function destinos(ref){
   if(ref.objeto){
+    if(esDemo())return [];
     const params=new URLSearchParams();
     if(ref.vista)params.set('vista',ref.vista);
     if(ref.componente)params.set('componente',ref.componente);

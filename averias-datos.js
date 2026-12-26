@@ -296,9 +296,9 @@
         pasos: [
           'Pon el inversor en <strong>0</strong> y pasa a <strong>manual</strong>.',
           'Comprueba <strong>antibloqueos en COSMOS</strong>.',
-          'Si los <button type="button" class="av2-ref-inline" data-act="ver-bt:50Q01,51Q01,51Q02,51Q03:M">térmicos de puertas (coche M y N)</button> de la semiunidad habilitada están caídos: <strong>rearma</strong>.',
+          'Si los térmicos de puertas de la semiunidad habilitada están caídos: <strong>rearma</strong> <button type="button" class="av2-ref-inline" data-act="ver-bt:50Q01,51Q01,51Q02,51Q03:M:solo">coche M (50Q01, 51Q01–51Q03)</button> y <button type="button" class="av2-ref-inline" data-act="ver-bt:51Q01,51Q02,51Q03:N:solo">coche N (51Q01–51Q03)</button>.',
           'Pasa <strong>ATP a modo especial</strong> (con autorización del PMC).',
-          'Realiza reset de térmicos <button type="button" class="av2-ref-inline" data-act="ver-bt:46Q01,46Q02,46Q03:M">ATO/ATP, antena BTP y CTIU</button>.',
+          'Realiza reset de térmicos <button type="button" class="av2-ref-inline" data-act="ver-bt:46Q01,46Q02,46Q03:M:solo">ATO/ATP, antena BTP y CTIU</button>.',
           'Realiza <strong>Reset UT</strong>.'
         ],
         alerta: { tipo: 'critica', titulo: 'Si no se soluciona', texto: 'Evacuar pasaje y retirar UT.' }
@@ -310,7 +310,9 @@
         pasos: seis ? [
           'Comprueba los <button type="button" class="av2-ref-inline" data-act="ver-bt:51Q01,51Q02,51Q03:M">térmicos de puertas</button> del coche afectado.'
         ] : [
-          'Comprueba los térmicos <button type="button" class="av2-ref-inline" data-act="ver-bt:1-Q102,1-Q202,1-Q302:M">1Q102 (coche M) y 1Q202 (coche N)</button>.',
+          serie === '500'
+            ? 'Comprueba el térmico del coche afectado: <button type="button" class="av2-ref-inline" data-act="ver-bt:1-Q102:M:solo">1Q102 (coche M)</button>, <button type="button" class="av2-ref-inline" data-act="ver-bt:1-Q202:N:solo">1Q202 (coche N)</button> o <button type="button" class="av2-ref-inline" data-act="ver-bt:1-Q302:R:solo">1Q302 (coche R, 5 c.)</button>.'
+            : 'Comprueba el térmico del coche afectado: <button type="button" class="av2-ref-inline" data-act="ver-bt:1-Q102:M:solo">1Q102 (coche M)</button> o <button type="button" class="av2-ref-inline" data-act="ver-bt:1-Q202:N:solo">1Q202 (coche N)</button>.',
           'Comprueba en <strong>IRIS</strong> si hay <strong>SICAS emergencia</strong> en el coche afectado.'
         ],
         alerta: { tipo: 'pmc', titulo: 'Aviso PMC', texto: 'Comunica la incidencia y el coche afectado al PMC.' }

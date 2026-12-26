@@ -153,7 +153,7 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
       const b=motor.pieza('ut500-m1-p2');
       comprobar(a.position.distanceTo(new T.Vector3(3.55,2.075,1.4))<1e-6,'Ejes incorrectos');
       comprobar(b.position.z===-1.4 && b.rotation.y===Math.PI && a.rotation.y===0,'Costados');
-      const {controlarPulsador}=await import('/planos/modelos-puerta.mjs');
+      const {controlarPulsador,controlarCapota}=await import('/planos/modelos-puerta.mjs');
       const modelos=[a,b,motor.pieza('ut600-m1-p1'),motor.pieza('ut550-m1-p1')];
       for(const puerta of modelos){
         comprobar(puerta.userData.objeto==='tren-puerta-viajeros','Modelo común');
@@ -164,6 +164,18 @@ const url = new URL('planos.html',process.env.CATALOGO_URL || 'http://127.0.0.1:
           comprobar(partes.get(hoja+'/panel-inferior-interior').material.color.getHex()===0xe7e6df,'Revestimiento');
           comprobar(partes.get(hoja+'/cristal').material.transparent,'Cristal');
         }
+        comprobar(partes.has('modulo/pilar-inf-izq') && partes.has('modulo/pilar-inf-der'),'Módulo interior');
+        comprobar(partes.has('modulo/carril-mecanismo') && partes.has('modulo/mecanismo-placeholder'),'Carril y caja placeholder');
+        comprobar(partes.has('hoja-a/guia-sup-arriba') && partes.has('hoja-b/guia-sup-arriba'),'Guías superiores en hojas');
+        comprobar(partes.has('capota/dintel-izq') && partes.has('capota/dintel-der') && partes.has('capota/marco-sup') && partes.has('capota/marco-soffit'),'Marco superior en capota');
+        comprobar(partes.has('capota/bombin-izq') && partes.has('capota/bombin-der'),'Bombines en capota');
+        const capota=partes.get('capota');
+        comprobar(Boolean(capota),'Capota móvil');
+        const moverCapota=controlarCapota(puerta);
+        moverCapota(1);
+        comprobar(Math.abs(capota.rotation.x-capota.userData.anguloAbierto)<1e-6,'Apertura de capota');
+        moverCapota(0);
+        comprobar(capota.rotation.x===0,'Cierre de capota');
       }
       const partes=indexarComponentes(a), vecina=indexarComponentes(b);
       const exterior=partes.get('pulsador/exterior/tecla'), interior=partes.get('pulsador/interior/tecla');

@@ -1,5 +1,7 @@
 import {memoria,regreso,situar} from '../navegacion.mjs';
 import {leerContenido} from '../datos/contenidos.mjs';
+import {esDemo} from '../modo-demo.mjs';
+const soloLectura=esDemo();
 const find = id => document.getElementById(id);
 import {destinos,referenciasDe} from './referencias.mjs';
 const [{chapters,edition,index},referencias]=await Promise.all([
@@ -38,14 +40,21 @@ function highlight(el, text) {
   el.append(text.slice(start));
 }
 
-const storage = new Promise((resolve,reject) => {
+const storage = soloLectura ? Promise.resolve(null) : new Promise((resolve,reject) => {
   const request = indexedDB.open('metroedu-manual',1);
   request.onupgradeneeded = () => request.result.createObjectStore('photos');
   request.onsuccess = () => resolve(request.result);
   request.onerror = () => reject(request.error);
 }).catch(() => null);
 
+if (soloLectura) {
+  find('file')?.closest('label')?.remove();
+  find('undo')?.remove();
+  dialog.querySelector('p')?.remove();
+}
+
 async function photo(image, replacement) {
+  if (soloLectura) return;
   const db = await storage;
   if (!db) {
     find('file').disabled = true;
@@ -72,7 +81,7 @@ function displayPhoto(image) {
   find('large').src = image.src;
   find('large').classList.remove('enlarged');
   find('zoom').textContent = 'Ampliar';
-  find('undo').hidden = !image.src.startsWith('blob:');
+  if (find('undo')) find('undo').hidden = !image.src.startsWith('blob:');
   if (!dialog.open) dialog.showModal();
 }
 
@@ -81,8 +90,8 @@ dialog.onclose = () => {activeImage = null};
 find('zoom').onclick = event => {
   event.target.textContent = find('large').classList.toggle('enlarged') ? 'Ajustar' : 'Ampliar';
 };
-find('undo').onclick = () => photo(activeImage,null);
-find('file').onchange = async event => {
+find('undo') && (find('undo').onclick = () => photo(activeImage,null));
+find('file') && (find('file').onchange = async event => {
   const image = activeImage;
   const file = event.target.files[0];
   if (!file) return;
@@ -94,7 +103,7 @@ find('file').onchange = async event => {
   } catch {
     alert('Selecciona una imagen válida.');
   }
-};
+});
 
 function addPhoto(file, label) {
   let gallery = reader.lastElementChild;
