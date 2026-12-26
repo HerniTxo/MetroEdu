@@ -11,7 +11,7 @@ import { liberarPieza } from '../motor/grafica.mjs';
 import {esPanelNeumatico,montarPanelNeumatico} from './panel-neumatico.mjs';
 import {crearMaterialPegatina} from '../models/pegatina.js';
 import {modelo as crearTapaExtintor} from '../models/tapa-extintor.js';
-import {crearPupitre,idPupitre,posicionPupitre} from '../models/pupitre-ut500.js';
+import {crearPupitre,esPupitre,posicionPupitre} from '../models/pupitre-ut500.js';
 
 const constructoresCubierta = new Map([[objetoTechoNR, crearTechoNR], [objetoTechoM, crearTechoM]]);
 
@@ -178,15 +178,15 @@ export function crearGenerador(T, datos, catalogo, {simple=false, variantes=vari
         }
       }
       visual.add(asiento);
-    }else if(m.objeto===idPupitre){
-      const {raiz,montarElementos}=crearPupitre(T);
+    }else if(esPupitre(m.objeto)){
+      const {raiz,montarElementos}=crearPupitre(T,m.objeto);
       const {x,izquierda,derecha}=posicionPupitre;
       raiz.position.set(-(izquierda+derecha)/2000,-a.alto/2000,(x-a.origen[0])/1000);
       raiz.scale.setScalar(.001);
       ancla.userData.panelSimplificado=true;
       visual.add(raiz);
       piezasPropias.add(raiz);
-      if(!simple&&catalogo.objetos.get(idPupitre)?.modulo){
+      if(!simple&&catalogo.objetos.get(m.objeto)?.modulo){
         montarElementos(catalogo.objetos,()=>!liberado)
           .then(()=>{if(!liberado)alCargar()})
           .catch(error=>console.error('Pupitre de cabina',error));

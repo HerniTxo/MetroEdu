@@ -15,7 +15,7 @@ import {objetoTechoM} from '../models/techo-m.mjs';
 import {movimientoPantografo} from '../models/pantografo-captacion.mjs';
 import {panelDelBloque,vistaPanelNeumatico} from '../planos/panel-neumatico.mjs';
 import {alCargarPegatina} from '../models/pegatina.js';
-import {idPupitre} from '../models/pupitre-ut500.js';
+import {esPupitre} from '../models/pupitre-ut500.js';
 
 const locator=document.getElementById('locator');
 const image=document.querySelector('#image');
@@ -168,7 +168,7 @@ export function localizar(m,cerca=false,panel){
   const cubiertaCompleta=m.objeto===objetoTechoNR||m.objeto===objetoTechoM;
   const bajo=['bajos','bogies'].includes(m.zona);
   const lado=m.lado==='derecho'?Math.PI:0;
-  const pupitre=m.objeto===idPupitre;
+  const pupitre=esPupitre(m.objeto);
   const giroPupitre=pupitre?tren.raiz.getObjectByName(m.coche).rotation.y:0;
   const zoomTecho=cubiertaCompleta?Math.max(1,Math.min(1.8,image.clientWidth/image.clientHeight)):1;
   Object.assign(view,{

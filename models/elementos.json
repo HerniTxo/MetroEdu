@@ -1247,15 +1247,20 @@
   },
   {
     "id": "pupitre-ut500",
-    "nombre": "Pupitre de cabina · UT 500",
+    "nombre": "Pupitre de cabina · UT 500/550",
     "modulo": "pupitre-ut500.js",
     "ubicacion": "Cabina · Puesto de conducción",
     "funcion": "Reúne los mandos y la instrumentación de control de la conducción.",
-    "series": [500],
+    "series": [500, 550],
     "escala": "Proporciones estimadas a partir de tres fotografías de cabina",
     "soloVista3D": true,
     "encuadre": { "yaw": 0.06, "pitch": 0.48 }
   },
+  {"id": "pupitre-ut600", "nombre": "Pupitre de cabina · UT 600", "modulo": "pupitre-ut500.js", "ubicacion": "Cabina · Pupitre de control", "series": [600], "escala": "Proporciones estimadas a partir de fotografías de cabina", "soloVista3D": true, "encuadre": {"yaw": 0.06, "pitch": 0.48}},
+  {"id": "ikusi-ut600", "nombre": "Ikusi CCTV · UT 600", "modulo": "paneles-pupitre-ut500.js", "ubicacion": "Cabina · Pupitre de control", "series": [600], "escala": "Proporciones estimadas a partir de fotografías de cabina", "soloVista3D": true},
+  {"id": "tetra-ut600", "nombre": "TETRA · UT 600", "modulo": "paneles-pupitre-ut500.js", "ubicacion": "Cabina · Pupitre de control", "series": [600], "escala": "Proporciones estimadas a partir de fotografías de cabina", "soloVista3D": true},
+  {"id": "cosmos-ut600", "nombre": "COSMOS · UT 600", "modulo": "paneles-pupitre-ut500.js", "ubicacion": "Cabina · Pupitre de control", "series": [600], "escala": "Proporciones estimadas a partir de fotografías de cabina", "soloVista3D": true},
+  {"id": "cambio-cabina-ut600", "nombre": "Cambio de cabina · UT 600", "modulo": "pulsador-redondo.js", "ubicacion": "Cabina · Pupitre de control", "series": [600], "escala": "Proporciones estimadas a partir de fotografías de cabina", "texto": "CAMBIO DE CABINA", "placa": "negra", "colorLente": "#e8e3d8", "colorLuz": "#ffcb25", "encendido": false, "pulsado": false},
   {
     "id": "ikusi-ut500",
     "nombre": "Ikusi · UT 500",

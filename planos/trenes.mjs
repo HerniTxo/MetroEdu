@@ -7,7 +7,7 @@ import interiores from '../datos/interiores.mjs';
 import {movimientoPantografo} from '../models/pantografo-captacion.mjs';
 import {negroCarroceria as negro, franjaLateral} from '../models/librea-tren.mjs';
 import {objetoAsientoDoble} from '../models/asiento-doble.mjs';
-import {idPupitre} from '../models/pupitre-ut500.js';
+import {esPupitre} from '../models/pupitre-ut500.js';
 
 import {crearVentana} from '../models/ventana.mjs';
 import {proa,parabrisas,pendienteFrontal,normalFrontal,inicioCurvaFrontal,alturaTecho} from './frontal-m.mjs';
@@ -464,7 +464,7 @@ export function montarTren(T,datos,catalogo,unidad,aislado=null,{alCargar}={}) {
     if(tienePegatinasSuelo(modelo,c.serie))rotulos.push(()=>montarPegatinasSuelo(motor,base,modelo));
     for(const id of [...c.zonas.salon,...c.zonas.paredes,...c.zonas.cabina,...c.zonas.armarios]){
       const m=catalogo.montajes.get(id);
-      if(m.hoja || (!aislado && m.objeto!==objetoAsientoDoble && m.objeto!==idPupitre && !m.pegatinaArmario)) continue;
+      if(m.hoja || (!aislado && m.objeto!==objetoAsientoDoble && !esPupitre(m.objeto) && !m.pegatinaArmario)) continue;
       const parte=m.zona==='paredes'?m.lado:['pupitre','butaca'].includes(m.codigo)?'cabina':'base';
       const soporte=capas?.[parte]??coche;
       const frontalDotacion=id===p.dotacion.armario?p.dotacion.frontal:undefined;

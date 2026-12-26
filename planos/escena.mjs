@@ -10,7 +10,7 @@ import { movimiento } from './movimiento.mjs';
 import { identidadImpacto, impactoVisible, prepararOclusion } from './oclusion.mjs';
 import {panelDelBloque,vistaPanelNeumatico} from './panel-neumatico.mjs';
 import {alCargarPegatina} from '../models/pegatina.js';
-import {idPupitre} from '../models/pupitre-ut500.js';
+import {esPupitre} from '../models/pupitre-ut500.js';
 import {alternarTirador} from './tiradores-bogie.mjs';
 
 export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar=()=>{},alCambiarLado=()=>{},marco=document.getElementById('lienzo'),etiquetasContenedor=document.getElementById('etiquetas-coches')}) {
@@ -484,7 +484,7 @@ export function abrirEscena({datos,catalogo,unidad,aislado,elegir=()=>{},acercar
       const az=m.lado==='izquierdo'?Math.PI:0;
       const angulo=m.zona==='salon'?[az-.38+giro,1.08]:
         m.zona==='armarios'?[(m.armarioModular?.frente==='E1'?-Math.PI/2:az)+giro,0]:
-        m.zona==='cabina'?[Math.PI/2+giro,m.objeto===idPupitre?.58:m.codigo==='paso'||m.codigo==='tabique'?.32:1.15]:[az+giro,.08];
+        m.zona==='cabina'?[Math.PI/2+giro,esPupitre(m.objeto)?.58:m.codigo==='paso'||m.codigo==='tabique'?.32:1.15]:[az+giro,.08];
       return transicion(hasta,...angulo,850,1,new T.Vector2(),false,escalaDeEncuadre(hasta,...angulo));
     }
     const tipo=({cubierta:'arriba',bajos:'abajo'})[m?.zona] ??

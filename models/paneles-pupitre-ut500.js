@@ -3,7 +3,10 @@ import {cajaPanel,superficie} from './instrumentacion.mjs';
 const dimensiones = {
   'ikusi-ut500':[217,225],
   'tetra-ut500':[221,225],
-  'iris-ut500':[231,236]
+  'iris-ut500':[231,236],
+  'ikusi-ut600':[360,225],
+  'tetra-ut600':[245,170],
+  'cosmos-ut600':[350,232]
 };
 
 function rotulo(ctx, texto, x, y, tam, color, fuente='sans-serif') {
@@ -90,7 +93,80 @@ function iris(ctx) {
   }
 }
 
-const dibujos = {'ikusi-ut500':ikusi, 'tetra-ut500':tetra, 'iris-ut500':iris};
+function pantalla600(ctx, ancho, alto, fondo, titulo) {
+  ctx.fillStyle='#14191d';
+  ctx.fillRect(6,6,ancho-20,alto-20);
+  ctx.fillStyle=fondo;
+  ctx.fillRect(12,12,ancho-32,alto-32);
+  rotulo(ctx,titulo,ancho/2,24,11,'#e5f3fc');
+}
+
+function esquemaTren(ctx, ancho, y) {
+  ctx.strokeStyle='#a5d6ec';
+  ctx.lineWidth=1.5;
+  ctx.beginPath();
+  ctx.roundRect(24,y,ancho-56,22,10);
+  ctx.stroke();
+  for(let i=1;i<4;i++){
+    const x=24+i*(ancho-56)/4;
+    ctx.strokeRect(x,y,1,22);
+    ctx.fillStyle=i===3?'#49bc7c':'#d6b64e';
+    ctx.fillRect(x-13,y+8,7,5);
+  }
+}
+
+function ikusi600(ctx) {
+  pantalla600(ctx,360,225,'#27353e','CCTV');
+  esquemaTren(ctx,310,40);
+  for(const x of [24,164]){
+    ctx.fillStyle='#46525b';
+    ctx.fillRect(x,80,134,88);
+    ctx.strokeStyle='#adbbc5';
+    ctx.strokeRect(x+4,84,126,80);
+    ctx.beginPath();
+    for(const lado of [-1,1]){
+      ctx.moveTo(x+67+lado*54,163);
+      ctx.lineTo(x+67+lado*17,104);
+      ctx.lineTo(x+67+lado*54,90);
+    }
+    ctx.stroke();
+    rotulo(ctx,x===24?'CÁMARA 1':'CÁMARA 2',x+67,180,8,'#e5f3fc');
+  }
+  for(const y of [63,90,117,144,171]){
+    ctx.fillStyle='#587080';
+    ctx.fillRect(313,y,22,17);
+  }
+  rotulo(ctx,'IKUSI',34,207,12,'#efc985');
+}
+
+function tetra600(ctx) {
+  pantalla600(ctx,245,170,'#168fd3','Grupo GeneralTren');
+  for(const x of [21,186]){
+    ctx.fillStyle='#48ade4';
+    for(let i=0;i<5;i++)ctx.fillRect(x,42+i*19,x===21?20:34,14);
+  }
+  rotulo(ctx,'20:36',122,88,26,'#102945');
+}
+
+function cosmos600(ctx) {
+  pantalla600(ctx,350,232,'#21313e','CONDUCCIÓN');
+  esquemaTren(ctx,350,38);
+  ctx.fillStyle='#e49a42';
+  ctx.fillRect(21,72,8,105);
+  ctx.fillRect(310,86,8,76);
+  for(const [fila,nombre] of ['AA','BCU','RADIO','ATB','COMP'].entries()){
+    const y=82+fila*19;
+    rotulo(ctx,nombre,54,y,9,'#d7e8f4');
+    for(let columna=0;columna<4;columna++)rotulo(ctx,'OK',103+columna*52,y,8,'#a9d8bd');
+  }
+  ctx.strokeStyle='#a5d6ec';
+  for(let i=0;i<7;i++)ctx.strokeRect(21+i*44,187,44,21);
+}
+
+const dibujos = {
+  'ikusi-ut500':ikusi, 'tetra-ut500':tetra, 'iris-ut500':iris,
+  'ikusi-ut600':ikusi600, 'tetra-ut600':tetra600, 'cosmos-ut600':cosmos600
+};
 
 export function modelo(T,{id}) {
   const [ancho,alto] = dimensiones[id];

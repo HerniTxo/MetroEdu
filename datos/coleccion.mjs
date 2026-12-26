@@ -9,7 +9,8 @@ const alias={
   'tren-interior-cab_bt':'armario baja tensión',
   'tren-interior-cab_bt-coche':'armario baja tensión',
   'tren-interior-cab_aa':'armario aire acondicionado',
-  'tren-interior-pupitre':'pupitre iris tms cosmos tren-interior-pupitre-500 tren-interior-pupitre-550 tren-interior-pupitre-600',
+  'pupitre-ut500':'iris tms tren-interior-pupitre tren-interior-pupitre-500 tren-interior-pupitre-550',
+  'pupitre-ut600':'cosmos tms tren-interior-pupitre tren-interior-pupitre-600',
   'tren-puerta-viajeros':'tren-puerta-faiveley tren-puerta-ife',
   'tren-techo-exterior-m':'carenado pantógrafo resistencias de freno antena ventiladores climatización',
   'tren-techo-exterior-n-r':'carenado ventiladores climatización'
