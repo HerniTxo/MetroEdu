@@ -4,13 +4,17 @@ import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.graphics.Color;
+import android.graphics.Insets;
 import android.graphics.Typeface;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowInsets;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
@@ -19,6 +23,7 @@ import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -220,7 +225,25 @@ public class MainActivity extends Activity {
 
         root.addView(title);
         root.addView(body, bodyLp);
-        setContentView(root);
+        showContent(root);
+    }
+
+    private void showContent(View content) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+            setContentView(content);
+            return;
+        }
+        // Ajustar el contenedor para que también los controles web fijos queden visibles.
+        FrameLayout frame = new FrameLayout(this);
+        frame.addView(content, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        frame.setOnApplyWindowInsetsListener((view, insets) -> {
+            Insets safe = insets.getInsets(WindowInsets.Type.systemBars()
+                    | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
+            view.setPadding(safe.left, safe.top, safe.right, safe.bottom);
+            return WindowInsets.CONSUMED;
+        });
+        setContentView(frame);
+        frame.requestApplyInsets();
     }
 
     private void openBundledPdf(String rawPath) {
@@ -337,7 +360,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        setContentView(webView);
+        showContent(webView);
         webView.loadUrl(START_URL);
     }
 

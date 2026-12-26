@@ -396,7 +396,6 @@ function buildVariant(profile, tools, buildTimeMs) {
     '--manifest', manifestPath,
     '-R', compiledRes,
     '--auto-add-overlay',
-    '-A', join(buildDir, 'assets'),
     '--java', genDir,
     '-o', unalignedApk
   ]);
@@ -414,7 +413,13 @@ function buildVariant(profile, tools, buildTimeMs) {
   const classFiles = walkFiles(classesDir).filter(f => f.endsWith('.class'));
   run(tools.java, ['-cp', tools.d8Jar, 'com.android.tools.r8.D8', '--min-api', '26', '--lib', tools.androidJar, '--output', dexDir, ...classFiles]);
 
-  run(tools.jar, ['uf', unalignedApk, '-C', dexDir, 'classes.dex']);
+  // En Windows aapt2 -A puede guardar barras invertidas que AssetManager no reconoce.
+  run(tools.jar, ['uf', unalignedApk, '-C', dexDir, 'classes.dex', '-C', buildDir, 'assets']);
+  const entries = new Set(execFileSync(tools.aapt, ['list', unalignedApk], {encoding: 'utf8'}).split(/\r?\n/));
+  for (const file of walkFiles(assetsWww)) {
+    const entry = relative(buildDir, file).replaceAll('\\', '/');
+    if (!entries.has(entry)) throw Error('Falta el recurso en el APK: ' + entry);
+  }
   run(tools.zipalign, ['-f', '-p', '4', unalignedApk, alignedApk]);
 
   if (!existsSync(profile.keystorePath)) {
@@ -466,6 +471,7 @@ function main() {
   const buildToolsDir = pickVersionDir(join(sdk, 'build-tools'), n => /^\d+\.\d+\.\d+$/.test(n));
   const tools = {
     androidJar: join(platformDir, 'android.jar'),
+    aapt: join(buildToolsDir, exe('aapt')),
     aapt2: join(buildToolsDir, exe('aapt2')),
     zipalign: join(buildToolsDir, exe('zipalign')),
     d8Jar: join(buildToolsDir, 'lib', 'd8.jar'),

@@ -45,7 +45,8 @@ export function mostrarPanelNeumatico(catalogo, panelMontaje, volver) {
   function escalaBase() {
     const w = Math.max(1, escenario.clientWidth);
     const h = Math.max(1, escenario.clientHeight);
-    return 0.56 * Math.max(medidas.x / w, medidas.y / h);
+    // Escala del rectángulo completo. dibujar divide por dos al proyectar.
+    return 1.12 * Math.max(medidas.x / w, medidas.y / h);
   }
 
   function dibujar() {
