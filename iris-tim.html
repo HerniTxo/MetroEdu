@@ -12,25 +12,39 @@
   h1 { margin: 0 0 20px; font-size: clamp(1.4rem, 3vw, 2rem); }
   .workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 20px; align-items: start; }
   .console, .editor { background: #182232; border: 1px solid #35445c; border-radius: 14px; padding: clamp(10px, 2vw, 22px); min-width: 0; }
+  .train-front { display: flex; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid #536077; border-radius: 6px; background: #080e17; color: #ffce63; font: bold clamp(.8rem, 3vw, 1.15rem) monospace; }
+  .train-front span:last-child { text-align: right; }
+  .screen:is([data-view="route"],[data-view="summary"]) .body { top: 42%; left: 7%; line-height: 1.4; }
+  .screen:is([data-view="route"],[data-view="summary"],[data-view="signs"]) .options { left: 4%; bottom: 19%; }
+  .screen[data-view="signs"] .body { top: 23%; font-size: 3.65cqw; }
+  .screen[data-view="signs"] .options { font-size: 3.65cqw; }
   .display { container-type: inline-size; border-radius: 6px; overflow: hidden; border: 2px solid #3167b3; }
-  .screen { position: relative; aspect-ratio: 4 / 3; overflow: hidden; white-space: pre; color: #fff1ad; font: bold 3.1cqw/1.1 'Courier New', monospace; background: linear-gradient(160deg, #332576 5%, #3b37a2 45%, #00577d); }
+  .screen { position: relative; aspect-ratio: 4 / 3; overflow: hidden; white-space: pre; color: #fff8df; font: bold 3.9cqw/1.1 'Courier New', monospace; background: linear-gradient(160deg, #332576 5%, #3b37a2 45%, #00577d); }
   .screen[data-tone="teal"] { background: linear-gradient(160deg, #454183, #225a88 52%, #006b76); }
   .screen[data-inverted="true"] { filter: invert(1); }
   .screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #07142d38 0 1px, transparent 1px 3px); }
   .screen > div { position: absolute; }
   .clock { top: 7%; left: 8%; }
-  .inc { top: 7%; right: 12%; }
+  .inc { top: 7%; left: 67%; }
+  .alarm { top: 5%; right: 8%; width: 7%; aspect-ratio: 1; background: #ffe250; border-radius: 50%; }
+  .alarm-toggle { display: flex; align-items: center; gap: 8px; }
+  .alarm-toggle input { width: auto; }
   .body { top: 20%; left: 4%; right: 4%; }
   .body.menu { top: 35%; line-height: 1.65; }
   .composition { top: 35%; right: 4%; line-height: 1.65; text-align: right; }
   .options { bottom: 17%; left: 37%; }
-  .screen[data-view="driving"] .body { top: 27%; line-height: 1.48; }
+  .screen[data-view="driving"] .body { top: 25%; line-height: 1.22; }
   .screen[data-view="driving"] .options { left: 4%; right: 4%; bottom: 17%; }
   .screen[data-view="menu"] .options { top: 24%; bottom: auto; left: 8%; }
-  .footer { bottom: 4%; left: 5%; right: 5%; padding: 3% 3% 0; border-top: 2px dashed currentColor; }
+  .footer { bottom: 8%; left: 4%; right: 4%; padding: 2% 3% 0; border-top: 2px dashed currentColor; }
   .screen[data-view="teleindicators"] .body { top: 43%; left: 10%; line-height: 1.4; }
   .screen[data-view="teleindicators"] .options { top: 65%; bottom: auto; left: 7%; }
   .key-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .soft-labels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; inset: auto 0 1.5%; text-align: center; }
+  .soft-keys button { background: linear-gradient(#25344a, #111923); box-shadow: inset 0 0 0 2px #0e1621; }
+  .screen[data-view="inactive"] .body { top: 42%; text-align: center; }
+  .screen[data-view="inactive"] .footer { text-align: center; }
+  #activate-cab { margin-bottom: 12px; }
   .number-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .key-row button { min-height: 44px; padding: 6px 0; }
   button, select, input, textarea { font: inherit; color: inherit; background: #101724; border: 1px solid #627592; border-radius: 6px; padding: 7px 10px; }
@@ -50,24 +64,27 @@
 <h1>Simulador IRIS-TIM</h1>
 <div class="workspace">
   <section class="console" aria-label="Consola del simulador">
+    <div class="train-front" aria-label="Frontal del tren" aria-live="polite"><span id="front-number"></span><span id="front-sign"></span></div>
     <div class="display">
       <div class="screen" id="screen">
         <div class="clock" id="clock"></div>
         <div class="inc" id="inc"></div>
+        <div class="alarm" id="alarm" role="img" aria-label="Alarma importante" hidden></div>
         <div class="body" id="screen-body"></div>
         <div class="composition" id="composition-status"></div>
         <div class="options" id="options"></div>
         <div class="footer" id="footer"></div>
+        <div class="soft-labels" id="soft-labels"></div>
       </div>
     </div>
     <div id="keys" aria-label="Teclas de la consola">
-      <div class="key-row">
-        <button type="button" data-key="A">A</button>
-        <button type="button" data-key="B">B</button>
-        <button type="button" data-key="C">C</button>
-        <button type="button" data-key="D">D</button>
-        <button type="button" data-key="*" aria-label="Asterisco">*</button>
-        <button type="button" data-key="#" aria-label="Volver al menú">#</button>
+      <div class="key-row soft-keys">
+        <button type="button" data-key="A" aria-label="Tecla A"></button>
+        <button type="button" data-key="B" aria-label="Tecla B"></button>
+        <button type="button" data-key="C" aria-label="Tecla C"></button>
+        <button type="button" data-key="D" aria-label="Tecla D"></button>
+        <button type="button" data-key="*" aria-label="Tecla *"></button>
+        <button type="button" data-key="#" aria-label="Tecla #"></button>
       </div>
       <div class="key-row number-pad" aria-label="Teclado numérico">
         <button type="button" data-key="1">1</button>
@@ -88,9 +105,11 @@
     <h2 id="editor-title">Editor de pantalla</h2>
     <label>Serie <select id="series"><option value="550">550</option><option value="500">500</option></select></label>
     <label>Número de coches <select id="cars"><option value="4">4</option><option value="5">5</option></select></label>
-    <label>Cabina activa <select id="cab"><option value="first">Primera</option><option value="last">Última (cabina 3)</option></select></label>
+    <label>Cabina <select id="cab"><option value="first">Primera</option><option value="last">Última (cabina 3)</option></select></label>
+    <button id="activate-cab" type="button" hidden>Encender cabina</button>
     <label>Vista <select id="view"></select></label>
     <label>Hora <input data-field="clock" maxlength="12"></label>
+    <label class="alarm-toggle"><input type="checkbox" id="important-alarm"> Alarma importante</label>
     <label>Incidencia <input data-field="inc" maxlength="16"></label>
     <label>Texto de pantalla <textarea data-field="body" rows="8" spellcheck="false"></textarea></label>
     <label id="options-label">Opciones <textarea data-field="options" rows="4" spellcheck="false"></textarea></label>
@@ -102,7 +121,51 @@
 <script>
   const faultOptions = 'A: MAS AVERIAS\nB: SELECCION\nC: RECOMENDACION\nD: MODO GRAFICO';
   const faultHeading = '           ***AVERIAS***\n\n';
+  const destinations = ['IBARBENGOA', 'LARRABASTERRA', 'SOPELA', 'URDULIZ', 'PLENTZIA'];
+  const routes = {
+    '18': ['ETXEBARRI', 'BIDEZABAL'],
+    '19': ['BASAURI', 'BIDEZABAL']
+  };
+  destinations.forEach((destination, index) => {
+    routes['0' + (index + 2)] = ['ETXEBARRI', destination];
+    routes['1' + (index + 2)] = ['BASAURI', destination];
+  });
+
+  const signs = [
+    'PRUEBAS', 'SIN SERVICIO', 'BASAURI', 'ARIZ', 'ETXEBARRI', 'BOLUETA',
+    'BASARRATE', 'SANTUTXU', 'CASCO VIEJO', 'ABANDO', 'ELIPTIKOA', 'INDAUTXU',
+    'SAN MAMES', 'DEUSTU', 'SARRIKO', 'SAN IGNAZIO', 'LUTXANA', 'ERANDIO',
+    'ASTRABUDUA', 'LEIOA', 'LAMIAKO', 'AREETA', 'GOBELA', 'NEGURI', 'AIBOA',
+    'ALGORTA', 'BIDEZABAL', 'IBARBENGOA', 'BERANGO', 'LARRABASTERRA',
+    'SOPELA', 'URDULIZ', 'PLENTZIA', 'GURUTZETA/CRUCES', 'ANSIO', 'BARAKALDO',
+    'BAGATZA', 'URBINAGA', 'SESTAO', 'ABATXOLO', 'PORTUGALETE', 'PEÑOTA',
+    'SANTURTZI', 'KABIEZES'
+  ];
+  const signRows = [
+    'PRUEBAS', 'S.SERVICIO', 'BASAURI', 'ARIZ', 'ETXEBARRI', 'BOLUETA',
+    'BASARRATE', 'SANTUTXU', 'C.VIEJO', 'ABANDO', 'ELIPTIKOA', 'INDAUTXU',
+    'S. MAMES', 'DEUSTU', 'SARRIKO', 'S.IGNAZIO', 'LUTXANA', 'ERANDIO',
+    'ASTRABUDUA', 'LEIOA', 'LAMIAKO', 'AREETA', 'GOBELA', 'NEGURI', 'AIBOA',
+    'ALGORTA', 'BIDEZABA', 'IBARBENG', 'BERANGO', 'LARRABA.'
+  ];
+  const signHeading = '*** MENSAJES ESPECIALES A CARTELES ***';
+  const formatSign = (index, label) => String(index + 1).padStart(2, '0') + ':' + label;
+  const signPages = [
+    Array.from({length: 10}, (_, row) => [row, row + 10, row + 20]
+      .map(index => formatSign(index, signRows[index]).padEnd(14)).join('').trimEnd()),
+    Array.from({length: 10}, (_, row) => {
+      const first = row + 30;
+      const second = row + 40;
+      const label = first === 33 ? 'GURUTZ/CRUCES' : signs[first];
+      return formatSign(first, label).padEnd(23) + (second < signs.length ? formatSign(second, signs[second]) : '');
+    })
+  ];
   const defaults = {
+    inactive: {
+      clock: '', inc: 'INC:', tone: 'blue',
+      body: '--------------------------------------\n\n********  TERMINAL INACTIVO  ********\n********     (NO CABEZA)     ********\n\n--------------------------------------',
+      options: '', footer: '*****  UNIDAD NO NUMERADA  *****'
+    },
     menu: {
       name: 'Menú principal', clock: '08:26', inc: 'INC:', tone: 'blue',
       body: [
@@ -120,6 +183,21 @@
       body: 'SELECCION DEL NUMERO DE TREN\n\nNUMERO ACTUAL:       {numero}',
       options: '*:CONFIRMA', footer: 'MEGAFONIA: OK'
     },
+    route: {
+      name: 'Selección de trayecto', clock: '14:42', inc: 'INC:', tone: 'blue',
+      body: 'SELECCION DE TRAYECTO\n\nCodigo de trayecto: {codigo}',
+      options: '*:CONFIRMA    A:CAMBIO    B:AYUDA', footer: 'MEGAFONIA: OK'
+    },
+    summary: {
+      name: 'Resumen del trayecto', clock: '14:43', inc: 'INC:', tone: 'blue',
+      body: 'TRAYECTO: {origen} - {destino}\nNO PARA:',
+      options: '*:CONFIRMA    A:NUEVO    B:INVIERTE', footer: 'MEGAFONIA: OK'
+    },
+    signs: {
+      name: 'Mensajes especiales a carteles', clock: '14:42', inc: 'INC:', tone: 'blue',
+      body: signHeading + '\n\n{lista}',
+      options: '{pagina}       *:SELECCION DESTINO', footer: 'MEGAFONIA: OK'
+    },
     driving: {
       name: 'Conducción', clock: '14:06', inc: 'INC:', tone: 'blue',
       body: [
@@ -136,10 +214,21 @@
       footer: 'MEGAFONIA: OK'
     },
     short: {
-      name: 'Averías · 3 filas', clock: '08:27', inc: 'INC:    ●', tone: 'blue',
+      name: 'Averías · 3 filas', clock: '08:27', inc: 'INC:', tone: 'blue',
       body: faultHeading + [
         '*S:PUERTAS       : 3 - - -',
         ' S:ATO           : 3 - - -',
+        ' A:LAZO TRACC.   : 3 4 2 1'
+      ].join('\n'),
+      options: faultOptions, footer: 'MEGAFONIA: OK'
+    },
+    medium: {
+      name: 'Averías · 5 filas', clock: '14:41', inc: 'INC:', tone: 'blue',
+      body: faultHeading + [
+        '*B:ONDULADOR     : 3 4 2 1',
+        ' S:PUERTAS       : 3 - - -',
+        ' S:ATP           : 3 - - -',
+        ' S:FRENO URG.    : 3 4 2 1',
         ' A:LAZO TRACC.   : 3 4 2 1'
       ].join('\n'),
       options: faultOptions, footer: 'MEGAFONIA: OK'
@@ -178,12 +267,38 @@
     footer: document.querySelector('#footer')
   };
   const views = structuredClone(defaults);
+  const softKeys = [...document.querySelectorAll('.soft-keys button')];
+  const softLabels = document.querySelector('#soft-labels');
+  const activateCab = document.querySelector('#activate-cab');
+  const labelsByView = {
+    inactive: ['A', 'B', 'C', 'D', '*', 'CO'],
+    menu: ['A', 'B', 'C', 'D', '*', 'CO'],
+    short: ['A', 'B', 'C', 'D', '', '#'],
+    medium: ['A', 'B', 'C', 'D', '', '#'],
+    long: ['A', 'B', 'C', 'D', '', '#'],
+    teleindicators: ['', '', '', '', '*', '#'],
+    route: ['A', 'B', '', '', '*', '#'],
+    summary: ['A', 'B', '', '', '*', '#'],
+    signs: ['A', '', '', '', '*', ''],
+    driving: ['A', '', 'C', '', '*', '#']
+  };
+  const labels = softKeys.map(() => softLabels.appendChild(document.createElement('span')));
   let current = 'menu';
   let pendingKey = '';
   let menuNotice = '';
   let inverted = false;
   let trainNumber = 'XXXX';
   let trainDraft = '';
+  let codeDraft = '';
+  let signPage = 0;
+  let routeEnds = [];
+  let activeRoute = null;
+  let frontSign = '';
+  const alarm = document.querySelector('#alarm');
+  const importantAlarm = document.querySelector('#important-alarm');
+  const faultViews = ['short', 'medium', 'long'];
+  const frontNumber = document.querySelector('#front-number');
+  const frontDestination = document.querySelector('#front-sign');
 
   try {
     const priorKey = 'metroedu.iris-tim.screens.v1';
@@ -203,7 +318,7 @@
     status.textContent = 'Las ediciones guardadas no están disponibles en este navegador.';
   }
 
-  for (const [id, view] of Object.entries(views)) picker.add(new Option(view.name, id));
+  for (const [id, view] of Object.entries(views)) if (view.name) picker.add(new Option(view.name, id));
 
   function render() {
     const view = views[current];
@@ -213,10 +328,27 @@
       output.body.textContent = view.body.replaceAll('{numero}', shownNumber);
     }
     output.options.textContent = current === 'menu' ? menuNotice : view.options;
+    if (current === 'route') output.body.textContent = view.body.replaceAll('{codigo}', codeDraft.padEnd(2, 'X'));
+    if (current === 'summary') {
+      output.body.textContent = view.body.replaceAll('{origen}', routeEnds[0] ?? '').replaceAll('{destino}', routeEnds[1] ?? '');
+    }
+    if (current === 'signs') {
+      output.body.textContent = view.body.replaceAll('{lista}', signPages[signPage].join('\n'));
+      output.options.textContent = view.options.replaceAll('{pagina}', signPage ? 'A:VOLVER' : 'A:MAS DESTINOS');
+    }
+    alarm.hidden = !importantAlarm.checked || current === 'inactive';
+    frontNumber.textContent = trainNumber === 'XXXX' ? '' : trainNumber;
+    frontDestination.textContent = frontSign;
     const order = cab.value === 'last' ? cars.value : '1';
     composition.textContent = current === 'menu' ? `"N. orden: ${order}"
 "Compos: ${cars.value}"` : '';
     output.body.classList.toggle('menu', current === 'menu');
+    softKeys.forEach((button, index) => {
+      const label = labelsByView[current][index];
+      labels[index].textContent = label;
+      button.setAttribute('aria-label', label ? 'Tecla ' + label : 'Tecla sin función');
+      button.disabled = current === 'inactive' || !label;
+    });
     screen.dataset.view = current;
     screen.dataset.tone = view.tone;
     screen.dataset.inverted = inverted;
@@ -224,10 +356,14 @@
 
   function show(id) {
     current = id;
+    codeDraft = '';
+    signPage = 0;
     trainDraft = '';
     menuNotice = '';
     pendingKey = '';
-    picker.value = id;
+    picker.value = id === 'inactive' ? '' : id;
+    picker.disabled = id === 'inactive';
+    activateCab.hidden = id !== 'inactive';
     document.querySelector('#options-label').style.display = id === 'menu' ? 'none' : '';
     for (const input of fields) input.value = views[id][input.dataset.field];
     render();
@@ -243,6 +379,7 @@
   }
 
   function press(key) {
+    if (current === 'inactive') return;
     status.textContent = '';
     if (key === '#') {
       show('menu');
@@ -258,18 +395,33 @@
       } else if (key === '*') {
         if (trainDraft.length === 4) {
           trainNumber = trainDraft;
-          trainDraft = '';
-          render();
-          status.textContent = 'Número de tren confirmado.';
+          show('route');
+        } else if (!trainDraft && trainNumber !== 'XXXX') {
+          show('route');
         } else if (trainDraft) {
           status.textContent = 'Introduce cuatro cifras para confirmar.';
         }
       }
       return;
     }
+    if (current === 'route' || current === 'signs') {
+      pressCode(key);
+      return;
+    }
+    if (current === 'summary') {
+      if (key === 'A') show('route');
+      else if (key === 'B') { routeEnds.reverse(); render(); }
+      else if (key === '*' && routeEnds.length) {
+        activeRoute = [...routeEnds];
+        frontSign = activeRoute[1];
+        show('menu');
+      }
+      return;
+    }
     if (current !== 'menu') {
-      if (key === 'A' && (current === 'short' || current === 'long')) {
-        show(current === 'short' ? 'long' : 'short');
+      const faultIndex = faultViews.indexOf(current);
+      if (key === 'A' && faultIndex >= 0) {
+        show(faultViews[(faultIndex + 1) % faultViews.length]);
       }
       else status.textContent = 'Función pendiente de una captura de referencia.';
       return;
@@ -297,6 +449,55 @@
     pendingKey = '';
   }
 
+  function pressCode(key) {
+    if (/^[0-9]$/.test(key) && codeDraft.length < 2) {
+      codeDraft += key;
+      render();
+      status.textContent = current === 'signs' ? 'Código: ' + codeDraft : '';
+      return;
+    }
+    if (key === 'Backspace' || (key === 'A' && current === 'route')) {
+      codeDraft = key === 'A' ? '' : codeDraft.slice(0, -1);
+      render();
+      return;
+    }
+    if (key === 'A' && current === 'signs') {
+      signPage = 1 - signPage;
+      render();
+      return;
+    }
+    if (key === 'B' && current === 'route') {
+      status.textContent = 'Ayuda pendiente de una captura de referencia.';
+      return;
+    }
+    if (key !== '*') return;
+    if (codeDraft.length !== 2) {
+      status.textContent = 'Introduce un código de dos cifras.';
+      return;
+    }
+    if (current === 'route') {
+      if (codeDraft === '00') show('signs');
+      else if (routes[codeDraft]) {
+        routeEnds = [...routes[codeDraft]];
+        show('summary');
+      } else {
+        codeDraft = '';
+        render();
+        status.textContent = 'Código de trayecto sin configurar.';
+      }
+      return;
+    }
+    const sign = signs[Number(codeDraft) - 1];
+    if (sign) {
+      activeRoute = null;
+      frontSign = sign;
+      show('menu');
+    } else {
+      codeDraft = '';
+      status.textContent = 'Código de cartel sin configurar.';
+    }
+  }
+
   function updateComposition() {
     const fixed = series.value === '550';
     cars.options[1].disabled = fixed;
@@ -305,9 +506,14 @@
     render();
   }
 
+  importantAlarm.addEventListener('change', render);
   series.addEventListener('change', updateComposition);
   cars.addEventListener('change', updateComposition);
-  cab.addEventListener('change', updateComposition);
+  cab.addEventListener('change', () => {
+    status.textContent = '';
+    show('inactive');
+  });
+  activateCab.addEventListener('click', () => show('menu'));
   picker.addEventListener('change', () => { status.textContent = ''; show(picker.value); });
   for (const input of fields) {
     input.addEventListener('input', () => {
@@ -328,7 +534,7 @@
   document.addEventListener('keydown', event => {
     if (event.ctrlKey || event.altKey || event.metaKey || event.target.closest('input, textarea, select')) return;
     const key = event.key.toUpperCase();
-    if (/^[ABCD0-9*#]$/.test(key) || (current === 'teleindicators' && event.key === 'Backspace')) {
+    if (/^[ABCD0-9*#]$/.test(key) || (['teleindicators', 'route', 'signs'].includes(current) && event.key === 'Backspace')) {
       event.preventDefault();
       press(event.key === 'Backspace' ? event.key : key);
     }
