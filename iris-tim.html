@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simulador IRIS-TIM · MetroEdu</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #101724; color: #e9f0ff; font: 1rem system-ui, sans-serif; color-scheme: dark; }
+  main { max-width: 1150px; margin: auto; padding: clamp(14px, 4vw, 40px); }
+  h1 { margin: 0 0 20px; font-size: clamp(1.4rem, 3vw, 2rem); }
+  .workspace { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 20px; align-items: start; }
+  .console, .editor { background: #182232; border: 1px solid #35445c; border-radius: 14px; padding: clamp(10px, 2vw, 22px); min-width: 0; }
+  .display { container-type: inline-size; border-radius: 6px; overflow: hidden; border: 2px solid #3167b3; }
+  .screen { position: relative; aspect-ratio: 4 / 3; overflow: hidden; white-space: pre; color: #fff1ad; font: bold 3.1cqw/1.1 'Courier New', monospace; background: linear-gradient(160deg, #332576 5%, #3b37a2 45%, #00577d); }
+  .screen[data-tone="teal"] { background: linear-gradient(160deg, #454183, #225a88 52%, #006b76); }
+  .screen[data-inverted="true"] { filter: invert(1); }
+  .screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #07142d38 0 1px, transparent 1px 3px); }
+  .screen > div { position: absolute; }
+  .clock { top: 7%; left: 8%; }
+  .inc { top: 7%; right: 12%; }
+  .body { top: 20%; left: 4%; right: 4%; }
+  .body.menu { top: 35%; line-height: 1.65; }
+  .composition { top: 35%; right: 4%; line-height: 1.65; text-align: right; }
+  .options { bottom: 17%; left: 37%; }
+  .screen[data-view="driving"] .body { top: 27%; line-height: 1.48; }
+  .screen[data-view="driving"] .options { left: 4%; right: 4%; bottom: 17%; }
+  .screen[data-view="menu"] .options { top: 24%; bottom: auto; left: 8%; }
+  .footer { bottom: 4%; left: 5%; right: 5%; padding: 3% 3% 0; border-top: 2px dashed currentColor; }
+  .screen[data-view="teleindicators"] .body { top: 43%; left: 10%; line-height: 1.4; }
+  .screen[data-view="teleindicators"] .options { top: 65%; bottom: auto; left: 7%; }
+  .key-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
+  .number-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .key-row button { min-height: 44px; padding: 6px 0; }
+  button, select, input, textarea { font: inherit; color: inherit; background: #101724; border: 1px solid #627592; border-radius: 6px; padding: 7px 10px; }
+  button { cursor: pointer; }
+  button:hover, button:focus-visible { background: #2b3d59; }
+  .editor h2 { font-size: 1.1rem; margin: 0 0 12px; }
+  label { display: grid; gap: 4px; font-size: .88rem; margin-bottom: 10px; }
+  textarea { font: .85rem/1.4 monospace; resize: vertical; }
+  input, select, textarea { width: 100%; }
+  #status { font-size: .85rem; min-height: 1.3em; margin-bottom: 0; }
+  @media (max-width: 720px) { .workspace { grid-template-columns: minmax(0, 1fr); } }
+</style>
+</head>
+<body>
+<main>
+<h1>Simulador IRIS-TIM</h1>
+<div class="workspace">
+  <section class="console" aria-label="Consola del simulador">
+    <div class="display">
+      <div class="screen" id="screen">
+        <div class="clock" id="clock"></div>
+        <div class="inc" id="inc"></div>
+        <div class="body" id="screen-body"></div>
+        <div class="composition" id="composition-status"></div>
+        <div class="options" id="options"></div>
+        <div class="footer" id="footer"></div>
+      </div>
+    </div>
+    <div id="keys" aria-label="Teclas de la consola">
+      <div class="key-row">
+        <button type="button" data-key="A">A</button>
+        <button type="button" data-key="B">B</button>
+        <button type="button" data-key="C">C</button>
+        <button type="button" data-key="D">D</button>
+        <button type="button" data-key="*" aria-label="Asterisco">*</button>
+        <button type="button" data-key="#" aria-label="Volver al menú">#</button>
+      </div>
+      <div class="key-row number-pad" aria-label="Teclado numérico">
+        <button type="button" data-key="1">1</button>
+        <button type="button" data-key="2">2</button>
+        <button type="button" data-key="3">3</button>
+        <button type="button" data-key="4">4</button>
+        <button type="button" data-key="5">5</button>
+        <button type="button" data-key="6">6</button>
+        <button type="button" data-key="7">7</button>
+        <button type="button" data-key="8">8</button>
+        <button type="button" data-key="9">9</button>
+        <button type="button" data-key="0">0</button>
+      </div>
+    </div>
+    <p id="status" role="status"></p>
+  </section>
+  <section class="editor" aria-labelledby="editor-title">
+    <h2 id="editor-title">Editor de pantalla</h2>
+    <label>Serie <select id="series"><option value="550">550</option><option value="500">500</option></select></label>
+    <label>Número de coches <select id="cars"><option value="4">4</option><option value="5">5</option></select></label>
+    <label>Cabina activa <select id="cab"><option value="first">Primera</option><option value="last">Última (cabina 3)</option></select></label>
+    <label>Vista <select id="view"></select></label>
+    <label>Hora <input data-field="clock" maxlength="12"></label>
+    <label>Incidencia <input data-field="inc" maxlength="16"></label>
+    <label>Texto de pantalla <textarea data-field="body" rows="8" spellcheck="false"></textarea></label>
+    <label id="options-label">Opciones <textarea data-field="options" rows="4" spellcheck="false"></textarea></label>
+    <label>Pie <input data-field="footer" maxlength="42"></label>
+    <button id="reset" type="button">Restaurar esta vista</button>
+  </section>
+</div>
+</main>
+<script>
+  const faultOptions = 'A: MAS AVERIAS\nB: SELECCION\nC: RECOMENDACION\nD: MODO GRAFICO';
+  const faultHeading = '           ***AVERIAS***\n\n';
+  const defaults = {
+    menu: {
+      name: 'Menú principal', clock: '08:26', inc: 'INC:', tone: 'blue',
+      body: [
+        'A* = AVERIAS',
+        'B* = TELEINDICADORES',
+        'C* = CONDUCCION',
+        'D* = PUESTA EN MARCHA Y EN HORA',
+        '2* = INVERSION DE VIDEO',
+        '3* = MENU DE CONTROL DE MUSICA'
+      ].join('\n'),
+      options: '', footer: 'MEGAFONIA: OK'
+    },
+    teleindicators: {
+      name: 'Teleindicadores', clock: '14:07', inc: 'INC:', tone: 'blue',
+      body: 'SELECCION DEL NUMERO DE TREN\n\nNUMERO ACTUAL:       {numero}',
+      options: '*:CONFIRMA', footer: 'MEGAFONIA: OK'
+    },
+    driving: {
+      name: 'Conducción', clock: '14:06', inc: 'INC:', tone: 'blue',
+      body: [
+        ['VELOCIDAD REAL  033 Km/h', 'PANTOGRAFO1 S'],
+        ['PERMITIDA       036 Km/h', 'PANTOGRAFO3 S'],
+        ['OBJETIVO        060 Km/h', 'DISYUNTOR1  1'],
+        ['TENSION LINEA   1550 V', 'DISYUNTOR2  1'],
+        ['FRENO ELECT.     152 kN', 'DISYUNTOR3  1'],
+        ['FRENO NEUM.      000 kN', 'DISYUNTOR4  1'],
+        ['PRES.CILINDRO   00.0 BAR', 'CONVERT.2   1'],
+        ['', 'CONVERT.4   1']
+      ].map(([reading, equipment]) => reading.padEnd(25) + equipment).join('\n'),
+      options: '#:MENU   A:A.ACONDICIONADO   C:CONTROL',
+      footer: 'MEGAFONIA: OK'
+    },
+    short: {
+      name: 'Averías · 3 filas', clock: '08:27', inc: 'INC:    ●', tone: 'blue',
+      body: faultHeading + [
+        '*S:PUERTAS       : 3 - - -',
+        ' S:ATO           : 3 - - -',
+        ' A:LAZO TRACC.   : 3 4 2 1'
+      ].join('\n'),
+      options: faultOptions, footer: 'MEGAFONIA: OK'
+    },
+    long: {
+      name: 'Averías · 9 filas', clock: '', inc: '', tone: 'teal',
+      body: faultHeading + [
+        '*B:ONDULADOR     : 3 4 2 1',
+        ' S:PUERTAS       : 3 - - -',
+        ' S:ATP           : 3 - - 1',
+        ' A:ANTIBLOQUEO   : - - 2 -',
+        ' B:FRENO NEUM.   : 3 4 2 1',
+        ' B:SUSPENSION    : 3 - - -',
+        ' S:FRENO URG.    : 3 4 2 1',
+        ' A:LAZO TRACC.   : 3 4 2 1',
+        ' S:FRENO EST.    : 3 4 2 1'
+      ].join('\n'),
+      options: faultOptions, footer: 'MEGAFONIA: OK'
+    }
+  };
+
+  const storageKey = 'metroedu.iris-tim.screens.v2';
+  const fields = [...document.querySelectorAll('[data-field]')];
+  const screen = document.querySelector('#screen');
+  const picker = document.querySelector('#view');
+  const series = document.querySelector('#series');
+  const cars = document.querySelector('#cars');
+  const cab = document.querySelector('#cab');
+  const composition = document.querySelector('#composition-status');
+  const status = document.querySelector('#status');
+  const output = {
+    clock: document.querySelector('#clock'),
+    inc: document.querySelector('#inc'),
+    body: document.querySelector('#screen-body'),
+    options: document.querySelector('#options'),
+    footer: document.querySelector('#footer')
+  };
+  const views = structuredClone(defaults);
+  let current = 'menu';
+  let pendingKey = '';
+  let menuNotice = '';
+  let inverted = false;
+  let trainNumber = 'XXXX';
+  let trainDraft = '';
+
+  try {
+    const priorKey = 'metroedu.iris-tim.screens.v1';
+    const currentDraft = localStorage.getItem(storageKey);
+    const saved = JSON.parse(currentDraft ?? localStorage.getItem(priorKey));
+    if (!currentDraft && typeof saved?.menu?.body === 'string') {
+      saved.menu.body = saved.menu.body
+        .replace(/ +"N\. orden: 1"$/m, '')
+        .replace(/ +"Compos: 4"$/m, '');
+    }
+    for (const [id, view] of Object.entries(views)) {
+      for (const { dataset: { field } } of fields) {
+        if (typeof saved?.[id]?.[field] === 'string') view[field] = saved[id][field];
+      }
+    }
+  } catch {
+    status.textContent = 'Las ediciones guardadas no están disponibles en este navegador.';
+  }
+
+  for (const [id, view] of Object.entries(views)) picker.add(new Option(view.name, id));
+
+  function render() {
+    const view = views[current];
+    for (const [field, element] of Object.entries(output)) element.textContent = view[field];
+    if (current === 'teleindicators') {
+      const shownNumber = trainDraft ? trainDraft.padEnd(4, '_') : trainNumber;
+      output.body.textContent = view.body.replaceAll('{numero}', shownNumber);
+    }
+    output.options.textContent = current === 'menu' ? menuNotice : view.options;
+    const order = cab.value === 'last' ? cars.value : '1';
+    composition.textContent = current === 'menu' ? `"N. orden: ${order}"
+"Compos: ${cars.value}"` : '';
+    output.body.classList.toggle('menu', current === 'menu');
+    screen.dataset.view = current;
+    screen.dataset.tone = view.tone;
+    screen.dataset.inverted = inverted;
+  }
+
+  function show(id) {
+    current = id;
+    trainDraft = '';
+    menuNotice = '';
+    pendingKey = '';
+    picker.value = id;
+    document.querySelector('#options-label').style.display = id === 'menu' ? 'none' : '';
+    for (const input of fields) input.value = views[id][input.dataset.field];
+    render();
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(views));
+      status.textContent = 'Edición guardada en este navegador.';
+    } catch {
+      status.textContent = 'Edición aplicada durante esta sesión.';
+    }
+  }
+
+  function press(key) {
+    status.textContent = '';
+    if (key === '#') {
+      show('menu');
+      return;
+    }
+    if (current === 'teleindicators') {
+      if (/^[0-9]$/.test(key) && trainDraft.length < 4) {
+        trainDraft += key;
+        render();
+      } else if (key === 'Backspace' && trainDraft) {
+        trainDraft = trainDraft.slice(0, -1);
+        render();
+      } else if (key === '*') {
+        if (trainDraft.length === 4) {
+          trainNumber = trainDraft;
+          trainDraft = '';
+          render();
+          status.textContent = 'Número de tren confirmado.';
+        } else if (trainDraft) {
+          status.textContent = 'Introduce cuatro cifras para confirmar.';
+        }
+      }
+      return;
+    }
+    if (current !== 'menu') {
+      if (key === 'A' && (current === 'short' || current === 'long')) {
+        show(current === 'short' ? 'long' : 'short');
+      }
+      else status.textContent = 'Función pendiente de una captura de referencia.';
+      return;
+    }
+    if (key !== '*') {
+      if (!'ABCD23'.includes(key)) return;
+      pendingKey = key;
+      menuNotice = '';
+      render();
+      status.textContent = 'Pulsa * para confirmar la opción.';
+      return;
+    }
+    if (pendingKey === 'A') show('short');
+    else if (pendingKey === 'B') show('teleindicators');
+    else if (pendingKey === 'C') show('driving');
+    else if (pendingKey === 'D' || pendingKey === '3') {
+      menuNotice = 'FUERA DE SERVICIO';
+      render();
+    } else if (pendingKey === '2') {
+      inverted = !inverted;
+      render();
+    } else if (pendingKey) {
+      status.textContent = 'Función pendiente de una captura de referencia.';
+    }
+    pendingKey = '';
+  }
+
+  function updateComposition() {
+    const fixed = series.value === '550';
+    cars.options[1].disabled = fixed;
+    cars.disabled = fixed;
+    if (fixed) cars.value = '4';
+    render();
+  }
+
+  series.addEventListener('change', updateComposition);
+  cars.addEventListener('change', updateComposition);
+  cab.addEventListener('change', updateComposition);
+  picker.addEventListener('change', () => { status.textContent = ''; show(picker.value); });
+  for (const input of fields) {
+    input.addEventListener('input', () => {
+      views[current][input.dataset.field] = input.value;
+      render();
+      save();
+    });
+  }
+  document.querySelector('#reset').addEventListener('click', () => {
+    views[current] = { ...defaults[current] };
+    show(current);
+    save();
+  });
+  document.querySelector('#keys').addEventListener('click', event => {
+    const key = event.target.closest('button')?.dataset.key;
+    if (key) press(key);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.ctrlKey || event.altKey || event.metaKey || event.target.closest('input, textarea, select')) return;
+    const key = event.key.toUpperCase();
+    if (/^[ABCD0-9*#]$/.test(key) || (current === 'teleindicators' && event.key === 'Backspace')) {
+      event.preventDefault();
+      press(event.key === 'Backspace' ? event.key : key);
+    }
+  });
+  show('menu');
+  updateComposition();
+</script>
+</body>
+</html>
