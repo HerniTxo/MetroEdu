@@ -72,8 +72,8 @@
   .compressor::before, .compressor::after { content: ''; grid-area: 1 / 1; width: 1em; height: .8em; background: #e9f2f8; clip-path: polygon(10% 27%, 91% 0, 91% 100%, 10% 73%); }
   .compressor[aria-pressed="false"]::after { background: #070e15; clip-path: polygon(24% 37%, 76% 18%, 76% 82%, 24% 63%); }
   .car span { color: #74df9b; min-height: 1.2em; }
-  .scale { display: grid; grid-template-rows: auto 1fr; gap: .35em; text-align: center; }
-  .track { position: relative; min-height: 12em; border: 1px solid #8299ab; background: repeating-linear-gradient(to top, transparent 0 19%, #63788d 19% 20%); }
+  .scale { text-align: center; }
+  .track { position: relative; min-height: 0; border: 1px solid #8299ab; background: repeating-linear-gradient(to top, transparent 0 19%, #63788d 19% 20%); }
   .fill { position: absolute; inset: auto 45% 0 0; height: var(--level); background: #e6a14c; }
   .speed .fill { background: #e9bd42; }
   .speed-marker { position: absolute; z-index: 1; bottom: var(--speed); left: -.55em; width: 1.8em; height: .75em; transform: translateY(50%); clip-path: polygon(0 0, 36% 38%, 100% 38%, 100% 62%, 36% 62%, 0 100%); background: var(--marker-color); }
@@ -149,7 +149,7 @@
   .cab-car-first { padding-left: 26%; }
   .cab-car-last { padding-right: 26%; }
   .driving { display: contents; }
-  .scale { position: absolute; width: 3.9cqw; height: 42cqw; top: 5.3cqw; }
+  .scale { position: absolute; width: 3.9cqw; top: 5.3cqw; bottom: 8.9cqw; }
   .speed { left: 3.2cqw; }
   .effort { right: 3cqw; }
   .scale strong { position: absolute; top: -3.2cqw; }

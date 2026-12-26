@@ -76,11 +76,8 @@
   .camera-marks span:last-child { transform: scaleX(-1); }
   .feeds { position: absolute; inset: 28.7cqw 12.4cqw auto 1.5cqw; gap: 1.3cqw; }
   .feeds figure { gap: .55cqw; font-size: 1.45cqw; }
-  .camera-placeholder {
-    aspect-ratio: 1.5; background: #101114 url("docs/referencias-simuladores/ikusi/cctv-mosaico-m1-m2-ut602.webp") 3% 66.3% / 237% auto no-repeat;
-    filter: contrast(1.35) saturate(.72);
-  }
-  figure:last-child .camera-placeholder { background-position: 78.9% 66.3%; }
+  .camera-placeholder { aspect-ratio: 1.5; background: #101114; color: #67717e; }
+  .camera-placeholder svg { width: 18%; }
   .side { position: absolute; inset: 7.6cqw 2.4cqw auto auto; width: 8cqw;
     grid-template-rows: repeat(8,5.7cqw); gap: 1.7cqw; }
   .screen-actions { position: absolute; inset: auto 0 1.1cqw 1.3cqw; display: flex; gap: .65cqw; }
@@ -136,8 +133,16 @@
             <div class="tail" aria-hidden="true"></div>
           </div>
           <div class="feeds">
-            <figure><figcaption>CAM INT 1 M1 UT 602</figcaption><div class="camera-placeholder"></div></figure>
-            <figure><figcaption>CAM INT 1 M2 UT 602</figcaption><div class="camera-placeholder"></div></figure>
+            <figure><figcaption>CAM INT 1 M1 UT 602</figcaption><div class="camera-placeholder" role="img" aria-label="Vista de cámara simulada">
+              <svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="6" width="38" height="32" rx="4"/><path d="M41 17L60 7V37L41 27Z"/>
+              </svg>
+            </div></figure>
+            <figure><figcaption>CAM INT 1 M2 UT 602</figcaption><div class="camera-placeholder" role="img" aria-label="Vista de cámara simulada">
+              <svg viewBox="0 0 64 44" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <rect x="3" y="6" width="38" height="32" rx="4"/><path d="M41 17L60 7V37L41 27Z"/>
+              </svg>
+            </div></figure>
           </div>
         </div>
         <div class="service" id="service-content" hidden>

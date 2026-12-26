@@ -14,36 +14,53 @@
   .console, .editor { background: #182232; border: 1px solid #35445c; border-radius: 14px; padding: clamp(10px, 2vw, 22px); min-width: 0; }
   .train-front { display: flex; justify-content: space-between; gap: 12px; min-height: 36px; margin-bottom: 10px; padding: 8px 12px; border: 1px solid #536077; border-radius: 6px; background: #080e17; color: #ffce63; font: bold clamp(.8rem, 3vw, 1.15rem) monospace; }
   .train-front span:last-child { text-align: right; }
-  .screen:is([data-view="route"],[data-view="summary"]) .body { top: 42%; left: 7%; line-height: 1.4; }
-  .screen:is([data-view="route"],[data-view="summary"],[data-view="signs"]) .options { left: 4%; bottom: 19%; }
-  .screen[data-view="signs"] .body { top: 23%; font-size: 3.65cqw; }
-  .screen[data-view="signs"] .options { font-size: 3.65cqw; }
   .display { container-type: inline-size; border-radius: 6px; overflow: hidden; border: 2px solid #3167b3; }
-  .screen { position: relative; aspect-ratio: 4 / 3; overflow: hidden; white-space: pre; color: #fff8df; font: bold 3.9cqw/1.1 'Courier New', monospace; background: linear-gradient(160deg, #332576 5%, #3b37a2 45%, #00577d); }
+  /* Retícula de texto común de 40 columnas y 30 filas en el panel 4:3.
+     Restar 1ch mantiene el paso incluso si el sistema cambia de fuente. */
+  .screen {
+    --fila: 2.5cqw;
+    --col: 2.44cqw;
+    position: relative; aspect-ratio: 4 / 3; overflow: hidden; white-space: pre;
+    font: 2.92cqw/var(--fila) "DejaVu Sans Mono", "Lucida Console", monospace;
+    letter-spacing: calc(var(--col) - 1ch);
+    font-variant-ligatures: none;
+    color: #ffedac;
+    background: linear-gradient(160deg, #332576 5%, #3b37a2 45%, #00577d);
+  }
   .screen[data-tone="teal"] { background: linear-gradient(160deg, #454183, #225a88 52%, #006b76); }
   .screen[data-inverted="true"] { filter: invert(1); }
   .screen::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, #07142d38 0 1px, transparent 1px 3px); }
   .screen > div { position: absolute; }
   .clock { top: 7%; left: 8%; }
-  .inc { top: 7%; left: 67%; }
+  .inc { top: 7%; left: 63%; }
   .alarm { top: 5%; right: 8%; width: 7%; aspect-ratio: 1; background: #ffe250; border-radius: 50%; }
   .alarm-toggle { display: flex; align-items: center; gap: 8px; }
   .alarm-toggle input { width: auto; }
-  .body { top: 20%; left: 4%; right: 4%; }
-  .body.menu { top: 35%; line-height: 1.65; }
-  .composition { top: 35%; right: 4%; line-height: 1.65; text-align: right; }
-  .options { bottom: 17%; left: 37%; }
-  .screen[data-view="driving"] .body { top: 25%; line-height: 1.22; }
-  .screen[data-view="driving"] .options { left: 4%; right: 4%; bottom: 17%; }
-  .screen[data-view="menu"] .options { top: 24%; bottom: auto; left: 8%; }
-  .footer { top: 84%; left: 4%; right: 4%; padding: 1.4% 3% 0; border-top: max(1px, .3cqw) dashed currentColor; }
-  .screen[data-view="teleindicators"] .body { top: 43%; left: 10%; line-height: 1.4; }
-  .screen[data-view="teleindicators"] .options { top: 65%; bottom: auto; left: 7%; }
+  .body { top: calc(6 * var(--fila)); left: 3%; }
+  .body.menu, .composition { top: calc(10 * var(--fila)); }
+  .composition { right: 4%; text-align: right; }
+  .options { top: calc(22 * var(--fila)); left: 3%; }
+  .screen[data-view="menu"] .options { top: calc(7 * var(--fila)); left: 8%; }
+  .screen[data-view="signs"] .body { top: calc(9 * var(--fila)); left: 2%; }
+  .screen[data-view="signs"] .options { left: 2%; }
+  .screen[data-view="driving"] .body { top: calc(8 * var(--fila)); }
+  .screen:is([data-view="route"],[data-view="summary"],[data-view="teleindicators"]) .body {
+    top: calc(12 * var(--fila)); left: 7%;
+  }
+  .screen[data-view="teleindicators"] .options { top: calc(19 * var(--fila)); left: 7%; }
+  .screen:is([data-view="short"],[data-view="medium"],[data-view="long"]) .options {
+    top: calc(19 * var(--fila)); left: 37%;
+  }
+  .footer { top: calc(27 * var(--fila)); left: 0; width: 100%; padding-left: 12.5%; }
+  .footer::before {
+    content: "========================================";
+    position: absolute; left: 1%; top: calc(-2 * var(--fila));
+  }
   .key-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
-  .soft-labels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; inset: auto 0 1.5%; text-align: center; }
+  .soft-labels { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); inset: auto 0 .4%; text-align: center; }
   .soft-keys button { background: linear-gradient(#25344a, #111923); box-shadow: inset 0 0 0 2px #0e1621; }
-  .screen[data-view="inactive"] .body { top: 42%; text-align: center; }
-  .screen[data-view="inactive"] .footer { text-align: center; }
+  .screen[data-view="inactive"] .body { top: 40%; left: 0; width: 100%; text-align: center; }
+  .screen[data-view="inactive"] .footer { padding: 0; text-align: center; }
   #activate-cab { margin-bottom: 12px; }
   .number-pad { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .key-row button { min-height: 44px; padding: 6px 0; }
@@ -345,7 +362,8 @@
     output.body.classList.toggle('menu', current === 'menu');
     softKeys.forEach((button, index) => {
       const label = labelsByView[current][index];
-      labels[index].textContent = label;
+      // El rótulo B se ve en la referencia, pero no tiene acción asignada.
+      labels[index].textContent = current === 'signs' && index === 1 ? 'B' : label;
       button.setAttribute('aria-label', label ? 'Tecla ' + label : 'Tecla sin función');
       button.disabled = current === 'inactive' || !label;
     });
