@@ -36,7 +36,7 @@
   .screen[data-view="driving"] .body { top: 25%; line-height: 1.22; }
   .screen[data-view="driving"] .options { left: 4%; right: 4%; bottom: 17%; }
   .screen[data-view="menu"] .options { top: 24%; bottom: auto; left: 8%; }
-  .footer { bottom: 8%; left: 4%; right: 4%; padding: 2% 3% 0; border-top: 2px dashed currentColor; }
+  .footer { top: 84%; left: 4%; right: 4%; padding: 1.4% 3% 0; border-top: max(1px, .3cqw) dashed currentColor; }
   .screen[data-view="teleindicators"] .body { top: 43%; left: 10%; line-height: 1.4; }
   .screen[data-view="teleindicators"] .options { top: 65%; bottom: auto; left: 7%; }
   .key-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; margin-top: 12px; }
@@ -60,7 +60,7 @@
 </head>
 <body>
 <main>
-<a class="home-link" href="./planos.html">Volver a MetroEdu</a>
+<a class="home-link" href="./simuladores.html">Volver a Simuladores</a>
 <h1>Simulador IRIS-TIM</h1>
 <div class="workspace">
   <section class="console" aria-label="Consola del simulador">
@@ -121,14 +121,14 @@
 <script>
   const faultOptions = 'A: MAS AVERIAS\nB: SELECCION\nC: RECOMENDACION\nD: MODO GRAFICO';
   const faultHeading = '           ***AVERIAS***\n\n';
-  const destinations = ['IBARBENGOA', 'LARRABASTERRA', 'SOPELA', 'URDULIZ', 'PLENTZIA'];
+  const destinations = ['SAN IGNACIO', 'IBARBENGOA', 'LARRABASTERRA', 'SOPELA', 'URDULIZ', 'PLENTZIA'];
   const routes = {
     '18': ['ETXEBARRI', 'BIDEZABAL'],
     '19': ['BASAURI', 'BIDEZABAL']
   };
   destinations.forEach((destination, index) => {
-    routes['0' + (index + 2)] = ['ETXEBARRI', destination];
-    routes['1' + (index + 2)] = ['BASAURI', destination];
+    routes['0' + (index + 1)] = ['ETXEBARRI', destination];
+    routes['1' + (index + 1)] = ['BASAURI', destination];
   });
 
   const signs = [

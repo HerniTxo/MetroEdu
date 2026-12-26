@@ -3,7 +3,7 @@ import {esDemo} from './modo-demo.mjs';
 const destinos=[
   ['planos.html','Trenes','buscar-planos'],
   ['averias.html','Averías','averias-nav'],
-  ['iris-tim.html','Simulador IRIS-TIM','iris-tim-nav'],
+  ['simuladores.html','Simuladores','simuladores-nav'],
   ['catalogo/','Catálogo','catalogo-nav'],
   ['manual/','Manual de averías','manual-nav'],
   ['buscar.html','Buscar','buscar-nav'],

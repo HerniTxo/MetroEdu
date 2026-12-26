@@ -1,6 +1,6 @@
 # Navegación y originales
 
-[Entrada](../entrada.mjs) abre Trenes y conserva el acceso a `catalogo/` desde `catalogo.html`. [Barra de versión](../barra-version.mjs) monta [la navegación](../navegacion.mjs) con las 8 secciones del menú: Trenes (`planos.html`), Averías (`averias.html`), Simulador IRIS-TIM (`iris-tim.html`), Catálogo (`catalogo/`), Manual de averías (`manual/`), Buscar (`buscar.html`), Documentación (`documentacion.html`) y Revisiones (`revisiones.html`). Los enlaces son relativos para admitir publicación en una subcarpeta (`/MetroEdu/`). Mantener el ID de la página activa mediante `aria-current`. Registrar las secciones nuevas en `destinos` y cargar estilos, tema y barra de versión también en ellas.
+[Entrada](../entrada.mjs) abre Trenes y conserva el acceso a `catalogo/` desde `catalogo.html`. [Barra de versión](../barra-version.mjs) monta [la navegación](../navegacion.mjs) con las 8 secciones del menú: Trenes (`planos.html`), Averías (`averias.html`), Simuladores (`simuladores.html`), Catálogo (`catalogo/`), Manual de averías (`manual/`), Buscar (`buscar.html`), Documentación (`documentacion.html`) y Revisiones (`revisiones.html`). Los enlaces son relativos para admitir publicación en una subcarpeta (`/MetroEdu/`). Mantener el ID de la página activa mediante `aria-current`. Registrar las secciones nuevas en `destinos` y cargar estilos, tema y barra de versión también en ellas.
 
 ## Historial de navegación
 

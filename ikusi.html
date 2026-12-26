@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IKUSI · MetroEdu</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #101923; color: #eef4fa; font-family: system-ui, sans-serif; color-scheme: dark; }
+  main { max-width: 1050px; margin: auto; padding: clamp(8px, 3vw, 24px); }
+  a { color: #b6d2ff; }
+  h1 { font-size: clamp(1.3rem, 3vw, 1.8rem); margin-block: .4em; }
+  .zoom { display: flex; gap: 6px; margin-bottom: 8px; }
+  [hidden] { display: none !important; }
+  .zoom select { font: inherit; color: inherit; background: #263846; border: 1px solid #658295; border-radius: 4px; max-width: 100%; }
+  .zoom { flex-wrap: wrap; }
+  .zoom button { min-width: 44px; min-height: 44px; }
+  .viewport { overflow: auto; touch-action: pan-x pan-y pinch-zoom; }
+  .viewport[data-zoomed="true"] { max-block-size: 80vh; }
+  .display { width: var(--zoom, 100%); background: #131d25; container-type: inline-size; }
+  .screen { display: grid; gap: 1.4cqw; padding: 2cqw; font-size: clamp(.52rem, 1.85cqw, 1.12rem); }
+  header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45em 1em; }
+  h2 { font-size: 1.2em; margin: 0; }
+  .metadata { color: #ffc0a8; }
+  .comms { color: #122007; background: #a7e44a; padding: .2em .45em; }
+  .wifi { background: #a6b3bc; color: #19242d; padding: .2em .45em; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 12%; gap: 1em; align-items: start; }
+  .primary { display: grid; gap: 1em; }
+  .train { display: grid; grid-template-columns: minmax(0, .45fr) repeat(5, minmax(0, 1fr)) minmax(0, .45fr); margin: .4em 0; color: #bdd3dd; }
+  .train > div { min-height: 3.2em; display: grid; align-content: center; gap: .25em; text-align: center; border: 1px solid #6c8899; border-right: 0; }
+  .train .cab { border-radius: 2em 0 0 2em; border-color: #45d9ff; border-width: 2px; border-right-width: 0; }
+  .train .tail { border-radius: 0 2em 2em 0; border-right: 1px solid #6c8899; }
+  .train b { font-size: .78em; font-weight: 500; }
+  .camera-marks { display: flex; justify-content: space-around; color: #ffcb55; }
+  .camera-marks .active { color: #72df66; }
+  .feeds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em; }
+  .feeds figure { margin: 0; display: grid; gap: .25em; }
+  .camera-placeholder { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 10; background: #0a1117; color: #a4b8c5; }
+  .side { display: grid; grid-template-rows: repeat(8, 1fr); align-self: stretch; gap: .35em; }
+  .side button:nth-child(4) { grid-row: 6; }
+  .side button:nth-child(5) { grid-row: 8; }
+  .screen-actions { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: .35em; }
+  .screen-actions button, .side button { min-width: 0; min-height: 2.8em; padding: .18em; line-height: 1.15; white-space: normal; overflow-wrap: anywhere; }
+  .screen-actions button { min-height: 3.9em; }
+  .screen-actions button.long, .side button.long { font-size: .79em; }
+  .screen-actions .alarm { background: #a5342b; }
+  .screen-actions .recordings { grid-column: 8; border-color: #c99976; }
+  .screen-actions .full-view { border-color: #81b9d1; }
+  .screen-actions [hidden] { display: none; }
+  button { font: inherit; color: inherit; background: #263846; border: 1px solid #658295; border-radius: 4px; padding: .4em .65em; min-height: 32px; cursor: pointer; }
+  button:disabled { cursor: default; }
+  .zoom button:disabled { opacity: .65; }
+</style>
+</head>
+<body>
+<main>
+<a href="./simuladores.html">Volver a Simuladores</a>
+<h1>IKUSI</h1>
+<div class="zoom" aria-label="Zoom del simulador">
+  <button type="button" id="zoom-out" aria-label="Alejar">−</button>
+  <button type="button" id="zoom-reset" aria-label="Restablecer zoom">100 %</button>
+  <button type="button" id="zoom-in" aria-label="Acercar">+</button>
+  <select id="reference" aria-label="Captura de referencia">
+    <option value="sequence">Captura en secuencia</option>
+    <option value="split">Captura de mosaico</option>
+  </select>
+</div>
+<div class="viewport" id="viewport" tabindex="0" aria-label="Pantalla táctil IKUSI">
+  <div class="display">
+    <section class="screen" id="screen" aria-label="CCTV">
+      <header>
+        <h2 id="screen-title" tabindex="-1">CCTV</h2>
+        <span class="metadata" id="screen-metadata">Núm. tren 3242 · Núm. trayecto 02B</span>
+        <time id="screen-clock" datetime="2026-12-26T15:51">26/12/2026 · 15:51</time>
+        <span><span class="comms">COMM</span> <span class="wifi">Wifi: –</span></span>
+      </header>
+      <div class="workspace">
+        <div class="primary" id="cctv-content">
+          <div class="train" aria-label="Composición del tren">
+            <div class="cab" role="img" aria-label="Cabina 1 habilitada"></div>
+            <div role="img" aria-label="Coche 1, dos cámaras en espera"><b>1</b><span class="camera-marks" aria-hidden="true"><span>▣</span><span>▣</span></span></div>
+            <div role="img" aria-label="Coche 2, dos cámaras en espera"><b>2</b><span class="camera-marks" aria-hidden="true"><span>▣</span><span>▣</span></span></div>
+            <div role="img" aria-label="Coche 5, dos cámaras en espera"><b>5</b><span class="camera-marks" aria-hidden="true"><span>▣</span><span>▣</span></span></div>
+            <div role="img" aria-label="Coche 4, dos cámaras N2 en pantalla"><b>4</b><span class="camera-marks" aria-hidden="true"><span class="active">▣</span><span class="active">▣</span></span></div>
+            <div role="img" aria-label="Coche 3, dos cámaras en espera"><b>3</b><span class="camera-marks" aria-hidden="true"><span>▣</span><span>▣</span></span></div>
+            <div class="tail" aria-hidden="true"></div>
+          </div>
+          <div class="feeds">
+            <figure><figcaption>CAM INT 2 N2 UT 602</figcaption><div class="camera-placeholder">Vista de cámara</div></figure>
+            <figure><figcaption>CAM INT 1 N2 UT 602</figcaption><div class="camera-placeholder">Vista de cámara</div></figure>
+          </div>
+        </div>
+        <div class="service" id="service-content" hidden>
+          <dl class="service-fields">
+            <dt>Num. TRAYECTO</dt><dd>17A</dd>
+            <dt>Num. TREN</dt><dd class="selected">2623</dd>
+            <dt>LOCALIZACION</dt><dd>BASAURI</dd>
+            <dt>DESTINO</dt><dd>KABIEZES</dd>
+          </dl>
+          <div class="service-keypad" aria-label="Teclado de Datos de servicio">
+            <button type="button" disabled>1</button><button type="button" disabled>2</button><button type="button" disabled>3</button>
+            <button type="button" disabled>4</button><button type="button" disabled>5</button><button type="button" disabled>6</button>
+            <button type="button" disabled>7</button><button type="button" disabled>8</button><button type="button" disabled>9</button>
+            <button type="button" disabled>123→ABC</button><button type="button" disabled>0</button><button type="button" aria-label="Borrar" disabled>←</button>
+            <button type="button" disabled>abc</button><button class="space" type="button" disabled>Espacio</button>
+          </div>
+        </div>
+        <aside class="side" aria-label="Accesos de la captura">
+          <button type="button" disabled>MEGAF</button>
+          <button type="button" disabled>INTERF</button>
+          <button type="button" disabled>CAB</button>
+          <button type="button" class="long" id="service-link" aria-controls="service-content" aria-pressed="false">Datos<br>Servicio</button>
+          <button type="button" disabled>Euskera</button>
+        </aside>
+      </div>
+      <nav class="screen-actions" id="cctv-actions" aria-label="Mandos inferiores de CCTV">
+        <button type="button" disabled>Principal</button>
+        <button type="button" class="alarm" disabled>Alarma</button>
+        <button type="button" class="long" data-reference="sequence" disabled>Secuencia<br>anterior</button>
+        <button type="button" class="long" data-reference="sequence" disabled>Parar<br>secuencia</button>
+        <button type="button" class="long" data-reference="sequence" disabled>Secuencia<br>siguiente</button>
+        <button type="button" data-reference="split" disabled hidden>Split 1×1</button>
+        <button type="button" data-reference="split" disabled hidden>Split 1×2</button>
+        <button type="button" data-reference="split" disabled hidden>Split 2×2</button>
+        <button type="button" class="long" data-reference="split" disabled hidden>Volver a modo<br>secuencial</button>
+        <button type="button" class="long full-view" disabled>Ver pantalla<br>completa</button>
+        <button type="button" class="long recordings" disabled>Relectura de<br>grabaciones</button>
+      </nav>
+      <nav class="screen-actions service-actions" id="service-actions" aria-label="Mandos inferiores de Datos de servicio" hidden>
+        <button type="button" id="show-cctv" aria-controls="cctv-content">Principal</button>
+        <button type="button" disabled>Rechazar</button>
+        <button type="button" class="long" disabled>Cargar<br>Ruta</button>
+      </nav>
+    </section>
+  </div>
+</div>
+</main>
+<script>
+  const byId = id => document.getElementById(id);
+  const viewport = byId('viewport');
+  const reference = byId('reference');
+  const referenceButtons = document.querySelectorAll('[data-reference]');
+  reference.addEventListener('change', () => {
+    for (const button of referenceButtons) {
+      button.hidden = button.dataset.reference !== reference.value;
+    }
+  });
+
+  function showService(service) {
+    byId('cctv-content').hidden = service;
+    byId('cctv-actions').hidden = service;
+    byId('service-content').hidden = !service;
+    byId('service-actions').hidden = !service;
+    byId('service-link').setAttribute('aria-pressed', String(service));
+    reference.hidden = service;
+    const title = byId('screen-title');
+    title.textContent = service ? 'DATOS DE SERVICIO' : 'CCTV';
+    byId('screen').setAttribute('aria-label', title.textContent);
+    byId('screen-metadata').textContent = service ? 'Núm. tren: · Núm. trayecto:' : 'Núm. tren 3242 · Núm. trayecto 02B';
+    const time = service ? '16:27' : '15:51';
+    const clock = byId('screen-clock');
+    clock.dateTime = '2026-12-26T' + time;
+    clock.textContent = '26/12/2026 · ' + time;
+    viewport.scrollTo(0, 0);
+    title.focus({preventScroll: true});
+  }
+  byId('service-link').addEventListener('click', () => showService(true));
+  byId('show-cctv').addEventListener('click', () => showService(false));
+
+  let zoom = 100;
+  function setZoom(level) {
+    zoom = Math.max(100, Math.min(250, level));
+    viewport.style.setProperty('--zoom', zoom + '%');
+    viewport.dataset.zoomed = String(zoom > 100);
+    byId('zoom-reset').textContent = zoom + ' %';
+    byId('zoom-out').disabled = zoom === 100;
+    byId('zoom-in').disabled = zoom === 250;
+  }
+  byId('zoom-out').addEventListener('click', () => setZoom(zoom - 25));
+  byId('zoom-reset').addEventListener('click', () => setZoom(100));
+  byId('zoom-in').addEventListener('click', () => setZoom(zoom + 25));
+  setZoom(100);
+
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Simuladores · MetroEdu</title>
+<link rel="stylesheet" href="./styles.css?v=61">
+<script src="./theme.js?v=61"></script>
+<script type="module" src="./barra-version.mjs?v=61"></script>
+<style>
+  .simulators { max-width: 850px; margin: auto; padding: 24px 16px; }
+  .simulator-list { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+  .simulator-list a { display: grid; gap: 6px; padding: 18px; border: 1px solid var(--border); border-radius: 8px; background: var(--surface); color: var(--accent); }
+  .simulator-list span { color: var(--muted); }
+</style>
+</head>
+<body>
+<main class="simulators">
+  <h1>Simuladores</h1>
+  <div class="simulator-list">
+    <a href="./iris-tim.html"><strong>IRIS-TIM</strong><span>Series 500 y 550</span></a>
+    <a href="./cosmos.html"><strong>COSMOS</strong><span>Serie 600</span></a>
+    <a href="./ikusi.html"><strong>IKUSI</strong><span>CCTV</span></a>
+  </div>
+</main>
+</body>
+</html>
